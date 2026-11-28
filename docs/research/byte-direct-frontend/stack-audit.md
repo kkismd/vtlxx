@@ -52,6 +52,28 @@ statement guard を経て byte_block guard に入る。top-level 定数名走査
 frame は残らない。製品入口 S=$FD と従来の非監視区間の保守的上界19 B
 から S>=234。各 entry 間も上表では K=24 内である。
 
+## fixture の CPU S 高水位
+
+`python3 docs/research/byte-direct-frontend/cycles.py /tmp/vtlxx-708-stack-observations`
+で、baseline と experiment の製品 raw image を同じ fixture で実行した。
+命令境界と host service 復帰時に CPU S を取得し、各 phase の入口と出口を
+両側に含めて最小値を集計する。観測用ラベルを追加した image は probe なしの
+image と byte 一致する。全 fixture と個別の phase 値は
+`evidence/stack-observations.txt` に保存した。
+
+| image / fixture | compile 開始 S | compile 最小 S | runtime 開始 S | runtime 最小 S |
+| --- | ---: | ---: | ---: | ---: |
+| baseline / 通常16bit | $FD | $E5 | $FB | $F3 |
+| experiment / 通常16bit | $FD | $E5 | $FB | $F3 |
+| experiment / 8bit | $FD | $E8 | $FB | $F5 |
+
+各最小値はその分類の全 fixture のうち最も小さい S。全 fixture で startup は
+$FF 開始・最小 $FD、setup は $FD 開始・最小 $FB、return は $FD 開始・
+最小 $FD だった。compile の最小は通常16bit の copy/shadow と 8bit の
+copy/shadow で観測した。これらは固定入力・割込みなしの観測であり、物理下端
+までの非 wrap や全経路の安全性を示さない。上記の静的上界と guard NG の
+試験に代わるものではない。
+
 上記の数え上げは parser のソースを使用し、代表する linked opcode と
 adapter を逆アセンブルで照合したもの。全条件分岐を linked opcode から
 機械的に列挙した証拠ではない。runtime 145 B は先行監査を引用した

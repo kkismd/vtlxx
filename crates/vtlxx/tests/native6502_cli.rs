@@ -126,6 +126,27 @@ fn experimental_byte_procedure_executes_with_cells_memory_and_stack() {
 
 #[test]
 #[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+fn experimental_byte_procedure_keeps_store_destination_during_address_operands() {
+    let temp = TestDir::new();
+    // $F000..$F003 are checked against the product link map by the existing
+    // byte-access fixture. The two reads must not overwrite the destination.
+    let source = concat!(
+        ".DST:=-4096 .SRC:=-4095 .OTHER:=-4094 ",
+        ":=.DST,77 :=.SRC,180 :=.OTHER,100 ",
+        "&=p8 [ :=.DST,:(.SRC)+:(.OTHER) ] p=() ",
+        "?=:(.DST) ?=\",\" ?=:(.SRC) ?=\",\" ?=:(.OTHER)"
+    );
+    assert_runtime_input_output(
+        &temp,
+        "byte-address-operands",
+        source.as_bytes(),
+        b"",
+        b"24,180,100",
+    );
+}
+
+#[test]
+#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
 fn experimental_byte_procedure_reads_all_cell_selectors() {
     let temp = TestDir::new();
     let mut source = String::from(".BASE:=-4096 ");
@@ -251,6 +272,7 @@ fn experimental_byte_procedure_rejects_invalid_sources_before_runtime() {
     let temp = TestDir::new();
     let syntax = [
         "&=p8 [ ~=~ ]",
+        "?=42 &=p8 [ ~=1 ] &=q8 [ ~=~ ]",
         "&=p8 [ A=~ ]",
         "&=p8 [ ~=A ]",
         "&=p8 [ ~=Ah ]",

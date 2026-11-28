@@ -24,10 +24,19 @@ fn main() {
     let mut output = Vec::new();
     let names = [".fe_compile_run", ".probe_compiled", ".probe_runtime", ".probe_returned", ".probe_success"];
     let mut times = [None; 5];
+    // Observe S before every guest instruction and after each host-service
+    // return, without inserting probe instructions into the product image.
+    // Sample on both sides of marker transitions, so each phase includes its
+    // entry S and the result of its last instruction.
+    let mut phase = 0;
+    let mut phase_start = [None; 5];
+    let mut phase_min = [u8::MAX; 5];
+    phase_start[0] = Some(cpu.registers.stack_pointer.0);
     let mut active = None;
     let mut procedure_cycles = Vec::new();
     loop {
         let pc = cpu.registers.program_counter;
+        phase_min[phase] = phase_min[phase].min(cpu.registers.stack_pointer.0);
         let procedure = labels[".cc_arena"] + 1;
         if pc == procedure {
             assert!(active.is_none());
@@ -36,6 +45,10 @@ fn main() {
         for (index, name) in names.iter().enumerate() {
             if pc == labels[*name] {
                 assert!(times[index].replace(cpu.cycles).is_none(), "repeated marker {name}");
+                if index < 4 {
+                    phase = index + 1;
+                    phase_start[phase] = Some(cpu.registers.stack_pointer.0);
+                }
                 if index == 1 {
                     let pointer = labels[".cc_cursor"];
                     let end = u16::from_le_bytes([cpu.memory.get_byte(pointer), cpu.memory.get_byte(pointer + 1)]);
@@ -46,6 +59,8 @@ fn main() {
                 }
             }
         }
+        let sp = cpu.registers.stack_pointer.0;
+        phase_min[phase] = phase_min[phase].min(sp);
         if cpu.cycles > 500_000_000 { panic!("cycle limit"); }
         if pc == 0xfff2 {
             assert_eq!(cpu.registers.accumulator, 0, "guest failure");
@@ -82,8 +97,10 @@ fn main() {
     let t = times.map(|time| time.expect("missing phase marker"));
     assert_eq!(output, args[4].as_bytes(), "fixture output");
     assert!(!procedure_cycles.is_empty(), "no procedure calls observed");
+    let starts = phase_start.map(|value| value.expect("missing phase entry"));
     println!("{} source={} startup={} compile={} setup={} runtime={} return={} total={} procedure_including_rts={:?} including_jsr={:?} output={:?}",
         args[3], source.len(), t[0], t[1]-t[0], t[2]-t[1], t[3]-t[2],
         t[4]-t[3], cpu.cycles, procedure_cycles,
         procedure_cycles.iter().map(|cycles| cycles + 6).collect::<Vec<_>>(), output);
+    println!("{} stack_s_start={starts:02X?} stack_s_min={phase_min:02X?} phases=[startup,compile,setup,runtime,return]", args[3]);
 }
