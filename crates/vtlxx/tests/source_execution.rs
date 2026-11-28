@@ -967,6 +967,39 @@ fn failed_while_preserves_flushed_effects_and_completed_bindings() {
 }
 
 #[test]
+fn failed_control_forms_discard_only_the_current_owner() {
+    for form in ["%=1 [ A=1 ] [ B=2+ ]", "*=1 [ B=2+ ]"] {
+        let mut machine = Machine::new();
+        let source = format!("A=7 &=p [ ?=8 ] A=99 {form} &=later [ ?=9 ]");
+        assert_eq!(
+            machine.execute_source(&source),
+            Err(SourceError::Compile(CompileError::Syntax))
+        );
+        assert_eq!(machine.register(0), Some(7));
+        assert_eq!(
+            machine.execute_source("later=()"),
+            Err(SourceError::Compile(CompileError::UndefinedBinding))
+        );
+        let definition = format!("&=bad [ {form} ] &=later [ ?=9 ]");
+        assert_eq!(
+            machine.execute_source(&definition),
+            Err(SourceError::Compile(CompileError::Syntax))
+        );
+        assert_eq!(
+            machine.execute_source("bad=()"),
+            Err(SourceError::Compile(CompileError::UndefinedBinding))
+        );
+        assert_eq!(
+            machine.execute_source("later=()"),
+            Err(SourceError::Compile(CompileError::UndefinedBinding))
+        );
+        machine.execute_source("p=() A=3").unwrap();
+        assert_eq!(machine.output(), b"8");
+        assert_eq!(machine.register(0), Some(3));
+    }
+}
+
+#[test]
 fn anonymous_blocks_cross_lines_and_stop_at_the_matching_close() {
     let mut machine = Machine::new();
     machine
