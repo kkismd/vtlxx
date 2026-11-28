@@ -1,6 +1,6 @@
-# 8bit parser の stack 確認（途中）
+# 8bit parser の stack 確認
 
-本資料は作業ツリー中の確認であり、完成 head では再確認が必要。
+実装 commit `b20ecac3f44355fdf149cebb996596d7d6449510` と同じソースの確認。
 確認対象 `basic.s` SHA-256 は
 `268f74c43935f2fabcab54e20e70c583bb9681de025b18ce41b28a8785d745b3`。
 ca65 / ld65 V2.18 Ubuntu 2.19-1、割込みなし。#520 と

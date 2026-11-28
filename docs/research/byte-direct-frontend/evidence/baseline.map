@@ -1,0 +1,426 @@
+Modules list:
+-------------
+00.o:
+    ENTRY             Offs=000000  Size=000011  Align=00001  Fill=0000
+01.o:
+    CODE              Offs=000000  Size=000F1C  Align=00001  Fill=0000
+    RODATA            Offs=000000  Size=00001E  Align=00001  Fill=0000
+    BSS               Offs=000000  Size=000C01  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000000  Size=000003  Align=00001  Fill=0000
+02.o:
+    CODE              Offs=000F1C  Size=00003D  Align=00001  Fill=0000
+03.o:
+    CODE              Offs=000F59  Size=00000B  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000003  Size=000002  Align=00001  Fill=0000
+04.o:
+    CODE              Offs=000F64  Size=00010B  Align=00001  Fill=0000
+    BSS               Offs=000C01  Size=006062  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000005  Size=000001  Align=00001  Fill=0000
+05.o:
+    CODE              Offs=00106F  Size=00023E  Align=00001  Fill=0000
+    BSS               Offs=006C63  Size=00000E  Align=00001  Fill=0000
+06.o:
+    CODE              Offs=0012AD  Size=00017D  Align=00001  Fill=0000
+    BSS               Offs=006C71  Size=000120  Align=00001  Fill=0000
+07.o:
+    CODE              Offs=00142A  Size=0000B6  Align=00001  Fill=0000
+    BSS               Offs=006D91  Size=0002CB  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000006  Size=000002  Align=00001  Fill=0000
+08.o:
+    ZEROPAGE          Offs=000008  Size=000064  Align=00001  Fill=0000
+09.o:
+    CODE              Offs=0014E0  Size=0001A5  Align=00001  Fill=0000
+    BSS               Offs=00705C  Size=000202  Align=00001  Fill=0000
+10.o:
+    CODE              Offs=001685  Size=00022C  Align=00001  Fill=0000
+    RODATA            Offs=00001E  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=00725E  Size=000003  Align=00001  Fill=0000
+11.o:
+    CODE              Offs=0018B1  Size=00020C  Align=00001  Fill=0000
+    BSS               Offs=007261  Size=00000A  Align=00001  Fill=0000
+12.o:
+    CODE              Offs=001ABD  Size=00001F  Align=00001  Fill=0000
+
+
+Segment list:
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+ZEROPAGE              000000  00006B  00006C  00001
+ENTRY                 000200  000210  000011  00001
+CODE                  000211  001CEC  001ADC  00001
+RODATA                001CED  001D14  000028  00001
+BSS                   001D15  008F7F  00726B  00001
+
+
+Exports list by name:
+---------------------
+VTLXX_LOAD                000200 REA    VTLXX_SERVICE             00FFEF REA    
+cc_arena_reset            001175 RLA    cc_arg                    000033 REZ    
+cc_begin_owner            0014D5 RLA    cc_binding_reset          00163B RLA    
+cc_call                   0013CC RLA    cc_complete_owner         0014FE RLA    
+cc_completed_entry        001527 RLA    cc_consume_completed      001537 RLA    
+cc_cursor                 000035 REZ    cc_define_label           00153C RLA    
+cc_emit_byte              0011C7 RLA    cc_freeze                 001182 RLA    
+cc_init                   0014BE RLA    cc_is_bound               001641 RLA    
+cc_jump                   001423 RLA    cc_jump_placeholder       00146E RLA    
+cc_jump_to                001423 RLA    cc_jz_placeholder         00148D RLA    
+cc_label_jump             0015B8 RLA    cc_literal_output_begin   001322 RLA    
+cc_literal_output_byte    001328 RLA    cc_literal_output_finish  001356 RLA    
+cc_load_reg               0013E5 RLA    cc_mark                   001192 RLA    
+cc_name                   008AA7 RLA    cc_name_len               008AA6 RLA    
+cc_patch                  0011E8 RLA    cc_patch_here             0014AC RLA    
+cc_patch_reset            00118B RLA    cc_pending_count          00003F REZ    
+cc_publish                001645 RLA    cc_push_const             00139F RLA    
+cc_reserve                001197 RLA    cc_resolve                001683 RLA    
+cc_return                 001418 RLA    cc_static_begin           001286 RLA    
+cc_static_byte            0012B3 RLA    cc_static_finish          0012D6 RLA    
+cc_static_length          008980 RLA    cc_static_read            0012EF RLA    
+cc_static_reset           001280 RLA    cc_static_start           00897E RLA    
+cc_status                 000005 RLZ    cc_store_reg              0013EC RLA    
+cc_track_patch            001262 RLA    cc_write_byte_raw         0011BC RLA    
+cell_add                  001B13 RLA    cell_mul                  001B2F RLA    
+cell_sub                  001B21 RLA    entropy16                 001CEB RLA    
+fe_compile_run            000211 RLA    fe_compile_status         000003 RLZ    
+fe_init                   00112D RLA    fe_next                   001147 RLA    
+fe_status                 000032 REZ    halt                      001CE8 RLA    
+owner_require_active      001611 RLA    rt_add                    001AC2 RLA    
+rt_and                    001ADD RLA    rt_commit_binary          001769 RLA    
+rt_depth                  000008 REZ    rt_div                    001B71 RLA    
+rt_div_zero               00187D RLA    rt_entropy_unavailable    001887 RLA    
+rt_eq                     001C8A RLA    rt_ge                     001CB1 RLA    
+rt_gt                     001CA8 RLA    rt_init                   0016F1 RLA    
+rt_input_eof              000064 REZ    rt_input_failure          00188C RLA    
+rt_le                     001C9F RLA    rt_lhs                    00005D REZ    
+rt_load_reg               00177D RLA    rt_load_storage           0017A7 RLA    
+rt_lt                     001C98 RLA    rt_mul                    001AD4 RLA    
+rt_ne                     001C91 RLA    rt_need_one               00173C RLA    
+rt_need_two               001744 RLA    rt_or                     001AEF RLA    
+rt_overflow               001878 RLA    rt_peek                   0017F7 RLA    
+rt_poke                   001821 RLA    rt_pop_condition          001729 RLA    
+rt_print_bytes            001A2D RLA    rt_print_char             001A1B RLA    
+rt_print_number           001A47 RLA    rt_push                   00170F RLA    
+rt_read_char              001896 RLA    rt_read_entropy           0018F1 RLA    
+rt_read_static            00182F RLA    rt_rem                    001B95 RLA    
+rt_rem_zero               001882 RLA    rt_result                 000061 REZ    
+rt_rhs                    00005F REZ    rt_rng_state              008F71 RLA    
+rt_stack                  000009 REZ    rt_store_reg              00178A RLA    
+rt_store_storage          0017D2 RLA    rt_sub                    001ACB RLA    
+rt_try_read_char          0018BC RLA    rt_xor                    001B01 RLA    
+serial_in                 001CCE RLA    serial_out                001CE5 RLA    
+serial_try_in             001CE2 RLA    session_abort             001170 RLA    
+session_backend_error     00116A RLA    session_entry_sp          000004 RLZ    
+zp_phase                  000008 RLZ    
+
+
+Exports list by value:
+----------------------
+fe_compile_status         000003 RLZ    session_entry_sp          000004 RLZ    
+cc_status                 000005 RLZ    rt_depth                  000008 REZ    
+zp_phase                  000008 RLZ    rt_stack                  000009 REZ    
+fe_status                 000032 REZ    cc_arg                    000033 REZ    
+cc_cursor                 000035 REZ    cc_pending_count          00003F REZ    
+rt_lhs                    00005D REZ    rt_rhs                    00005F REZ    
+rt_result                 000061 REZ    rt_input_eof              000064 REZ    
+VTLXX_LOAD                000200 REA    fe_compile_run            000211 RLA    
+fe_init                   00112D RLA    fe_next                   001147 RLA    
+session_backend_error     00116A RLA    session_abort             001170 RLA    
+cc_arena_reset            001175 RLA    cc_freeze                 001182 RLA    
+cc_patch_reset            00118B RLA    cc_mark                   001192 RLA    
+cc_reserve                001197 RLA    cc_write_byte_raw         0011BC RLA    
+cc_emit_byte              0011C7 RLA    cc_patch                  0011E8 RLA    
+cc_track_patch            001262 RLA    cc_static_reset           001280 RLA    
+cc_static_begin           001286 RLA    cc_static_byte            0012B3 RLA    
+cc_static_finish          0012D6 RLA    cc_static_read            0012EF RLA    
+cc_literal_output_begin   001322 RLA    cc_literal_output_byte    001328 RLA    
+cc_literal_output_finish  001356 RLA    cc_push_const             00139F RLA    
+cc_call                   0013CC RLA    cc_load_reg               0013E5 RLA    
+cc_store_reg              0013EC RLA    cc_return                 001418 RLA    
+cc_jump                   001423 RLA    cc_jump_to                001423 RLA    
+cc_jump_placeholder       00146E RLA    cc_jz_placeholder         00148D RLA    
+cc_patch_here             0014AC RLA    cc_init                   0014BE RLA    
+cc_begin_owner            0014D5 RLA    cc_complete_owner         0014FE RLA    
+cc_completed_entry        001527 RLA    cc_consume_completed      001537 RLA    
+cc_define_label           00153C RLA    cc_label_jump             0015B8 RLA    
+owner_require_active      001611 RLA    cc_binding_reset          00163B RLA    
+cc_is_bound               001641 RLA    cc_publish                001645 RLA    
+cc_resolve                001683 RLA    rt_init                   0016F1 RLA    
+rt_push                   00170F RLA    rt_pop_condition          001729 RLA    
+rt_need_one               00173C RLA    rt_need_two               001744 RLA    
+rt_commit_binary          001769 RLA    rt_load_reg               00177D RLA    
+rt_store_reg              00178A RLA    rt_load_storage           0017A7 RLA    
+rt_store_storage          0017D2 RLA    rt_peek                   0017F7 RLA    
+rt_poke                   001821 RLA    rt_read_static            00182F RLA    
+rt_overflow               001878 RLA    rt_div_zero               00187D RLA    
+rt_rem_zero               001882 RLA    rt_entropy_unavailable    001887 RLA    
+rt_input_failure          00188C RLA    rt_read_char              001896 RLA    
+rt_try_read_char          0018BC RLA    rt_read_entropy           0018F1 RLA    
+rt_print_char             001A1B RLA    rt_print_bytes            001A2D RLA    
+rt_print_number           001A47 RLA    rt_add                    001AC2 RLA    
+rt_sub                    001ACB RLA    rt_mul                    001AD4 RLA    
+rt_and                    001ADD RLA    rt_or                     001AEF RLA    
+rt_xor                    001B01 RLA    cell_add                  001B13 RLA    
+cell_sub                  001B21 RLA    cell_mul                  001B2F RLA    
+rt_div                    001B71 RLA    rt_rem                    001B95 RLA    
+rt_eq                     001C8A RLA    rt_ne                     001C91 RLA    
+rt_lt                     001C98 RLA    rt_le                     001C9F RLA    
+rt_gt                     001CA8 RLA    rt_ge                     001CB1 RLA    
+serial_in                 001CCE RLA    serial_try_in             001CE2 RLA    
+serial_out                001CE5 RLA    halt                      001CE8 RLA    
+entropy16                 001CEB RLA    cc_static_start           00897E RLA    
+cc_static_length          008980 RLA    cc_name_len               008AA6 RLA    
+cc_name                   008AA7 RLA    rt_rng_state              008F71 RLA    
+VTLXX_SERVICE             00FFEF REA    
+
+
+Imports list:
+-------------
+VTLXX_LOAD ([linker generated]):
+    00.o                      /tmp/vtlxx-708-head-sizes/baseline/00.s(9)
+    [linker generated]        /tmp/vtlxx-708-head-sizes/baseline/raw.cfg(2)
+VTLXX_SERVICE ([linker generated]):
+    [linker generated]        /tmp/vtlxx-708-head-sizes/baseline/raw.cfg(3)
+cc_arena_reset (04.o):
+    06.o                      /tmp/vtlxx-708-head-sizes/baseline/06.s(7)
+cc_arg (04.o):
+    06.o                      /tmp/vtlxx-708-head-sizes/baseline/06.s(9)
+    05.o                      /tmp/vtlxx-708-head-sizes/baseline/05.s(16)
+cc_begin_owner (06.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(10)
+cc_binding_reset (07.o):
+    06.o                      /tmp/vtlxx-708-head-sizes/baseline/06.s(8)
+cc_call (05.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(16)
+cc_complete_owner (06.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(10)
+cc_completed_entry (06.o):
+    07.o                      /tmp/vtlxx-708-head-sizes/baseline/07.s(7)
+cc_consume_completed (06.o):
+    07.o                      /tmp/vtlxx-708-head-sizes/baseline/07.s(7)
+cc_cursor (04.o):
+    05.o                      /tmp/vtlxx-708-head-sizes/baseline/05.s(16)
+cc_define_label (06.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(11)
+cc_emit_byte (04.o):
+    05.o                      /tmp/vtlxx-708-head-sizes/baseline/05.s(11)
+cc_freeze (04.o):
+    06.o                      /tmp/vtlxx-708-head-sizes/baseline/06.s(7)
+cc_init (06.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(10)
+cc_is_bound (07.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(14)
+cc_jump (05.o):
+    06.o                      /tmp/vtlxx-708-head-sizes/baseline/06.s(7)
+cc_jump_placeholder (05.o):
+    06.o                      /tmp/vtlxx-708-head-sizes/baseline/06.s(7)
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(12)
+cc_jump_to (05.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(13)
+cc_jz_placeholder (05.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(12)
+cc_label_jump (06.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(11)
+cc_literal_output_begin (05.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(19)
+cc_literal_output_byte (05.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(19)
+cc_literal_output_finish (05.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(19)
+cc_load_reg (05.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(16)
+cc_mark (04.o):
+    06.o                      /tmp/vtlxx-708-head-sizes/baseline/06.s(7)
+    05.o                      /tmp/vtlxx-708-head-sizes/baseline/05.s(11)
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(12)
+cc_name (07.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(15)
+cc_name_len (07.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(15)
+cc_patch (04.o):
+    06.o                      /tmp/vtlxx-708-head-sizes/baseline/06.s(7)
+    05.o                      /tmp/vtlxx-708-head-sizes/baseline/05.s(11)
+cc_patch_here (05.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(12)
+cc_patch_reset (04.o):
+    06.o                      /tmp/vtlxx-708-head-sizes/baseline/06.s(7)
+cc_pending_count (04.o):
+    06.o                      /tmp/vtlxx-708-head-sizes/baseline/06.s(9)
+cc_publish (07.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(14)
+cc_push_const (05.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(16)
+cc_reserve (04.o):
+    05.o                      /tmp/vtlxx-708-head-sizes/baseline/05.s(11)
+cc_resolve (07.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(14)
+cc_return (05.o):
+    06.o                      /tmp/vtlxx-708-head-sizes/baseline/06.s(7)
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(11)
+cc_static_begin (05.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(17)
+cc_static_byte (05.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(17)
+cc_static_finish (05.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(17)
+cc_static_length (05.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(18)
+cc_static_read (05.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(17)
+cc_static_reset (05.o):
+    06.o                      /tmp/vtlxx-708-head-sizes/baseline/06.s(8)
+cc_static_start (05.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(18)
+cc_status (04.o):
+    06.o                      /tmp/vtlxx-708-head-sizes/baseline/06.s(9)
+    03.o                      /tmp/vtlxx-708-head-sizes/baseline/03.s(5)
+cc_store_reg (05.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(16)
+cc_track_patch (04.o):
+    05.o                      /tmp/vtlxx-708-head-sizes/baseline/05.s(11)
+cc_write_byte_raw (04.o):
+    05.o                      /tmp/vtlxx-708-head-sizes/baseline/05.s(11)
+cell_add (11.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(24)
+cell_mul (11.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(24)
+cell_sub (11.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(24)
+entropy16 (12.o):
+    10.o                      /tmp/vtlxx-708-head-sizes/baseline/10.s(6)
+fe_compile_run (01.o):
+    00.o                      /tmp/vtlxx-708-head-sizes/baseline/00.s(4)
+fe_compile_status (03.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(6)
+    00.o                      /tmp/vtlxx-708-head-sizes/baseline/00.s(5)
+fe_init (02.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(10)
+fe_next (02.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(10)
+fe_status (02.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(28)
+halt (12.o):
+    09.o                      /tmp/vtlxx-708-head-sizes/baseline/09.s(13)
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(29)
+    00.o                      /tmp/vtlxx-708-head-sizes/baseline/00.s(6)
+owner_require_active (06.o):
+    05.o                      /tmp/vtlxx-708-head-sizes/baseline/05.s(15)
+rt_add (11.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(22)
+rt_and (11.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(23)
+rt_commit_binary (09.o):
+    11.o                      /tmp/vtlxx-708-head-sizes/baseline/11.s(9)
+rt_depth (09.o):
+    10.o                      /tmp/vtlxx-708-head-sizes/baseline/10.s(7)
+rt_div (11.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(22)
+rt_div_zero (09.o):
+    11.o                      /tmp/vtlxx-708-head-sizes/baseline/11.s(9)
+rt_entropy_unavailable (09.o):
+    10.o                      /tmp/vtlxx-708-head-sizes/baseline/10.s(5)
+rt_eq (11.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(26)
+rt_ge (11.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(26)
+rt_gt (11.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(26)
+rt_init (09.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(20)
+rt_input_eof (09.o):
+    10.o                      /tmp/vtlxx-708-head-sizes/baseline/10.s(7)
+rt_input_failure (09.o):
+    10.o                      /tmp/vtlxx-708-head-sizes/baseline/10.s(5)
+rt_le (11.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(26)
+rt_lhs (09.o):
+    11.o                      /tmp/vtlxx-708-head-sizes/baseline/11.s(8)
+    05.o                      /tmp/vtlxx-708-head-sizes/baseline/05.s(14)
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(25)
+rt_load_reg (09.o):
+    05.o                      /tmp/vtlxx-708-head-sizes/baseline/05.s(12)
+rt_load_storage (09.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(20)
+rt_lt (11.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(26)
+rt_mul (11.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(22)
+rt_ne (11.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(26)
+rt_need_one (09.o):
+    10.o                      /tmp/vtlxx-708-head-sizes/baseline/10.s(5)
+rt_need_two (09.o):
+    11.o                      /tmp/vtlxx-708-head-sizes/baseline/11.s(9)
+rt_or (11.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(23)
+rt_overflow (09.o):
+    10.o                      /tmp/vtlxx-708-head-sizes/baseline/10.s(5)
+rt_peek (09.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(21)
+rt_poke (09.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(21)
+rt_pop_condition (09.o):
+    05.o                      /tmp/vtlxx-708-head-sizes/baseline/05.s(12)
+rt_print_bytes (10.o):
+    05.o                      /tmp/vtlxx-708-head-sizes/baseline/05.s(12)
+rt_print_char (10.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(27)
+rt_print_number (10.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(27)
+rt_push (09.o):
+    10.o                      /tmp/vtlxx-708-head-sizes/baseline/10.s(5)
+    05.o                      /tmp/vtlxx-708-head-sizes/baseline/05.s(12)
+rt_read_char (10.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(27)
+rt_read_entropy (10.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(27)
+rt_read_static (09.o):
+    05.o                      /tmp/vtlxx-708-head-sizes/baseline/05.s(13)
+rt_rem (11.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(22)
+rt_rem_zero (09.o):
+    11.o                      /tmp/vtlxx-708-head-sizes/baseline/11.s(9)
+rt_result (09.o):
+    11.o                      /tmp/vtlxx-708-head-sizes/baseline/11.s(8)
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(25)
+rt_rhs (09.o):
+    11.o                      /tmp/vtlxx-708-head-sizes/baseline/11.s(8)
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(25)
+rt_rng_state (09.o):
+    10.o                      /tmp/vtlxx-708-head-sizes/baseline/10.s(8)
+rt_stack (09.o):
+    10.o                      /tmp/vtlxx-708-head-sizes/baseline/10.s(7)
+rt_store_reg (09.o):
+    05.o                      /tmp/vtlxx-708-head-sizes/baseline/05.s(12)
+rt_store_storage (09.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(20)
+rt_sub (11.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(22)
+rt_try_read_char (10.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(27)
+rt_xor (11.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(23)
+serial_in (12.o):
+    10.o                      /tmp/vtlxx-708-head-sizes/baseline/10.s(6)
+    02.o                      /tmp/vtlxx-708-head-sizes/baseline/02.s(8)
+serial_out (12.o):
+    10.o                      /tmp/vtlxx-708-head-sizes/baseline/10.s(6)
+serial_try_in (12.o):
+    10.o                      /tmp/vtlxx-708-head-sizes/baseline/10.s(6)
+session_abort (03.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(7)
+session_backend_error (03.o):
+    07.o                      /tmp/vtlxx-708-head-sizes/baseline/07.s(3)
+    06.o                      /tmp/vtlxx-708-head-sizes/baseline/06.s(3)
+    05.o                      /tmp/vtlxx-708-head-sizes/baseline/05.s(3)
+    04.o                      /tmp/vtlxx-708-head-sizes/baseline/04.s(3)
+session_entry_sp (03.o):
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(6)
+zp_phase (08.o):
+    10.o                      /tmp/vtlxx-708-head-sizes/baseline/10.s(10)
+    09.o                      /tmp/vtlxx-708-head-sizes/baseline/09.s(21)
+    06.o                      /tmp/vtlxx-708-head-sizes/baseline/06.s(11)
+    05.o                      /tmp/vtlxx-708-head-sizes/baseline/05.s(18)
+    04.o                      /tmp/vtlxx-708-head-sizes/baseline/04.s(11)
+    02.o                      /tmp/vtlxx-708-head-sizes/baseline/02.s(10)
+    01.o                      /tmp/vtlxx-708-head-sizes/baseline/01.s(45)
+

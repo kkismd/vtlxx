@@ -20,7 +20,7 @@ map・label を保存する。`sources.txt` は番号と source の対応を示�
 image 内の命令を変更しない。サイクル計測や stack 監査はこのスクリプトでは
 行わない。
 
-## phase 別 cycles と生成 byte の途中計測
+## phase 別 cycles と生成 byte の計測
 
 ```sh
 python3 docs/research/byte-direct-frontend/cycles.py /tmp/vtlxx-708-cycles
@@ -35,7 +35,8 @@ frame で渡し、実行後の出力を各 fixture の明示期待値と照合�
 ため `cargo --offline` が必要。
 
 以下は `basic.s` SHA-256 `268f74c43935f2fabcab54e20e70c583bb9681de025b18ce41b28a8785d745b3`
-の途中値であり、最終 head の証拠ではない。compile は `fe_compile_run` 入口から
+を実装 commit `b20ecac3f44355fdf149cebb996596d7d6449510` の clean tree で
+再確認した。出力は `evidence/cycles.txt` に保存した。compile は `fe_compile_run` 入口から
 `rt_init` 直前、setup はその後 driver へ飛ぶ直前、runtime は driver への JMP から
 復帰、return はそこから成功 RTS 直前。全件 startup 6、setup 4348、return 8 cycles。
 runtime には初期化・出力等の通常 chunk と driver が含まれ、手続き本体単独ではない。
@@ -57,7 +58,7 @@ runtime には初期化・出力等の通常 chunk と driver が含まれ、手
 1呼出と4呼出の runtime 差はそれぞれ1830 / 240 cycles（追加3呼出分）。
 shadow の通常版は更新後の固定 address を追加で読み直し、8bit版は作業値を
 保持するため read 回数が異なる。全値は guest cycles で、UART 実時間や物理
-MMIO bus の観測ではない。アクセス順序の独立検証と最終 head の再測定は未了。
+MMIO bus の観測ではない。アクセス順序は frontend の exact opcode 試験でも確認した。
 
 手続き入口から RTS 完了までの cycles は固定書込 221 / 12、固定 copy 313 / 14、
 Cell 書込 141 / 16、low byte 351 / 17、high byte 1758 / 17、mod256 551 / 21、
@@ -70,3 +71,8 @@ RTS 直後が手続き入口であることを fixture 毎に確認し、入口�
 基準 compiler の同じ16bit source も動作した。例として空は compile 6036 / setup
 4399 / runtime 47、固定書込は 13095 / 4399 / 1373、high byte は 16766 / 4399 /
 2978 cycles（この順）。リンク配置による page crossing 等の影響を含む。
+
+生成 byte と逆アセンブルの例（固定書込、8bit、RTS を含む）は
+`A9 80 8D 00 F0 60`、`LDA #$80; STA $F000; RTS`。各 fixture の arena 全体の
+exact bytes は `evidence/cycles.txt` に記録する。手続き本体の費用は 6 cycles、
+RTS 込み 12 cycles、JSR/RTS 込み 18 cycles。
