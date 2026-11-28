@@ -1,0 +1,241 @@
+
+baseline: 68615c3ff7c13682e50ddd061ad1aa953ebe70c2
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+ZEROPAGE              000000  00006B  00006C  00001
+ENTRY                 000200  000210  000011  00001
+CODE                  000211  001CEC  001ADC  00001
+RODATA                001CED  001D14  000028  00001
+BSS                   001D15  008F7F  00726B  00001
+
+Object contributions (source paths are in sources.txt):
+-------------
+00.o:
+    ENTRY             Offs=000000  Size=000011  Align=00001  Fill=0000
+01.o:
+    CODE              Offs=000000  Size=000F1C  Align=00001  Fill=0000
+    RODATA            Offs=000000  Size=00001E  Align=00001  Fill=0000
+    BSS               Offs=000000  Size=000C01  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000000  Size=000003  Align=00001  Fill=0000
+02.o:
+    CODE              Offs=000F1C  Size=00003D  Align=00001  Fill=0000
+03.o:
+    CODE              Offs=000F59  Size=00000B  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000003  Size=000002  Align=00001  Fill=0000
+04.o:
+    CODE              Offs=000F64  Size=00010B  Align=00001  Fill=0000
+    BSS               Offs=000C01  Size=006062  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000005  Size=000001  Align=00001  Fill=0000
+05.o:
+    CODE              Offs=00106F  Size=00023E  Align=00001  Fill=0000
+    BSS               Offs=006C63  Size=00000E  Align=00001  Fill=0000
+06.o:
+    CODE              Offs=0012AD  Size=00017D  Align=00001  Fill=0000
+    BSS               Offs=006C71  Size=000120  Align=00001  Fill=0000
+07.o:
+    CODE              Offs=00142A  Size=0000B6  Align=00001  Fill=0000
+    BSS               Offs=006D91  Size=0002CB  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000006  Size=000002  Align=00001  Fill=0000
+08.o:
+    ZEROPAGE          Offs=000008  Size=000064  Align=00001  Fill=0000
+09.o:
+    CODE              Offs=0014E0  Size=0001A5  Align=00001  Fill=0000
+    BSS               Offs=00705C  Size=000202  Align=00001  Fill=0000
+10.o:
+    CODE              Offs=001685  Size=00022C  Align=00001  Fill=0000
+    RODATA            Offs=00001E  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=00725E  Size=000003  Align=00001  Fill=0000
+11.o:
+    CODE              Offs=0018B1  Size=00020C  Align=00001  Fill=0000
+    BSS               Offs=007261  Size=00000A  Align=00001  Fill=0000
+12.o:
+    CODE              Offs=001ABD  Size=00001F  Align=00001  Fill=0000
+$F000..$F003: no linked segment overlap (target reservations separate)
+
+experiment: working tree
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+ZEROPAGE              000000  00006B  00006C  00001
+ENTRY                 000200  000210  000011  00001
+CODE                  000211  002031  001E21  00001
+RODATA                002032  002063  000032  00001
+BSS                   002064  0092D6  007273  00001
+
+Object contributions (source paths are in sources.txt):
+-------------
+00.o:
+    ENTRY             Offs=000000  Size=000011  Align=00001  Fill=0000
+01.o:
+    CODE              Offs=000000  Size=00117B  Align=00001  Fill=0000
+    RODATA            Offs=000000  Size=00001E  Align=00001  Fill=0000
+    BSS               Offs=000000  Size=000C07  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000000  Size=000003  Align=00001  Fill=0000
+02.o:
+    CODE              Offs=00117B  Size=00003D  Align=00001  Fill=0000
+03.o:
+    CODE              Offs=0011B8  Size=00000B  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000003  Size=000002  Align=00001  Fill=0000
+04.o:
+    CODE              Offs=0011C3  Size=00010B  Align=00001  Fill=0000
+    BSS               Offs=000C07  Size=006062  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000005  Size=000001  Align=00001  Fill=0000
+05.o:
+    CODE              Offs=0012CE  Size=000324  Align=00001  Fill=0000
+    RODATA            Offs=00001E  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=006C69  Size=000010  Align=00001  Fill=0000
+06.o:
+    CODE              Offs=0015F2  Size=00017D  Align=00001  Fill=0000
+    BSS               Offs=006C79  Size=000120  Align=00001  Fill=0000
+07.o:
+    CODE              Offs=00176F  Size=0000B6  Align=00001  Fill=0000
+    BSS               Offs=006D99  Size=0002CB  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000006  Size=000002  Align=00001  Fill=0000
+08.o:
+    ZEROPAGE          Offs=000008  Size=000064  Align=00001  Fill=0000
+09.o:
+    CODE              Offs=001825  Size=0001A5  Align=00001  Fill=0000
+    BSS               Offs=007064  Size=000202  Align=00001  Fill=0000
+10.o:
+    CODE              Offs=0019CA  Size=00022C  Align=00001  Fill=0000
+    RODATA            Offs=000028  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=007266  Size=000003  Align=00001  Fill=0000
+11.o:
+    CODE              Offs=001BF6  Size=00020C  Align=00001  Fill=0000
+    BSS               Offs=007269  Size=00000A  Align=00001  Fill=0000
+12.o:
+    CODE              Offs=001E02  Size=00001F  Align=00001  Fill=0000
+$F000..$F003: no linked segment overlap (target reservations separate)
+baseline: empty16
+/tmp/vtlxx-708-review-cycles/empty16.vtl generated $2916..$2923 (exclusive): 60 60 20 17 29 60 20 16 29 20 18 29 60
+/tmp/vtlxx-708-review-cycles/empty16.vtl source=12 startup=6 compile=6036 setup=4399 runtime=47 return=8 total=10513 procedure_including_rts=[6] including_jsr=[12] output=[]
+/tmp/vtlxx-708-review-cycles/empty16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, EF, FB, F7, FD] phases=[startup,compile,setup,runtime,return]
+experiment: empty16
+/tmp/vtlxx-708-review-cycles/empty16.vtl generated $2C6B..$2C78 (exclusive): 60 60 20 6C 2C 60 20 6B 2C 20 6D 2C 60
+/tmp/vtlxx-708-review-cycles/empty16.vtl source=12 startup=6 compile=6082 setup=4348 runtime=47 return=8 total=10508 procedure_including_rts=[6] including_jsr=[12] output=[]
+/tmp/vtlxx-708-review-cycles/empty16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, EF, FB, F7, FD] phases=[startup,compile,setup,runtime,return]
+experiment: empty8
+/tmp/vtlxx-708-review-cycles/empty8.vtl generated $2C6B..$2C78 (exclusive): 60 60 20 6C 2C 60 20 6B 2C 20 6D 2C 60
+/tmp/vtlxx-708-review-cycles/empty8.vtl source=13 startup=6 compile=6228 setup=4348 runtime=47 return=8 total=10654 procedure_including_rts=[6] including_jsr=[12] output=[]
+/tmp/vtlxx-708-review-cycles/empty8.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, EF, FB, F7, FD] phases=[startup,compile,setup,runtime,return]
+baseline: store16
+/tmp/vtlxx-708-review-cycles/store16.vtl generated $2916..$2941 (exclusive): 60 A9 00 A2 F0 20 0F 17 A9 80 A2 00 20 0F 17 20 21 18 60 20 17 29 A9 00 A2 F0 20 0F 17 20 F7 17 20 47 1A 60 20 16 29 20 29 29 60
+/tmp/vtlxx-708-review-cycles/store16.vtl source=35 startup=6 compile=13095 setup=4399 runtime=1373 return=8 total=18898 procedure_including_rts=[221] including_jsr=[227] output=[49, 50, 56]
+/tmp/vtlxx-708-review-cycles/store16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E9, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+experiment: store16
+/tmp/vtlxx-708-review-cycles/store16.vtl generated $2C6B..$2C96 (exclusive): 60 A9 00 A2 F0 20 54 1A A9 80 A2 00 20 54 1A 20 66 1B 60 20 6C 2C A9 00 A2 F0 20 54 1A 20 3C 1B 20 8C 1D 60 20 6B 2C 20 7E 2C 60
+/tmp/vtlxx-708-review-cycles/store16.vtl source=35 startup=6 compile=13141 setup=4348 runtime=1377 return=8 total=18897 procedure_including_rts=[221] including_jsr=[227] output=[49, 50, 56]
+/tmp/vtlxx-708-review-cycles/store16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E9, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+experiment: store8
+/tmp/vtlxx-708-review-cycles/store8.vtl generated $2C6B..$2C8A (exclusive): 60 A9 80 8D 00 F0 60 20 6C 2C A9 00 A2 F0 20 54 1A 20 3C 1B 20 8C 1D 60 20 6B 2C 20 72 2C 60
+/tmp/vtlxx-708-review-cycles/store8.vtl source=36 startup=6 compile=13084 setup=4348 runtime=1168 return=8 total=18631 procedure_including_rts=[12] including_jsr=[18] output=[49, 50, 56]
+/tmp/vtlxx-708-review-cycles/store8.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E9, FB, F5, FD] phases=[startup,compile,setup,runtime,return]
+baseline: cell16
+/tmp/vtlxx-708-review-cycles/cell16.vtl generated $2916..$2937 (exclusive): 60 A9 FF A2 00 20 0F 17 A2 00 20 8A 17 60 20 17 29 A2 00 20 7D 17 20 47 1A 60 20 16 29 20 24 29 60
+/tmp/vtlxx-708-review-cycles/cell16.vtl source=22 startup=6 compile=9514 setup=4399 runtime=1278 return=8 total=15222 procedure_including_rts=[141] including_jsr=[147] output=[50, 53, 53]
+/tmp/vtlxx-708-review-cycles/cell16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E9, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+experiment: cell16
+/tmp/vtlxx-708-review-cycles/cell16.vtl generated $2C6B..$2C8C (exclusive): 60 A9 FF A2 00 20 54 1A A2 00 20 CF 1A 60 20 6C 2C A2 00 20 C2 1A 20 8C 1D 60 20 6B 2C 20 79 2C 60
+/tmp/vtlxx-708-review-cycles/cell16.vtl source=22 startup=6 compile=9559 setup=4348 runtime=1282 return=8 total=15220 procedure_including_rts=[141] including_jsr=[147] output=[50, 53, 53]
+/tmp/vtlxx-708-review-cycles/cell16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E9, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+experiment: cell8
+/tmp/vtlxx-708-review-cycles/cell8.vtl generated $2C6B..$2C88 (exclusive): 60 A9 FF 85 29 A2 00 86 2A 60 20 6C 2C A2 00 20 C2 1A 20 8C 1D 60 20 6B 2C 20 75 2C 60
+/tmp/vtlxx-708-review-cycles/cell8.vtl source=23 startup=6 compile=9829 setup=4348 runtime=1157 return=8 total=15365 procedure_including_rts=[16] including_jsr=[22] output=[50, 53, 53]
+/tmp/vtlxx-708-review-cycles/cell8.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, EA, FB, F5, FD] phases=[startup,compile,setup,runtime,return]
+baseline: mask16
+/tmp/vtlxx-708-review-cycles/mask16.vtl generated $2916..$294B (exclusive): 60 A2 00 20 7D 17 A9 FF A2 00 20 0F 17 20 DD 1A A2 00 20 8A 17 60 A9 FF A2 7F 20 0F 17 A2 00 20 8A 17 20 17 29 A2 00 20 7D 17 20 47 1A 60 20 16 29 20 2C 29 60
+/tmp/vtlxx-708-review-cycles/mask16.vtl source=32 startup=6 compile=13036 setup=4399 runtime=1623 return=8 total=19089 procedure_including_rts=[351] including_jsr=[357] output=[50, 53, 53]
+/tmp/vtlxx-708-review-cycles/mask16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E7, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+experiment: mask16
+/tmp/vtlxx-708-review-cycles/mask16.vtl generated $2C6B..$2CA0 (exclusive): 60 A2 00 20 C2 1A A9 FF A2 00 20 54 1A 20 22 1E A2 00 20 CF 1A 60 A9 FF A2 7F 20 54 1A A2 00 20 CF 1A 20 6C 2C A2 00 20 C2 1A 20 8C 1D 60 20 6B 2C 20 81 2C 60
+/tmp/vtlxx-708-review-cycles/mask16.vtl source=32 startup=6 compile=13081 setup=4348 runtime=1627 return=8 total=19087 procedure_including_rts=[351] including_jsr=[357] output=[50, 53, 53]
+/tmp/vtlxx-708-review-cycles/mask16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E7, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+experiment: mask8
+/tmp/vtlxx-708-review-cycles/mask8.vtl generated $2C6B..$2C94 (exclusive): 60 A5 29 85 29 A2 00 86 2A 60 A9 FF A2 7F 20 54 1A A2 00 20 CF 1A 20 6C 2C A2 00 20 C2 1A 20 8C 1D 60 20 6B 2C 20 75 2C 60
+/tmp/vtlxx-708-review-cycles/mask8.vtl source=30 startup=6 compile=11879 setup=4348 runtime=1293 return=8 total=17551 procedure_including_rts=[17] including_jsr=[23] output=[50, 53, 53]
+/tmp/vtlxx-708-review-cycles/mask8.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, EA, FB, F5, FD] phases=[startup,compile,setup,runtime,return]
+baseline: copy16
+/tmp/vtlxx-708-review-cycles/copy16.vtl generated $2916..$2955 (exclusive): 60 A9 01 A2 F0 20 0F 17 A9 00 A2 F0 20 0F 17 20 F7 17 20 21 18 60 A9 00 A2 F0 20 0F 17 A9 AD A2 00 20 0F 17 20 21 18 20 17 29 A9 01 A2 F0 20 0F 17 20 F7 17 20 47 1A 60 20 16 29 20 2C 29 60
+/tmp/vtlxx-708-review-cycles/copy16.vtl source=52 startup=6 compile=18095 setup=4399 runtime=1680 return=8 total=24205 procedure_including_rts=[313] including_jsr=[319] output=[49, 55, 51]
+/tmp/vtlxx-708-review-cycles/copy16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E5, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+experiment: copy16
+/tmp/vtlxx-708-review-cycles/copy16.vtl generated $2C6B..$2CAA (exclusive): 60 A9 01 A2 F0 20 54 1A A9 00 A2 F0 20 54 1A 20 3C 1B 20 66 1B 60 A9 00 A2 F0 20 54 1A A9 AD A2 00 20 54 1A 20 66 1B 20 6C 2C A9 01 A2 F0 20 54 1A 20 3C 1B 20 8C 1D 60 20 6B 2C 20 81 2C 60
+/tmp/vtlxx-708-review-cycles/copy16.vtl source=52 startup=6 compile=18142 setup=4348 runtime=1684 return=8 total=24205 procedure_including_rts=[313] including_jsr=[319] output=[49, 55, 51]
+/tmp/vtlxx-708-review-cycles/copy16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E5, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+experiment: copy8
+/tmp/vtlxx-708-review-cycles/copy8.vtl generated $2C6B..$2C9C (exclusive): 60 AD 00 F0 8D 01 F0 60 A9 00 A2 F0 20 54 1A A9 AD A2 00 20 54 1A 20 66 1B 20 6C 2C A9 01 A2 F0 20 54 1A 20 3C 1B 20 8C 1D 60 20 6B 2C 20 73 2C 60
+/tmp/vtlxx-708-review-cycles/copy8.vtl source=53 startup=6 compile=17670 setup=4348 runtime=1385 return=8 total=23434 procedure_including_rts=[14] including_jsr=[20] output=[49, 55, 51]
+/tmp/vtlxx-708-review-cycles/copy8.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E8, FB, F5, FD] phases=[startup,compile,setup,runtime,return]
+baseline: high16
+/tmp/vtlxx-708-review-cycles/high16.vtl generated $2916..$295F (exclusive): 60 A2 00 20 7D 17 A9 00 A2 FF 20 0F 17 20 DD 1A A9 00 A2 01 20 0F 17 20 71 1B A9 FF A2 00 20 0F 17 20 DD 1A A2 00 20 8A 17 60 A9 00 A2 80 20 0F 17 A2 00 20 8A 17 20 17 29 A2 00 20 7D 17 20 47 1A 60 20 16 29 20 40 29 60
+/tmp/vtlxx-708-review-cycles/high16.vtl source=43 startup=6 compile=16766 setup=4399 runtime=2978 return=8 total=24174 procedure_including_rts=[1759] including_jsr=[1765] output=[49, 50, 56]
+/tmp/vtlxx-708-review-cycles/high16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E7, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+experiment: high16
+/tmp/vtlxx-708-review-cycles/high16.vtl generated $2C6B..$2CB4 (exclusive): 60 A2 00 20 C2 1A A9 00 A2 FF 20 54 1A 20 22 1E A9 00 A2 01 20 54 1A 20 B6 1E A9 FF A2 00 20 54 1A 20 22 1E A2 00 20 CF 1A 60 A9 00 A2 80 20 54 1A A2 00 20 CF 1A 20 6C 2C A2 00 20 C2 1A 20 8C 1D 60 20 6B 2C 20 95 2C 60
+/tmp/vtlxx-708-review-cycles/high16.vtl source=43 startup=6 compile=16817 setup=4348 runtime=2981 return=8 total=24177 procedure_including_rts=[1758] including_jsr=[1764] output=[49, 50, 56]
+/tmp/vtlxx-708-review-cycles/high16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E7, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+experiment: high8
+/tmp/vtlxx-708-review-cycles/high8.vtl generated $2C6B..$2C94 (exclusive): 60 A5 2A 85 29 A2 00 86 2A 60 A9 00 A2 80 20 54 1A A2 00 20 CF 1A 20 6C 2C A2 00 20 C2 1A 20 8C 1D 60 20 6B 2C 20 75 2C 60
+/tmp/vtlxx-708-review-cycles/high8.vtl source=31 startup=6 compile=12037 setup=4348 runtime=1240 return=8 total=17656 procedure_including_rts=[17] including_jsr=[23] output=[49, 50, 56]
+/tmp/vtlxx-708-review-cycles/high8.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, EA, FB, F5, FD] phases=[startup,compile,setup,runtime,return]
+baseline: wrap16
+/tmp/vtlxx-708-review-cycles/wrap16.vtl generated $2916..$2955 (exclusive): 60 A2 00 20 7D 17 A9 01 A2 00 20 0F 17 20 C2 1A A9 FF A2 00 20 0F 17 20 DD 1A A2 00 20 8A 17 60 A9 FF A2 00 20 0F 17 A2 00 20 8A 17 20 17 29 A2 00 20 7D 17 20 47 1A 60 20 16 29 20 36 29 60
+/tmp/vtlxx-708-review-cycles/wrap16.vtl source=32 startup=6 compile=13580 setup=4399 runtime=1180 return=8 total=19190 procedure_including_rts=[551] including_jsr=[557] output=[48]
+/tmp/vtlxx-708-review-cycles/wrap16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E7, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+experiment: wrap16
+/tmp/vtlxx-708-review-cycles/wrap16.vtl generated $2C6B..$2CAA (exclusive): 60 A2 00 20 C2 1A A9 01 A2 00 20 54 1A 20 07 1E A9 FF A2 00 20 54 1A 20 22 1E A2 00 20 CF 1A 60 A9 FF A2 00 20 54 1A A2 00 20 CF 1A 20 6C 2C A2 00 20 C2 1A 20 8C 1D 60 20 6B 2C 20 8B 2C 60
+/tmp/vtlxx-708-review-cycles/wrap16.vtl source=32 startup=6 compile=13625 setup=4348 runtime=1184 return=8 total=19188 procedure_including_rts=[551] including_jsr=[557] output=[48]
+/tmp/vtlxx-708-review-cycles/wrap16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E7, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+experiment: wrap8
+/tmp/vtlxx-708-review-cycles/wrap8.vtl generated $2C6B..$2C97 (exclusive): 60 A5 29 18 69 01 85 29 A2 00 86 2A 60 A9 FF A2 00 20 54 1A A2 00 20 CF 1A 20 6C 2C A2 00 20 C2 1A 20 8C 1D 60 20 6B 2C 20 78 2C 60
+/tmp/vtlxx-708-review-cycles/wrap8.vtl source=30 startup=6 compile=12326 setup=4348 runtime=654 return=8 total=17359 procedure_including_rts=[21] including_jsr=[27] output=[48]
+/tmp/vtlxx-708-review-cycles/wrap8.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, EA, FB, F5, FD] phases=[startup,compile,setup,runtime,return]
+baseline: shadow16
+/tmp/vtlxx-708-review-cycles/shadow16.vtl generated $2916..$297D (exclusive): 60 A9 00 A2 F0 20 0F 17 A9 00 A2 F0 20 0F 17 20 F7 17 A9 FC A2 00 20 0F 17 20 DD 1A A9 01 A2 00 20 0F 17 20 EF 1A 20 21 18 A9 01 A2 F0 20 0F 17 A9 00 A2 F0 20 0F 17 20 F7 17 20 21 18 60 A9 00 A2 F0 20 0F 17 A9 AC A2 00 20 0F 17 20 21 18 20 17 29 A9 01 A2 F0 20 0F 17 20 F7 17 20 47 1A 60 20 16 29 20 54 29 60
+/tmp/vtlxx-708-review-cycles/shadow16.vtl source=75 startup=6 compile=25800 setup=4399 runtime=2359 return=8 total=32589 procedure_including_rts=[992] including_jsr=[998] output=[49, 55, 51]
+/tmp/vtlxx-708-review-cycles/shadow16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E5, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+experiment: shadow16
+/tmp/vtlxx-708-review-cycles/shadow16.vtl generated $2C6B..$2CD2 (exclusive): 60 A9 00 A2 F0 20 54 1A A9 00 A2 F0 20 54 1A 20 3C 1B A9 FC A2 00 20 54 1A 20 22 1E A9 01 A2 00 20 54 1A 20 34 1E 20 66 1B A9 01 A2 F0 20 54 1A A9 00 A2 F0 20 54 1A 20 3C 1B 20 66 1B 60 A9 00 A2 F0 20 54 1A A9 AC A2 00 20 54 1A 20 66 1B 20 6C 2C A9 01 A2 F0 20 54 1A 20 3C 1B 20 8C 1D 60 20 6B 2C 20 A9 2C 60
+/tmp/vtlxx-708-review-cycles/shadow16.vtl source=75 startup=6 compile=25849 setup=4348 runtime=2363 return=8 total=32591 procedure_including_rts=[992] including_jsr=[998] output=[49, 55, 51]
+/tmp/vtlxx-708-review-cycles/shadow16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E5, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+experiment: shadow8
+/tmp/vtlxx-708-review-cycles/shadow8.vtl generated $2C6B..$2CA3 (exclusive): 60 AD 00 F0 29 FC 09 01 8D 00 F0 8D 01 F0 60 A9 00 A2 F0 20 54 1A A9 AC A2 00 20 54 1A 20 66 1B 20 6C 2C A9 01 A2 F0 20 54 1A 20 3C 1B 20 8C 1D 60 20 6B 2C 20 7A 2C 60
+/tmp/vtlxx-708-review-cycles/shadow8.vtl source=73 startup=6 compile=23174 setup=4348 runtime=1393 return=8 total=28946 procedure_including_rts=[22] including_jsr=[28] output=[49, 55, 51]
+/tmp/vtlxx-708-review-cycles/shadow8.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E8, FB, F5, FD] phases=[startup,compile,setup,runtime,return]
+baseline: long16
+/tmp/vtlxx-708-review-cycles/long16.vtl generated $2916..$299B (exclusive): 60 A2 00 20 7D 17 A9 01 A2 00 20 0F 17 20 C2 1A A9 01 A2 00 20 0F 17 20 C2 1A A9 01 A2 00 20 0F 17 20 C2 1A A9 01 A2 00 20 0F 17 20 C2 1A A9 01 A2 00 20 0F 17 20 C2 1A A9 01 A2 00 20 0F 17 20 C2 1A A9 01 A2 00 20 0F 17 20 C2 1A A9 01 A2 00 20 0F 17 20 C2 1A A9 FF A2 00 20 0F 17 20 DD 1A A2 00 20 8A 17 60 A9 FA A2 00 20 0F 17 A2 00 20 8A 17 20 17 29 A2 00 20 7D 17 20 47 1A 60 20 16 29 20 7C 29 60
+/tmp/vtlxx-708-review-cycles/long16.vtl source=46 startup=6 compile=20860 setup=4399 runtime=2675 return=8 total=27965 procedure_including_rts=[1951] including_jsr=[1957] output=[50]
+/tmp/vtlxx-708-review-cycles/long16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E7, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+experiment: long16
+/tmp/vtlxx-708-review-cycles/long16.vtl generated $2C6B..$2CF0 (exclusive): 60 A2 00 20 C2 1A A9 01 A2 00 20 54 1A 20 07 1E A9 01 A2 00 20 54 1A 20 07 1E A9 01 A2 00 20 54 1A 20 07 1E A9 01 A2 00 20 54 1A 20 07 1E A9 01 A2 00 20 54 1A 20 07 1E A9 01 A2 00 20 54 1A 20 07 1E A9 01 A2 00 20 54 1A 20 07 1E A9 01 A2 00 20 54 1A 20 07 1E A9 FF A2 00 20 54 1A 20 22 1E A2 00 20 CF 1A 60 A9 FA A2 00 20 54 1A A2 00 20 CF 1A 20 6C 2C A2 00 20 C2 1A 20 8C 1D 60 20 6B 2C 20 D1 2C 60
+/tmp/vtlxx-708-review-cycles/long16.vtl source=46 startup=6 compile=20905 setup=4348 runtime=2679 return=8 total=27963 procedure_including_rts=[1951] including_jsr=[1957] output=[50]
+/tmp/vtlxx-708-review-cycles/long16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E7, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+experiment: long8
+/tmp/vtlxx-708-review-cycles/long8.vtl generated $2C6B..$2CAC (exclusive): 60 A5 29 18 69 01 18 69 01 18 69 01 18 69 01 18 69 01 18 69 01 18 69 01 18 69 01 85 29 A2 00 86 2A 60 A9 FA A2 00 20 54 1A A2 00 20 CF 1A 20 6C 2C A2 00 20 C2 1A 20 8C 1D 60 20 6B 2C 20 8D 2C 60
+/tmp/vtlxx-708-review-cycles/long8.vtl source=44 startup=6 compile=18927 setup=4348 runtime=777 return=8 total=24083 procedure_including_rts=[49] including_jsr=[55] output=[50]
+/tmp/vtlxx-708-review-cycles/long8.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, EA, FB, F5, FD] phases=[startup,compile,setup,runtime,return]
+baseline: repeat16
+/tmp/vtlxx-708-review-cycles/repeat16.vtl generated $2916..$295E (exclusive): 60 A2 00 20 7D 17 A9 01 A2 00 20 0F 17 20 C2 1A A9 FF A2 00 20 0F 17 20 DD 1A A2 00 20 8A 17 60 A9 FA A2 00 20 0F 17 A2 00 20 8A 17 20 17 29 20 17 29 20 17 29 20 17 29 A2 00 20 7D 17 20 47 1A 60 20 16 29 20 36 29 60
+/tmp/vtlxx-708-review-cycles/repeat16.vtl source=47 startup=6 compile=17318 setup=4399 runtime=3441 return=8 total=25189 procedure_including_rts=[551, 551, 551, 551] including_jsr=[557, 557, 557, 557] output=[50, 53, 52]
+/tmp/vtlxx-708-review-cycles/repeat16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E7, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+experiment: repeat16
+/tmp/vtlxx-708-review-cycles/repeat16.vtl generated $2C6B..$2CB3 (exclusive): 60 A2 00 20 C2 1A A9 01 A2 00 20 54 1A 20 07 1E A9 FF A2 00 20 54 1A 20 22 1E A2 00 20 CF 1A 60 A9 FA A2 00 20 54 1A A2 00 20 CF 1A 20 6C 2C 20 6C 2C 20 6C 2C 20 6C 2C A2 00 20 C2 1A 20 8C 1D 60 20 6B 2C 20 8B 2C 60
+/tmp/vtlxx-708-review-cycles/repeat16.vtl source=47 startup=6 compile=17363 setup=4348 runtime=3445 return=8 total=25187 procedure_including_rts=[551, 551, 551, 551] including_jsr=[557, 557, 557, 557] output=[50, 53, 52]
+/tmp/vtlxx-708-review-cycles/repeat16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E7, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+experiment: repeat8
+/tmp/vtlxx-708-review-cycles/repeat8.vtl generated $2C6B..$2CA0 (exclusive): 60 A5 29 18 69 01 85 29 A2 00 86 2A 60 A9 FA A2 00 20 54 1A A2 00 20 CF 1A 20 6C 2C 20 6C 2C 20 6C 2C 20 6C 2C A2 00 20 C2 1A 20 8C 1D 60 20 6B 2C 20 78 2C 60
+/tmp/vtlxx-708-review-cycles/repeat8.vtl source=45 startup=6 compile=16064 setup=4348 runtime=1325 return=8 total=21768 procedure_including_rts=[21, 21, 21, 21] including_jsr=[27, 27, 27, 27] output=[50, 53, 52]
+/tmp/vtlxx-708-review-cycles/repeat8.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, EA, FB, F5, FD] phases=[startup,compile,setup,runtime,return]
+baseline: once16
+/tmp/vtlxx-708-review-cycles/once16.vtl generated $2916..$2955 (exclusive): 60 A2 00 20 7D 17 A9 01 A2 00 20 0F 17 20 C2 1A A9 FF A2 00 20 0F 17 20 DD 1A A2 00 20 8A 17 60 A9 FA A2 00 20 0F 17 A2 00 20 8A 17 20 17 29 A2 00 20 7D 17 20 47 1A 60 20 16 29 20 36 29 60
+/tmp/vtlxx-708-review-cycles/once16.vtl source=32 startup=6 compile=13580 setup=4399 runtime=1611 return=8 total=19621 procedure_including_rts=[551] including_jsr=[557] output=[50, 53, 49]
+/tmp/vtlxx-708-review-cycles/once16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E7, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+experiment: once16
+/tmp/vtlxx-708-review-cycles/once16.vtl generated $2C6B..$2CAA (exclusive): 60 A2 00 20 C2 1A A9 01 A2 00 20 54 1A 20 07 1E A9 FF A2 00 20 54 1A 20 22 1E A2 00 20 CF 1A 60 A9 FA A2 00 20 54 1A A2 00 20 CF 1A 20 6C 2C A2 00 20 C2 1A 20 8C 1D 60 20 6B 2C 20 8B 2C 60
+/tmp/vtlxx-708-review-cycles/once16.vtl source=32 startup=6 compile=13625 setup=4348 runtime=1615 return=8 total=19619 procedure_including_rts=[551] including_jsr=[557] output=[50, 53, 49]
+/tmp/vtlxx-708-review-cycles/once16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E7, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+experiment: once8
+/tmp/vtlxx-708-review-cycles/once8.vtl generated $2C6B..$2C97 (exclusive): 60 A5 29 18 69 01 85 29 A2 00 86 2A 60 A9 FA A2 00 20 54 1A A2 00 20 CF 1A 20 6C 2C A2 00 20 C2 1A 20 8C 1D 60 20 6B 2C 20 78 2C 60
+/tmp/vtlxx-708-review-cycles/once8.vtl source=30 startup=6 compile=12326 setup=4348 runtime=1085 return=8 total=17790 procedure_including_rts=[21] including_jsr=[27] output=[50, 53, 49]
+/tmp/vtlxx-708-review-cycles/once8.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, EA, FB, F5, FD] phases=[startup,compile,setup,runtime,return]

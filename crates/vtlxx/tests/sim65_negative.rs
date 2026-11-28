@@ -390,6 +390,24 @@ fn failure_returns_to_caller_for_truncated_input_and_eof_classification() {
     }
 }
 
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn byte_procedure_arena_failure_precedes_later_syntax_and_runtime() {
+    let temp = TestDir::new();
+    let probe = build_probe(&temp);
+    // Preserve a completed named owner and an output-producing chunk before
+    // filling the arena in the next, still unpublished owner. The invalid
+    // trailing syntax must not replace the first backend failure.
+    let mut source = b"?=42 &=done [ A=1 ] &=p8 [ ".to_vec();
+    source.extend_from_slice(&b"~=1 ".repeat(13_000));
+    source.extend_from_slice(b"~=~+? ] done=() p=()");
+    let result = run_probe(&probe, &source);
+    assert_eq!(result.status.code(), Some(33), "{result:?}");
+    assert!(result.stdout.is_empty(), "{result:?}");
+    assert!(result.stderr.is_empty(), "{result:?}");
+    assert_cli_failure(&temp, "byte-arena", &source, 132, "compiler resource error");
+}
+
 fn parentheses_source(depth: usize) -> Vec<u8> {
     let mut source = b"?=42\nA=".to_vec();
     source.extend(std::iter::repeat_n(b'(', depth));
