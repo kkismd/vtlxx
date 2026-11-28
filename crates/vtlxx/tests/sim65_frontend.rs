@@ -743,6 +743,88 @@ fn integer_declaration_reports_truncated_transport() {
 
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn experimental_byte_procedure_distinguishes_frame_end_from_transport_failure() {
+    for (source, eof_status) in [
+        ("?=42 &=p8 [ ~=A", 2),
+        ("?=42 &=p8 [ ~=:", 2),
+        ("?=42 &=p8 [ ~=:(", 2),
+        ("?=42 &=p8 [ :=1", 2),
+        ("?=42 &=p8 [ ~=.", 2),
+        ("?=42 &=p8 [ ~=.N", 2),
+        ("?=42 &=p8 [ ~=1", 2),
+        ("?=42 &=p8 [ ~=1+", 2),
+        ("?=42 &=p8 [ ~=-", 3),
+        ("?=42 &=p8 [ ~=$", 3),
+    ] {
+        let mut truncated = ((source.len() + 1) as u16).to_le_bytes().to_vec();
+        truncated.extend_from_slice(source.as_bytes());
+        let result = build_and_run_input(&truncated);
+        assert_eq!(
+            result.status.code(),
+            Some(1),
+            "transport: {source}: {result:?}"
+        );
+        assert!(result.stdout.is_empty(), "transport: {source}: {result:?}");
+
+        let result = build_and_run(source.as_bytes(), b"");
+        assert_eq!(
+            result.status.code(),
+            Some(eof_status),
+            "frame: {source}: {result:?}"
+        );
+        assert!(result.stdout.is_empty(), "frame: {source}: {result:?}");
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn experimental_byte_procedure_emits_each_memory_access_in_source_order() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let basic = fs::read_to_string(root.join("6502/frontend/basic.s")).unwrap();
+    let marker = "    jsr cc_complete_owner\n    ldx definition_length";
+    assert_eq!(basic.matches(marker).count(), 1);
+    let basic = basic.replace(marker, "    jsr probe_byte_body\n    ldx definition_length");
+    // Check the completed owner, before runtime, without executing the raw
+    // addresses. Two identical writes must remain two STA instructions.
+    let basic = format!(
+        "{basic}\n\
+         .segment \"ZEROPAGE\"\n\
+         probe_byte_ptr: .res 2\n\
+         .segment \"RODATA\"\n\
+         probe_byte_expected: .byte $AD,$00,$F0,$8D,$00,$F0,$8D,$00,$F0,$AD,$01,$F0,$8D,$02,$F0,$60\n\
+         .segment \"CODE\"\n\
+         probe_byte_body:\n\
+             jsr cc_complete_owner\n\
+             sta probe_byte_ptr\n\
+             stx probe_byte_ptr+1\n\
+             ldy #0\n\
+         @next:\n\
+             lda (probe_byte_ptr),y\n\
+             cmp probe_byte_expected,y\n\
+             bne @bad\n\
+             iny\n\
+             cpy #16\n\
+             bne @next\n\
+             rts\n\
+         @bad:\n\
+             lda #99\n\
+             jmp halt\n"
+    );
+    let source = b"&=p8 [ ~=:($F000) :=$F000,~ :=$F000,~ ~=:($F001) :=$F002,~ ]";
+    let mut input = (source.len() as u16).to_le_bytes().to_vec();
+    input.extend_from_slice(source);
+    let result = build_and_run_custom(
+        &input,
+        "tests/fixtures/sim65/frontend_basic.s",
+        Some(&basic),
+        None,
+    );
+    assert_eq!(result.status.code(), Some(0), "{result:?}");
+    assert!(result.stdout.is_empty(), "{result:?}");
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn integer_declaration_long_expression_uses_bounded_stack() {
     let source = format!(".TOTAL:=1{} ?=.TOTAL", "+1".repeat(1000));
     expect(&source, 0, b"1001Z");
@@ -1307,6 +1389,80 @@ fn stack_fixture() -> String {
         ")".repeat(16),
         " ]".repeat(16)
     )
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn byte_parser_stack_guard_checks_each_entry_at_boundary() {
+    let source = "?=42 &=p8 [ ~=1+2 A=AL ] p=()";
+    for entry in ["byte_block", "byte_stmt", "byte_arg", "byte_number"] {
+        for observed in [24, 25] {
+            let basic = stack_probe_basic();
+            let marker = format!("{entry}:\n    compile_stack_guard\n");
+            assert_eq!(basic.matches(&marker).count(), 1, "{entry}");
+            // Inject only the selected comparison; the real S and frames stay
+            // untouched, and all other guards continue to run normally.
+            let check = format!(
+                "{entry}:\n    ldx #{observed}\n    cpx #25\n    bcs :+\n    jmp compile_stack_exhausted\n:\n    compile_stack_guard\n"
+            );
+            let result = run_stack_probe(source, &basic.replace(&marker, &check));
+            assert_eq!(
+                result.status.code(),
+                Some(if observed == 24 { 132 } else { 0 }),
+                "{entry}: {result:?}"
+            );
+            assert_eq!(
+                result.stdout,
+                if observed == 24 {
+                    b"".as_slice()
+                } else {
+                    b"42".as_slice()
+                },
+                "{entry}"
+            );
+        }
+    }
+    for (start, end, marker) in [
+        (
+            "byte_block:",
+            "byte_require_input:",
+            "@next:\n    compile_stack_guard\n",
+        ),
+        (
+            "byte_stmt:",
+            "byte_operator_chars:",
+            "@operators:\n    compile_stack_guard\n",
+        ),
+    ] {
+        for observed in [24, 25] {
+            let mut basic = stack_probe_basic();
+            let begin = basic.find(start).unwrap();
+            let finish = basic[begin..].find(end).unwrap() + begin;
+            let section = &basic[begin..finish];
+            assert_eq!(section.matches(marker).count(), 1);
+            let check = marker.replace(
+                "    compile_stack_guard\n",
+                &format!("    ldx #{observed}\n    cpx #25\n    bcs :+\n    jmp compile_stack_exhausted\n:\n    compile_stack_guard\n"),
+            );
+            let updated = section.replace(marker, &check);
+            basic.replace_range(begin..finish, &updated);
+            let result = run_stack_probe(source, &basic);
+            assert_eq!(
+                result.status.code(),
+                Some(if observed == 24 { 132 } else { 0 }),
+                "{marker}: {result:?}"
+            );
+            assert_eq!(
+                result.stdout,
+                if observed == 24 {
+                    b"".as_slice()
+                } else {
+                    b"42".as_slice()
+                },
+                "{marker}"
+            );
+        }
+    }
 }
 
 // Instrument only a temporary assembly copy. No test switches or symbols are
