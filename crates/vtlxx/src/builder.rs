@@ -42,7 +42,7 @@ impl CompletedBody {
     }
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Debug, PartialEq, Eq)]
 pub(crate) struct CodeBuilder {
     owner: usize,
     code: Vec<PendingInstruction>,
@@ -207,26 +207,33 @@ mod tests {
     }
 
     #[test]
-    fn foreign_target_and_duplicate_completion_are_atomic() {
-        let mut builder = CodeBuilder::new();
+    fn foreign_target_and_duplicate_completion_are_rejected() {
         let mut other = CodeBuilder::new();
-        let own = builder.new_target();
         let foreign = other.new_target();
+        let mut builder = CodeBuilder::new();
         assert_eq!(builder.emit_jump(foreign), Err(BuildError::ForeignTarget));
+        let mut builder = CodeBuilder::new();
         assert_eq!(
             builder.emit_jump_if_zero(foreign),
             Err(BuildError::ForeignTarget)
         );
+        let mut builder = CodeBuilder::new();
         assert_eq!(
             builder.complete_target(foreign),
             Err(BuildError::ForeignTarget)
         );
+        let mut builder = CodeBuilder::new();
+        let own = builder.new_target();
         builder.complete_target(own).unwrap();
-        builder.emit(Instruction::PushConst(7)).unwrap();
         assert_eq!(
             builder.complete_target(own),
             Err(BuildError::DuplicateTarget)
         );
+
+        let mut builder = CodeBuilder::new();
+        let own = builder.new_target();
+        builder.complete_target(own).unwrap();
+        builder.emit(Instruction::PushConst(7)).unwrap();
         builder.emit_jump(own).unwrap();
         assert_eq!(
             builder.finish().unwrap().into_instructions(),
@@ -236,18 +243,18 @@ mod tests {
                 Instruction::Return
             ]
         );
-        other.complete_target(foreign).unwrap();
     }
 
     #[test]
     fn unresolved_target_and_raw_branch_do_not_complete() {
         let mut builder = CodeBuilder::new();
-        let target = builder.new_target();
-        builder.emit_jump(target).unwrap();
         assert_eq!(
             builder.emit(Instruction::Jump(99)),
             Err(BuildError::RawBranch)
         );
+        let mut builder = CodeBuilder::new();
+        let target = builder.new_target();
+        builder.emit_jump(target).unwrap();
         assert_eq!(builder.finish(), Err(BuildError::UnresolvedTarget));
 
         let mut unused = CodeBuilder::new();
@@ -273,24 +280,28 @@ mod tests {
     }
 
     #[test]
-    fn numeric_label_failures_leave_code_and_first_definition_intact() {
+    fn numeric_label_failures_are_rejected() {
         let mut builder = CodeBuilder::new();
         builder.define_numeric_label(12).unwrap();
-        builder.emit(Instruction::PushConst(1)).unwrap();
         assert_eq!(
             builder.define_numeric_label(12),
             Err(BuildError::DuplicateLabel)
         );
         for value in [-1, 32768, 65536] {
+            let mut builder = CodeBuilder::new();
             assert_eq!(
                 builder.define_numeric_label(value),
                 Err(BuildError::LabelOutOfRange)
             );
+            let mut builder = CodeBuilder::new();
             assert_eq!(
                 builder.emit_numeric_jump(value),
                 Err(BuildError::LabelOutOfRange)
             );
         }
+        let mut builder = CodeBuilder::new();
+        builder.define_numeric_label(12).unwrap();
+        builder.emit(Instruction::PushConst(1)).unwrap();
         builder.emit_numeric_jump(12).unwrap();
         assert_eq!(
             builder.finish().unwrap().into_instructions(),

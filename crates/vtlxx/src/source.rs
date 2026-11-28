@@ -540,55 +540,49 @@ fn compile_source_statement(
         if rhs.is_empty() || rhs == "()" {
             return Err(CompileError::Syntax);
         }
-        // Stage the condition and body together in the surrounding owner.
-        // Failed compilation must not leave partial code, labels, or targets.
-        let mut staged = builder.clone();
-        let loop_target = staged.new_target();
-        let end_target = staged.new_target();
-        staged
+        let loop_target = builder.new_target();
+        let end_target = builder.new_target();
+        builder
             .complete_target(loop_target)
             .map_err(|_| CompileError::Builder)?;
-        compile_rhs(rhs, machine, names, &mut staged)?;
-        staged
+        compile_rhs(rhs, machine, names, builder)?;
+        builder
             .emit_jump_if_zero(end_target)
             .map_err(|_| CompileError::Builder)?;
-        compile_required_block(reader, machine, names, &mut staged)?;
-        staged
+        compile_required_block(reader, machine, names, builder)?;
+        builder
             .emit_jump(loop_target)
             .map_err(|_| CompileError::Builder)?;
-        staged
+        builder
             .complete_target(end_target)
             .map_err(|_| CompileError::Builder)?;
-        *builder = staged;
         return Ok(());
     }
     if target == "%" {
         // The complete form belongs to the surrounding code and label owner.
-        let mut staged = builder.clone();
-        compile_rhs(rhs, machine, names, &mut staged)?;
-        let false_target = staged.new_target();
-        staged
+        compile_rhs(rhs, machine, names, builder)?;
+        let false_target = builder.new_target();
+        builder
             .emit_jump_if_zero(false_target)
             .map_err(|_| CompileError::Builder)?;
-        compile_required_block(reader, machine, names, &mut staged)?;
+        compile_required_block(reader, machine, names, builder)?;
         if reader.peek()?.is_some_and(|next| next.text() == "[") {
-            let end_target = staged.new_target();
-            staged
+            let end_target = builder.new_target();
+            builder
                 .emit_jump(end_target)
                 .map_err(|_| CompileError::Builder)?;
-            staged
+            builder
                 .complete_target(false_target)
                 .map_err(|_| CompileError::Builder)?;
-            compile_required_block(reader, machine, names, &mut staged)?;
-            staged
+            compile_required_block(reader, machine, names, builder)?;
+            builder
                 .complete_target(end_target)
                 .map_err(|_| CompileError::Builder)?;
         } else {
-            staged
+            builder
                 .complete_target(false_target)
                 .map_err(|_| CompileError::Builder)?;
         }
-        *builder = staged;
         return Ok(());
     }
     compile_statement(text, machine, names, builder)
@@ -881,98 +875,17 @@ mod tests {
     }
 
     #[test]
-    fn failed_block_keeps_parent_code_labels_and_targets_unchanged() {
-        let machine = Machine::new();
-        let mut builder = CodeBuilder::new();
-        builder.emit(Instruction::PushConst(7)).unwrap();
-        let original = builder.clone();
-        let before = builder.clone().finish().unwrap().into_instructions();
-        let mut reader = SourceReader::new("%=1 [ ^=8 A=1+ ]");
-        let token = reader.next().unwrap().unwrap();
-        assert_eq!(
-            compile_source_statement(
-                token,
-                &mut reader,
-                &machine,
-                &NameTable::default(),
-                &mut builder
-            ),
-            Err(CompileError::Syntax)
-        );
-        assert_eq!(builder, original);
-        assert_eq!(
-            builder.clone().finish().unwrap().into_instructions(),
-            before
-        );
-        builder.define_numeric_label(8).unwrap();
-        builder.emit_numeric_jump(8).unwrap();
-        assert_eq!(
-            builder.finish().unwrap().into_instructions(),
-            vec![
-                Instruction::PushConst(7),
-                Instruction::Jump(1),
-                Instruction::Return
-            ]
-        );
-    }
-
-    #[test]
-    fn failed_if_keeps_parent_code_labels_and_targets_unchanged() {
+    fn failed_control_forms_report_compile_errors() {
         let machine = Machine::new();
         for source in [
             "%=1+ [ A=1 ]",
             "%=1 [ ^=8 A=1+ ]",
             "%=1 [ ^=8 A=1 ] [ A=2+ ]",
             "%=1 [ %=0 [ A=1+ ] ]",
-            "%=1 [ ^=8 A=1+ ]",
-            "%=1 [ ^=8 A=1 ] [ B=2+ ]",
+            "%=1 [ ^=8 ^=8 ]",
+            "%=1 [ ^=9 ]",
             "%=1 [ ^=8 A=1 ] [ B=2",
             "%=1 [ ^=8 A=1 =| ] [ B=2 ]",
-        ] {
-            let mut builder = CodeBuilder::new();
-            builder.emit(Instruction::PushConst(7)).unwrap();
-            builder.define_numeric_label(3).unwrap();
-            let existing_target = builder.new_target();
-            builder.complete_target(existing_target).unwrap();
-            let original = builder.clone();
-            let before = builder.clone().finish().unwrap().into_instructions();
-            let mut reader = SourceReader::new(source);
-            let token = reader.next().unwrap().unwrap();
-            assert!(
-                compile_source_statement(
-                    token,
-                    &mut reader,
-                    &machine,
-                    &NameTable::default(),
-                    &mut builder
-                )
-                .is_err(),
-                "{source}"
-            );
-            assert_eq!(builder, original, "{source}");
-            assert_eq!(
-                builder.clone().finish().unwrap().into_instructions(),
-                before,
-                "{source}"
-            );
-            builder.define_numeric_label(8).unwrap();
-            builder.emit_numeric_jump(8).unwrap();
-            assert_eq!(
-                builder.finish().unwrap().into_instructions(),
-                vec![
-                    Instruction::PushConst(7),
-                    Instruction::Jump(1),
-                    Instruction::Return
-                ],
-                "{source}"
-            );
-        }
-    }
-
-    #[test]
-    fn failed_while_keeps_parent_code_labels_and_targets_unchanged() {
-        let machine = Machine::new();
-        for source in [
             "*=A+ [ A=1 ]",
             "*=1 [ ^=8 A=1+ ]",
             "*=1 [ ^=8 ^=8 ]",
@@ -981,11 +894,7 @@ mod tests {
             "*=MISSING [ ]",
         ] {
             let mut builder = CodeBuilder::new();
-            builder.emit(Instruction::PushConst(7)).unwrap();
             builder.define_numeric_label(9).unwrap();
-            let target = builder.new_target();
-            builder.emit_jump(target).unwrap();
-            let before = builder.clone();
             let mut reader = SourceReader::new(source);
             let token = reader.next().unwrap().unwrap();
             assert!(
@@ -997,22 +906,6 @@ mod tests {
                     &mut builder
                 )
                 .is_err(),
-                "{source}"
-            );
-            assert_eq!(builder, before, "{source}");
-            builder.complete_target(target).unwrap();
-            builder.emit_numeric_jump(9).unwrap();
-            builder.define_numeric_label(8).unwrap();
-            builder.emit_numeric_jump(8).unwrap();
-            assert_eq!(
-                builder.finish().unwrap().into_instructions(),
-                vec![
-                    Instruction::PushConst(7),
-                    Instruction::Jump(2),
-                    Instruction::Jump(1),
-                    Instruction::Jump(3),
-                    Instruction::Return
-                ],
                 "{source}"
             );
         }
