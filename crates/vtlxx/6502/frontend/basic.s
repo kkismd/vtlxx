@@ -1264,6 +1264,17 @@ expect_comma:
 ; Resolve decimal or named integer label operand into literal, restricted to
 ; the non-negative signed-i16 range shared with the portable numeric labels.
 resolve_label_operand:
+    jsr read_raw16
+    bne @bad_range
+    lda literal+1
+    bmi @bad_range
+    clc
+    rts
+@bad_range:
+    jmp literal_error
+
+; Read a raw16 integer into literal. A is nonzero only for a decimal minus.
+read_raw16:
     jsr peek
     lda look_state
     cmp #3
@@ -1291,24 +1302,16 @@ resolve_label_operand:
     jsr constant_kind
     jne syntax_error
     jsr constant_load_value
-    jmp @range
+    lda #0
+    rts
 @decimal:
     jsr parse_literal
     lda negative
-    bne @bad_range
-    jmp @range
+    rts
 @hex:
     jsr take
     jsr parse_hex
-@range:
-    ; A set high bit is either a negative named value or >32767.
-    lda literal+1
-    bmi @bad_range
-    clc
-    rts
-@bad_range:
-    jmp literal_error
-@done:
+    lda #0
     rts
 
 ; Scan [A-Z][A-Z0-9_]+ into a 16-byte temporary with a bounded lookahead.
@@ -1704,34 +1707,7 @@ byte_arg:
 ; Literal or previously declared integer constant, leaving raw16 in literal.
 byte_number:
     compile_stack_guard
-    jsr byte_require_input
-    lda look_byte
-    cmp #'.'
-    beq @named
-    cmp #'$'
-    beq @hex
-    cmp #'-'
-    beq @decimal
-    cmp #'0'
-    jcc syntax_error
-    cmp #'9'+1
-    jcs syntax_error
-@decimal:
-    jmp parse_literal
-@hex:
-    jsr take
-    jmp parse_hex
-@named:
-    jsr take
-    jsr scan_constant_name
-    lda look_state
-    cmp #3
-    jeq source_error
-    jsr constant_find
-    jcc syntax_error
-    jsr constant_kind
-    jne syntax_error
-    jmp constant_load_value
+    jmp read_raw16
 
 ; A=1 means the existing stack top seeds this operand. Operators are emitted
 ; as encountered, so every binary operation is left associative.
