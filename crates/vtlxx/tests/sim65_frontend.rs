@@ -743,6 +743,42 @@ fn integer_declaration_reports_truncated_transport() {
 
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn statement_and_form_boundaries_preserve_separators_and_errors() {
+    for separator in [" ", "\t", "\n", "\r", "; comment\n"] {
+        let source =
+            format!("&=p{separator}[{separator}A=1{separator}]{separator}p=(){separator}?=A");
+        let result = build_and_run(source.as_bytes(), b"");
+        assert_eq!(result.status.code(), Some(0), "{source:?}: {result:?}");
+        assert_eq!(result.stdout, b"1", "{source:?}");
+    }
+    for source in ["&=p [ A=1 ]", "&=p [ ] &=q [ ]"] {
+        let result = build_and_run(source.as_bytes(), b"");
+        assert_eq!(result.status.code(), Some(0), "{source:?}: {result:?}");
+    }
+    for source in [
+        "?=42 &=p[ ]",
+        "?=42 &=p [A=1 ]",
+        "?=42 &=p [ A=1]",
+        "?=42 &=p [ ]X=1",
+        "?=42 &=p [ A=1",
+        "?=42 &=p [",
+    ] {
+        let result = build_and_run(source.as_bytes(), b"");
+        assert_eq!(result.status.code(), Some(2), "{source:?}: {result:?}");
+        assert!(result.stdout.is_empty(), "{source:?}: {result:?}");
+    }
+    for source in ["?=42 &=p", "?=42 &=p [", "?=42 &=p [ ]"] {
+        // A frame length larger than the available transport causes source error.
+        let mut input = ((source.len() + 1) as u16).to_le_bytes().to_vec();
+        input.extend_from_slice(source.as_bytes());
+        let result = build_and_run_input(&input);
+        assert_eq!(result.status.code(), Some(1), "{source:?}: {result:?}");
+        assert!(result.stdout.is_empty(), "{source:?}: {result:?}");
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn integer_declaration_long_expression_uses_bounded_stack() {
     let source = format!(".TOTAL:=1{} ?=.TOTAL", "+1".repeat(1000));
     expect(&source, 0, b"1001Z");

@@ -1410,31 +1410,12 @@ constant_address:
 @address_ready:
     rts
 
-; Whitespace, newline, comment, or frame end terminates one statement.
-statement_end:
-    lda look_state
-    cmp #3
-    jeq source_error
-    cmp #2
-    beq @ok
-    lda look_byte
-    cmp #' '
-    beq @ok
-    cmp #9
-    beq @ok
-    cmp #10
-    beq @ok
-    cmp #13
-    beq @ok
-    cmp #';'
-    jne syntax_error
-@ok:
-    rts
-
 ; Check the byte after a consumed delimiter without consuming a separator.
 ; Frame end is a valid boundary; opener callers reject it separately.
 require_form_boundary:
     jsr peek
+; Whitespace, newline, comment, or frame end terminates one statement.
+statement_end:
     lda look_state
     cmp #3
     jeq source_error
