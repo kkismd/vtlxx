@@ -821,6 +821,62 @@ fn experimental_byte_procedure_distinguishes_frame_end_from_transport_failure() 
 
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn label_and_byte_numbers_preserve_range_and_scratch_state() {
+    // Hex parsing uses the same scratch byte as decimal sign parsing. A
+    // subsequent named or hexadecimal label must not inherit that state.
+    expect("&=p8 [ ~=-0 ~=0 ~=255 ]", 0, b"Z");
+    expect(".END:=2 #=$7FFF ^=$7FFF #=.END ^=.END ^=0 ?=7", 0, b"7Z");
+    for (source, status) in [
+        ("^=-0", 3),
+        ("^=-1", 3),
+        ("^=$8000", 3),
+        ("#=12", 4),
+        ("^=.MISSING", 2),
+        (".DATA:=[1] ^=.DATA", 2),
+        ("&=p8 [ ~=256 ]", 3),
+        ("&=p8 [ ~=-1 ]", 3),
+        ("&=p8 [ ~=$FFFF ]", 3),
+        ("&=p8 [ ~=.MISSING ]", 2),
+        (".DATA:=[1] &=p8 [ ~=.DATA ]", 2),
+    ] {
+        let result = build_and_run(format!("?=42 {source}").as_bytes(), b"");
+        assert_eq!(result.status.code(), Some(status), "{source}: {result:?}");
+        assert!(result.stdout.is_empty(), "{source}: {result:?}");
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn label_number_transport_diagnostics_keep_their_existing_order() {
+    for (source, transport_status, eof_status) in [
+        ("?=42 ^=-", 3, 3),
+        ("?=42 ^=$", 1, 3),
+        ("?=42 ^=.", 2, 2),
+        ("?=42 ^=.MISSING", 2, 2),
+        ("?=42 .NEG:=-1 ^=.NEG", 3, 3),
+        ("?=42 .DATA:=[1] ^=.DATA", 2, 2),
+    ] {
+        let mut truncated = ((source.len() + 1) as u16).to_le_bytes().to_vec();
+        truncated.extend_from_slice(source.as_bytes());
+        let result = build_and_run_input(&truncated);
+        assert_eq!(
+            result.status.code(),
+            Some(transport_status),
+            "{source}: {result:?}"
+        );
+        assert!(result.stdout.is_empty(), "{source}: {result:?}");
+        let result = build_and_run(source.as_bytes(), b"");
+        assert_eq!(
+            result.status.code(),
+            Some(eof_status),
+            "{source}: {result:?}"
+        );
+        assert!(result.stdout.is_empty(), "{source}: {result:?}");
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn experimental_byte_procedure_emits_each_memory_access_in_source_order() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let basic = fs::read_to_string(root.join("6502/frontend/basic.s")).unwrap();
