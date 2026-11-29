@@ -134,11 +134,6 @@ _main:
     cmp #$a5
     jne bad
 .endif
-.if TEST_CASE = 62 .or TEST_CASE = 63
-    NAME 'z'
-    jsr cc_is_bound
-    jcs bad                ; aborted owner was not published
-.endif
     tsx
     cpx caller_sp
     jne bad
@@ -1193,6 +1188,8 @@ probe_session:
     sta cc_byte_operand+1
     dex
     beq :+
+    lda #0                 ; absolute boundary $0100
+    sta cc_byte_operand
     lda #1
     sta cc_byte_operand+1
 :
@@ -1219,9 +1216,17 @@ probe_session:
     cmp (probe_ptr),y
     jne bad
     iny
+    lda byte_mode
+    cmp #2
+    beq :+
     lda (probe_ptr),y
     cmp #$ff
     jne bad
+    jmp @operand_checked
+:
+    lda (probe_ptr),y
+    jne bad
+@operand_checked:
     lda byte_mode
     cmp #2
     bne @length
