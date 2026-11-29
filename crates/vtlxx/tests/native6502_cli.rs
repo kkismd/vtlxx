@@ -147,6 +147,24 @@ fn experimental_byte_procedure_keeps_store_destination_during_address_operands()
 
 #[test]
 #[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+fn byte_immediates_follow_address_and_cell_operands() {
+    let temp = TestDir::new();
+    let source = concat!(
+        ".BASE:=-4096 :=.BASE,40 A=$1234 ",
+        "&=p8 [ B=:(.BASE)+5 C=AH+7 ~=AH D=9 ] p=() ",
+        "?=B ?=\",\" ?=C ?=\",\" ?=D"
+    );
+    assert_runtime_input_output(
+        &temp,
+        "byte-immediates-after-operands",
+        source.as_bytes(),
+        b"",
+        b"45,25,9",
+    );
+}
+
+#[test]
+#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
 fn experimental_byte_procedure_reads_all_cell_selectors() {
     let temp = TestDir::new();
     let mut source = String::from(".BASE:=-4096 ");

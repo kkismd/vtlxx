@@ -798,6 +798,8 @@ fn experimental_byte_procedure_distinguishes_frame_end_from_transport_failure() 
         ("?=42 &=p8 [ ~=.", 2),
         ("?=42 &=p8 [ ~=.N", 2),
         ("?=42 &=p8 [ ~=1", 2),
+        ("?=42 &=p8 [ ~=:($F000)", 2),
+        ("?=42 &=p8 [ ~=AH", 2),
         ("?=42 &=p8 [ ~=1+", 2),
         ("?=42 &=p8 [ ~=-", 3),
         ("?=42 &=p8 [ ~=$", 3),
@@ -820,6 +822,55 @@ fn experimental_byte_procedure_distinguishes_frame_end_from_transport_failure() 
         );
         assert!(result.stdout.is_empty(), "frame: {source}: {result:?}");
     }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn byte_immediates_after_address_and_cell_emit_expected_bytes() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let basic = fs::read_to_string(root.join("6502/frontend/basic.s")).unwrap();
+    let marker = "    jsr cc_complete_owner\n    ldx definition_length";
+    assert_eq!(basic.matches(marker).count(), 1);
+    let basic = basic.replace(marker, "    jsr probe_byte_body\n    ldx definition_length");
+    // The address byte of the Cell load is linker-dependent.
+    let basic = format!(
+        "{basic}\n\
+         .segment \"ZEROPAGE\"\n\
+         probe_byte_ptr: .res 2\n\
+         .segment \"RODATA\"\n\
+         probe_byte_expected: .byte $AD,$00,$F0,$18,$69,$05,$A5,$00,$18,$69,$07,$A9,$09,$60\n\
+         .segment \"CODE\"\n\
+         probe_byte_body:\n\
+             jsr cc_complete_owner\n\
+             sta probe_byte_ptr\n\
+             stx probe_byte_ptr+1\n\
+             ldy #0\n\
+         @next:\n\
+             cpy #7\n\
+             beq @skip\n\
+             lda (probe_byte_ptr),y\n\
+             cmp probe_byte_expected,y\n\
+             bne @bad\n\
+         @skip:\n\
+             iny\n\
+             cpy #14\n\
+             bne @next\n\
+             rts\n\
+         @bad:\n\
+             lda #99\n\
+             jmp halt\n"
+    );
+    let source = b"&=p8 [ ~=:($F000)+5 ~=AH+7 ~=9 ]";
+    let mut input = (source.len() as u16).to_le_bytes().to_vec();
+    input.extend_from_slice(source);
+    let result = build_and_run_custom(
+        &input,
+        "tests/fixtures/sim65/frontend_basic.s",
+        Some(&basic),
+        None,
+    );
+    assert_eq!(result.status.code(), Some(0), "{result:?}");
+    assert!(result.stdout.is_empty(), "{result:?}");
 }
 
 #[test]
