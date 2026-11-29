@@ -80,6 +80,36 @@ fn invalid_bitwise_expression_preserves_prior_commits_and_discards_owner() {
 }
 
 #[test]
+fn failed_rhs_discards_chunk_and_definition_without_runtime_effects() {
+    let mut machine = Machine::new();
+    machine.set_input(std::io::Cursor::new(vec![65, 66]));
+    machine.execute_source("~=17 @=1,9 &=p [ ?=8 ]").unwrap();
+
+    assert_eq!(
+        machine.execute_source("A=99 ?=$ B=$+ &=later [ ?=9 ]"),
+        Err(SourceError::Compile(CompileError::Syntax))
+    );
+    assert_eq!(machine.register(0), Some(0));
+    assert_eq!(machine.stack(), &[17]);
+    assert_eq!(machine.output(), b"");
+    assert_eq!(
+        machine.execute_source("&=bad [ ?=$ A=$+ ] &=later [ ?=9 ]"),
+        Err(SourceError::Compile(CompileError::Syntax))
+    );
+    for name in ["bad=()", "later=()"] {
+        assert_eq!(
+            machine.execute_source(name),
+            Err(SourceError::Compile(CompileError::UndefinedBinding))
+        );
+    }
+    machine.execute_source("p=() A=$ B=@(1)").unwrap();
+    assert_eq!(machine.output(), b"8");
+    assert_eq!(machine.register(0), Some(65));
+    assert_eq!(machine.register(1), Some(9));
+    assert_eq!(machine.stack(), &[17]);
+}
+
+#[test]
 fn hex_literals_work_in_all_constant_positions() {
     let mut machine = Machine::new();
     machine

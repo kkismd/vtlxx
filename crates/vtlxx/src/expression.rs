@@ -20,13 +20,11 @@ pub(crate) fn compile_rhs(
         position: 0,
         machine,
         names,
-        instructions: Vec::new(),
+        builder,
     };
     let seeded = parser.consume('~');
     parser.operand_list(None, seeded)?;
-    builder
-        .append_fragment(parser.instructions)
-        .map_err(|_| CompileError::Builder)
+    Ok(())
 }
 
 struct Parser<'a> {
@@ -34,7 +32,7 @@ struct Parser<'a> {
     position: usize,
     machine: &'a Machine,
     names: &'a NameTable,
-    instructions: Vec<Instruction>,
+    builder: &'a mut CodeBuilder,
 }
 
 impl Parser<'_> {
@@ -80,7 +78,7 @@ impl Parser<'_> {
             }
             let operator = self.operator()?;
             self.value()?;
-            self.instructions.push(Instruction::Call(operator));
+            self.builder.emit_call(operator);
         }
     }
 
@@ -109,8 +107,9 @@ impl Parser<'_> {
             let (value, count) = cell::scan_hex(self.chars[self.position + 1..].iter().copied())
                 .map_err(|_| CompileError::Syntax)?;
             self.position += count + 1;
-            self.instructions
-                .push(Instruction::PushConst(value as Cell));
+            self.builder
+                .emit(Instruction::PushConst(value as Cell))
+                .map_err(|_| CompileError::Builder)?;
             return Ok(());
         }
         if current.is_ascii_digit()
@@ -136,7 +135,7 @@ impl Parser<'_> {
             .machine
             .resolve(current, role)
             .ok_or(CompileError::UndefinedBinding)?;
-        self.instructions.push(Instruction::Call(id));
+        self.builder.emit_call(id);
         Ok(())
     }
 
@@ -162,7 +161,9 @@ impl Parser<'_> {
                 if self.peek() == Some('(') {
                     return Err(CompileError::Syntax);
                 }
-                self.instructions.push(Instruction::PushConst(value));
+                self.builder
+                    .emit(Instruction::PushConst(value))
+                    .map_err(|_| CompileError::Builder)?;
                 Ok(())
             }
             Some(NamedValue::ByteData(id)) => {
@@ -173,7 +174,9 @@ impl Parser<'_> {
                 if !self.consume(')') {
                     return Err(CompileError::Syntax);
                 }
-                self.instructions.push(Instruction::ReadStaticByte(id));
+                self.builder
+                    .emit(Instruction::ReadStaticByte(id))
+                    .map_err(|_| CompileError::Builder)?;
                 Ok(())
             }
             None => Err(CompileError::Syntax),
@@ -196,8 +199,9 @@ impl Parser<'_> {
             return Err(CompileError::Syntax);
         }
         self.position += 3;
-        self.instructions
-            .push(Instruction::PushConst(Cell::from(payload as u8)));
+        self.builder
+            .emit(Instruction::PushConst(Cell::from(payload as u8)))
+            .map_err(|_| CompileError::Builder)?;
         Ok(())
     }
 
@@ -211,7 +215,9 @@ impl Parser<'_> {
         }
         let text: String = self.chars[start..self.position].iter().collect();
         let value: Cell = text.parse().map_err(|_| CompileError::Syntax)?;
-        self.instructions.push(Instruction::PushConst(value));
+        self.builder
+            .emit(Instruction::PushConst(value))
+            .map_err(|_| CompileError::Builder)?;
         Ok(())
     }
 
@@ -481,7 +487,7 @@ mod tests {
     }
 
     #[test]
-    fn failed_expression_leaves_existing_parent_code_unchanged() {
+    fn failed_expression_preserves_diagnostics() {
         let machine = Machine::new();
         for (source, error) in [
             ("A+", CompileError::Syntax),
@@ -494,11 +500,6 @@ mod tests {
             assert_eq!(
                 compile_rhs(source, &machine, &NameTable::default(), &mut parent),
                 Err(error)
-            );
-            assert_eq!(
-                parent.finish().unwrap().into_instructions(),
-                vec![Instruction::PushConst(99), Instruction::Return],
-                "{source}"
             );
         }
     }
