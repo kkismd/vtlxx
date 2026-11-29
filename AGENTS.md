@@ -62,7 +62,7 @@ ChatGPT や他のエージェントの過去の発言だけを、確定仕様ま
 * stack effectで説明できるものは可能な限りその形で定義し、実行時値とコンパイル用状態の所有主体を区別する。
 * machine-level valueは特別扱いを要しないなら通常のCellとして扱う。
 * Rust参照実装と6502コンパイラで可搬な意味論を共有する一方、OSやUART等に依存するI/Oはtarget-private adapterへ置く。
-* early binding、完成後公開、OwnerDiscard、WholeProgramCompileRun、stack safety等の現行契約は独立ADRに従い維持する。
+* early binding、完成後公開、OwnerDiscard、IncrementalCommit / WholeProgramCompileRun、stack safety等の現行契約は対象 profile の採用ADRに従い維持する。
 * 未決事項や新しい機構を実装上の都合だけで確定仕様にしない。小型CPUへの移植可能性と既存workloadの継続動作を、実装技巧より優先する。
 * 自己ホストや段階的bootstrapを将来検討する場合は、現行VTLXXへの必須機構追加とせず、具体用途に基づく独立Research/ADRで評価する。
 
@@ -268,7 +268,22 @@ Issue本文の役割を「判断・調査の記録」と「現在有効な作業
 
 一方、ID の具体幅、private field 配置、private helper 分割、patch table の物理表現など、意味論・責務分担・公開境界・後続設計へ影響しない局所的な物理詳細は実装者に委ねてよい。
 
-受け入れ条件は具体的に検証可能な形で記述し、テスト方針では各条件と確認方法を対応付ける。正常系だけでなく、error path、失敗時原子性、公開前後、ownership、binding 等の重要な negative case も必要に応じて受け入れ条件へ含める。
+受け入れ条件は具体的に検証可能な形で記述し、テスト方針では各条件と確認方法を対応付ける。正常系だけでなく、error path、採用済みの失敗時保証、公開前後、ownership、binding 等の重要な negative case も必要に応じて受け入れ条件へ含める。失敗時に保証する範囲は対象 profile の採用 ADR に従い、次節の区別を適用する。
+
+#### 失敗時保証の適用範囲
+
+失敗時に保証する範囲は、CPU や実装言語ではなく、対象 profile の採用 ADR、状態の寿命、失敗後の公開・利用契約から判断する。正常コンパイル中に必要な不変条件、失敗後も保持・再利用する状態、破棄が確定した内部状態を区別する（#219、#221）。
+
+* 正常コンパイル中の完成後公開、early binding、owner-local scope、完成済み成果物の保護、未解決参照や不正な操作の拒否、物理安全性を維持する。通常の成功経路、該当する negative case、完成・公開・中止の制御フローと責務の確認で検証する。
+* 致命的なコンパイルエラーが確定したら、採用 ADR に従って原因と診断に必要な情報を保持し、処理を中止する。失敗した未完成 owner を完成・公開・実行しない。完成処理自体が失敗した場合も公開・実行へ進まない。先行確定済み成果物や実行結果の保持、実行開始時点、中止・復帰の方法は対象 profile の契約に従う。失敗経路でも物理安全性を維持する。
+* 破棄が確定した内部状態について、採用 ADR が要求しない rollback、内容・整合性の事後保証、同一 owner / session の回復・再開を追加保証または必須テストにしない。診断や採用済みの保証の検証に不要な事後観測、そのためだけの probe、API、追加チェックを要求しない。正常時に必要な検査や、失敗後も保持する状態の保証を緩和するものではない。回復可能な失敗については採用 ADR の回復契約を維持する。
+
+現行の profile では、回復方針と成果物の確定・実行時点を次のように区別する。
+
+* Rust（OwnerDiscard + IncrementalCommit、#714）: 後続 source 処理を中止し、構築中の失敗 owner を破棄する。先行確定済みの定義・実行結果と既存 Machine の次回利用を維持する。破棄する builder、label、target、reader、コンパイル用名前表等の回復は要求しない。静的 byte データの寿命等、保持される状態の既存契約は維持する。
+* 6502（OwnerDiscard + WholeProgramCompileRun、#219、#221、#649）: 確定した fatal の最初の原因を診断し、全 runtime を開始せずに compile session を破棄する。安全な caller 復帰または規定の HALT、メモリ範囲・wrap・stack の物理安全性を維持する。正常時の全 template 事前予約等も採用 ADR に従う。破棄確定後の compiler-private な code（既存完成 code を含む）、binding、table、cursor、scratch 等について事後の内容・整合性を要求しない。正常コンパイル中の公開保護や物理安全性を緩和するものではない。
+
+全 runtime 非開始は WholeProgramCompileRun の保証であり、IncrementalCommit では先行確定済みの runtime 実行があり得る。実装 issue、着手前レビュー、PR レビュー、テスト設計のすべてで上記の区別を維持する。個別の保証は採用 ADR を正本とし、本書で新たな profile や回復契約を定めない。
 
 issue にない重要な設計判断が必要になった場合は独自に確定せず、既存 ADR や仕様から一意に導けないものは調査・検討 issue または ADR issue へ分離する。
 
@@ -283,7 +298,7 @@ issue にない重要な設計判断が必要になった場合は独自に確�
 * 前提実装と後続 issue の責務を先取りしていないか。
 * 実装者が未決定の重要設計判断を行う必要が残っていないか。
 * 各受け入れ条件が具体的な test / inspection 方法へ対応しているか。
-* error path、失敗時原子性、公開前後、ownership、binding 等の重要な negative case が受け入れ条件に含まれているか。
+* error path、対象 profile で保証される失敗時契約、公開前後、ownership、binding 等の重要な negative case が受け入れ条件に含まれ、破棄後の不要な事後保証を要求していないか。
 * 必須検証コマンドが明示されているか。
 
 重要な設計判断が残っている場合は着手可能とせず、必要な調査・ADRへ戻す。単に private な物理表現だけが未指定である場合は、それを理由に実装を止めない。
@@ -322,8 +337,8 @@ PR では issue にない重要な設計判断を暗黙に追加しない。scop
 * completed / published な成果物と未完成成果物が区別されているか。
 * owner-local な値や handle が所有者を越えて利用できないか。
 * early binding 等の解決済み情報が runtime で再解決されていないか。
-* 失敗する単一操作が契約外の partial mutation を残さないか。
-* error 後に保持すべき状態と破棄すべき状態が仕様どおりか。
+* 対象 profile で保証される範囲を超えた partial mutation や外部副作用がないか。破棄確定 session に不要な rollback や内部状態の事後整合性を要求していないか。
+* error 時の診断、中止・復帰、物理安全性、失敗 owner の非公開・非実行、先行確定済み成果物の保持および確定・実行時点が対象 profile の採用 ADR どおりか。正常コンパイル中の完成・公開契約と破棄後の保証を混同していないか。
 * test-only bypass が production 経路の不変条件を破っていないか。
 * 既存テストを変更した場合、そのテストが固定していた意味論上の回帰点を維持しているか。
 
