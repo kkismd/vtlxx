@@ -18,6 +18,37 @@ pub(crate) struct Executable {
 pub(crate) enum ExecutableBody {
     Primitive(Primitive),
     Compiled(Vec<Instruction>),
+    ByteCompiled(Vec<ByteInstruction>),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ByteSelector {
+    High,
+    Low,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ByteOperand {
+    Immediate(u8),
+    Memory(u16),
+    Cell(usize, ByteSelector),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ByteAlu {
+    And,
+    Or,
+    Xor,
+    Add,
+    Sub,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ByteInstruction {
+    Load(ByteOperand),
+    Alu(ByteAlu, ByteOperand),
+    Store(u16),
+    StoreCell(usize),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

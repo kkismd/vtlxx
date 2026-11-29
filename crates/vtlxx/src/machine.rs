@@ -8,7 +8,8 @@ use crate::{
     binding::{BindingError, Bindings, SourceRole},
     builder::CompletedBody,
     executable::{
-        Executable, ExecutableBody, ExecutableId, Instruction, RuntimeError, StaticDataId,
+        ByteAlu, ByteInstruction, ByteOperand, ByteSelector, Executable, ExecutableBody,
+        ExecutableId, Instruction, RuntimeError, StaticDataId,
     },
     primitive::Primitive,
     source::{SourceError, execute_source},
@@ -271,7 +272,7 @@ impl Machine {
     }
 
     pub(crate) fn install_completed(&mut self, body: CompletedBody) -> ExecutableId {
-        self.install_body(ExecutableBody::Compiled(body.into_instructions()))
+        self.install_body(body.into_body())
     }
 
     /// Take ownership of one fully validated static byte body and return its
@@ -438,6 +439,37 @@ impl Machine {
                 .ok_or(RuntimeError::InvalidExecutable)?;
 
             match body {
+                ExecutableBody::ByteCompiled(code) => {
+                    let mut value = 0u8;
+                    for operation in code {
+                        match operation {
+                            ByteInstruction::Load(operand) => value = self.byte_operand(operand),
+                            ByteInstruction::Alu(op, operand) => {
+                                let rhs = self.byte_operand(operand);
+                                value = match op {
+                                    ByteAlu::And => value & rhs,
+                                    ByteAlu::Or => value | rhs,
+                                    ByteAlu::Xor => value ^ rhs,
+                                    ByteAlu::Add => value.wrapping_add(rhs),
+                                    ByteAlu::Sub => value.wrapping_sub(rhs),
+                                };
+                            }
+                            ByteInstruction::Store(address) => {
+                                self.write_byte(address as Cell, value)
+                            }
+                            ByteInstruction::StoreCell(index) => {
+                                self.registers[index] = Cell::from(value)
+                            }
+                        }
+                    }
+                    match call_stack.pop() {
+                        Some(continuation) => {
+                            current = continuation.executable;
+                            instruction = continuation.instruction;
+                        }
+                        None => return Ok(()),
+                    }
+                }
                 ExecutableBody::Primitive(primitive) => {
                     primitive.execute(self)?;
                     match call_stack.pop() {
@@ -498,6 +530,20 @@ impl Machine {
                             None => return Ok(()),
                         },
                     }
+                }
+            }
+        }
+    }
+
+    fn byte_operand(&self, operand: ByteOperand) -> u8 {
+        match operand {
+            ByteOperand::Immediate(value) => value,
+            ByteOperand::Memory(address) => self.read_byte(address as Cell),
+            ByteOperand::Cell(index, selector) => {
+                let raw = self.registers[index] as u16;
+                match selector {
+                    ByteSelector::High => (raw >> 8) as u8,
+                    ByteSelector::Low => raw as u8,
                 }
             }
         }
@@ -915,5 +961,123 @@ mod tests {
             Err(RuntimeError::InvalidRegister)
         );
         assert_eq!(machine.stack(), &[5]);
+    }
+
+    #[test]
+    fn byte_body_publication_dispatch_and_stack_preservation() {
+        use crate::{builder::ByteBodyBuilder, executable::ByteOperand};
+
+        let mut machine = Machine::new();
+        let mut byte = ByteBodyBuilder::new();
+        byte.load(ByteOperand::Immediate(42)).unwrap();
+        byte.store_cell(0).unwrap();
+        let id = machine.publish_write("p", byte.finish()).unwrap();
+        assert_eq!(machine.resolve_write("p"), Some(id));
+
+        let before = machine.executables.len();
+        assert_eq!(
+            machine.publish_write("p", CodeBuilder::new().finish().unwrap()),
+            Err(BindingError::AlreadyBound)
+        );
+        assert_eq!(machine.executables.len(), before);
+
+        let normal = machine
+            .publish_write("normal", CodeBuilder::new().finish().unwrap())
+            .unwrap();
+        assert_eq!(
+            machine.publish_write("normal", ByteBodyBuilder::new().finish()),
+            Err(BindingError::AlreadyBound)
+        );
+        assert_eq!(machine.resolve_write("normal"), Some(normal));
+
+        let mut caller = CodeBuilder::new();
+        caller.emit(Instruction::PushConst(17)).unwrap();
+        caller.emit_call(id);
+        caller.emit(Instruction::PushConst(19)).unwrap();
+        let caller_id = machine.install_completed(caller.finish().unwrap());
+        machine.push(11);
+        machine.execute_completed(caller_id).unwrap();
+        assert_eq!(machine.stack(), &[11, 17, 19]);
+        assert_eq!(machine.register(0), Some(42));
+
+        machine.registers[0] = -1;
+        machine.execute_completed(id).unwrap();
+        machine.execute_completed(id).unwrap();
+        let empty = machine.install_completed(ByteBodyBuilder::new().finish());
+        machine.execute_completed(empty).unwrap();
+        assert_eq!(machine.stack(), &[11, 17, 19]);
+        assert_eq!(machine.register(0), Some(42));
+    }
+
+    #[test]
+    fn byte_alu_operands_wrap_and_share_memory_with_primitives() {
+        use crate::{
+            builder::ByteBodyBuilder,
+            executable::{ByteAlu, ByteOperand, ByteSelector},
+        };
+
+        for (op, lhs, rhs, expected) in [
+            (ByteAlu::And, 0xf0, 0x5a, 0x50),
+            (ByteAlu::Or, 0xf0, 0x5a, 0xfa),
+            (ByteAlu::Xor, 0xf0, 0x5a, 0xaa),
+            (ByteAlu::Add, 255, 1, 0),
+            (ByteAlu::Sub, 0, 1, 255),
+        ] {
+            for kind in 0..4 {
+                let mut machine = Machine::new();
+                machine.push(-1);
+                machine.push(rhs.into());
+                Primitive::StoreByte.execute(&mut machine).unwrap();
+                machine.registers[0] = i16::from_be_bytes([rhs, rhs]);
+                let operand = match kind {
+                    0 => ByteOperand::Immediate(rhs),
+                    1 => ByteOperand::Memory(0xffff),
+                    2 => ByteOperand::Cell(0, ByteSelector::High),
+                    _ => ByteOperand::Cell(0, ByteSelector::Low),
+                };
+                let mut body = ByteBodyBuilder::new();
+                body.load(ByteOperand::Immediate(lhs)).unwrap();
+                body.alu(op, operand).unwrap();
+                body.store(0x8000).unwrap();
+                body.store_cell(1).unwrap();
+                let id = machine.install_completed(body.finish());
+                machine.execute_completed(id).unwrap();
+                machine.push(i16::MIN);
+                Primitive::LoadByte.execute(&mut machine).unwrap();
+                assert_eq!(machine.pop(), Some(expected));
+                assert_eq!(machine.register(1), Some(expected));
+            }
+        }
+    }
+
+    #[test]
+    fn byte_cell_selectors_and_ordered_reads_use_old_values() {
+        use crate::{
+            builder::ByteBodyBuilder,
+            executable::{ByteOperand, ByteSelector},
+        };
+
+        for index in 0..REGISTER_COUNT {
+            for value in [0, 0x7fff, i16::MIN, -1, -255] {
+                for selector in [ByteSelector::High, ByteSelector::Low] {
+                    let mut machine = Machine::new();
+                    machine.registers[index] = value;
+                    let expected = match selector {
+                        ByteSelector::High => ((value as u16) >> 8) as u8,
+                        ByteSelector::Low => value as u8,
+                    };
+                    let mut body = ByteBodyBuilder::new();
+                    body.load(ByteOperand::Cell(index, selector)).unwrap();
+                    body.store_cell(index).unwrap();
+                    body.store(0xffff).unwrap();
+                    body.load(ByteOperand::Memory(0xffff)).unwrap();
+                    body.store(0x8000).unwrap();
+                    let id = machine.install_completed(body.finish());
+                    machine.execute_completed(id).unwrap();
+                    assert_eq!(machine.register(index), Some(expected.into()));
+                    assert_eq!(machine.read_byte(i16::MIN), expected);
+                }
+            }
+        }
     }
 }

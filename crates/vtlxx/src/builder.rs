@@ -3,7 +3,9 @@ use std::{
     sync::atomic::{AtomicUsize, Ordering},
 };
 
-use crate::executable::{ExecutableId, Instruction};
+use crate::executable::{
+    ByteAlu, ByteInstruction, ByteOperand, ExecutableBody, ExecutableId, Instruction,
+};
 
 static NEXT_OWNER: AtomicUsize = AtomicUsize::new(1);
 
@@ -22,6 +24,8 @@ pub(crate) enum BuildError {
     UnresolvedLabel,
     LabelOutOfRange,
     RawBranch,
+    UninitializedByte,
+    InvalidByteRegister,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -32,13 +36,73 @@ enum PendingInstruction {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-pub(crate) struct CompletedBody {
-    instructions: Vec<Instruction>,
-}
+pub(crate) struct CompletedBody(ExecutableBody);
 
 impl CompletedBody {
+    #[cfg(test)]
     pub(crate) fn into_instructions(self) -> Vec<Instruction> {
-        self.instructions
+        match self.0 {
+            ExecutableBody::Compiled(code) => code,
+            _ => panic!("not a normal body"),
+        }
+    }
+
+    pub(crate) fn into_body(self) -> ExecutableBody {
+        self.0
+    }
+}
+
+#[derive(Debug, Default)]
+pub(crate) struct ByteBodyBuilder {
+    code: Vec<ByteInstruction>,
+    initialized: bool,
+}
+
+impl ByteBodyBuilder {
+    pub(crate) fn new() -> Self {
+        Self::default()
+    }
+    fn check_operand(operand: ByteOperand) -> Result<(), BuildError> {
+        if matches!(operand, ByteOperand::Cell(index, _) if index >= 26) {
+            Err(BuildError::InvalidByteRegister)
+        } else {
+            Ok(())
+        }
+    }
+    pub(crate) fn load(&mut self, operand: ByteOperand) -> Result<(), BuildError> {
+        Self::check_operand(operand)?;
+        self.code.push(ByteInstruction::Load(operand));
+        self.initialized = true;
+        Ok(())
+    }
+    pub(crate) fn seed_working(&self) -> Result<(), BuildError> {
+        if self.initialized {
+            Ok(())
+        } else {
+            Err(BuildError::UninitializedByte)
+        }
+    }
+    pub(crate) fn alu(&mut self, op: ByteAlu, operand: ByteOperand) -> Result<(), BuildError> {
+        self.seed_working()?;
+        Self::check_operand(operand)?;
+        self.code.push(ByteInstruction::Alu(op, operand));
+        Ok(())
+    }
+    pub(crate) fn store(&mut self, address: u16) -> Result<(), BuildError> {
+        self.seed_working()?;
+        self.code.push(ByteInstruction::Store(address));
+        Ok(())
+    }
+    pub(crate) fn store_cell(&mut self, index: usize) -> Result<(), BuildError> {
+        self.seed_working()?;
+        if index >= 26 {
+            return Err(BuildError::InvalidByteRegister);
+        }
+        self.code.push(ByteInstruction::StoreCell(index));
+        Ok(())
+    }
+    pub(crate) fn finish(self) -> CompletedBody {
+        CompletedBody(ExecutableBody::ByteCompiled(self.code))
     }
 }
 
@@ -162,13 +226,66 @@ impl CodeBuilder {
             };
             instructions.push(instruction);
         }
-        Ok(CompletedBody { instructions })
+        Ok(CompletedBody(ExecutableBody::Compiled(instructions)))
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::executable::ByteSelector;
+
+    #[test]
+    fn byte_builder_rejects_uninitialized_and_invalid_operands() {
+        assert_eq!(
+            ByteBodyBuilder::new().seed_working(),
+            Err(BuildError::UninitializedByte)
+        );
+        assert_eq!(
+            ByteBodyBuilder::new().alu(ByteAlu::Add, ByteOperand::Immediate(1)),
+            Err(BuildError::UninitializedByte)
+        );
+        assert_eq!(
+            ByteBodyBuilder::new().store(0),
+            Err(BuildError::UninitializedByte)
+        );
+        assert_eq!(
+            ByteBodyBuilder::new().store_cell(0),
+            Err(BuildError::UninitializedByte)
+        );
+        for selector in [ByteSelector::High, ByteSelector::Low] {
+            assert_eq!(
+                ByteBodyBuilder::new().load(ByteOperand::Cell(26, selector)),
+                Err(BuildError::InvalidByteRegister)
+            );
+            let mut builder = ByteBodyBuilder::new();
+            builder.load(ByteOperand::Immediate(0)).unwrap();
+            assert_eq!(
+                builder.alu(ByteAlu::And, ByteOperand::Cell(26, selector)),
+                Err(BuildError::InvalidByteRegister)
+            );
+        }
+        let mut builder = ByteBodyBuilder::new();
+        builder.load(ByteOperand::Immediate(0)).unwrap();
+        assert_eq!(builder.store_cell(26), Err(BuildError::InvalidByteRegister));
+    }
+
+    #[test]
+    fn byte_builder_keeps_order_and_repeated_stores() {
+        let mut builder = ByteBodyBuilder::new();
+        builder.load(ByteOperand::Memory(42)).unwrap();
+        builder.seed_working().unwrap();
+        builder.store(42).unwrap();
+        builder.store(42).unwrap();
+        assert_eq!(
+            builder.finish().into_body(),
+            ExecutableBody::ByteCompiled(vec![
+                ByteInstruction::Load(ByteOperand::Memory(42)),
+                ByteInstruction::Store(42),
+                ByteInstruction::Store(42)
+            ])
+        );
+    }
 
     #[test]
     fn forward_backward_and_end_targets_resolve_to_local_instructions() {
