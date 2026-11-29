@@ -1,8 +1,8 @@
 use crate::{
     binding::SourceRole,
-    builder::CodeBuilder,
+    builder::{BuildError, ByteBodyBuilder, CodeBuilder},
     cell,
-    executable::{Instruction, RuntimeError, StaticDataId},
+    executable::{ByteAlu, ByteOperand, ByteSelector, Instruction, RuntimeError, StaticDataId},
     expression::compile_rhs,
     machine::Machine,
 };
@@ -49,7 +49,11 @@ pub(crate) fn execute_source(machine: &mut Machine, source: &str) -> Result<(), 
         }
         let (target, rhs) = split_statement(text).map_err(SourceError::Compile)?;
         if target == "&" {
-            if !valid_write_name(rhs) {
+            let (name, byte_body) = match rhs.strip_suffix('8') {
+                Some(name) => (name, true),
+                None => (rhs, false),
+            };
+            if !valid_write_name(name) {
                 return Err(SourceError::Compile(CompileError::Syntax));
             }
             flush_top_level(
@@ -58,17 +62,21 @@ pub(crate) fn execute_source(machine: &mut Machine, source: &str) -> Result<(), 
                 has_statements,
             )?;
             has_statements = false;
-            if machine.resolve_write(rhs).is_some() {
+            if machine.resolve_write(name).is_some() {
                 return Err(SourceError::Compile(CompileError::Syntax));
             }
-            let mut definition_builder = CodeBuilder::new();
-            compile_required_block(&mut reader, machine, &names, &mut definition_builder)
-                .map_err(SourceError::Compile)?;
-            let completed = definition_builder
-                .finish()
-                .map_err(|_| SourceError::Compile(CompileError::Builder))?;
+            let completed = if byte_body {
+                compile_byte_block(&mut reader, &names).map_err(SourceError::Compile)?
+            } else {
+                let mut definition_builder = CodeBuilder::new();
+                compile_required_block(&mut reader, machine, &names, &mut definition_builder)
+                    .map_err(SourceError::Compile)?;
+                definition_builder
+                    .finish()
+                    .map_err(|_| SourceError::Compile(CompileError::Builder))?
+            };
             machine
-                .publish_write(rhs, completed)
+                .publish_write(name, completed)
                 .map_err(|_| SourceError::Compile(CompileError::Syntax))?;
         } else {
             compile_source_statement(
@@ -586,6 +594,115 @@ fn compile_source_statement(
         return Ok(());
     }
     compile_statement(text, machine, names, builder)
+}
+
+fn byte_build_error(error: BuildError) -> CompileError {
+    match error {
+        BuildError::UninitializedByte => CompileError::Syntax,
+        _ => CompileError::Builder,
+    }
+}
+
+fn compile_byte_block(
+    reader: &mut SourceReader<'_>,
+    names: &NameTable,
+) -> Result<crate::builder::CompletedBody, CompileError> {
+    if reader.next()?.ok_or(CompileError::Syntax)?.text() != "[" {
+        return Err(CompileError::Syntax);
+    }
+    let mut builder = ByteBodyBuilder::new();
+    while let Some(token) = reader.next()? {
+        let Token::Text(text) = token else {
+            return Err(CompileError::Syntax);
+        };
+        if text == "]" {
+            return Ok(builder.finish());
+        }
+        compile_byte_statement(text, names, &mut builder)?;
+    }
+    Err(CompileError::Syntax)
+}
+
+fn compile_byte_statement(
+    text: &str,
+    names: &NameTable,
+    builder: &mut ByteBodyBuilder,
+) -> Result<(), CompileError> {
+    if !text.is_ascii() {
+        return Err(CompileError::Syntax);
+    }
+    let (target, rhs) = text.split_once('=').ok_or(CompileError::Syntax)?;
+    let mut pos = 0;
+    let address = if target == ":" {
+        let address = names.integer_value(rhs, &mut pos)? as u16;
+        if rhs.as_bytes().get(pos) != Some(&b',') {
+            return Err(CompileError::Syntax);
+        }
+        pos += 1;
+        Some(address)
+    } else if target == "~" || (target.len() == 1 && target.as_bytes()[0].is_ascii_uppercase()) {
+        None
+    } else {
+        return Err(CompileError::Syntax);
+    };
+    if rhs.as_bytes().get(pos) == Some(&b'~') {
+        pos += 1;
+        builder.seed_working().map_err(byte_build_error)?;
+    } else {
+        let operand = byte_operand(rhs, &mut pos, names)?;
+        builder.load(operand).map_err(byte_build_error)?;
+    }
+    while pos < rhs.len() {
+        let op = match rhs.as_bytes()[pos] {
+            b'+' => ByteAlu::Add,
+            b'-' => ByteAlu::Sub,
+            b'&' => ByteAlu::And,
+            b'|' => ByteAlu::Or,
+            b'^' => ByteAlu::Xor,
+            _ => return Err(CompileError::Syntax),
+        };
+        pos += 1;
+        let operand = byte_operand(rhs, &mut pos, names)?;
+        builder.alu(op, operand).map_err(byte_build_error)?;
+    }
+    match target {
+        "~" => Ok(()),
+        ":" => builder
+            .store(address.expect("fixed address"))
+            .map_err(byte_build_error),
+        _ => builder
+            .store_cell(usize::from(target.as_bytes()[0] - b'A'))
+            .map_err(byte_build_error),
+    }
+}
+
+fn byte_operand(
+    text: &str,
+    pos: &mut usize,
+    names: &NameTable,
+) -> Result<ByteOperand, CompileError> {
+    let bytes = text.as_bytes();
+    if bytes.get(*pos..*pos + 2) == Some(b":(") {
+        *pos += 2;
+        let address = names.integer_value(text, pos)? as u16;
+        if bytes.get(*pos) != Some(&b')') {
+            return Err(CompileError::Syntax);
+        }
+        *pos += 1;
+        return Ok(ByteOperand::Memory(address));
+    }
+    if let Some(&register) = bytes.get(*pos).filter(|b| b.is_ascii_uppercase()) {
+        let selector = match bytes.get(*pos + 1) {
+            Some(b'H') => ByteSelector::High,
+            Some(b'L') => ByteSelector::Low,
+            _ => return Err(CompileError::Syntax),
+        };
+        *pos += 2;
+        return Ok(ByteOperand::Cell(usize::from(register - b'A'), selector));
+    }
+    let value = names.integer_value(text, pos)? as u16;
+    let value = u8::try_from(value).map_err(|_| CompileError::Syntax)?;
+    Ok(ByteOperand::Immediate(value))
 }
 
 fn compile_required_block(

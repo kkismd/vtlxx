@@ -2056,3 +2056,168 @@ fn byte_memory_rejects_invalid_source_and_preserves_completed_work() {
         Err(SourceError::Compile(_))
     ));
 }
+
+#[test]
+fn byte_procedures_share_bindings_memory_and_normal_call_stack() {
+    let mut machine = Machine::new();
+    machine
+        .execute_source(concat!(
+            ".ADDR:=-1 .VALUE:=255 :=$FFFF,3 A=$1234 ",
+            "&=abcdefgh8 [ ; comment\r\n",
+            "~=AL+AH\t:=.ADDR,~+:(.ADDR) B=~ C=.VALUE D=-0 E=1--0\r\n",
+            "F=255+1 G=0-1 H=15&6|8^3 ]\n",
+            "&=normal [ I=:(-1) ] abcdefgh=() normal=()"
+        ))
+        .unwrap();
+    for (index, value) in [
+        (1, 73),
+        (2, 255),
+        (3, 0),
+        (4, 1),
+        (5, 0),
+        (6, 255),
+        (7, 13),
+        (8, 73),
+    ] {
+        assert_eq!(machine.register(index), Some(value), "register {index}");
+    }
+    machine
+        .execute_source("&=empty8 [ ] empty=() empty=12 ~=13 empty=~")
+        .unwrap();
+    assert_eq!(machine.stack(), &[12, 13]);
+    machine
+        .execute_source("&=last8 [ ~=1 ~=~ :=1,~ J=~ ]")
+        .unwrap();
+    machine.execute_source("last=() K=:(1)").unwrap();
+    assert_eq!(
+        (machine.register(9), machine.register(10)),
+        (Some(1), Some(1))
+    );
+}
+
+#[test]
+fn byte_procedure_cell_reads_use_old_value_and_store_zero_extends() {
+    let mut machine = Machine::new();
+    machine
+        .execute_source(concat!(
+            "A=$ABCD B=$1234 :=1,11 :=2,22 ",
+            "&=p8 [ A=AH+AL B=BH+BL :=1,:(2) C=~ D=:(1) ] p=()"
+        ))
+        .unwrap();
+    assert_eq!(machine.register(0), Some(120));
+    assert_eq!(machine.register(1), Some(70));
+    assert_eq!(machine.register(2), Some(22));
+    assert_eq!(machine.register(3), Some(22));
+    machine.execute_source("E=:(1)").unwrap();
+    assert_eq!(machine.register(4), Some(22));
+}
+
+#[test]
+fn byte_procedure_rejects_invalid_headers_and_calls() {
+    for source in [
+        "&=8 [ ]",
+        "&=abcdefghi8 [ ]",
+        "&=p88 [ ]",
+        "&=p 8 [ ]",
+        "&=p8[ ]",
+        "&=p8 [ ]x",
+        "&=p8 [",
+        "&=p8",
+        "&=p8 [ ] p8=()",
+        "p=() &=p8 [ ]",
+        "&=p [ ] &=p8 [ ]",
+        "&=p8 [ ] &=p [ ]",
+    ] {
+        assert!(
+            matches!(
+                Machine::new().execute_source(source),
+                Err(SourceError::Compile(_))
+            ),
+            "{source}"
+        );
+    }
+}
+
+#[test]
+fn byte_procedure_rejects_invalid_statements_and_operands() {
+    for statement in [
+        "~=~",
+        ":=1,~",
+        "A=~",
+        "~=256",
+        "~=-1",
+        "~=$100",
+        "~=$00000",
+        "~=$",
+        "~=-",
+        "~=.MISSING",
+        "~=.DATA",
+        "~=A",
+        "~=AX",
+        "~=Ah",
+        "AH=1",
+        "~=:(A)",
+        "~=:(1+2)",
+        ":=1+2,3",
+        ":=1,,2",
+        ":=1,",
+        "~=1,2",
+        "~=1+~",
+        "~=1--1",
+        "~='A'",
+        "~=(1)",
+        "~=é",
+        "~=1+é",
+        "~=1+ 2",
+        "~=1 +2",
+        ".XX:=1",
+        "&=q [ ]",
+        "p=()",
+        "^=1",
+        "#=1",
+        "#=()",
+        "%=1 [ ]",
+        "*=1 [ ]",
+        "[ ]",
+    ] {
+        let source = format!(".DATA:=[1] &=p8 [ {statement} ]");
+        assert_eq!(
+            Machine::new().execute_source(&source),
+            Err(SourceError::Compile(CompileError::Syntax)),
+            "{source}"
+        );
+    }
+    assert_eq!(
+        Machine::new().execute_source("&=p8 [ ~=1 ] &=q8 [ A=~ ]"),
+        Err(SourceError::Compile(CompileError::Syntax))
+    );
+}
+
+#[test]
+fn failed_byte_procedure_preserves_commits_and_allows_later_definition() {
+    let mut machine = Machine::new();
+    assert_eq!(
+        machine.execute_source(concat!(
+            "&=good8 [ :=4,42 A=7 ] good=() ?=A ",
+            "&=bad8 [ B=99 ~=1+ ] C=88"
+        )),
+        Err(SourceError::Compile(CompileError::Syntax))
+    );
+    assert_eq!(
+        (
+            machine.register(0),
+            machine.register(1),
+            machine.register(2)
+        ),
+        (Some(7), Some(0), Some(0))
+    );
+    assert_eq!(machine.output(), b"7");
+    assert_eq!(
+        machine.execute_source("bad=()"),
+        Err(SourceError::Compile(CompileError::UndefinedBinding))
+    );
+    machine
+        .execute_source("&=bad8 [ B=:(4) ] bad=() good=()")
+        .unwrap();
+    assert_eq!(machine.register(1), Some(42));
+}
