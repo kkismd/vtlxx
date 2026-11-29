@@ -743,6 +743,49 @@ fn integer_declaration_reports_truncated_transport() {
 
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn statement_and_form_boundaries_preserve_separators_and_errors() {
+    for mode in ["", "8"] {
+        for separator in [" ", "\t", "\n", "\r", "; comment\n"] {
+            let source = format!(
+                "&=p{mode}{separator}[{separator}A=1{separator}]{separator}p=(){separator}?=A"
+            );
+            let result = build_and_run(source.as_bytes(), b"");
+            assert_eq!(result.status.code(), Some(0), "{source:?}: {result:?}");
+            assert_eq!(result.stdout, b"1", "{source:?}");
+        }
+        for source in [
+            format!("&=p{mode} [ A=1 ]"),
+            format!("&=p{mode} [ ] &=q{mode} [ ]"),
+        ] {
+            let result = build_and_run(source.as_bytes(), b"");
+            assert_eq!(result.status.code(), Some(0), "{source:?}: {result:?}");
+        }
+        for source in [
+            format!("&=p{mode}[ ]"),
+            format!("&=p{mode} [ A=1]"),
+            format!("&=p{mode} ["),
+            format!("&=p{mode} [ ]X=1"),
+        ] {
+            let result = build_and_run(source.as_bytes(), b"");
+            assert_eq!(result.status.code(), Some(2), "{source:?}: {result:?}");
+            assert!(result.stdout.is_empty());
+        }
+        for source in [
+            format!("&=p{mode}"),
+            format!("&=p{mode} ["),
+            format!("&=p{mode} [ ]"),
+        ] {
+            let mut input = ((source.len() + 1) as u16).to_le_bytes().to_vec();
+            input.extend_from_slice(source.as_bytes());
+            let result = build_and_run_input(&input);
+            assert_eq!(result.status.code(), Some(1), "{source:?}: {result:?}");
+            assert!(result.stdout.is_empty());
+        }
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn experimental_byte_procedure_distinguishes_frame_end_from_transport_failure() {
     for (source, eof_status) in [
         ("?=42 &=p8 [ ~=A", 2),

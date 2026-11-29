@@ -1,0 +1,248 @@
+
+parent: 9f637bdf15fc3eba1158407288b435428e3d2339
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+ZEROPAGE              000000  00006B  00006C  00001
+ENTRY                 000200  000210  000011  00001
+CODE                  000211  002031  001E21  00001
+RODATA                002032  002063  000032  00001
+BSS                   002064  0092D6  007273  00001
+
+Object contributions (source paths are in sources.txt):
+-------------
+00.o:
+    ENTRY             Offs=000000  Size=000011  Align=00001  Fill=0000
+01.o:
+    CODE              Offs=000000  Size=00117B  Align=00001  Fill=0000
+    RODATA            Offs=000000  Size=00001E  Align=00001  Fill=0000
+    BSS               Offs=000000  Size=000C07  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000000  Size=000003  Align=00001  Fill=0000
+02.o:
+    CODE              Offs=00117B  Size=00003D  Align=00001  Fill=0000
+03.o:
+    CODE              Offs=0011B8  Size=00000B  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000003  Size=000002  Align=00001  Fill=0000
+04.o:
+    CODE              Offs=0011C3  Size=00010B  Align=00001  Fill=0000
+    BSS               Offs=000C07  Size=006062  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000005  Size=000001  Align=00001  Fill=0000
+05.o:
+    CODE              Offs=0012CE  Size=000324  Align=00001  Fill=0000
+    RODATA            Offs=00001E  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=006C69  Size=000010  Align=00001  Fill=0000
+06.o:
+    CODE              Offs=0015F2  Size=00017D  Align=00001  Fill=0000
+    BSS               Offs=006C79  Size=000120  Align=00001  Fill=0000
+07.o:
+    CODE              Offs=00176F  Size=0000B6  Align=00001  Fill=0000
+    BSS               Offs=006D99  Size=0002CB  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000006  Size=000002  Align=00001  Fill=0000
+08.o:
+    ZEROPAGE          Offs=000008  Size=000064  Align=00001  Fill=0000
+09.o:
+    CODE              Offs=001825  Size=0001A5  Align=00001  Fill=0000
+    BSS               Offs=007064  Size=000202  Align=00001  Fill=0000
+10.o:
+    CODE              Offs=0019CA  Size=00022C  Align=00001  Fill=0000
+    RODATA            Offs=000028  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=007266  Size=000003  Align=00001  Fill=0000
+11.o:
+    CODE              Offs=001BF6  Size=00020C  Align=00001  Fill=0000
+    BSS               Offs=007269  Size=00000A  Align=00001  Fill=0000
+12.o:
+    CODE              Offs=001E02  Size=00001F  Align=00001  Fill=0000
+$F000..$F003: no linked segment overlap (target reservations separate)
+
+candidate: working tree
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+ZEROPAGE              000000  00006B  00006C  00001
+ENTRY                 000200  000210  000011  00001
+CODE                  000211  00200A  001DFA  00001
+RODATA                00200B  00203C  000032  00001
+BSS                   00203D  0092AF  007273  00001
+
+Object contributions (source paths are in sources.txt):
+-------------
+00.o:
+    ENTRY             Offs=000000  Size=000011  Align=00001  Fill=0000
+01.o:
+    CODE              Offs=000000  Size=001154  Align=00001  Fill=0000
+    RODATA            Offs=000000  Size=00001E  Align=00001  Fill=0000
+    BSS               Offs=000000  Size=000C07  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000000  Size=000003  Align=00001  Fill=0000
+02.o:
+    CODE              Offs=001154  Size=00003D  Align=00001  Fill=0000
+03.o:
+    CODE              Offs=001191  Size=00000B  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000003  Size=000002  Align=00001  Fill=0000
+04.o:
+    CODE              Offs=00119C  Size=00010B  Align=00001  Fill=0000
+    BSS               Offs=000C07  Size=006062  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000005  Size=000001  Align=00001  Fill=0000
+05.o:
+    CODE              Offs=0012A7  Size=000324  Align=00001  Fill=0000
+    RODATA            Offs=00001E  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=006C69  Size=000010  Align=00001  Fill=0000
+06.o:
+    CODE              Offs=0015CB  Size=00017D  Align=00001  Fill=0000
+    BSS               Offs=006C79  Size=000120  Align=00001  Fill=0000
+07.o:
+    CODE              Offs=001748  Size=0000B6  Align=00001  Fill=0000
+    BSS               Offs=006D99  Size=0002CB  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000006  Size=000002  Align=00001  Fill=0000
+08.o:
+    ZEROPAGE          Offs=000008  Size=000064  Align=00001  Fill=0000
+09.o:
+    CODE              Offs=0017FE  Size=0001A5  Align=00001  Fill=0000
+    BSS               Offs=007064  Size=000202  Align=00001  Fill=0000
+10.o:
+    CODE              Offs=0019A3  Size=00022C  Align=00001  Fill=0000
+    RODATA            Offs=000028  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=007266  Size=000003  Align=00001  Fill=0000
+11.o:
+    CODE              Offs=001BCF  Size=00020C  Align=00001  Fill=0000
+    BSS               Offs=007269  Size=00000A  Align=00001  Fill=0000
+12.o:
+    CODE              Offs=001DDB  Size=00001F  Align=00001  Fill=0000
+$F000..$F003: no linked segment overlap (target reservations separate)
+
+main: 68615c3ff7c13682e50ddd061ad1aa953ebe70c2
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+ZEROPAGE              000000  00006B  00006C  00001
+ENTRY                 000200  000210  000011  00001
+CODE                  000211  001CEC  001ADC  00001
+RODATA                001CED  001D14  000028  00001
+BSS                   001D15  008F7F  00726B  00001
+
+Object contributions (source paths are in sources.txt):
+-------------
+00.o:
+    ENTRY             Offs=000000  Size=000011  Align=00001  Fill=0000
+01.o:
+    CODE              Offs=000000  Size=000F1C  Align=00001  Fill=0000
+    RODATA            Offs=000000  Size=00001E  Align=00001  Fill=0000
+    BSS               Offs=000000  Size=000C01  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000000  Size=000003  Align=00001  Fill=0000
+02.o:
+    CODE              Offs=000F1C  Size=00003D  Align=00001  Fill=0000
+03.o:
+    CODE              Offs=000F59  Size=00000B  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000003  Size=000002  Align=00001  Fill=0000
+04.o:
+    CODE              Offs=000F64  Size=00010B  Align=00001  Fill=0000
+    BSS               Offs=000C01  Size=006062  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000005  Size=000001  Align=00001  Fill=0000
+05.o:
+    CODE              Offs=00106F  Size=00023E  Align=00001  Fill=0000
+    BSS               Offs=006C63  Size=00000E  Align=00001  Fill=0000
+06.o:
+    CODE              Offs=0012AD  Size=00017D  Align=00001  Fill=0000
+    BSS               Offs=006C71  Size=000120  Align=00001  Fill=0000
+07.o:
+    CODE              Offs=00142A  Size=0000B6  Align=00001  Fill=0000
+    BSS               Offs=006D91  Size=0002CB  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000006  Size=000002  Align=00001  Fill=0000
+08.o:
+    ZEROPAGE          Offs=000008  Size=000064  Align=00001  Fill=0000
+09.o:
+    CODE              Offs=0014E0  Size=0001A5  Align=00001  Fill=0000
+    BSS               Offs=00705C  Size=000202  Align=00001  Fill=0000
+10.o:
+    CODE              Offs=001685  Size=00022C  Align=00001  Fill=0000
+    RODATA            Offs=00001E  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=00725E  Size=000003  Align=00001  Fill=0000
+11.o:
+    CODE              Offs=0018B1  Size=00020C  Align=00001  Fill=0000
+    BSS               Offs=007261  Size=00000A  Align=00001  Fill=0000
+12.o:
+    CODE              Offs=001ABD  Size=00001F  Align=00001  Fill=0000
+$F000..$F003: no linked segment overlap (target reservations separate)
+
+main-patched: main-patched
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+ZEROPAGE              000000  00006B  00006C  00001
+ENTRY                 000200  000210  000011  00001
+CODE                  000211  001CC5  001AB5  00001
+RODATA                001CC6  001CED  000028  00001
+BSS                   001CEE  008F58  00726B  00001     Locking 3 packages to highest compatible versions
+   Compiling log v0.4.35
+   Compiling bitflags v2.13.2
+   Compiling mos6502 v0.10.1
+   Compiling byte-direct-cycles v0.1.0 (/tmp/vtlxx-719-measure/runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.55s
+
+
+Object contributions (source paths are in sources.txt):
+-------------
+00.o:
+    ENTRY             Offs=000000  Size=000011  Align=00001  Fill=0000
+01.o:
+    CODE              Offs=000000  Size=000EF5  Align=00001  Fill=0000
+    RODATA            Offs=000000  Size=00001E  Align=00001  Fill=0000
+    BSS               Offs=000000  Size=000C01  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000000  Size=000003  Align=00001  Fill=0000
+02.o:
+    CODE              Offs=000EF5  Size=00003D  Align=00001  Fill=0000
+03.o:
+    CODE              Offs=000F32  Size=00000B  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000003  Size=000002  Align=00001  Fill=0000
+04.o:
+    CODE              Offs=000F3D  Size=00010B  Align=00001  Fill=0000
+    BSS               Offs=000C01  Size=006062  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000005  Size=000001  Align=00001  Fill=0000
+05.o:
+    CODE              Offs=001048  Size=00023E  Align=00001  Fill=0000
+    BSS               Offs=006C63  Size=00000E  Align=00001  Fill=0000
+06.o:
+    CODE              Offs=001286  Size=00017D  Align=00001  Fill=0000
+    BSS               Offs=006C71  Size=000120  Align=00001  Fill=0000
+07.o:
+    CODE              Offs=001403  Size=0000B6  Align=00001  Fill=0000
+    BSS               Offs=006D91  Size=0002CB  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000006  Size=000002  Align=00001  Fill=0000
+08.o:
+    ZEROPAGE          Offs=000008  Size=000064  Align=00001  Fill=0000
+09.o:
+    CODE              Offs=0014B9  Size=0001A5  Align=00001  Fill=0000
+    BSS               Offs=00705C  Size=000202  Align=00001  Fill=0000
+10.o:
+    CODE              Offs=00165E  Size=00022C  Align=00001  Fill=0000
+    RODATA            Offs=00001E  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=00725E  Size=000003  Align=00001  Fill=0000
+11.o:
+    CODE              Offs=00188A  Size=00020C  Align=00001  Fill=0000
+    BSS               Offs=007261  Size=00000A  Align=00001  Fill=0000
+12.o:
+    CODE              Offs=001A96  Size=00001F  Align=00001  Fill=0000
+$F000..$F003: no linked segment overlap (target reservations separate)
+parent: 16
+/tmp/vtlxx-719-measure/16.vtl generated $2C6B..$2CAA (exclusive): 60 A2 00 20 C2 1A A9 01 A2 00 20 54 1A 20 07 1E A9 FF A2 00 20 54 1A 20 22 1E A2 00 20 CF 1A 60 A9 FA A2 00 20 54 1A A2 00 20 CF 1A 20 6C 2C A2 00 20 C2 1A 20 8C 1D 60 20 6B 2C 20 8B 2C 60
+/tmp/vtlxx-719-measure/16.vtl source=32 startup=6 compile=13625 setup=4348 runtime=1615 return=8 total=19619 procedure_including_rts=[551] including_jsr=[557] output=[50, 53, 49]
+/tmp/vtlxx-719-measure/16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E7, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+candidate: 16
+/tmp/vtlxx-719-measure/16.vtl generated $2C44..$2C83 (exclusive): 60 A2 00 20 9B 1A A9 01 A2 00 20 2D 1A 20 E0 1D A9 FF A2 00 20 2D 1A 20 FB 1D A2 00 20 A8 1A 60 A9 FA A2 00 20 2D 1A A2 00 20 A8 1A 20 45 2C A2 00 20 9B 1A 20 65 1D 60 20 44 2C 20 64 2C 60
+/tmp/vtlxx-719-measure/16.vtl source=32 startup=6 compile=13627 setup=4348 runtime=1611 return=8 total=19617 procedure_including_rts=[551] including_jsr=[557] output=[50, 53, 49]
+/tmp/vtlxx-719-measure/16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E7, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+main: 16
+/tmp/vtlxx-719-measure/16.vtl generated $2916..$2955 (exclusive): 60 A2 00 20 7D 17 A9 01 A2 00 20 0F 17 20 C2 1A A9 FF A2 00 20 0F 17 20 DD 1A A2 00 20 8A 17 60 A9 FA A2 00 20 0F 17 A2 00 20 8A 17 20 17 29 A2 00 20 7D 17 20 47 1A 60 20 16 29 20 36 29 60
+/tmp/vtlxx-719-measure/16.vtl source=32 startup=6 compile=13580 setup=4399 runtime=1611 return=8 total=19621 procedure_including_rts=[551] including_jsr=[557] output=[50, 53, 49]
+/tmp/vtlxx-719-measure/16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E7, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+main-patched: 16
+/tmp/vtlxx-719-measure/16.vtl generated $28EF..$292E (exclusive): 60 A2 00 20 56 17 A9 01 A2 00 20 E8 16 20 9B 1A A9 FF A2 00 20 E8 16 20 B6 1A A2 00 20 63 17 60 A9 FA A2 00 20 E8 16 A2 00 20 63 17 20 F0 28 A2 00 20 56 17 20 20 1A 60 20 EF 28 20 0F 29 60
+/tmp/vtlxx-719-measure/16.vtl source=32 startup=6 compile=13597 setup=4348 runtime=1611 return=8 total=19587 procedure_including_rts=[551] including_jsr=[557] output=[50, 53, 49]
+/tmp/vtlxx-719-measure/16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E7, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+parent: 8
+/tmp/vtlxx-719-measure/8.vtl generated $2C6B..$2C97 (exclusive): 60 A5 29 18 69 01 85 29 A2 00 86 2A 60 A9 FA A2 00 20 54 1A A2 00 20 CF 1A 20 6C 2C A2 00 20 C2 1A 20 8C 1D 60 20 6B 2C 20 78 2C 60
+/tmp/vtlxx-719-measure/8.vtl source=30 startup=6 compile=12326 setup=4348 runtime=1085 return=8 total=17790 procedure_including_rts=[21] including_jsr=[27] output=[50, 53, 49]
+/tmp/vtlxx-719-measure/8.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, EA, FB, F5, FD] phases=[startup,compile,setup,runtime,return]
+candidate: 8
+/tmp/vtlxx-719-measure/8.vtl generated $2C44..$2C70 (exclusive): 60 A5 29 18 69 01 85 29 A2 00 86 2A 60 A9 FA A2 00 20 2D 1A A2 00 20 A8 1A 20 45 2C A2 00 20 9B 1A 20 65 1D 60 20 44 2C 20 51 2C 60
+/tmp/vtlxx-719-measure/8.vtl source=30 startup=6 compile=12329 setup=4348 runtime=1081 return=8 total=17789 procedure_including_rts=[21] including_jsr=[27] output=[50, 53, 49]
+/tmp/vtlxx-719-measure/8.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, EA, FB, F5, FD] phases=[startup,compile,setup,runtime,return]
