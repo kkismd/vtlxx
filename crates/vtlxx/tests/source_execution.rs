@@ -2113,6 +2113,17 @@ fn byte_procedure_cell_reads_use_old_value_and_store_zero_extends() {
 }
 
 #[test]
+fn byte_procedure_accepts_h_and_l_register_selectors() {
+    let mut machine = Machine::new();
+    machine
+        .execute_source("H=$1234 L=$5678 &=p8 [ A=HH B=HL C=LH D=LL ] p=()")
+        .unwrap();
+    for (index, value) in [18, 52, 86, 120].into_iter().enumerate() {
+        assert_eq!(machine.register(index), Some(value));
+    }
+}
+
+#[test]
 fn byte_procedure_rejects_invalid_headers_and_calls() {
     for source in [
         "&=8 [ ]",
@@ -2120,6 +2131,8 @@ fn byte_procedure_rejects_invalid_headers_and_calls() {
         "&=p88 [ ]",
         "&=p 8 [ ]",
         "&=p8[ ]",
+        "&=p8 [~=1 ]",
+        "&=p8 [ ~=1]",
         "&=p8 [ ]x",
         "&=p8 [",
         "&=p8",
@@ -2147,6 +2160,7 @@ fn byte_procedure_rejects_invalid_statements_and_operands() {
         "~=256",
         "~=-1",
         "~=$100",
+        "~=$FFFF",
         "~=$00000",
         "~=$",
         "~=-",
@@ -2171,6 +2185,7 @@ fn byte_procedure_rejects_invalid_statements_and_operands() {
         "~=1+ 2",
         "~=1 +2",
         ".XX:=1",
+        ".INNER:=[1]",
         "&=q [ ]",
         "p=()",
         "^=1",
