@@ -92,7 +92,7 @@ cc_byte_op:
     lda em_index
     cmp #1
     beq byte_bad
-    jmp @mode_ready
+    bne @mode_ready
 @address:
     lda em_word+1
     beq @mode_ready

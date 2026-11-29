@@ -1,0 +1,172 @@
+     Locking 3 packages to highest compatible versions
+   Compiling bitflags v2.13.2
+   Compiling log v0.4.35
+   Compiling mos6502 v0.10.1
+   Compiling byte-direct-cycles v0.1.0 (/tmp/vtlxx-722-measure/runner)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.86s
+
+parent: 96bbbd66f35ae9c847e802c85a9a7977f31ead38
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+ZEROPAGE              000000  00006B  00006C  00001
+ENTRY                 000200  000210  000011  00001
+CODE                  000211  001FA1  001D91  00001
+RODATA                001FA2  001FD3  000032  00001
+BSS                   001FD4  009246  007273  00001
+
+Object contributions (source paths are in sources.txt):
+-------------
+00.o:
+    ENTRY             Offs=000000  Size=000011  Align=00001  Fill=0000
+01.o:
+    CODE              Offs=000000  Size=0010EB  Align=00001  Fill=0000
+    RODATA            Offs=000000  Size=00001E  Align=00001  Fill=0000
+    BSS               Offs=000000  Size=000C07  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000000  Size=000003  Align=00001  Fill=0000
+02.o:
+    CODE              Offs=0010EB  Size=00003D  Align=00001  Fill=0000
+03.o:
+    CODE              Offs=001128  Size=00000B  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000003  Size=000002  Align=00001  Fill=0000
+04.o:
+    CODE              Offs=001133  Size=00010B  Align=00001  Fill=0000
+    BSS               Offs=000C07  Size=006062  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000005  Size=000001  Align=00001  Fill=0000
+05.o:
+    CODE              Offs=00123E  Size=000324  Align=00001  Fill=0000
+    RODATA            Offs=00001E  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=006C69  Size=000010  Align=00001  Fill=0000
+06.o:
+    CODE              Offs=001562  Size=00017D  Align=00001  Fill=0000
+    BSS               Offs=006C79  Size=000120  Align=00001  Fill=0000
+07.o:
+    CODE              Offs=0016DF  Size=0000B6  Align=00001  Fill=0000
+    BSS               Offs=006D99  Size=0002CB  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000006  Size=000002  Align=00001  Fill=0000
+08.o:
+    ZEROPAGE          Offs=000008  Size=000064  Align=00001  Fill=0000
+09.o:
+    CODE              Offs=001795  Size=0001A5  Align=00001  Fill=0000
+    BSS               Offs=007064  Size=000202  Align=00001  Fill=0000
+10.o:
+    CODE              Offs=00193A  Size=00022C  Align=00001  Fill=0000
+    RODATA            Offs=000028  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=007266  Size=000003  Align=00001  Fill=0000
+11.o:
+    CODE              Offs=001B66  Size=00020C  Align=00001  Fill=0000
+    BSS               Offs=007269  Size=00000A  Align=00001  Fill=0000
+12.o:
+    CODE              Offs=001D72  Size=00001F  Align=00001  Fill=0000
+$F000..$F003: no linked segment overlap (target reservations separate)
+
+candidate: working tree
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+ZEROPAGE              000000  00006B  00006C  00001
+ENTRY                 000200  000210  000011  00001
+CODE                  000211  001F95  001D85  00001
+RODATA                001F96  001FC7  000032  00001
+BSS                   001FC8  00923A  007273  00001
+
+Object contributions (source paths are in sources.txt):
+-------------
+00.o:
+    ENTRY             Offs=000000  Size=000011  Align=00001  Fill=0000
+01.o:
+    CODE              Offs=000000  Size=0010E0  Align=00001  Fill=0000
+    RODATA            Offs=000000  Size=00001E  Align=00001  Fill=0000
+    BSS               Offs=000000  Size=000C07  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000000  Size=000003  Align=00001  Fill=0000
+02.o:
+    CODE              Offs=0010E0  Size=00003D  Align=00001  Fill=0000
+03.o:
+    CODE              Offs=00111D  Size=00000B  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000003  Size=000002  Align=00001  Fill=0000
+04.o:
+    CODE              Offs=001128  Size=00010B  Align=00001  Fill=0000
+    BSS               Offs=000C07  Size=006062  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000005  Size=000001  Align=00001  Fill=0000
+05.o:
+    CODE              Offs=001233  Size=000323  Align=00001  Fill=0000
+    RODATA            Offs=00001E  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=006C69  Size=000010  Align=00001  Fill=0000
+06.o:
+    CODE              Offs=001556  Size=00017D  Align=00001  Fill=0000
+    BSS               Offs=006C79  Size=000120  Align=00001  Fill=0000
+07.o:
+    CODE              Offs=0016D3  Size=0000B6  Align=00001  Fill=0000
+    BSS               Offs=006D99  Size=0002CB  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000006  Size=000002  Align=00001  Fill=0000
+08.o:
+    ZEROPAGE          Offs=000008  Size=000064  Align=00001  Fill=0000
+09.o:
+    CODE              Offs=001789  Size=0001A5  Align=00001  Fill=0000
+    BSS               Offs=007064  Size=000202  Align=00001  Fill=0000
+10.o:
+    CODE              Offs=00192E  Size=00022C  Align=00001  Fill=0000
+    RODATA            Offs=000028  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=007266  Size=000003  Align=00001  Fill=0000
+11.o:
+    CODE              Offs=001B5A  Size=00020C  Align=00001  Fill=0000
+    BSS               Offs=007269  Size=00000A  Align=00001  Fill=0000
+12.o:
+    CODE              Offs=001D66  Size=00001F  Align=00001  Fill=0000
+$F000..$F003: no linked segment overlap (target reservations separate)
+parent: nested
+/tmp/vtlxx-722-measure/nested.vtl generated $2BDB..$2C1F (exclusive): 60 A9 01 A2 00 20 C4 19 20 DE 19 D0 03 4C 09 2C A9 00 A2 00 20 C4 19 20 DE 19 D0 03 4C 09 2C A9 09 A2 00 20 C4 19 A2 00 20 3F 1A 4C EB 2B 60 20 DC 2B A9 07 A2 00 20 C4 19 20 FC 1C 60 20 DB 2B 20 0A 2C 60
+/tmp/vtlxx-722-measure/nested.vtl source=36 startup=6 compile=15359 setup=4348 runtime=1074 return=8 total=20812 procedure_including_rts=[244] including_jsr=[250] output=[55]
+/tmp/vtlxx-722-measure/nested.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E1, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+candidate: nested
+/tmp/vtlxx-722-measure/nested.vtl generated $2BCF..$2C13 (exclusive): 60 A9 01 A2 00 20 B8 19 20 D2 19 D0 03 4C FD 2B A9 00 A2 00 20 B8 19 20 D2 19 D0 03 4C FD 2B A9 09 A2 00 20 B8 19 A2 00 20 33 1A 4C DF 2B 60 20 D0 2B A9 07 A2 00 20 B8 19 20 F0 1C 60 20 CF 2B 20 FE 2B 60
+/tmp/vtlxx-722-measure/nested.vtl source=36 startup=6 compile=15384 setup=4348 runtime=1074 return=8 total=20837 procedure_including_rts=[244] including_jsr=[250] output=[55]
+/tmp/vtlxx-722-measure/nested.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E1, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+parent: empty
+/tmp/vtlxx-722-measure/empty.vtl generated $2BDB..$2BF2 (exclusive): 60 60 20 DC 2B A9 07 A2 00 20 C4 19 20 FC 1C 60 20 DB 2B 20 DD 2B 60
+/tmp/vtlxx-722-measure/empty.vtl source=17 startup=6 compile=7788 setup=4348 runtime=836 return=8 total=13003 procedure_including_rts=[6] including_jsr=[12] output=[55]
+/tmp/vtlxx-722-measure/empty.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, EB, FB, F5, FD] phases=[startup,compile,setup,runtime,return]
+candidate: empty
+/tmp/vtlxx-722-measure/empty.vtl generated $2BCF..$2BE6 (exclusive): 60 60 20 D0 2B A9 07 A2 00 20 B8 19 20 F0 1C 60 20 CF 2B 20 D1 2B 60
+/tmp/vtlxx-722-measure/empty.vtl source=17 startup=6 compile=7788 setup=4348 runtime=836 return=8 total=13003 procedure_including_rts=[6] including_jsr=[12] output=[55]
+/tmp/vtlxx-722-measure/empty.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, EB, FB, F5, FD] phases=[startup,compile,setup,runtime,return]
+parent: multiple
+/tmp/vtlxx-722-measure/multiple.vtl generated $2BDB..$2C17 (exclusive): 60 AD 00 F0 8D 01 F0 A5 29 18 69 01 85 29 A2 00 86 2A 60 A9 00 A2 F0 20 C4 19 A9 2A A2 00 20 C4 19 20 D6 1A 20 DC 2B A9 01 A2 F0 20 C4 19 20 AC 1A 20 FC 1C 60 20 DB 2B 20 EE 2B 60
+/tmp/vtlxx-722-measure/multiple.vtl source=63 startup=6 compile=20845 setup=4348 runtime=1123 return=8 total=26347 procedure_including_rts=[29] including_jsr=[35] output=[52, 50]
+/tmp/vtlxx-722-measure/multiple.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E8, FB, F5, FD] phases=[startup,compile,setup,runtime,return]
+candidate: multiple
+/tmp/vtlxx-722-measure/multiple.vtl generated $2BCF..$2C0B (exclusive): 60 AD 00 F0 8D 01 F0 A5 29 18 69 01 85 29 A2 00 86 2A 60 A9 00 A2 F0 20 B8 19 A9 2A A2 00 20 B8 19 20 CA 1A 20 D0 2B A9 01 A2 F0 20 B8 19 20 A0 1A 20 F0 1C 60 20 CF 2B 20 E2 2B 60
+/tmp/vtlxx-722-measure/multiple.vtl source=63 startup=6 compile=20825 setup=4348 runtime=1122 return=8 total=26326 procedure_including_rts=[29] including_jsr=[35] output=[52, 50]
+/tmp/vtlxx-722-measure/multiple.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E8, FB, F5, FD] phases=[startup,compile,setup,runtime,return]
+parent: 16
+/tmp/vtlxx-722-measure/16.vtl generated $2BDB..$2C1A (exclusive): 60 A2 00 20 32 1A A9 01 A2 00 20 C4 19 20 77 1D A9 FF A2 00 20 C4 19 20 92 1D A2 00 20 3F 1A 60 A9 FA A2 00 20 C4 19 A2 00 20 3F 1A 20 DC 2B A2 00 20 32 1A 20 FC 1C 60 20 DB 2B 20 FB 2B 60
+/tmp/vtlxx-722-measure/16.vtl source=32 startup=6 compile=13698 setup=4348 runtime=1613 return=8 total=19690 procedure_including_rts=[553] including_jsr=[559] output=[50, 53, 49]
+/tmp/vtlxx-722-measure/16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E7, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+candidate: 16
+/tmp/vtlxx-722-measure/16.vtl generated $2BCF..$2C0E (exclusive): 60 A2 00 20 26 1A A9 01 A2 00 20 B8 19 20 6B 1D A9 FF A2 00 20 B8 19 20 86 1D A2 00 20 33 1A 60 A9 FA A2 00 20 B8 19 A2 00 20 33 1A 20 D0 2B A2 00 20 26 1A 20 F0 1C 60 20 CF 2B 20 EF 2B 60
+/tmp/vtlxx-722-measure/16.vtl source=32 startup=6 compile=13702 setup=4348 runtime=1611 return=8 total=19692 procedure_including_rts=[551] including_jsr=[557] output=[50, 53, 49]
+/tmp/vtlxx-722-measure/16.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E7, FB, F3, FD] phases=[startup,compile,setup,runtime,return]
+parent: 8
+/tmp/vtlxx-722-measure/8.vtl generated $2BDB..$2C07 (exclusive): 60 A5 29 18 69 01 85 29 A2 00 86 2A 60 A9 FA A2 00 20 C4 19 A2 00 20 3F 1A 20 DC 2B A2 00 20 32 1A 20 FC 1C 60 20 DB 2B 20 E8 2B 60
+/tmp/vtlxx-722-measure/8.vtl source=30 startup=6 compile=12298 setup=4348 runtime=1081 return=8 total=17758 procedure_including_rts=[21] including_jsr=[27] output=[50, 53, 49]
+/tmp/vtlxx-722-measure/8.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E9, FB, F5, FD] phases=[startup,compile,setup,runtime,return]
+candidate: 8
+/tmp/vtlxx-722-measure/8.vtl generated $2BCF..$2BFB (exclusive): 60 A5 29 18 69 01 85 29 A2 00 86 2A 60 A9 FA A2 00 20 B8 19 A2 00 20 33 1A 20 D0 2B A2 00 20 26 1A 20 F0 1C 60 20 CF 2B 20 DC 2B 60
+/tmp/vtlxx-722-measure/8.vtl source=30 startup=6 compile=12281 setup=4348 runtime=1081 return=8 total=17741 procedure_including_rts=[21] including_jsr=[27] output=[50, 53, 49]
+/tmp/vtlxx-722-measure/8.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E9, FB, F5, FD] phases=[startup,compile,setup,runtime,return]
+parent: named
+/tmp/vtlxx-722-measure/named.vtl generated $2BDB..$2C19 (exclusive): 60 AD 00 F0 8D 01 F0 60 A9 00 A2 F0 20 C4 19 A9 AD A2 00 20 C4 19 20 D6 1A 4C 01 2C A9 09 A2 00 20 C4 19 20 FC 1C 20 DC 2B A9 01 A2 F0 20 C4 19 20 AC 1A 20 FC 1C 60 20 DB 2B 20 E3 2B 60
+/tmp/vtlxx-722-measure/named.vtl source=110 startup=6 compile=36530 setup=4348 runtime=1385 return=8 total=42294 procedure_including_rts=[14] including_jsr=[20] output=[49, 55, 51]
+/tmp/vtlxx-722-measure/named.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E8, FB, F5, FD] phases=[startup,compile,setup,runtime,return]
+candidate: named
+/tmp/vtlxx-722-measure/named.vtl generated $2BCF..$2C0D (exclusive): 60 AD 00 F0 8D 01 F0 60 A9 00 A2 F0 20 B8 19 A9 AD A2 00 20 B8 19 20 CA 1A 4C F5 2B A9 09 A2 00 20 B8 19 20 F0 1C 20 D0 2B A9 01 A2 F0 20 B8 19 20 A0 1A 20 F0 1C 60 20 CF 2B 20 D7 2B 60
+/tmp/vtlxx-722-measure/named.vtl source=110 startup=6 compile=36538 setup=4348 runtime=1384 return=8 total=42301 procedure_including_rts=[14] including_jsr=[20] output=[49, 55, 51]
+/tmp/vtlxx-722-measure/named.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E8, FB, F5, FD] phases=[startup,compile,setup,runtime,return]
+parent: mixed
+/tmp/vtlxx-722-measure/mixed.vtl generated $2BDB..$2C2E (exclusive): 60 AD 00 F0 18 69 01 A5 2A 18 69 02 85 29 A2 00 86 2A A9 03 85 2B A2 00 86 2C 60 A9 00 A2 F0 20 C4 19 A9 28 A2 00 20 C4 19 20 D6 1A A9 00 A2 04 20 C4 19 A2 00 20 3F 1A 20 DC 2B A2 00 20 32 1A 20 FC 1C A2 01 20 32 1A 20 FC 1C 60 20 DB 2B 20 F6 2B 60
+/tmp/vtlxx-722-measure/mixed.vtl source=63 startup=6 compile=22879 setup=4348 runtime=1792 return=8 total=29050 procedure_including_rts=[39] including_jsr=[45] output=[54, 51]
+/tmp/vtlxx-722-measure/mixed.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E8, FB, F5, FD] phases=[startup,compile,setup,runtime,return]
+candidate: mixed
+/tmp/vtlxx-722-measure/mixed.vtl generated $2BCF..$2C22 (exclusive): 60 AD 00 F0 18 69 01 A5 2A 18 69 02 85 29 A2 00 86 2A A9 03 85 2B A2 00 86 2C 60 A9 00 A2 F0 20 B8 19 A9 28 A2 00 20 B8 19 20 CA 1A A9 00 A2 04 20 B8 19 A2 00 20 33 1A 20 D0 2B A2 00 20 26 1A 20 F0 1C A2 01 20 26 1A 20 F0 1C 60 20 CF 2B 20 EA 2B 60
+/tmp/vtlxx-722-measure/mixed.vtl source=63 startup=6 compile=22845 setup=4348 runtime=1791 return=8 total=29015 procedure_including_rts=[39] including_jsr=[45] output=[54, 51]
+/tmp/vtlxx-722-measure/mixed.vtl stack_s_start=[FF, FD, FD, FB, FD] stack_s_min=[FD, E8, FB, F5, FD] phases=[startup,compile,setup,runtime,return]

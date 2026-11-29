@@ -1603,8 +1603,6 @@ byte_stmt:
     compile_stack_guard
     jsr peek
     lda look_state
-    cmp #3
-    jeq source_error
     cmp #1
     bne @end
     lda look_byte
@@ -1692,9 +1690,7 @@ byte_arg:
     jne literal_error
     lda literal
     sta cc_byte_operand
-    lda #0
-    sta cc_byte_operand+1
-    tax
+    ldx #0
 @emit:
     lda byte_operation
     jmp cc_byte_op
