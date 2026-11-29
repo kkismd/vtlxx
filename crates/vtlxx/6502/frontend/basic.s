@@ -1482,15 +1482,7 @@ statement_end:
 ; Required source block, compiled inline into the current owner.
 required_block:
     compile_stack_guard
-    jsr skip_separators
-    lda look_state
-    cmp #3
-    jeq source_error
-    cmp #1
-    jne syntax_error
-    lda look_byte
-    cmp #'['
-    jne syntax_error
+    jsr block_opener
     lda structured_depth
     cmp #16
     jcs syntax_error
@@ -1501,12 +1493,7 @@ required_block:
     cmp #2
     jeq syntax_error
 @block_next:
-    jsr skip_separators
-    lda look_state
-    cmp #3
-    jeq source_error
-    cmp #2
-    jeq syntax_error
+    jsr block_input
     lda look_byte
     cmp #']'
     beq @block_close
@@ -1526,17 +1513,12 @@ byte_block:
     compile_stack_guard
     lda #0
     sta byte_initialized
-    jsr skip_separators
-    jsr byte_require_input
-    lda look_byte
-    cmp #'['
-    jne syntax_error
+    jsr block_opener
     jsr take
     jsr require_form_boundary
 @next:
     compile_stack_guard
-    jsr skip_separators
-    jsr byte_require_input
+    jsr block_input
     lda look_byte
     cmp #']'
     beq @close
@@ -1546,8 +1528,21 @@ byte_block:
     jsr take
     jmp require_form_boundary
 
+; Leave the first non-separator byte in lookahead.
+block_opener:
+    jsr block_input
+    lda look_byte
+    cmp #'['
+    jne syntax_error
+    rts
+
+block_input:
+    jsr skip_separators
+    jmp require_input_state
+
 byte_require_input:
     jsr peek
+require_input_state:
     lda look_state
     cmp #3
     jeq source_error

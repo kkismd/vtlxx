@@ -756,6 +756,7 @@ fn statement_and_form_boundaries_preserve_separators_and_errors() {
         for source in [
             format!("&=p{mode} [ A=1 ]"),
             format!("&=p{mode} [ ] &=q{mode} [ ]"),
+            format!("&=p{mode} [ ] ; trailing comment"),
         ] {
             let result = build_and_run(source.as_bytes(), b"");
             assert_eq!(result.status.code(), Some(0), "{source:?}: {result:?}");
@@ -764,6 +765,7 @@ fn statement_and_form_boundaries_preserve_separators_and_errors() {
             format!("&=p{mode}[ ]"),
             format!("&=p{mode} [ A=1]"),
             format!("&=p{mode} ["),
+            format!("&=p{mode} [ A=1 ; trailing comment"),
             format!("&=p{mode} [ ]X=1"),
         ] {
             let result = build_and_run(source.as_bytes(), b"");
@@ -773,6 +775,7 @@ fn statement_and_form_boundaries_preserve_separators_and_errors() {
         for source in [
             format!("&=p{mode}"),
             format!("&=p{mode} ["),
+            format!("&=p{mode} [ A=1 ; trailing comment"),
             format!("&=p{mode} [ ]"),
         ] {
             let mut input = ((source.len() + 1) as u16).to_le_bytes().to_vec();
