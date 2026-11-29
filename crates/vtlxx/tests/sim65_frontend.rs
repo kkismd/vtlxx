@@ -765,7 +765,8 @@ fn statement_and_form_boundaries_preserve_separators_and_errors() {
             format!("?=42 &=p{mode}[ ]"),
             format!("?=42 &=p{mode} [A=1 ]"),
             format!("?=42 &=p{mode} [ A=1]"),
-            format!("&=p{mode} ["),
+            format!("?=42 &=p{mode} [ A=1"),
+            format!("?=42 &=p{mode} ["),
             format!("&=p{mode} [ A=1 ; trailing comment"),
             format!("?=42 &=p{mode} [ ]X=1"),
         ] {
@@ -774,10 +775,10 @@ fn statement_and_form_boundaries_preserve_separators_and_errors() {
             assert!(result.stdout.is_empty());
         }
         for source in [
-            format!("&=p{mode}"),
-            format!("&=p{mode} ["),
-            format!("&=p{mode} [ A=1 ; trailing comment"),
-            format!("&=p{mode} [ ]"),
+            format!("?=42 &=p{mode}"),
+            format!("?=42 &=p{mode} ["),
+            format!("?=42 &=p{mode} [ A=1 ; trailing comment"),
+            format!("?=42 &=p{mode} [ ]"),
         ] {
             let mut input = ((source.len() + 1) as u16).to_le_bytes().to_vec();
             input.extend_from_slice(source.as_bytes());
