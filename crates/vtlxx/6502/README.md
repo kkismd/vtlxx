@@ -89,6 +89,31 @@ JZ用の生成命令列が呼ぶ `rt_pop_condition` は runtime value stack の 
 cargo test -p vtlxx --test sim65_backend -- --ignored
 ```
 
+### 固定8bit手続きの backend 契約（#729 / #733）
+
+固定8bit手続きは通常Writeと同じ owner、名前表、完成後公開、呼出しを使う。frontend の専用非再帰 parser が字句、範囲、作業値の初期化と固定宛先を検査し、解決済み操作を backend に渡す。backend の private ABI は `cc_byte_op`（A=操作 0..6、X=operand 種別 0..2、`cc_byte_operand` が2 byte）と `cc_byte_store_cell`（A=Cell index）であり、公開 API ではない。
+
+7操作は LDA / STA / AND / ORA / EOR / CLC;ADC / SEC;SBC。即値、zero page、absolute のうち STA 即値を除く20合法 mode を生成する。固定メモリアクセスは非 indexed の LDA/STA、各加算前に CLC、各減算前に SEC を出力する。Cell 格納は low byte の STA に続き `LDX #0; STX` で high byte をゼロにし、A の作業値を保持する。各 template は全体を事前予約し、owner 完成後のみ公開する。専用 runtime helper / RAM や追加 zero page は不要である。
+
+既存の D=0 と、処理系の状態にアクセスが干渉しないことを前提とし、割込みなしで検証した。固定 STA の生成命令契約は上記の通常 `rt_poke` の indirect STA と区別するが、実機 bus の動作を実証したものではない。indexed アクセス、loop、IRQ/NMI や NES profile は対象外である。
+
+### 正式製品の資源計測（#735）
+
+同じ製品 mos6502 raw link（`VTLXX_RAW`、load `$0200`、service `$ffef`）を ca65/ld65 V2.18 (Ubuntu 2.19-1)、mos6502 0.10.1、割込みなしで比較した。次は過去の sim65 配置とは異なる測定である。基準と途中の値は [#739](https://github.com/kkismd/vtlxx/pull/739)、[#740](https://github.com/kkismd/vtlxx/pull/740)、[#741](https://github.com/kkismd/vtlxx/pull/741) の報告、最終行は正式 main `9e9811b1c6e15e47333700ac843b451fb0d4690d` の再計測である。
+
+| 製品構成 | CODE | RODATA | ZP | BSS | arena（BSS内） |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 旧 main（`dbaf5ed`） | 6876 | 40 | 108 | 29291 | 24576 |
+| 共通改善後（`a99b0ae`） | 6837 | 40 | 108 | 29291 | 24576 |
+| emitter 後（`80ed050`） | 7066 | 50 | 108 | 29293 | 24576 |
+| frontend 後（`9e9811b`） | 7557 | 50 | 108 | 29299 | 24576 |
+
+単位は byte。機能固有の差は共通改善後から CODE +720、RODATA +10、BSS +8、旧基準から CODE +681。arena は BSS の内数であり重複加算しない。600 B は評価目安であり hard gate ではない。#741 の候補 raw image は最終 PoC `8fb6cb91abf826293d46043c5f0c1f64c3ef0f0e` と byte 一致した。
+
+同じスクリプトによる正式 main の再計測で、`&=p [ A=A+1&255 ] A=250 p=() ?=A` と `&=p8 [ A=AL+1 ] A=250 p=() ?=A` は共に `251` を出力し、生成全体はそれぞれ 63 / 44 B、compile は 13702 / 12281 cycles、runtime は 1611 / 1081 cycles、compile 中の最小 S は `$E7` / `$E9`。手続き本体は RTS を含め 31 / 12 B、551 / 21 cycles。phase 計測の label だけを追加した image は raw image と byte 一致した。これらは固定入力の観測であり、全経路の上界ではない。他の fixture は #741 と [#717](https://github.com/kkismd/vtlxx/issues/717) を参照。
+
+#741 の linked listing/raw 監査では byte 経路の6 guard、K=24 / S>=25、guard 間最大17 B以下、入口外19 Bを確認している。runtime の145 Bは64段非再帰呼出し等の条件付き上界であり、新たな実測値ではない。詳細と限定条件は [stack guard監査](../../../docs/ecvtl-6502-stack-guard.md) を参照。実機 bus・IRQ/NMI は未検証。
+
 ## Frontend framing reader（#290）
 
 `frontend/source.s` は `u16` little-endian length headerを読み、指定 byte 数だけ `serial_in` から取得する bounded reader (`fe_init` / `fe_next`) を提供する。sourceを保存せず、remaining countが0になった後は入力 helperを呼ばない。premature EOFは `fe_status = 1` と carry setで返す。`frontend_framing` sim65 fixture は source bytesの後ろにある runtime input sentinelを読めることと、truncated sourceをfailureにすることを確認する。
@@ -112,7 +137,7 @@ IfElseの分岐先パッチとWhileの出口パッチ・ループ先頭は、`fr
 
 現行の直接テストは [`tests/sim65_long_write_names.rs`](../tests/sim65_long_write_names.rs)（64件成功、65件目失敗、65 chunk順序）と [`tests/long_write_names.rs`](../tests/long_write_names.rs)（Rustの65件以上、完全名照合、失敗時binding）です。長名導入時のROM/RAM/stack比較は [当時の監査記録](../../../../docs/ecvtl-6502-long-write-resources.md) にあり、その数値は現在の配置ではありません。[PR #537](https://github.com/kkismd/vtlxx/pull/537) のCLIのZP/BSS/CODE/RODATA測定も当時の構成による歴史的な値です。いずれも全経路の動的stack高水位の実測を意味しません。
 
-コンパイル時のCPU hardware stackは、statement / required_block / operand / valueで残量を検査する。Sが25未満の場合に限り、通常の復帰を行わず、`fe_compile_status=4`、exit132で即時HALTする。stdoutは空で生成runtimeは開始しない。通常のsyntax/source/backend失敗は従来どおり呼出元へ返す。閾値・linked library・入口外経路の根拠と再監査条件は[stack guard監査](../../../../docs/ecvtl-6502-stack-guard.md)を参照。
+コンパイル時のCPU hardware stackは、通常経路5箇所（statement、required_block、operand内2箇所、value）と byte 経路6箇所（byte_block入口とloop、byte_stmt入口とoperator loop、byte_arg、byte_number）で残量を検査する。Sが25未満の場合に限り、通常の復帰を行わず、`fe_compile_status=4`、exit132で即時HALTする。stdoutは空で生成runtimeは開始しない。通常のsyntax/source/backend失敗は従来どおり呼出元へ返す。閾値・linked library・入口外経路の根拠と再監査条件は[stack guard監査](../../../docs/ecvtl-6502-stack-guard.md)を参照。
 
 現在の対象は signed i16 十進 literal、raw16 の16進 literal、A-Z register、`@(address)` read / `@=address,value` write、byte直接アクセス `:(address)` / `:=address,value` / `:=()`、算術・比較・bitwise AND `&` / OR `|` / XOR `^`、`?` / `$` output、grouping、左結合の式、左から右への comma operand、RHS 先頭だけの `~`、`&=p [ ... ]` Write definition と lowercase Write call、top-level named integer 定義と RHS / numeric label operand 参照、anonymous block `[ ... ]`、one/two-arm IF `%=`、native While `*=condition` である。definition bodyは独立ownerへcompileされ、block内の label / control はそのownerを使う。ordinary blockは surrounding owner へ inline compileされ、numeric label namespaceを共有する。IF の else は次 source form が `[` のときだけ読み、block 深さは16までである。While は IF と同じ通常の bounded RHS 条件式の後に required body block を1つ取り、条件コードをループ先頭へ生成する。backend の JZ placeholder、direct jump、patch を使って loop を生成する。IF の forward patch と While の exit patch / loop target は、block の入れ子深さに対応する frontend-private な各16-entry table に保持する。式の入れ子上限は独立している。条件式の結果は runtime で各反復1 Cell消費される。named integer はトップレベルで `.NAME := value` と定義し、`.NAME` と参照する。名前本体は `[A-Z][A-Z0-9_]+` の2〜16 byteで、接頭の `.` は名前の長さに含めず表にも保存しない。右辺は signed i16 decimal literal、16進 literal または定義済み整数名を `+` / `-` / `*` でつないだ式で、左結合・優先順位なし、各演算は16 bitで wrap する（`2+3*4` は20）。十進リテラルは `-32768..32767` で、負号を付けられるのは十進リテラルだけである。例えば `.WIDTH:=8 .HEIGHT:=8 .SIZE:=.WIDTH*.HEIGHT .BASE:=.SIZE+7` と領域を配置できる。整数と静的byte列の合計は compile-run あたり128件までである。通常 statement と同じ空白・改行・コメント・source 終端で区切り、`.MAX:=10 .MIN:=-1 A=.MAX` のように同一行に置ける。`:=` の前後には ASCII space / HTAB を許すが、式内部の空白・改行は許さない。括弧、除余、比較、bitwise 演算、register、入力、乱数、stack、静的byte列名・添字は式に使えず、例えば `.AA:=1 +2`、`.BB:=(1+2)`、`.CC:=-.AA` は失敗する。通常式では grouping、除余、bitwise 演算も使える。全二項演算子は同一優先順位・左結合で、operand は左から右へ評価し短絡しない。bitwise 演算は raw 16 bit に適用し signed Cell を返す。専用 NOT はなく、`B^-1` または `B^$FFFF` で全16 bitを反転できる。静的byte列の数値要素には十進または16進のリテラルを使い、式や定数名は使えない。定義後のみ参照でき、重複定義と旧形式 `==NAME,value` や裸の複数文字定数参照は compile failure となる。constant table / spelling は compile-only で runtime code へ出力しない。`^=operand` は owner-local numeric label を定義し、`#=operand` は同じ owner 内へ無条件 jump する。operand は decimal、16進 literal または `.NAME` 形式の定義済み named integer で、直接 label 式は使えない。解決後の範囲は `0..32767`。label / fixup の重複、未解決、容量超過は backend compile failure となり runtime を開始しない。
 

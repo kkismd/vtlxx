@@ -32,6 +32,7 @@ Rust package `vtlxx`、path `crates/vtlxx/`、CLI `vtlxx` / `vtlxx6502` は正�
 - [#679](https://github.com/kkismd/vtlxx/issues/679): 16進リテラルと文字入出力の位置による判定
 - [#688](https://github.com/kkismd/vtlxx/issues/688): 16 bit の AND・OR・XOR
 - [#678](https://github.com/kkismd/vtlxx/issues/678): byte 直接アクセス
+- [#729](https://github.com/kkismd/vtlxx/issues/729): 固定 8 bit 手続き
 - [#634](https://github.com/kkismd/vtlxx/issues/634): 名前付き整数の宣言式。[#469](https://github.com/kkismd/vtlxx/issues/469) の右辺をリテラル1個に限る判断を置換し、その他の契約と [#255](https://github.com/kkismd/vtlxx/issues/255) の定義順を継承
 - [#217](https://github.com/kkismd/vtlxx/issues/217): target profile ごとの indexed storage の容量とアドレス規則
 - [#433](https://github.com/kkismd/vtlxx/issues/433), [#528](https://github.com/kkismd/vtlxx/issues/528): SourceProcedure・手続テンプレートの廃止
@@ -667,6 +668,41 @@ user-defined Write binding は、利用者向けには「手続き」と呼び�
 
 procedure は caller と同じ value stack を使います。`p=10,42` は `10`, `42` を左から右へ stack に積んでから `p` を呼びます。
 
+### 固定 8 bit 手続き
+
+`&=name8 [ ... ]` は、固定アドレスの byte 操作と Cell の byte 取得に使う手続きです（採用 ADR [#729](https://github.com/kkismd/vtlxx/issues/729)）。名前は ASCII 小文字 1〜8 文字で、末尾の `8` は定義時の印であり名前には含まれません。通常手続きと同じ名前空間・定義数制限を使うため、`&=p [ ... ]` と `&=p8 [ ... ]` は共存できません。呼出しは `p=()` を推奨します。`p=expr` や `p=~` も通常の呼出規則に従いますが、8 bit 手続き自体の stack effect は `( -- )` なので caller の未消費値は残ります。
+
+body は空でもよく、`[` と `]` は独立した form にします。通常の statement 区切りとコメントを使用できます。body 内の statement は次の3種類です。
+
+```vtl
+  ~=byte-expression
+  :=fixed-address,byte-expression
+  A=byte-expression
+```
+
+最後の代入先には `A`〜`Z` を使えます。固定アドレスは整数リテラルまたは事前定義済みの名前付き整数の raw 16 bit です（`-1` は `$FFFF`）。byte 式は即値、固定読取 `:(fixed-address)`、Cell の上位・下位 byte `AH` / `AL` 等、または `~` から始まり、`+`、`-`、`&`、`|`、`^` を左結合で続けられます。加減算は 256 で wrap します。即値には raw 16 bit が `0..255` の符号付き十進、16進、名前付き整数を使えます（`-0` は可、`-1`、`$FFFF`、`256` は不可）。selector は register に隣接する大文字 `H` / `L` です。Cell への代入は結果を 16 bit にゼロ拡張して Cell 全体を更新します。
+
+`~` はこの body 内だけの単一の 8 bit 作業値です。入口では未初期化で、初期化前の `~` の使用はコンパイルエラーです。即値・固定読取・Cell byte を評価すると初期化されます。式の評価後も、固定書込みや Cell への代入後も保持され、初期化後の `~=~` は何もしません。手続き終了時には破棄されます。これは通常の 16 bit 式の stack 接続 `~` とは異なります。
+
+二項演算子の右 operand は即値・固定読取・Cell byte に限ります。アドレスを計算する式（固定整数以外）、式中の空白、一般の括弧による grouping、文字リテラル、裸の register、部分代入、小文字 selector、二項演算子の右側の `~`、定数宣言、label、RETURN、手続き呼出し・制御構文・入れ子の block は使えません。通常の式にこれらの byte selector や作業値の意味が追加されるわけではありません。
+
+次は非干渉な RAM に明示的に初期値を書き、固定読取と書込みを行う例です。`/tmp/inc.vtl` に保存して repository root から実行します。
+
+```vtl
+  .BASE:=$F000
+  :=.BASE,10
+  &=inc8 [ A=:(.BASE)+1 :=.BASE,~ ]
+  inc=()
+  ?=A ?="," ?=:(.BASE)
+```
+
+```sh
+cargo run -p vtlxx --bin vtlxx -- /tmp/inc.vtl
+cargo run -p vtlxx --bin vtlxx6502 -- /tmp/inc.vtl --seed 1234 --cycle-limit 200000000
+```
+
+どちらも `11,11` を出力します。ここでの `$F000` は製品 link-map と固定 seed を使うテストのために確認した領域であり、一般の target で RAM と保証されるものではありません。raw address は保護されず、アクセス先の安全性と他の利用者との非干渉は target に依存します（[#678](https://github.com/kkismd/vtlxx/issues/678)）。実機 MMIO や割込み下の動作は保証していません。
+
 ### Zero-operand invocation
 
 operand を追加せず procedure を呼ぶには `()` を使います。
@@ -687,7 +723,7 @@ callee が stack input を要求する場合、zero-operand call でも existing
 
 source から procedure を公開するときは、本文のコンパイルと完成が成功してから binding に登録します。call site は source-processing 時に完全名を解決し、解決済みの呼出先を使用します。runtime で名前を再検索する仕組みはありません。同一完全名の再定義、未定義呼出、呼出先が後に定義される forward call はコンパイルエラーです。
 
-依存する procedure は、callee を先に定義してください。コンパイル失敗で未完成の手続きは公開されず、既に完成した手続きの binding は維持されます。
+依存する procedure は、callee を先に定義してください。コンパイル失敗で未完成の手続きは公開・実行されません。Rust reference は先行して確定した定義と実行結果を保持し、同じ Machine を後で再利用できます（[#714](https://github.com/kkismd/vtlxx/issues/714)）。6502 はプログラム全体のコンパイル成功後に runtime を開始するため、コンパイル失敗時には先行 chunk も実行せず session を破棄します（[#219](https://github.com/kkismd/vtlxx/issues/219)、[#221](https://github.com/kkismd/vtlxx/issues/221)、[#649](https://github.com/kkismd/vtlxx/issues/649)）。
 
 ### 長い通常手続名の現行サンプル
 
