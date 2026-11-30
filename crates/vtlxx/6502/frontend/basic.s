@@ -14,6 +14,7 @@
 .import cc_is_bound, cc_publish, cc_resolve
 .import cc_name, cc_name_len
 .import cc_push_const, cc_call, cc_load_reg, cc_store_reg
+.import cc_byte_op, cc_byte_store_cell, cc_byte_operand
 .import cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
 .import cc_static_start, cc_static_length
 .import cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
@@ -94,6 +95,11 @@ constant_definition_name: .res 16
 constant_definition_length: .res 1
 constant_accumulator: .res 2
 constant_operator: .res 1
+byte_mode: .res 1
+byte_initialized: .res 1
+byte_target: .res 1
+byte_address: .res 2
+byte_operation: .res 1
 
 .segment "CODE"
 ; Carry clear on success; A/X is the completed entry. Compile errors never
@@ -110,6 +116,7 @@ fe_compile_run:
     sta structured_depth
     sta chunk_count
     sta constant_count
+    sta byte_mode
     jsr fe_init
     jcs source_error
     jsr cc_init
@@ -799,10 +806,10 @@ statement:
     jsr peek
     lda look_state
     cmp #1
-    bne @write_definition_syntax
+    jne @write_definition_syntax
     lda look_byte
     cmp #'a'
-    bcc @write_definition_syntax
+    jcc @write_definition_syntax
     cmp #'z'+1
     bcs @write_definition_syntax
     sta cc_name
@@ -811,6 +818,19 @@ statement:
     jsr take
     jsr peek
     jsr scan_write_name_tail
+    lda #0
+    sta byte_mode
+    lda look_state
+    cmp #3
+    jeq source_error
+    cmp #1
+    bne :+
+    lda look_byte
+    cmp #'8'
+    bne :+
+    inc byte_mode
+    jsr take
+:
     jsr require_form_boundary
     jsr cc_is_bound
     bcs @write_definition_syntax
@@ -828,7 +848,15 @@ statement:
     ; owner, then resume with a fresh chunk after publication.
     jsr fe_finish_chunk
     jsr cc_begin_owner
+    lda byte_mode
+    beq :+
+    jsr byte_block
+    jmp :++
+:
     jsr required_block
+:
+    lda #0
+    sta byte_mode
     jsr cc_complete_owner
     ldx definition_length
     stx cc_name_len
@@ -1236,6 +1264,17 @@ expect_comma:
 ; Resolve decimal or named integer label operand into literal, restricted to
 ; the non-negative signed-i16 range shared with the portable numeric labels.
 resolve_label_operand:
+    jsr read_raw16
+    bne @bad_range
+    lda literal+1
+    bmi @bad_range
+    clc
+    rts
+@bad_range:
+    jmp literal_error
+
+; Read a raw16 integer into literal. A is nonzero only for a decimal minus.
+read_raw16:
     jsr peek
     lda look_state
     cmp #3
@@ -1263,24 +1302,16 @@ resolve_label_operand:
     jsr constant_kind
     jne syntax_error
     jsr constant_load_value
-    jmp @range
+    lda #0
+    rts
 @decimal:
     jsr parse_literal
     lda negative
-    bne @bad_range
-    jmp @range
+    rts
 @hex:
     jsr take
     jsr parse_hex
-@range:
-    ; A set high bit is either a negative named value or >32767.
-    lda literal+1
-    bmi @bad_range
-    clc
-    rts
-@bad_range:
-    jmp literal_error
-@done:
+    lda #0
     rts
 
 ; Scan [A-Z][A-Z0-9_]+ into a 16-byte temporary with a bounded lookahead.
@@ -1289,6 +1320,12 @@ scan_constant_name:
     sta constant_length
     jsr peek
     lda look_state
+    cmp #3
+    bne :+
+    lda byte_mode
+    jne source_error
+    lda look_state
+:
     cmp #1
     jne syntax_error
     lda look_byte
@@ -1329,6 +1366,12 @@ scan_constant_tail:
     cmp #'_'
     beq @name_byte
 @name_end:
+    lda look_state
+    cmp #3
+    bne :+
+    lda byte_mode
+    jne source_error
+:
     lda constant_length
     cmp #2
     bcs :+
@@ -1414,6 +1457,7 @@ constant_address:
 ; Frame end is a valid boundary; opener callers reject it separately.
 require_form_boundary:
     jsr peek
+
 ; Whitespace, newline, comment, or frame end terminates one statement.
 statement_end:
     lda look_state
@@ -1438,15 +1482,7 @@ statement_end:
 ; Required source block, compiled inline into the current owner.
 required_block:
     compile_stack_guard
-    jsr skip_separators
-    lda look_state
-    cmp #3
-    jeq source_error
-    cmp #1
-    jne syntax_error
-    lda look_byte
-    cmp #'['
-    jne syntax_error
+    jsr block_opener
     lda structured_depth
     cmp #16
     jcs syntax_error
@@ -1457,12 +1493,7 @@ required_block:
     cmp #2
     jeq syntax_error
 @block_next:
-    jsr skip_separators
-    lda look_state
-    cmp #3
-    jeq source_error
-    cmp #2
-    jeq syntax_error
+    jsr block_input
     lda look_byte
     cmp #']'
     beq @block_close
@@ -1475,6 +1506,199 @@ required_block:
     rts
 @block_done:
     rts
+
+; Straight-line byte procedure. All scratch here is compile-only;
+; the generated accumulator is the CPU A register, not a runtime allocation.
+byte_block:
+    compile_stack_guard
+    lda #0
+    sta byte_initialized
+    jsr block_opener
+    jsr take
+    jsr require_form_boundary
+@next:
+    compile_stack_guard
+    jsr block_input
+    lda look_byte
+    cmp #']'
+    beq @close
+    jsr byte_stmt
+    jmp @next
+@close:
+    jsr take
+    jmp require_form_boundary
+
+; Leave the first non-separator byte in lookahead.
+block_opener:
+    jsr block_input
+    lda look_byte
+    cmp #'['
+    jne syntax_error
+    rts
+
+block_input:
+    jsr skip_separators
+    jmp require_input_state
+
+byte_require_input:
+    jsr peek
+require_input_state:
+    lda look_state
+    cmp #3
+    jeq source_error
+    cmp #1
+    jne syntax_error
+    rts
+
+byte_expect:
+    pha
+    jsr byte_require_input
+    pla
+    cmp look_byte
+    jne syntax_error
+    jmp take
+
+byte_stmt:
+    compile_stack_guard
+    lda look_byte
+    sta byte_target
+    cmp #'~'
+    beq @target_ok
+    cmp #':'
+    beq @target_ok
+    cmp #'A'
+    jcc syntax_error
+    cmp #'Z'+1
+    jcs syntax_error
+@target_ok:
+    jsr take
+    lda #'='
+    jsr byte_expect
+    lda byte_target
+    cmp #':'
+    bne @expression
+    jsr byte_number
+    lda literal
+    sta byte_address
+    lda literal+1
+    sta byte_address+1
+    lda #','
+    jsr byte_expect
+@expression:
+    jsr byte_require_input
+    lda look_byte
+    cmp #'~'
+    bne @seed
+    lda byte_initialized
+    jeq syntax_error
+    jsr take
+    jmp @operators
+@seed:
+    lda #0
+    sta byte_operation
+    jsr byte_arg
+    lda #1
+    sta byte_initialized
+@operators:
+    compile_stack_guard
+    jsr peek
+    lda look_state
+    cmp #1
+    bne @end
+    lda look_byte
+    ldx #4
+@find:
+    cmp byte_operator_chars,x
+    beq @operator
+    dex
+    bpl @find
+@end:
+    jsr statement_end
+    lda byte_target
+    cmp #'~'
+    beq @done
+    cmp #':'
+    bne @cell_store
+    lda byte_address
+    sta cc_byte_operand
+    lda byte_address+1
+    sta cc_byte_operand+1
+    lda #1
+    tax
+    jmp cc_byte_op
+@cell_store:
+    sec
+    sbc #'A'
+    jmp cc_byte_store_cell
+@done:
+    rts
+@operator:
+    lda byte_operator_codes,x
+    sta byte_operation
+    jsr take
+    jsr byte_arg
+    jmp @operators
+
+byte_operator_chars: .byte '+','-','&','|','^'
+byte_operator_codes: .byte 5,6,2,3,4
+
+byte_arg:
+    compile_stack_guard
+    jsr byte_require_input
+    lda look_byte
+    cmp #':'
+    beq @read
+    cmp #'A'
+    bcc @immediate
+    cmp #'Z'+1
+    bcs @immediate
+    sec
+    sbc #'A'
+    sta cc_byte_operand
+    jsr take
+    jsr byte_require_input
+    lda look_byte
+    cmp #'H'
+    beq @high
+    cmp #'L'
+    jne syntax_error
+    lda #0
+    beq @selector
+@high:
+    lda #1
+@selector:
+    sta cc_byte_operand+1
+    jsr take
+    ldx #2
+    bne @emit
+@read:
+    jsr take
+    lda #'('
+    jsr byte_expect
+    jsr byte_number
+    lda literal
+    sta cc_byte_operand
+    lda literal+1
+    sta cc_byte_operand+1
+    lda #')'
+    jsr byte_expect
+    ldx #1
+    bne @emit
+@immediate:
+    jsr byte_number
+    lda literal+1
+    jne literal_error
+    lda literal
+    sta cc_byte_operand
+    ldx #0
+@emit:
+    lda byte_operation
+    jmp cc_byte_op
+
+; Literal or previously declared integer constant, leaving raw16 in literal.
+byte_number:
+    compile_stack_guard
+    jmp read_raw16
 
 ; A=1 means the existing stack top seeds this operand. Operators are emitted
 ; as encountered, so every binary operation is left associative.
@@ -1855,6 +2079,12 @@ parse_literal:
     jsr take
     jsr peek
     lda look_state
+    cmp #3
+    bne :+
+    lda byte_mode
+    jne source_error
+    lda look_state
+:
     cmp #1
     jne literal_error
 @digits:

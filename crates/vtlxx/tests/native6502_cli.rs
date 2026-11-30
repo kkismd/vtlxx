@@ -90,6 +90,304 @@ fn byte_memory_via_product_cli() {
     assert_eq!(output.stdout, b"128\n254");
 }
 
+// Byte procedures are tested through the actual compiler and runtime.
+#[test]
+#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+fn byte_procedure_executes_with_cells_memory_and_stack() {
+    let temp = TestDir::new();
+    let source = concat!(
+        ".BASE:=-4096 :=.BASE,77 A=$CAFE ~=42 ",
+        "&=p8 [ A=AH+AL :=.BASE,~ :=.BASE,~ ",
+        "~=~+100-50&$F0|1^3 B=~ C=:(.BASE) ~=~ ] ",
+        "&=q [ D=7 ] p=() q=() ",
+        "?=A ?=\",\" ?=B ?=\",\" ?=C ?=\",\" ?=D ?=\",\" ",
+        "?=:(.BASE) ?=\",\" ?=~"
+    );
+    assert_runtime_input_output(
+        &temp,
+        "byte-procedure",
+        source.as_bytes(),
+        b"",
+        b"200,242,200,7,200,42",
+    );
+    let operators = concat!(
+        "A=$1234 B=$5678 &=p8 [ C=AH+BL D=AH-BH E=AH&BH F=AH|BL G=AH^BL H=AL+BH I=AL+BL ] ",
+        "&=empty8 [ ] empty=() p=() ?=C ?=\",\" ?=D ?=\",\" ?=E ?=\",\" ?=F ?=\",\" ?=G ?=\",\" ?=H ?=\",\" ?=I"
+    );
+    assert_runtime_input_output(
+        &temp,
+        "byte-operators",
+        operators.as_bytes(),
+        b"",
+        b"138,188,18,122,106,138,172",
+    );
+}
+
+#[test]
+#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+fn byte_procedure_keeps_store_destination_during_address_operands() {
+    let temp = TestDir::new();
+    // $F000..$F003 are checked against the product link map by the existing
+    // byte-access fixture. The two reads must not overwrite the destination.
+    let source = concat!(
+        ".DST:=-4096 .SRC:=-4095 .OTHER:=-4094 ",
+        ":=.DST,77 :=.SRC,180 :=.OTHER,100 ",
+        "&=p8 [ :=.DST,:(.SRC)+:(.OTHER) ] p=() ",
+        "?=:(.DST) ?=\",\" ?=:(.SRC) ?=\",\" ?=:(.OTHER)"
+    );
+    assert_runtime_input_output(
+        &temp,
+        "byte-address-operands",
+        source.as_bytes(),
+        b"",
+        b"24,180,100",
+    );
+}
+
+#[test]
+#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+fn byte_immediates_follow_address_and_cell_operands() {
+    let temp = TestDir::new();
+    let source = concat!(
+        ".BASE:=-4096 :=.BASE,40 A=$1234 ",
+        "&=p8 [ B=:(.BASE)+5 C=AH+7 ~=AH D=9 ] p=() ",
+        "?=B ?=\",\" ?=C ?=\",\" ?=D"
+    );
+    assert_runtime_input_output(
+        &temp,
+        "byte-immediates-after-operands",
+        source.as_bytes(),
+        b"",
+        b"45,25,9",
+    );
+}
+
+#[test]
+#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+fn byte_procedure_reads_all_cell_selectors() {
+    let temp = TestDir::new();
+    let mut source = String::from(".BASE:=-4096 ");
+    for register in b'A'..=b'Z' {
+        let name = char::from(b'a' + register - b'A');
+        let register = char::from(register);
+        source.push_str(&format!("&={name}8 [ :=.BASE,{register}H B={register}L ] "));
+    }
+    let values = [0_u16, 255, 256, 0x8000, 0xffff, 0xcafe];
+    let mut expected = String::new();
+    for register in b'A'..=b'Z' {
+        let name = char::from(b'a' + register - b'A');
+        let value = values[usize::from(register - b'A') % values.len()];
+        let register = char::from(register);
+        source.push_str(&format!(
+            "{register}=${value:04X} {name}=() ?=:(.BASE) ?=\",\" ?=B ?=\";\" "
+        ));
+        expected.push_str(&format!("{},{};", value >> 8, value & 255));
+    }
+    assert_runtime_input_output(
+        &temp,
+        "byte-selectors",
+        source.as_bytes(),
+        b"",
+        expected.as_bytes(),
+    );
+}
+
+#[test]
+#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+fn byte_procedure_preserves_existing_write_calls_and_capacity() {
+    let temp = TestDir::new();
+    let source = concat!(
+        "&=q [ D=~ ] &=p8 [ A=255 ] &=r [ E=3 ] ",
+        "~=9 p=() ?=~ ?=\",\" p=23 ?=~ ?=\",\" ",
+        "~=41 p=~ ?=~ ?=\",\" q=17 r=() ?=D ?=\",\" ?=E ?=\",\" ?=A"
+    );
+    assert_runtime_input_output(
+        &temp,
+        "byte-caller-stack",
+        source.as_bytes(),
+        b"",
+        b"9,23,41,17,3,255",
+    );
+
+    // Both forms consume the same 64-entry namespace. Names have no digits,
+    // so the final 8 is always a modifier, never part of the name.
+    let mut definitions = String::new();
+    for index in 0..64_u8 {
+        let first = char::from(b'a' + index / 26);
+        let second = char::from(b'a' + index % 26);
+        let suffix = if index % 2 == 0 { "8" } else { "" };
+        definitions.push_str(&format!("&=p{first}{second}{suffix} [ ] "));
+    }
+    let valid = format!("{definitions}paa=() pcl=() ?=7");
+    assert_runtime_input_output(&temp, "byte-capacity", valid.as_bytes(), b"", b"7");
+    let too_many = format!("?=42 {definitions}&=pzz8 [ ]");
+    let output = run_program_with_input(&temp, "byte-over-capacity", too_many.as_bytes(), b"");
+    assert_eq!(output.status.code(), Some(132), "{output:?}");
+    assert!(output.stdout.is_empty(), "{output:?}");
+}
+
+#[test]
+#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+fn byte_procedure_cell_operands_and_named_integers() {
+    let temp = TestDir::new();
+    let operators = ['+', '-', '&', '|', '^'];
+    let mut source = String::from("A=$1234 B=$5678 &=p8 [ ");
+    let mut expected = Vec::new();
+    for (index, operator) in operators.into_iter().enumerate() {
+        for (selector_index, (selector, rhs)) in
+            [('H', 0x56_u8), ('L', 0x78_u8)].into_iter().enumerate()
+        {
+            let destination = char::from(b'C' + (index * 2 + selector_index) as u8);
+            source.push_str(&format!("{destination}=AH{operator}B{selector} "));
+            let value = match operator {
+                '+' => 0x12_u8.wrapping_add(rhs),
+                '-' => 0x12_u8.wrapping_sub(rhs),
+                '&' => 0x12_u8 & rhs,
+                '|' => 0x12_u8 | rhs,
+                '^' => 0x12_u8 ^ rhs,
+                _ => unreachable!(),
+            };
+            expected.push(value.to_string());
+        }
+    }
+    source.push_str("] p=() ");
+    for destination in b'C'..=b'L' {
+        source.push_str(&format!("?={} ?=\",\" ", char::from(destination)));
+    }
+    let expected = format!("{},", expected.join(","));
+    assert_runtime_input_output(
+        &temp,
+        "byte-cell-operators",
+        source.as_bytes(),
+        b"",
+        expected.as_bytes(),
+    );
+
+    let mut all_cells = String::new();
+    for register in b'A'..=b'Z' {
+        all_cells.push_str(&format!("{}=$FFFF ", char::from(register)));
+    }
+    all_cells.push_str("&=abcdefgh8 [ ");
+    for register in b'A'..=b'Z' {
+        all_cells.push_str(&format!("{}=255 ", char::from(register)));
+    }
+    all_cells.push_str("] abcdefgh=() ");
+    for register in b'A'..=b'Z' {
+        all_cells.push_str(&format!("?={} ?=\",\" ", char::from(register)));
+    }
+    assert_runtime_input_output(
+        &temp,
+        "byte-all-cell-stores",
+        all_cells.as_bytes(),
+        b"",
+        "255,".repeat(26).as_bytes(),
+    );
+
+    let named = concat!(
+        ".BASE:=-4096 .ZERO:=0 .MAX:=255 :=.BASE,99 ",
+        "&=p8 [ ; comment between forms\n",
+        " ~=.ZERO+.MAX\n :=.BASE,~ ; retain result\n A=:(.BASE)\n ] ",
+        "p=() ?=A ?=\",\" ?=:(.BASE)"
+    );
+    assert_runtime_input_output(&temp, "byte-named", named.as_bytes(), b"", b"255,255");
+    for (index, declaration) in [".BIG:=256", ".BIG:=-1", ".BIG:=$FFFF"].iter().enumerate() {
+        let source = format!("?=42 {declaration} &=p8 [ ~=.BIG ]");
+        let output = run_program_with_input(
+            &temp,
+            &format!("byte-named-range-{index}"),
+            source.as_bytes(),
+            b"",
+        );
+        assert_eq!(output.status.code(), Some(131), "{source}: {output:?}");
+        assert!(output.stdout.is_empty(), "{source}: {output:?}");
+    }
+}
+
+#[test]
+#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+fn byte_procedure_rejects_invalid_sources_before_runtime() {
+    let temp = TestDir::new();
+    let syntax = [
+        "&=p8 [ ~=~ ]",
+        "?=42 &=p8 [ ~=1 ] &=q8 [ ~=~ ]",
+        "&=p8 [ A=~ ]",
+        "&=p8 [ ~=A ]",
+        "&=p8 [ ~=Ah ]",
+        "&=p8 [ ~=Al ]",
+        "&=p8 [ ~=$AH ]",
+        "&=p8 [ ~=A0 ]",
+        "&=p8 [ ~=A1 ]",
+        "&=p8 [ ~=A(1) ]",
+        "&=p8 [ ~=AX ]",
+        "&=p8 [ ~=AHH ]",
+        "&=p8 [ ~=AHBL ]",
+        "&=p8 [ ~=A H ]",
+        "&=p8 [ AH=1 ]",
+        "&=p8 [ ~=1+~ ]",
+        "&=p8 [ ~=(1) ]",
+        "&=p8 [ :=1+2,1 ]",
+        "&=p8 [ :=1,,1 ]",
+        "&=p8 [ p=() ]",
+        "&=p8 [ .N:=1 ]",
+        "&=p8 [ .DATA:=[1] ]",
+        "&=p8 [ #=() ]",
+        "&=p8 [ :=1,~ ]",
+        "&=8 [ ]",
+        "&=abcdefghi8 [ ]",
+        "&=p 8 [ ]",
+        "&=p8 [ ] p8=()",
+        "&=p8 [ ~='x' ]",
+        "&=p8 [ ^=1 ]",
+        "&=p8 [ #=1 ]",
+        "&=p8 [ %=1 [ ] ]",
+        "&=p8 [ *=1 [ ] ]",
+        "&=p8 [ &= ]",
+        "&=p8 [ [ ] ]",
+        "&=p8 [ &=q [ ] ]",
+        "&=p8 [ :=1, 2 ]",
+        "&=p8 [ :=1 ,2 ]",
+        "&=p8 [ ~=1 +2 ]",
+        "&=p8 [ ~=1+ 2 ]",
+        "&=p88 [ ]",
+        "&=p8[ ]",
+        "&=p8 [~=1 ]",
+        "&=p8 [ ~=1]",
+        "&=p8 [ ~=1",
+        "&=p8 [ ~=.MISSING ]",
+        ".DATA:=[1] &=p8 [ ~=.DATA ]",
+        "&=p8 [ ] &=p [ ]",
+        "&=p [ ] &=p8 [ ]",
+    ];
+    let literal = ["-1", "256", "$FFFF", "$100", "$", "-"];
+    for (index, invalid) in syntax.iter().enumerate() {
+        let source = format!("?=42 {invalid}");
+        let output = run_program_with_input(
+            &temp,
+            &format!("byte-syntax-{index}"),
+            source.as_bytes(),
+            b"",
+        );
+        assert_eq!(output.status.code(), Some(130), "{source}: {output:?}");
+        assert!(output.stdout.is_empty(), "{source}: {output:?}");
+    }
+    for (index, value) in literal.iter().enumerate() {
+        let source = format!("?=42 &=p8 [ ~={value} ]");
+        let output = run_program_with_input(
+            &temp,
+            &format!("byte-literal-{index}"),
+            source.as_bytes(),
+            b"",
+        );
+        assert_eq!(output.status.code(), Some(131), "{source}: {output:?}");
+        assert!(output.stdout.is_empty(), "{source}: {output:?}");
+    }
+    // An unresolved ordinary Write call uses the existing backend status.
+    let forward = b"?=42 p=() &=p8 [ ]";
+    let output = run_program_with_input(&temp, "byte-forward", forward, b"");
+    assert_eq!(output.status.code(), Some(132), "{output:?}");
+    assert!(output.stdout.is_empty(), "{output:?}");
+}
+
 #[test]
 #[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
 fn byte_memory_sources_match_reference() {
