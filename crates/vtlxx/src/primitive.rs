@@ -309,6 +309,28 @@ mod tests {
     }
 
     #[test]
+    fn nonblocking_input_failure_preserves_stack() {
+        struct Broken;
+        impl crate::machine::RuntimeInput for Broken {
+            fn read_event(
+                &mut self,
+                mode: crate::machine::ReadMode,
+            ) -> std::io::Result<crate::machine::InputEvent> {
+                assert_eq!(mode, crate::machine::ReadMode::Try);
+                Err(std::io::Error::other("failure"))
+            }
+        }
+        let mut machine = Machine::new();
+        machine.push(12);
+        machine.set_runtime_input(Broken);
+        assert_eq!(
+            Primitive::TryReadChar.execute(&mut machine),
+            Err(RuntimeError::InputError)
+        );
+        assert_eq!(machine.stack(), &[12]);
+    }
+
+    #[test]
     fn register_and_storage_stack_effects() {
         let mut machine = Machine::new();
         machine.push(41);

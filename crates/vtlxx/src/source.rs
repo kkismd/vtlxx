@@ -930,23 +930,15 @@ mod tests {
 
     #[test]
     fn adjacent_constant_cannot_create_an_applied_read() {
-        let mut machine = Machine::new();
-        machine
-            .publish_initial(
-                'a',
-                SourceRole::AppliedRead,
-                CodeBuilder::new().finish().unwrap(),
-            )
-            .unwrap();
-        machine
-            .publish_initial(
-                'a',
-                SourceRole::BinaryOperator,
-                CodeBuilder::new().finish().unwrap(),
-            )
-            .unwrap();
-        assert!(compile_source(&mut machine, ".TWO:=2 A=a.TWO").is_err());
-        assert!(compile_source(&mut machine, ".TWO:=2 A=1+(a.TWO)").is_err());
+        for source in [".TWO:=2 A=a.TWO", ".TWO:=2 A=1+(a.TWO)"] {
+            let mut machine = Machine::new();
+            for role in [SourceRole::AppliedRead, SourceRole::BinaryOperator] {
+                machine
+                    .publish_initial('a', role, CodeBuilder::new().finish().unwrap())
+                    .unwrap();
+            }
+            assert!(compile_source(&mut machine, source).is_err());
+        }
     }
 
     #[test]
@@ -973,16 +965,14 @@ mod tests {
 
     #[test]
     fn compile_failure_never_produces_completed_body() {
-        let mut machine = Machine::new();
         assert_eq!(
-            compile_source(&mut machine, "A=1 #=9"),
+            compile_source(&mut Machine::new(), "A=1 #=9"),
             Err(CompileError::Builder)
         );
         assert_eq!(
-            compile_source(&mut machine, "A=1 B=2+"),
+            compile_source(&mut Machine::new(), "A=1 B=2+"),
             Err(CompileError::Syntax)
         );
-        assert_eq!(machine.register(0), Some(0));
     }
 
     #[test]

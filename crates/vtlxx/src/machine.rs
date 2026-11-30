@@ -582,6 +582,30 @@ mod tests {
     use crate::builder::{BuildError, CodeBuilder};
 
     #[test]
+    fn static_byte_bounds_failures_preserve_evaluated_stack_and_state() {
+        for (source, stack) in [
+            (".DATA:=[10,20] A=.DATA(-1)", vec![7, -1]),
+            (".DATA:=[10,20] A=.DATA(2)", vec![7, 2]),
+            (".EMPTY:=[] A=.EMPTY(0)", vec![7, 0]),
+            (".DATA:=[1] ~=1,.DATA(5)", vec![7, 1, 5]),
+            (".DATA:=[1] A=.DATA(B+1)", vec![7, 43]),
+        ] {
+            let mut machine = Machine::new().execute_source("~=7 B=42 @=1,9").unwrap();
+            let entries = compile_source(&mut machine, source).unwrap();
+            assert_eq!(entries.len(), 1);
+            assert_eq!(
+                machine.execute_completed(entries[0]),
+                Err(RuntimeError::StaticDataOutOfBounds),
+                "{source}"
+            );
+            assert_eq!(machine.stack(), stack, "{source}");
+            assert_eq!(machine.register(0), Some(0));
+            assert_eq!(machine.register(1), Some(42));
+            assert_eq!(machine.storage(1), 9);
+        }
+    }
+
+    #[test]
     fn builtins_have_their_source_roles_and_composites_have_only_ids() {
         let machine = Machine::new();
         for (index, identity) in ('A'..='Z').enumerate() {

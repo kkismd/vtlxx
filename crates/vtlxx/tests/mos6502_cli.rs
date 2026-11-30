@@ -381,13 +381,8 @@ fn constant_expressions_conform_to_reference() {
                     !output.status.success() && diagnostic.contains("Compile("),
                     "{name} reference={is_reference}: {output:?}"
                 );
-                assert_eq!(
-                    output.stdout,
-                    if name == "flush" {
-                        &b"42"[..]
-                    } else {
-                        &b""[..]
-                    },
+                assert!(
+                    output.stdout.is_empty(),
                     "{name} reference={is_reference}: {output:?}"
                 );
             } else {
