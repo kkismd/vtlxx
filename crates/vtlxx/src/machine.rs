@@ -12,7 +12,7 @@ use crate::{
         ExecutableId, Instruction, RuntimeError, StaticDataId,
     },
     primitive::Primitive,
-    source::{SourceError, execute_source},
+    source::{SourceError, compile_source},
 };
 
 const REGISTER_COUNT: usize = 26;
@@ -102,8 +102,13 @@ impl Default for Machine {
 }
 
 impl Machine {
-    pub fn execute_source(&mut self, source: &str) -> Result<(), SourceError> {
-        execute_source(self, source)
+    pub fn execute_source(mut self, source: &str) -> Result<Self, SourceError> {
+        let entries = compile_source(&mut self, source).map_err(SourceError::Compile)?;
+        for entry in entries {
+            self.execute_completed(entry)
+                .map_err(SourceError::Runtime)?;
+        }
+        Ok(self)
     }
 
     pub fn new() -> Self {
@@ -699,7 +704,7 @@ mod tests {
             .publish_initial('p', SourceRole::PrimaryRead, read.finish().unwrap())
             .unwrap();
 
-        machine.execute_source("&=p [ A=~ ] A=p p=7").unwrap();
+        let machine = machine.execute_source("&=p [ A=~ ] A=p p=7").unwrap();
         assert_eq!(machine.resolve('p', SourceRole::PrimaryRead), Some(read_id));
         assert_eq!(machine.register(0), Some(7));
         assert!(machine.stack().is_empty());

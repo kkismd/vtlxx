@@ -71,7 +71,10 @@ fn run() -> Result<(), CliError> {
     }
     machine.set_runtime_input(input);
     machine.set_output(io::stdout());
-    machine.execute_source(&source).map_err(CliError::Source)
+    machine
+        .execute_source(&source)
+        .map(|_| ())
+        .map_err(CliError::Source)
 }
 
 #[cfg(not(unix))]
@@ -87,7 +90,10 @@ fn run() -> Result<(), CliError> {
     }
     machine.set_input(io::stdin());
     machine.set_output(io::stdout());
-    machine.execute_source(&source).map_err(CliError::Source)
+    machine
+        .execute_source(&source)
+        .map(|_| ())
+        .map_err(CliError::Source)
 }
 
 #[cfg(unix)]

@@ -16,7 +16,7 @@ fn machine(seed: i16) -> Machine {
     let mut machine = Machine::new();
     machine.set_entropy_source(move || Ok(seed));
     let definitions = SOURCE.split(MARKER).next().unwrap();
-    machine.execute_source(definitions).unwrap();
+    machine = machine.execute_source(definitions).unwrap();
     for value in PREFIX {
         machine.push(*value);
     }
@@ -27,14 +27,14 @@ fn machine(seed: i16) -> Machine {
 fn bounded_random_uses_one_builtin_draw_and_does_not_own_storage_192() {
     let seed = -21279_i16; // xorshift seed 0xACE1
     let mut m = machine(seed);
-    m.execute_source("@=192,2468").unwrap();
+    m = m.execute_source("@=192,2468").unwrap();
     let storage: Vec<_> = (0..=255).map(|address| m.storage(address)).collect();
     let registers: Vec<_> = (2..26).map(|register| m.register(register)).collect();
     let mut expected_state = seed as u16;
     for n in [1_i16, 2, 3, 6, 8, 600, 999, 32767] {
         expected_state = x16(expected_state);
         let expected = (expected_state >> 1) as i16 % n + 1;
-        m.execute_source(&format!("random={n}")).unwrap();
+        m = m.execute_source(&format!("random={n}")).unwrap();
         assert_eq!(m.pop().unwrap(), expected);
         assert_eq!(m.stack(), PREFIX);
         assert_eq!(m.storage(192), 2468);
@@ -51,13 +51,14 @@ fn bounded_random_uses_one_builtin_draw_and_does_not_own_storage_192() {
 #[test]
 fn repeated_calls_and_source_executions_continue_the_machine_stream() {
     let mut m = machine(1);
-    m.execute_source("&=p [ random=8 ] &=q [ random=6 ] p=() q=()")
+    m = m
+        .execute_source("&=p [ random=8 ] &=q [ random=6 ] p=() q=()")
         .unwrap();
     let mut state = x16(1);
     let a = (state >> 1) as i16 % 8 + 1;
     state = x16(state);
     let b = (state >> 1) as i16 % 6 + 1;
-    m.execute_source("random=8").unwrap();
+    m = m.execute_source("random=8").unwrap();
     state = x16(state);
     let c = (state >> 1) as i16 % 8 + 1;
     assert_eq!(m.stack(), [PREFIX, &[a, b, c]].concat());

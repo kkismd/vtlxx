@@ -6,11 +6,12 @@ const PREFIX: &[i16] = &[-32768, 1234, -7, 32767];
 
 fn machine(seed: i16) -> Machine {
     let mut m = Machine::new();
-    m.execute_source("I=0 *=I<240 [ @=I,I+2000 I=I+1 ]")
+    m = m
+        .execute_source("I=0 *=I<240 [ @=I,I+2000 I=I+1 ]")
         .unwrap();
     m.set_entropy_source(move || Ok(seed));
     let mut parts = SOURCE.split(MARKER);
-    m.execute_source(parts.next().unwrap()).unwrap();
+    m = m.execute_source(parts.next().unwrap()).unwrap();
     assert!(parts.next().is_some() && parts.next().is_none());
     for &value in PREFIX {
         m.push(value);
@@ -121,15 +122,15 @@ fn mission_and_replay_follow_the_same_prng_stream() {
         let first = expected(seed);
         let second = expected(first.state);
         let mut m = machine(seed);
-        m.execute_source("initgame=()").unwrap();
+        m = m.execute_source("initgame=()").unwrap();
         check(&m, &first);
         // Simulate damage and changed scalars before replay; never reseed.
-        m.execute_source("I=64 *=I<=70 [ @=I,99 I=I+1 ] @=160,1 @=161,2 @=162,3 @=170,1 D=99 E=99 F=99 K=99 U=99 V=99 X=99 Y=99 N=99 O=99")
+        m = m.execute_source("I=64 *=I<=70 [ @=I,99 I=I+1 ] @=160,1 @=161,2 @=162,3 @=170,1 D=99 E=99 F=99 K=99 U=99 V=99 X=99 Y=99 N=99 O=99")
             .unwrap();
-        m.execute_source("initgame=()").unwrap();
+        m = m.execute_source("initgame=()").unwrap();
         check(&m, &second);
         let mut repeat = machine(seed);
-        repeat.execute_source("initgame=() initgame=()").unwrap();
+        repeat = repeat.execute_source("initgame=() initgame=()").unwrap();
         check(&repeat, &second);
     }
     for seed in [0, -32766, -32752, -32501] {

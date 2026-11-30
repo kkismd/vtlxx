@@ -15,11 +15,12 @@ fn reports_condition_priority_and_latest_owned_state_without_side_effects() {
     ];
     for (dock, enemies, energy, days, (u, v, x, y), condition) in cases {
         let mut m = Machine::new();
-        m.execute_source(SOURCE.split_once("; EC08_TEST_DEFINITIONS_END").unwrap().0)
+        m = m
+            .execute_source(SOURCE.split_once("; EC08_TEST_DEFINITIONS_END").unwrap().0)
             .unwrap();
-        m.execute_source(&format!("@=160,{days} @=161,{energy} @=162,7 @=163,12 @=164,3 @=165,{u} @=166,{v} @=167,{x} @=168,{y} @=169,{enemies} @=170,{dock} @=192,12345")).unwrap();
+        m = m.execute_source(&format!("@=160,{days} @=161,{energy} @=162,7 @=163,12 @=164,3 @=165,{u} @=166,{v} @=167,{x} @=168,{y} @=169,{enemies} @=170,{dock} @=192,12345")).unwrap();
         for (i, name) in ('A'..='Z').enumerate() {
-            m.execute_source(&format!("{name}={}", i + 101)).unwrap();
+            m = m.execute_source(&format!("{name}={}", i + 101)).unwrap();
         }
         m.set_input(Cursor::new(b"Z".to_vec()));
         for &value in PREFIX {
@@ -31,7 +32,7 @@ fn reports_condition_priority_and_latest_owned_state_without_side_effects() {
             3230 - days
         );
         for count in 1..=2 {
-            m.execute_source("status=()").unwrap();
+            m = m.execute_source("status=()").unwrap();
             assert_eq!(m.output(), expected.repeat(count).as_bytes());
             assert_eq!(m.stack(), PREFIX);
             for i in 0..240 {
@@ -41,7 +42,7 @@ fn reports_condition_priority_and_latest_owned_state_without_side_effects() {
                 assert_eq!(m.register(i), Some(i as i16 + 101), "register {i}");
             }
         }
-        m.execute_source("A=$").unwrap();
+        m = m.execute_source("A=$").unwrap();
         assert_eq!(m.register(0), Some(b'Z' as i16));
     }
 }

@@ -5,9 +5,9 @@
 | source | 両処理系の検査 | profile固有の検査 |
 | --- | --- | --- |
 | `success.vtl` | stdoutのraw bytes `abr8`。1/2/5/8文字、接頭辞、callee-first、`=()`、RHS、stack、IfElse/While | Rustは空stackも検査 |
-| `invalid.vtl` | 各行を独立入力として空名、9文字、数字・大文字混在、重複、未定義、forward call、未完成ownerを拒否 | Rustは先行flushのstdout `ok`、A=7、完成済み `persist` の再利用と未完成 `open` の非公開を検査。6502はcompile失敗と空stdoutを検査 |
+| `invalid.vtl` | 各行を独立入力として空名、9文字、数字・大文字混在、重複、未定義、forward call、未完成ownerを拒否。compile失敗時は空stdout | 各処理系の失敗分類を検査 |
 
-`long_write_conformance.rs` が上記を検査する。6502はwhole-program compile後に実行するため、失敗時に先行出力も実行しない。旧テンプレート構文は `common/removed_templates.rs` の共通入力をRust、6502 frontend、CLIの各テストで検査する。
+`long_write_conformance.rs` が上記を検査する。両処理系はwhole-program compile後に実行するため、compile失敗時に先行出力も実行しない。旧テンプレート構文は `common/removed_templates.rs` の共通入力をRust、6502 frontend、CLIの各テストで検査する。
 
 `long_write_names.rs` は完成済み定義、Machineごとのbinding、既存builtin・label・named integerを検査する。`sim65_long_write_names.rs` は64定義・深さ64の成功、65定義目の失敗、名前とstack、複数chunkを検査する。arenaとowner/patchの容量・原子性は `sim65_backend.rs`、compile失敗時の実行抑止は `sim65_negative.rs` でも検査する。
 

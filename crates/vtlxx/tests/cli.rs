@@ -565,7 +565,7 @@ fn missing_file_and_invalid_utf8_are_input_errors() {
 
 #[test]
 fn compile_and_runtime_failures_report_errors() {
-    let compile = SourceFile::new(b"A=1+");
+    let compile = SourceFile::new(b"?=\"prior\" &=p [ ?=1 ] A=1+");
     let runtime = SourceFile::new(b"?=\"prior\" A=1/0");
     for (path, category) in [(&compile.0, "Compile"), (&runtime.0, "Runtime")] {
         let output = vtlxx(&[path.as_os_str()]);

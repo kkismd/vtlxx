@@ -6,17 +6,17 @@ const PREFIX: &[i16] = &[-1234, 0, 32767];
 fn check_map(cells: &[i16; 64], expected_rows: &[&str; 8]) {
     let mut machine = Machine::new();
     let definitions = SOURCE.split_once("; EC08_TEST_DEFINITIONS_END").unwrap().0;
-    machine.execute_source(definitions).unwrap();
+    machine = machine.execute_source(definitions).unwrap();
     for (index, value) in cells.iter().enumerate() {
-        machine
+        machine = machine
             .execute_source(&format!("@={index},{value}"))
             .unwrap();
     }
-    machine
+    machine = machine
         .execute_source("@=192,12345 @=64,3 @=170,1")
         .unwrap();
     for register in b'A'..=b'Z' {
-        machine
+        machine = machine
             .execute_source(&format!("{}={}", register as char, register as i16 + 101))
             .unwrap();
     }
@@ -29,7 +29,7 @@ fn check_map(cells: &[i16; 64], expected_rows: &[&str; 8]) {
         expected_rows.join("\n")
     );
     for count in 1..=2 {
-        machine.execute_source("galmap=()").unwrap();
+        machine = machine.execute_source("galmap=()").unwrap();
         assert_eq!(machine.stack(), PREFIX);
         assert_eq!(machine.output(), expected.repeat(count).as_bytes());
         for register in b'A'..=b'Z' {

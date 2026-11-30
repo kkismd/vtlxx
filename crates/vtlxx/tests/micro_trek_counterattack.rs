@@ -15,22 +15,25 @@ const NAMES: [&str; 6] = [
 fn machine(seed: i16, hp: [i16; 6], docked: i16) -> Machine {
     let mut m = Machine::new();
     m.set_entropy_source(move || Ok(seed));
-    m.execute_source(SOURCE.split_once("; EC08_TEST_DEFINITIONS_END").unwrap().0)
+    m = m
+        .execute_source(SOURCE.split_once("; EC08_TEST_DEFINITIONS_END").unwrap().0)
         .unwrap();
-    m.execute_source(&format!(
-        "@=169,{} @=170,{docked} @=161,4000 @=167,1 @=168,1",
-        hp.iter().filter(|&&h| h > 0).count()
-    ))
-    .unwrap();
-    for (index, &h) in hp.iter().enumerate() {
-        m.execute_source(&format!(
-            "@={},{} @={},1 @={},1",
-            135 + index,
-            h,
-            141 + index,
-            147 + index
+    m = m
+        .execute_source(&format!(
+            "@=169,{} @=170,{docked} @=161,4000 @=167,1 @=168,1",
+            hp.iter().filter(|&&h| h > 0).count()
         ))
         .unwrap();
+    for (index, &h) in hp.iter().enumerate() {
+        m = m
+            .execute_source(&format!(
+                "@={},{} @={},1 @={},1",
+                135 + index,
+                h,
+                141 + index,
+                147 + index
+            ))
+            .unwrap();
     }
     for &v in PREFIX {
         m.push(v);
@@ -62,7 +65,7 @@ fn empty_and_docked_do_not_attack() {
         ),
     ] {
         let mut m = machine(42, hp, docked);
-        m.execute_source("enemyatk=()").unwrap();
+        m = m.execute_source("enemyatk=()").unwrap();
         assert_eq!(m.output(), output.as_bytes());
         assert_eq!(m.storage(192), 0);
         assert_eq!(m.storage(161), 4000);
@@ -110,7 +113,7 @@ fn attack_slots_and_threshold_preserve_state_and_draw_order() {
                 expected[63 + device]
             ));
         }
-        m.execute_source("enemyatk=()").unwrap();
+        m = m.execute_source("enemyatk=()").unwrap();
         assert_eq!(m.output(), output.as_bytes());
         assert_eq!(m.stack(), PREFIX);
         for (i, value) in expected.iter().enumerate() {
@@ -134,13 +137,9 @@ fn output_error_is_fatal() {
     let mut m = machine(42, [300, 0, 0, 0, 0, 0], 0);
     m.set_output(Broken);
     assert!(matches!(
-        m.execute_source("enemyatk=()"),
+        m.execute_source("enemyatk=()").map(|_| ()),
         Err(SourceError::Runtime(RuntimeError::OutputError))
     ));
-    assert_eq!(m.storage(192), 0);
-    assert_eq!(m.storage(135), 300);
-    assert_eq!(m.storage(161), 4000);
-    assert!(m.stack().starts_with(PREFIX));
 }
 
 #[test]
@@ -154,10 +153,10 @@ fn random_endpoints_and_distance_are_applied_per_enemy() {
                 })
                 .unwrap();
             let mut m = machine(seed, [0, 0, 0, 0, 0, h], 0);
-            m.execute_source("@=146,8 @=152,8").unwrap();
+            m = m.execute_source("@=146,8 @=152,8").unwrap();
             let power = u / 2;
             let hit = (30 * i32::from(power) / 128 + 1) as i16;
-            m.execute_source("enemyatk=()").unwrap();
+            m = m.execute_source("enemyatk=()").unwrap();
             assert_eq!(m.storage(140), h - power);
             assert!(m.storage(140) > 0);
             assert_eq!(m.storage(161), 4000 - hit);

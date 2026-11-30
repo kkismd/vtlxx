@@ -6,6 +6,31 @@ use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::mpsc;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
+fn assert_rust_compile_error_without_output(source: &str) {
+    use std::{cell::RefCell, rc::Rc};
+    struct Sink(Rc<RefCell<Vec<u8>>>);
+    impl Write for Sink {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            self.0.borrow_mut().extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    let output = Rc::new(RefCell::new(Vec::new()));
+    let mut machine = vtlxx::Machine::new();
+    machine.set_output(Sink(output.clone()));
+    assert!(
+        matches!(
+            machine.execute_source(source),
+            Err(vtlxx::SourceError::Compile(_))
+        ),
+        "{source}"
+    );
+    assert!(output.borrow().is_empty(), "{source}");
+}
+
 #[path = "common/removed_templates.rs"]
 mod removed_templates;
 
@@ -435,7 +460,7 @@ fn byte_procedure_sources_match_reference() {
         let input = b"";
         let mut machine = Machine::new();
         machine.set_input(Cursor::new(input.to_vec()));
-        machine.execute_source(source).unwrap();
+        machine = machine.execute_source(source).unwrap();
         let target = run(name, source, input);
         assert!(target.status.success(), "{name}: {target:?}");
         assert_eq!(machine.output(), expected, "{name}");
@@ -456,7 +481,7 @@ fn byte_procedure_sources_match_reference() {
     .iter()
     .enumerate()
     {
-        let mut machine = Machine::new();
+        let machine = Machine::new();
         assert!(
             matches!(
                 machine.execute_source(invalid),
@@ -470,12 +495,7 @@ fn byte_procedure_sources_match_reference() {
     }
 
     let source = "?=42 &=good8 [ A=7 ] good=() ?=A &=bad8 [ ~=1+ ]";
-    let mut machine = Machine::new();
-    assert!(matches!(
-        machine.execute_source(source),
-        Err(SourceError::Compile(_))
-    ));
-    assert_eq!(machine.output(), b"427");
+    assert_rust_compile_error_without_output(source);
     let target = run("profile-failure", source, b"");
     assert!(!target.status.success(), "{target:?}");
     assert!(target.stdout.is_empty(), "{target:?}");
@@ -537,7 +557,7 @@ fn byte_memory_sources_match_reference() {
     for &(name, source, input, expected) in cases {
         let mut machine = Machine::new();
         machine.set_input(Cursor::new(input.to_vec()));
-        machine.execute_source(source).unwrap();
+        machine = machine.execute_source(source).unwrap();
         let target = run(name, source, input);
         assert!(target.status.success(), "{name}: {target:?}");
         assert_eq!(machine.output(), expected, "{name}");
@@ -548,15 +568,7 @@ fn byte_memory_sources_match_reference() {
         .enumerate()
     {
         let source = format!("?=42 &=p [ ?=1 ] {invalid}");
-        let mut machine = Machine::new();
-        assert!(
-            matches!(
-                machine.execute_source(&source),
-                Err(SourceError::Compile(_))
-            ),
-            "{source}"
-        );
-        assert_eq!(machine.output(), b"42", "{source}");
+        assert_rust_compile_error_without_output(&source);
         let target = run(&format!("invalid-{index}"), &source, b"");
         assert_eq!(target.status.code(), Some(130), "{source}: {target:?}");
         assert!(
@@ -566,11 +578,11 @@ fn byte_memory_sources_match_reference() {
         assert!(target.stdout.is_empty(), "{source}: {target:?}");
     }
     for (index, source) in [":=()", ":=1"].iter().enumerate() {
-        let mut machine = Machine::new();
-        assert_eq!(
+        let machine = Machine::new();
+        assert!(matches!(
             machine.execute_source(source),
             Err(SourceError::Runtime(RuntimeError::StackUnderflow))
-        );
+        ));
         let target = run(&format!("underflow-{index}"), source, b"");
         assert_eq!(target.status.code(), Some(1), "{source}: {target:?}");
         assert!(
@@ -1244,7 +1256,7 @@ fn dotted_constant_sources_match_both_implementations() {
         ),
     ] {
         let mut machine = Machine::new();
-        machine.execute_source(source).unwrap();
+        machine = machine.execute_source(source).unwrap();
         assert_eq!(machine.output(), expected, "{name}");
         assert_runtime_input_output(&temp, name, source.as_bytes(), b"", expected);
     }
@@ -1260,7 +1272,7 @@ fn dotted_constant_sources_match_both_implementations() {
     .iter()
     .enumerate()
     {
-        let mut machine = Machine::new();
+        let machine = Machine::new();
         assert!(machine.execute_source(source).is_err(), "{source}");
         let output = run_program_with_input(
             &temp,
@@ -1273,9 +1285,7 @@ fn dotted_constant_sources_match_both_implementations() {
     }
 
     let source = ".GOOD:=1 ?=42 &=p [ ?=.GOOD ] A=.MISSING";
-    let mut machine = Machine::new();
-    assert!(machine.execute_source(source).is_err());
-    assert_eq!(machine.output(), b"42");
+    assert_rust_compile_error_without_output(source);
     let output = run_program_with_input(&temp, "shared-failure-profile", source.as_bytes(), b"");
     assert!(!output.status.success());
     assert!(output.stdout.is_empty());
@@ -1317,7 +1327,7 @@ fn bitwise_sources_match_reference() {
     for &(name, source, input, expected) in cases {
         let mut machine = Machine::new();
         machine.set_input(Cursor::new(input.to_vec()));
-        machine.execute_source(source).unwrap();
+        machine = machine.execute_source(source).unwrap();
         let target = run_program_with_input(&temp, name, source.as_bytes(), input);
         assert!(target.status.success(), "{name}: {target:?}");
         assert_eq!(machine.output(), expected, "{name}");
@@ -1348,9 +1358,7 @@ fn bitwise_sources_match_reference() {
     .enumerate()
     {
         let source = format!("?=42 &=p [ ?=1 ] {invalid}");
-        let mut machine = Machine::new();
-        assert!(machine.execute_source(&source).is_err(), "{source}");
-        assert_eq!(machine.output(), b"42", "{source}");
+        assert_rust_compile_error_without_output(&source);
         let target = run_program_with_input(
             &temp,
             &format!("bitwise-shared-error-{index}"),
@@ -1392,7 +1400,7 @@ fn hexadecimal_sources_match_reference() {
     for &(name, source, input, expected) in cases {
         let mut machine = Machine::new();
         machine.set_input(Cursor::new(input.to_vec()));
-        machine.execute_source(source).unwrap();
+        machine = machine.execute_source(source).unwrap();
         let target = run_program_with_input(&temp, name, source.as_bytes(), input);
         assert!(target.status.success(), "{name}: {target:?}");
         assert_eq!(machine.output(), expected, "{name}");
@@ -1426,9 +1434,7 @@ fn hexadecimal_sources_match_reference() {
     .enumerate()
     {
         let source = format!("?=42 &=p [ ?=1 ] {invalid}");
-        let mut machine = Machine::new();
-        assert!(machine.execute_source(&source).is_err(), "{source}");
-        assert_eq!(machine.output(), b"42", "{source}");
+        assert_rust_compile_error_without_output(&source);
         let target = run_program_with_input(
             &temp,
             &format!("hex-shared-error-{index}"),

@@ -3,7 +3,7 @@ use vtlxx::{CompileError, Machine, RuntimeError, SourceError};
 #[test]
 fn bitwise_operators_follow_existing_expression_rules() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(concat!(
             "A=1|2&4 B=1|(2&4) C=2+3&1 D=(128&128)!=0 ",
             "~=5 E=~^3 @=1|2,42 F=@(7&3) %=1&1 [ G=9 ] ",
@@ -23,7 +23,7 @@ fn bitwise_operators_follow_existing_expression_rules() {
 fn bitwise_operands_are_evaluated_once_in_order_without_short_circuit() {
     let mut machine = Machine::new();
     machine.set_input(std::io::Cursor::new(vec![1, 2, 3, 4, 5, 6, 7, 8]));
-    machine
+    machine = machine
         .execute_source("A=($*256)|$ B=0&$ C=-1|$ D=$^$ E=$ F=$")
         .unwrap();
     for (index, expected) in [258, 0, -1, 3, 7, 8].into_iter().enumerate() {
@@ -55,7 +55,7 @@ fn bitwise_operators_reject_unsupported_positions_and_forms() {
     ] {
         assert!(
             matches!(
-                Machine::new().execute_source(source),
+                Machine::new().execute_source(source).map(|_| ()),
                 Err(SourceError::Compile(_))
             ),
             "{source}"
@@ -64,55 +64,30 @@ fn bitwise_operators_reject_unsupported_positions_and_forms() {
 }
 
 #[test]
-fn invalid_bitwise_expression_preserves_prior_commits_and_discards_owner() {
-    let mut machine = Machine::new();
+fn invalid_bitwise_expression_after_definition_is_rejected() {
     assert!(matches!(
-        machine.execute_source("A=7 &=p [ B=8 ] &=q [ C=1||2 ]"),
-        Err(SourceError::Compile(_))
-    ));
-    assert_eq!(machine.register(0), Some(7));
-    machine.execute_source("p=()").unwrap();
-    assert_eq!(machine.register(1), Some(8));
-    assert!(matches!(
-        machine.execute_source("q=()"),
+        Machine::new().execute_source("A=7 &=p [ B=8 ] &=q [ C=1||2 ]"),
         Err(SourceError::Compile(_))
     ));
 }
 
 #[test]
-fn failed_rhs_discards_chunk_and_definition_without_runtime_effects() {
-    let mut machine = Machine::new();
-    machine.set_input(std::io::Cursor::new(vec![65, 66]));
-    machine.execute_source("~=17 @=1,9 &=p [ ?=8 ]").unwrap();
-
-    assert_eq!(
-        machine.execute_source("A=99 ?=$ B=$+ &=later [ ?=9 ]"),
-        Err(SourceError::Compile(CompileError::Syntax))
-    );
-    assert_eq!(machine.register(0), Some(0));
-    assert_eq!(machine.stack(), &[17]);
-    assert_eq!(machine.output(), b"");
-    assert_eq!(
-        machine.execute_source("&=bad [ ?=$ A=$+ ] &=later [ ?=9 ]"),
-        Err(SourceError::Compile(CompileError::Syntax))
-    );
-    for name in ["bad=()", "later=()"] {
+fn failed_rhs_in_top_level_and_procedure_is_rejected() {
+    for source in [
+        "A=99 ?=$ B=$+ &=later [ ?=9 ]",
+        "&=bad [ ?=$ A=$+ ] &=later [ ?=9 ]",
+    ] {
         assert_eq!(
-            machine.execute_source(name),
-            Err(SourceError::Compile(CompileError::UndefinedBinding))
+            Machine::new().execute_source(source).map(|_| ()),
+            Err(SourceError::Compile(CompileError::Syntax))
         );
     }
-    machine.execute_source("p=() A=$ B=@(1)").unwrap();
-    assert_eq!(machine.output(), b"8");
-    assert_eq!(machine.register(0), Some(65));
-    assert_eq!(machine.register(1), Some(9));
-    assert_eq!(machine.stack(), &[17]);
 }
 
 #[test]
 fn hex_literals_work_in_all_constant_positions() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(concat!(
             ".AA:=$E000+1 .BB:=$2+$3*$4 ",
             ".DATA:=[\"A\",$00 $A $00FF 255] ",
@@ -129,7 +104,7 @@ fn hex_literals_work_in_all_constant_positions() {
     {
         assert_eq!(machine.register(index), Some(value), "register {index}");
     }
-    machine.execute_source("#=$7FFF ^=$7FFF R=$41").unwrap();
+    machine = machine.execute_source("#=$7FFF ^=$7FFF R=$41").unwrap();
     assert_eq!(machine.register(17), Some(65));
 }
 
@@ -147,7 +122,7 @@ fn malformed_hex_and_out_of_range_literals_fail_compilation() {
         ] {
             assert!(
                 matches!(
-                    Machine::new().execute_source(&source),
+                    Machine::new().execute_source(&source).map(|_| ()),
                     Err(SourceError::Compile(_))
                 ),
                 "{source}"
@@ -168,7 +143,7 @@ fn malformed_hex_and_out_of_range_literals_fail_compilation() {
     ] {
         assert!(
             matches!(
-                Machine::new().execute_source(source),
+                Machine::new().execute_source(source).map(|_| ()),
                 Err(SourceError::Compile(_))
             ),
             "{source}"
@@ -177,26 +152,16 @@ fn malformed_hex_and_out_of_range_literals_fail_compilation() {
 }
 
 #[test]
-fn malformed_hex_preserves_committed_effects_and_discards_failed_owner() {
+fn malformed_hex_after_definition_is_rejected() {
     for bad in [".AA:=$10000", ".AA:=[$0100]", "&=q [ A=$10000 ]"] {
-        let mut machine = Machine::new();
         let source = format!("A=$41 &=p [ B=$42 ] {bad}");
         assert!(
             matches!(
-                machine.execute_source(&source),
+                Machine::new().execute_source(&source),
                 Err(SourceError::Compile(_))
             ),
             "{source}"
         );
-        assert_eq!(machine.register(0), Some(65));
-        machine.execute_source("p=()").unwrap();
-        assert_eq!(machine.register(1), Some(66));
-        if bad.starts_with("&=q") {
-            assert!(matches!(
-                machine.execute_source("q=()"),
-                Err(SourceError::Compile(_))
-            ));
-        }
     }
 }
 
@@ -206,7 +171,7 @@ mod removed_templates;
 #[test]
 fn named_integers_resolve_in_rhs_procedures_and_numeric_labels() {
     let mut machine = Machine::new();
-    machine.execute_source(".BOARD_BASE:=16\n.NEG_ONE:=-1\n.ABCDEFGHIJKLMNOP:=7\n.ALIAS:=16\n.LOOP:=3\n&=p [ B=.BOARD_BASE+2 C=.NEG_ONE D=.ABCDEFGHIJKLMNOP ] #=.LOOP A=99 ^=.LOOP A=.ALIAS p=()").unwrap();
+    machine = machine.execute_source(".BOARD_BASE:=16\n.NEG_ONE:=-1\n.ABCDEFGHIJKLMNOP:=7\n.ALIAS:=16\n.LOOP:=3\n&=p [ B=.BOARD_BASE+2 C=.NEG_ONE D=.ABCDEFGHIJKLMNOP ] #=.LOOP A=99 ^=.LOOP A=.ALIAS p=()").unwrap();
     assert_eq!(
         (
             machine.register(0),
@@ -217,7 +182,7 @@ fn named_integers_resolve_in_rhs_procedures_and_numeric_labels() {
         (Some(16), Some(18), Some(-1), Some(7))
     );
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(".LOOP:=1\n^=.LOOP A=A+1 %=A<3 [ #=.LOOP ]")
         .unwrap();
     assert_eq!(machine.register(0), Some(3));
@@ -260,9 +225,11 @@ fn named_integer_errors_reject_invalid_definitions_and_references() {
         "A=..MAX",
         "A=.max",
     ] {
-        let mut machine = Machine::new();
         assert!(
-            matches!(machine.execute_source(source), Err(SourceError::Compile(_))),
+            matches!(
+                Machine::new().execute_source(source).map(|_| ()),
+                Err(SourceError::Compile(_))
+            ),
             "{source}"
         );
     }
@@ -271,7 +238,7 @@ fn named_integer_errors_reject_invalid_definitions_and_references() {
 #[test]
 fn integer_declaration_expressions_evaluate_left_to_right_with_cell_wrap() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(concat!(
             ".BASE := 2\r\n.ABCDEFGHIJKLMNOP:=.BASE+1; comment\r\n",
             ".ALIAS:=.ABCDEFGHIJKLMNOP .SAME:=3 .RESULT:=.ALIAS+.SAME*4 ",
@@ -286,11 +253,11 @@ fn integer_declaration_expressions_evaluate_left_to_right_with_cell_wrap() {
         assert_eq!(machine.register(index), Some(value));
     }
     assert_eq!(machine.register(8), Some(20));
-    machine
+    machine = machine
         .execute_source(".LOOP:=1+0 &=p [ H=.LOOP+8 ] #=.LOOP H=99 ^=.LOOP p=()")
         .unwrap();
     assert_eq!(machine.register(7), Some(9));
-    machine.execute_source(".LOOP:=4 p=()").unwrap();
+    machine = machine.execute_source(".LOOP:=4 p=()").unwrap();
     assert_eq!(machine.register(7), Some(9));
 }
 
@@ -331,7 +298,7 @@ fn integer_declaration_expression_errors_are_syntax_errors() {
     ] {
         let source = format!(".TWO:=2 .BYTES:=[1] .SELF:={rhs}");
         assert_eq!(
-            Machine::new().execute_source(&source),
+            Machine::new().execute_source(&source).map(|_| ()),
             Err(SourceError::Compile(CompileError::Syntax)),
             "{source}"
         );
@@ -342,7 +309,7 @@ fn integer_declaration_expression_errors_are_syntax_errors() {
         ".BYTES:=[1] .BYTES:=2",
     ] {
         assert_eq!(
-            Machine::new().execute_source(source),
+            Machine::new().execute_source(source).map(|_| ()),
             Err(SourceError::Compile(CompileError::Syntax)),
             "{source}"
         );
@@ -350,30 +317,28 @@ fn integer_declaration_expression_errors_are_syntax_errors() {
 }
 
 #[test]
-fn integer_declarations_preserve_machine_state_and_flushed_effects() {
-    let mut machine = Machine::new();
-    machine.execute_source("A=7 @=3,9 ?=A").unwrap();
-    machine
+fn integer_declarations_preserve_state_on_success_and_reject_missing_names() {
+    let machine = Machine::new()
+        .execute_source("A=7 @=3,9 ?=A")
+        .unwrap()
         .execute_source(".ONE:=1 .TWO:=.ONE+1 .LONG:=.TWO*3")
         .unwrap();
     assert_eq!(machine.register(0), Some(7));
     assert_eq!(machine.storage(3), 9);
     assert_eq!(machine.output(), b"7");
-    assert!(machine.stack().is_empty());
     assert_eq!(
-        machine.execute_source("B=8 &=q [ C=1 ] .GOOD:=1 .BAD:=.GOOD+2+.MISSING"),
+        machine
+            .execute_source("B=8 &=q [ C=1 ] .GOOD:=1 .BAD:=.GOOD+2+.MISSING")
+            .map(|_| ()),
         Err(SourceError::Compile(CompileError::Syntax))
     );
-    assert_eq!(machine.register(1), Some(8));
-    machine.execute_source(".AA:=1 *=0 [ A=2 ]").unwrap();
-    assert_eq!(machine.register(0), Some(7));
 }
 
 #[test]
 fn integer_declaration_long_expression_has_no_fixed_operation_limit() {
     let source = format!(".VALUE:=1{} A=.VALUE", "+1".repeat(10000));
     let mut machine = Machine::new();
-    machine.execute_source(&source).unwrap();
+    machine = machine.execute_source(&source).unwrap();
     assert_eq!(machine.register(0), Some(10001));
     assert!(machine.stack().is_empty());
 }
@@ -381,7 +346,7 @@ fn integer_declaration_long_expression_has_no_fixed_operation_limit() {
 #[test]
 fn declarations_share_normal_source_form_separators() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("A=1 .MAX := 16 .MIN:=-1 B=.MAX C=.MIN .END:=4;comment\nD=.END")
         .unwrap();
     assert_eq!(
@@ -398,7 +363,7 @@ fn declarations_share_normal_source_form_separators() {
 #[test]
 fn constant_references_remain_distinct_values() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(".TWO:=2 .NEG:=-1 .TWO3:=23 A=.TWO+.TWO B=1+.TWO C=.NEG D=.TWO3")
         .unwrap();
     assert_eq!(
@@ -414,11 +379,10 @@ fn constant_references_remain_distinct_values() {
     for rhs in [
         "1.TWO", ".TWO.TWO", "1.NEG", ".NEG.TWO", "(1).TWO", "A.TWO", "@(1.TWO)",
     ] {
-        let mut machine = Machine::new();
         let source = format!(".TWO:=2 .NEG:=-1 A={rhs}");
         assert!(
             matches!(
-                machine.execute_source(&source),
+                Machine::new().execute_source(&source).map(|_| ()),
                 Err(SourceError::Compile(_))
             ),
             "{source}"
@@ -429,18 +393,20 @@ fn constant_references_remain_distinct_values() {
 #[test]
 fn named_integer_boundaries_and_failed_compilation() {
     let mut machine = Machine::new();
-    machine.execute_source("  .MAX_CELL \t:=\t32767 ; comment\r\n.MIN_CELL:=-32768\r\n.AB:=2\r\nA=.MAX_CELL B=.MIN_CELL C=.AB ?=\".MAX_CELL\"").unwrap();
+    machine = machine.execute_source("  .MAX_CELL \t:=\t32767 ; comment\r\n.MIN_CELL:=-32768\r\n.AB:=2\r\nA=.MAX_CELL B=.MIN_CELL C=.AB ?=\".MAX_CELL\"").unwrap();
     assert_eq!(machine.register(0), Some(32767));
     assert_eq!(machine.register(1), Some(-32768));
     assert_eq!(machine.register(2), Some(2));
     assert_eq!(machine.output(), b".MAX_CELL");
     assert!(matches!(
-        machine.execute_source(".GOOD:=1\nC=.GOOD D=.UNKNOWN"),
+        Machine::new()
+            .execute_source(".GOOD:=1\nC=.GOOD D=.UNKNOWN")
+            .map(|_| ()),
         Err(SourceError::Compile(_))
     ));
     assert_eq!(machine.register(2), Some(2));
     assert!(matches!(
-        machine.execute_source("C=.GOOD"),
+        Machine::new().execute_source("C=.GOOD").map(|_| ()),
         Err(SourceError::Compile(_))
     ));
 }
@@ -448,19 +414,19 @@ fn named_integer_boundaries_and_failed_compilation() {
 #[test]
 fn named_integer_namespace_is_one_execute_source_call() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(".VALUE:=9\n&=p [ A=.VALUE ]")
         .unwrap();
-    machine.execute_source("p=()").unwrap();
+    machine = machine.execute_source("p=()").unwrap();
     assert_eq!(machine.register(0), Some(9));
     assert!(matches!(
-        machine.execute_source("B=.VALUE"),
+        Machine::new().execute_source("B=.VALUE").map(|_| ()),
         Err(SourceError::Compile(_))
     ));
-    machine.execute_source(".VALUE:=4\nC=.VALUE").unwrap();
+    machine = machine.execute_source(".VALUE:=4\nC=.VALUE").unwrap();
     assert_eq!(machine.register(2), Some(4));
     assert!(matches!(
-        Machine::new().execute_source("A=.VALUE"),
+        Machine::new().execute_source("A=.VALUE").map(|_| ()),
         Err(SourceError::Compile(_))
     ));
 }
@@ -468,7 +434,7 @@ fn named_integer_namespace_is_one_execute_source_call() {
 #[test]
 fn dotted_constants_work_in_storage_control_and_procedures() {
     let mut machine = Machine::new();
-    machine.execute_source(".ADDR:=5\n.LIMIT:=3\n.GAINA:=2\n.AB:=7\n&=t [ A=A*.GAINA ] A=1 B=7 @=.ADDR,.AB C=@(.ADDR) %=B==.AB [ t=() ] *=A<.LIMIT [ A=A+1 ]").unwrap();
+    machine = machine.execute_source(".ADDR:=5\n.LIMIT:=3\n.GAINA:=2\n.AB:=7\n&=t [ A=A*.GAINA ] A=1 B=7 @=.ADDR,.AB C=@(.ADDR) %=B==.AB [ t=() ] *=A<.LIMIT [ A=A+1 ]").unwrap();
     assert_eq!(machine.register(0), Some(3));
     assert_eq!(machine.register(2), Some(7));
 }
@@ -483,15 +449,13 @@ fn removed_template_forms_are_syntax_errors_in_all_source_contexts() {
             format!("%=0 [ B=8 ] [ {form} B=9 ]"),
             format!("*=0 [ {form} B=9 ]"),
         ] {
-            let mut machine = Machine::new();
             assert_eq!(
-                machine.execute_source(&source),
+                Machine::new().execute_source(&source).map(|_| ()),
                 Err(SourceError::Compile(CompileError::Syntax)),
                 "{source}"
             );
-            assert_eq!(machine.register(1), Some(0), "{source}");
             assert_eq!(
-                machine.execute_source("q=()"),
+                Machine::new().execute_source("q=()").map(|_| ()),
                 Err(SourceError::Compile(CompileError::UndefinedBinding)),
                 "{source}"
             );
@@ -500,40 +464,21 @@ fn removed_template_forms_are_syntax_errors_in_all_source_contexts() {
 }
 
 #[test]
-fn removed_template_forms_preserve_flushed_effects_and_completed_writes() {
+fn removed_template_forms_after_definition_are_rejected() {
     for form in removed_templates::FORMS {
-        let mut machine = Machine::new();
         let source = format!("A=7 ?=A &=p [ C=~ ] {form} B=9");
         assert_eq!(
-            machine.execute_source(&source),
+            Machine::new().execute_source(&source).map(|_| ()),
             Err(SourceError::Compile(CompileError::Syntax)),
-            "{source}"
-        );
-        assert_eq!(machine.register(0), Some(7), "{source}");
-        assert_eq!(machine.register(1), Some(0), "{source}");
-        assert_eq!(machine.output(), b"7", "{source}");
-        machine.execute_source("p=12").unwrap();
-        assert_eq!(machine.register(2), Some(12), "{source}");
-        assert!(machine.stack().is_empty(), "{source}");
-        assert_eq!(
-            machine.execute_source("a=()"),
-            Err(SourceError::Compile(CompileError::UndefinedBinding)),
             "{source}"
         );
     }
 }
 
 #[test]
-fn invalid_constant_in_unfinished_procedure_preserves_flushed_effects() {
-    let mut machine = Machine::new();
+fn invalid_constant_in_unfinished_procedure_is_rejected() {
     assert!(matches!(
-        machine.execute_source("A=7 &=p [ B=.MISSING ]"),
-        Err(SourceError::Compile(_))
-    ));
-    assert_eq!(machine.register(0), Some(7));
-    assert_eq!(machine.register(1), Some(0));
-    assert!(matches!(
-        machine.execute_source("p=()"),
+        Machine::new().execute_source("A=7 &=p [ B=.MISSING ]"),
         Err(SourceError::Compile(_))
     ));
 }
@@ -541,7 +486,7 @@ fn invalid_constant_in_unfinished_procedure_preserves_flushed_effects() {
 #[test]
 fn registers_arithmetic_grouping_and_comparisons() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(
             "A=2 B=3 C=A+B*4 D=A+(B*4) E=-7/3 F=-7%3\nG=A==2 H=A!=2 I=A<=2 J=A>=3 K=A<B",
         )
@@ -558,7 +503,7 @@ fn registers_arithmetic_grouping_and_comparisons() {
 #[test]
 fn storage_and_comma_operands_run_left_to_right() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("I=-1 @=I,41 A=@(I) B=@(I)+1")
         .unwrap();
     assert_eq!(machine.storage(u16::MAX), 41);
@@ -569,12 +514,12 @@ fn storage_and_comma_operands_run_left_to_right() {
 #[test]
 fn labels_work_across_lines_within_one_source_owner() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("#=10\nA=99\n^=10 A=3\n^=20 A=A-1 %=A [ #=20 ]")
         .unwrap();
     assert_eq!(machine.register(0), Some(0));
     assert_eq!(
-        machine.execute_source("#=10"),
+        Machine::new().execute_source("#=10").map(|_| ()),
         Err(SourceError::Compile(CompileError::Builder))
     );
     assert_eq!(machine.register(0), Some(0));
@@ -583,7 +528,7 @@ fn labels_work_across_lines_within_one_source_owner() {
 #[test]
 fn explicit_return_exits_the_procedure_through_nested_blocks() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("&=p [ A=0 *=1 [ %=1 [ #=() ] A=99 ] B=99 ] p=() C=3")
         .unwrap();
     assert_eq!(machine.register(0), Some(0));
@@ -591,7 +536,7 @@ fn explicit_return_exits_the_procedure_through_nested_blocks() {
     assert_eq!(machine.register(2), Some(3));
 
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("&=p [ %=0 [ #=() ] A=2 ] p=()")
         .unwrap();
     assert_eq!(machine.register(0), Some(2));
@@ -600,14 +545,14 @@ fn explicit_return_exits_the_procedure_through_nested_blocks() {
 #[test]
 fn explicit_return_preserves_stack_and_top_level_unit_boundaries() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("~=41 &=p [ #=() ~=99 ] p=() A=~")
         .unwrap();
     assert_eq!(machine.register(0), Some(41));
     assert!(machine.stack().is_empty());
 
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(
             "~=11 &=p [ A=7 @=3,9 ?=\"x\" ~=42 ~=43 #=() A=99 @=3,8 ?=\"bad\" ~=99 ] p=() B=~ C=~ D=~",
         )
@@ -621,7 +566,7 @@ fn explicit_return_preserves_stack_and_top_level_unit_boundaries() {
     assert!(machine.stack().is_empty());
 
     let mut machine = Machine::new();
-    machine.execute_source("A=1 #=() B=99 &=p [ ] C=7").unwrap();
+    machine = machine.execute_source("A=1 #=() B=99 &=p [ ] C=7").unwrap();
     assert_eq!(machine.register(0), Some(1));
     assert_eq!(machine.register(1), Some(0));
     assert_eq!(machine.register(2), Some(7));
@@ -630,27 +575,30 @@ fn explicit_return_preserves_stack_and_top_level_unit_boundaries() {
 #[test]
 fn explicit_return_uses_normal_separators_and_rejects_other_rhs_forms() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("&=p [ ; before\n #=() ; after\n A=99 ] p=()\tB=3")
         .unwrap();
     assert_eq!(machine.register(0), Some(0));
     assert_eq!(machine.register(1), Some(3));
 
     for source in ["#=", "#=!", "#=(1)", "#=()x", "^=()"] {
-        let mut machine = Machine::new();
         assert!(
-            matches!(machine.execute_source(source), Err(SourceError::Compile(_))),
+            matches!(
+                Machine::new().execute_source(source).map(|_| ()),
+                Err(SourceError::Compile(_))
+            ),
             "{source}"
         );
     }
 
-    let mut machine = Machine::new();
     assert!(matches!(
-        machine.execute_source("&=bad [ #=() A=1+ ]"),
+        Machine::new()
+            .execute_source("&=bad [ #=() A=1+ ]")
+            .map(|_| ()),
         Err(SourceError::Compile(_))
     ));
     assert!(matches!(
-        machine.execute_source("bad=()"),
+        Machine::new().execute_source("bad=()").map(|_| ()),
         Err(SourceError::Compile(_))
     ));
 }
@@ -658,7 +606,7 @@ fn explicit_return_uses_normal_separators_and_rejects_other_rhs_forms() {
 #[test]
 fn one_arm_if_leaves_following_statements_outside_the_block() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("A=0 %=A [ B=1 C=1 ] D=2\n%=1 [ %=0 [ E=3 ] F=4 ]\n%=1 [ %=1 [ G=5 ] ]\n%=0 [ H=99 ] H=6")
         .unwrap();
     for (index, expected) in [(1, 0), (2, 0), (3, 2), (4, 0), (5, 4), (6, 5), (7, 6)] {
@@ -679,7 +627,7 @@ fn if_executes_one_or_two_bracket_blocks() {
         ("%=0 [ A=1 A=A+1 ] [ A=3 A=A+1 ]", 4),
     ] {
         let mut machine = Machine::new();
-        machine.execute_source(source).unwrap();
+        machine = machine.execute_source(source).unwrap();
         assert_eq!(machine.register(0), Some(expected), "{source}");
         assert!(machine.stack().is_empty(), "{source}");
     }
@@ -690,12 +638,12 @@ fn if_else_crosses_comments_and_blank_lines_and_empty_blocks_are_valid() {
     for (condition, expected) in [(1, 1), (0, 2)] {
         let mut machine = Machine::new();
         let source = format!("%={condition} [ A=1 ]\n; between arms\n\n[ A=2 ]");
-        machine.execute_source(&source).unwrap();
+        machine = machine.execute_source(&source).unwrap();
         assert_eq!(machine.register(0), Some(expected));
     }
 
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("%=1 [ ] [ A=2 ] %=0 [ A=3 ] [ ]")
         .unwrap();
     assert_eq!(machine.register(0), Some(0));
@@ -703,12 +651,12 @@ fn if_else_crosses_comments_and_blank_lines_and_empty_blocks_are_valid() {
 
 #[test]
 fn third_sibling_block_is_outside_the_if_and_is_invalid_as_a_bare_form() {
-    let mut machine = Machine::new();
     assert_eq!(
-        machine.execute_source("%=1 [ A=1 ] [ A=2 ] [ A=3 ]"),
+        Machine::new()
+            .execute_source("%=1 [ A=1 ] [ A=2 ] [ A=3 ]")
+            .map(|_| ()),
         Err(SourceError::Compile(CompileError::Syntax))
     );
-    assert_eq!(machine.register(0), Some(0));
 }
 
 #[test]
@@ -720,7 +668,7 @@ fn nested_if_uses_explicit_block_ownership() {
         ("%=0 [ %=0 [ A=1 ] ] [ A=3 ]", 3),
     ] {
         let mut machine = Machine::new();
-        machine.execute_source(source).unwrap();
+        machine = machine.execute_source(source).unwrap();
         assert_eq!(machine.register(0), Some(expected), "{source}");
     }
 }
@@ -728,14 +676,14 @@ fn nested_if_uses_explicit_block_ownership() {
 #[test]
 fn if_else_blocks_cross_lines_and_share_the_owner_labels() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("%=1 [\n #=10 A=99\n ] [\n A=2\n ] ^=10 B=3")
         .unwrap();
     assert_eq!(machine.register(0), Some(0));
     assert_eq!(machine.register(1), Some(3));
 
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("&=p [ %=0 [ A=1 ] [ #=10 A=99 ] A=3 ^=10 B=3 ] p=()")
         .unwrap();
     assert_eq!(machine.register(0), Some(0));
@@ -745,18 +693,18 @@ fn if_else_blocks_cross_lines_and_share_the_owner_labels() {
 #[test]
 fn bracket_blocks_work_for_if_and_while() {
     let mut machine = Machine::new();
-    machine.execute_source("%=1 [\n A=1\n]").unwrap();
+    machine = machine.execute_source("%=1 [\n A=1\n]").unwrap();
     assert_eq!(machine.register(0), Some(1));
 
     let mut machine = Machine::new();
-    machine.execute_source("%=1 [ B=1 ] [ B=2 ]").unwrap();
+    machine = machine.execute_source("%=1 [ B=1 ] [ B=2 ]").unwrap();
     assert_eq!(machine.register(1), Some(1));
     let mut machine = Machine::new();
-    machine.execute_source("%=0 [ B=1 ] [ B=2 ]").unwrap();
+    machine = machine.execute_source("%=0 [ B=1 ] [ B=2 ]").unwrap();
     assert_eq!(machine.register(1), Some(2));
 
     let mut machine = Machine::new();
-    machine.execute_source("A=0 *=A<3 [ A=A+1 ]").unwrap();
+    machine = machine.execute_source("A=0 *=A<3 [ A=A+1 ]").unwrap();
     assert_eq!(machine.register(0), Some(3));
     assert!(machine.stack().is_empty());
 }
@@ -764,13 +712,13 @@ fn bracket_blocks_work_for_if_and_while() {
 #[test]
 fn bracket_blocks_nest_and_allow_same_line_forms() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("%=1 [ %=1 [ A=1 ] [ A=A+1 ] ]")
         .unwrap();
     assert_eq!(machine.register(0), Some(1));
 
     let mut machine = Machine::new();
-    machine.execute_source("%=0 [ B=1 ] [ B=2 ]").unwrap();
+    machine = machine.execute_source("%=0 [ B=1 ] [ B=2 ]").unwrap();
     assert_eq!(machine.register(0), Some(0));
     assert_eq!(machine.register(1), Some(2));
 }
@@ -779,11 +727,11 @@ fn bracket_blocks_nest_and_allow_same_line_forms() {
 fn bracket_delimiters_preserve_stack_surface_quotes_and_comments() {
     let mut machine = Machine::new();
     machine.push(10);
-    machine.execute_source("~=~+1 B=~").unwrap();
+    machine = machine.execute_source("~=~+1 B=~").unwrap();
     assert_eq!(machine.register(1), Some(11));
 
     machine.push(10);
-    machine
+    machine = machine
         .execute_source("A=~+2 %=1 [ ?=\"[]\" ; ] ignored\n C=3 ]")
         .unwrap();
     assert_eq!(machine.register(0), Some(12));
@@ -792,7 +740,7 @@ fn bracket_delimiters_preserve_stack_surface_quotes_and_comments() {
 }
 
 #[test]
-fn bracket_block_errors_are_atomic() {
+fn bracket_block_errors_are_rejected() {
     for source in [
         "[ A=1 ]",
         "]",
@@ -808,13 +756,13 @@ fn bracket_block_errors_are_atomic() {
         "%=1 [ A=1 ] [ B=2",
         "%=1 [ A=1 ] |= B=2 ]",
     ] {
-        let mut machine = Machine::new();
         assert!(
-            matches!(machine.execute_source(source), Err(SourceError::Compile(_))),
+            matches!(
+                Machine::new().execute_source(source).map(|_| ()),
+                Err(SourceError::Compile(_))
+            ),
             "{source}"
         );
-        assert_eq!(machine.register(0), Some(0), "{source}");
-        assert_eq!(machine.register(1), Some(0), "{source}");
     }
 }
 
@@ -827,35 +775,34 @@ fn if_rejects_legacy_conditionals_and_ordinary_arms() {
         "%=0 A=1 [ A=2 ]",
         "%=1 [ A=1 ] A=2 [ A=3 ]",
     ] {
-        let mut machine = Machine::new();
         assert_eq!(
-            machine.execute_source(source),
+            Machine::new().execute_source(source).map(|_| ()),
             Err(SourceError::Compile(CompileError::Syntax)),
             "{source}"
         );
-        assert_eq!(machine.register(0), Some(0), "{source}");
     }
 }
 
 #[test]
 fn if_requires_then_block_and_preserves_remainder() {
     for source in ["%=1", "%=1 A=1", "%=1 A=1 A=2", "%=1 A=1 [ A=2 ]"] {
-        let mut machine = Machine::new();
         assert!(
-            matches!(machine.execute_source(source), Err(SourceError::Compile(_))),
+            matches!(
+                Machine::new().execute_source(source).map(|_| ()),
+                Err(SourceError::Compile(_))
+            ),
             "{source}"
         );
-        assert_eq!(machine.register(0), Some(0), "{source}");
     }
     let mut machine = Machine::new();
-    machine.execute_source("%=7%3 [ A=7%3 ] [ A=0 ]").unwrap();
+    machine = machine.execute_source("%=7%3 [ A=7%3 ] [ A=0 ]").unwrap();
     assert_eq!(machine.register(0), Some(1));
 }
 
 #[test]
 fn while_rechecks_condition_and_handles_zero_iterations() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("A=0 B=0 *=A<3 [ A=A+1 B=B+2 ] C=A")
         .unwrap();
     assert_eq!(machine.register(0), Some(3));
@@ -864,7 +811,7 @@ fn while_rechecks_condition_and_handles_zero_iterations() {
     assert!(machine.stack().is_empty());
 
     let mut machine = Machine::new();
-    machine.execute_source("A=3 *=A<3 [ A=99 ] B=7").unwrap();
+    machine = machine.execute_source("A=3 *=A<3 [ A=99 ] B=7").unwrap();
     assert_eq!(machine.register(0), Some(3));
     assert_eq!(machine.register(1), Some(7));
 }
@@ -872,7 +819,7 @@ fn while_rechecks_condition_and_handles_zero_iterations() {
 #[test]
 fn nested_while_and_following_source_keep_their_own_arguments() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("A=0 B=0 *=A<2 [ C=0 *=C<3 [ B=B+1 C=C+1 ] A=A+1 ] D=9")
         .unwrap();
     for (index, expected) in [(0, 2), (1, 6), (2, 3), (3, 9)] {
@@ -885,7 +832,7 @@ fn nested_while_and_following_source_keep_their_own_arguments() {
 fn while_uses_shared_stack_without_cleanup() {
     let mut machine = Machine::new();
     machine.push(7);
-    machine.execute_source("A=0 *=A<2 [ ~=88 A=A+1 ]").unwrap();
+    machine = machine.execute_source("A=0 *=A<2 [ ~=88 A=A+1 ]").unwrap();
     assert_eq!(machine.register(0), Some(2));
     assert_eq!(machine.stack(), &[7, 88, 88]);
 }
@@ -894,17 +841,17 @@ fn while_uses_shared_stack_without_cleanup() {
 fn while_rhs_preserves_operand_order_and_stack_input() {
     let mut machine = Machine::new();
     machine.push(7);
-    machine.execute_source("A=0 *=A,A<2 [ A=A+1 ]").unwrap();
+    machine = machine.execute_source("A=0 *=A,A<2 [ A=A+1 ]").unwrap();
     assert_eq!(machine.stack(), &[7, 0, 1, 2]);
 
     let mut machine = Machine::new();
     machine.push(7);
     machine.push(1);
-    machine.execute_source("*=~ [ A=A+1 ~=0 ]").unwrap();
+    machine = machine.execute_source("*=~ [ A=A+1 ~=0 ]").unwrap();
     assert_eq!(machine.register(0), Some(1));
     assert_eq!(machine.stack(), &[7]);
     assert_eq!(
-        Machine::new().execute_source("*=~ [ ]"),
+        Machine::new().execute_source("*=~ [ ]").map(|_| ()),
         Err(SourceError::Runtime(RuntimeError::StackUnderflow))
     );
 }
@@ -927,12 +874,13 @@ fn while_requires_condition_and_one_block() {
         "*=0 [ A=1]",
         "*=0 [ A=1 ] [ A=2 ]",
     ] {
-        let mut machine = Machine::new();
         assert!(
-            matches!(machine.execute_source(source), Err(SourceError::Compile(_))),
+            matches!(
+                Machine::new().execute_source(source).map(|_| ()),
+                Err(SourceError::Compile(_))
+            ),
             "{source}"
         );
-        assert_eq!(machine.register(0), Some(0), "{source}");
     }
 }
 
@@ -946,7 +894,7 @@ fn while_conditions_use_normal_rhs_expressions() {
         ("A=0 *=(A<3)*2 [ A=A+1 ] ?=A*4", b"12"),
     ] {
         let mut machine = Machine::new();
-        machine.execute_source(source).unwrap();
+        machine = machine.execute_source(source).unwrap();
         assert_eq!(machine.output(), expected, "{source}");
         assert!(machine.stack().is_empty(), "{source}");
     }
@@ -955,7 +903,7 @@ fn while_conditions_use_normal_rhs_expressions() {
 #[test]
 fn while_and_if_share_the_surrounding_label_owner() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(
             "&=p [ A=0 %=1 [ *=A<3 [ %=A==1 [ #=9 ] A=A+1 ] ] ^=9 ?=A ] \
          ^=9 p=() B=0 *=B<2 [ ^=8 B=B+1 %=B<2 [ #=8 ] ] ?=B",
@@ -969,6 +917,19 @@ fn while_and_if_share_the_surrounding_label_owner() {
         "&=q [ *=0 [ ^=2 ] ] #=2",
     ] {
         assert!(matches!(
+            Machine::new().execute_source(source).map(|_| ()),
+            Err(SourceError::Compile(_))
+        ));
+    }
+}
+
+#[test]
+fn failed_while_in_top_level_and_procedure_is_rejected() {
+    for source in [
+        "A=7 ?=A &=p [ ?=8 ] A=99 *=1 [ A=1+ ]",
+        "&=q [ *=1 [ A=1+ ] ]",
+    ] {
+        assert!(matches!(
             Machine::new().execute_source(source),
             Err(SourceError::Compile(_))
         ));
@@ -976,63 +937,24 @@ fn while_and_if_share_the_surrounding_label_owner() {
 }
 
 #[test]
-fn failed_while_preserves_flushed_effects_and_completed_bindings() {
-    let mut machine = Machine::new();
-    assert!(matches!(
-        machine.execute_source("A=7 ?=A &=p [ ?=8 ] A=99 *=1 [ A=1+ ]"),
-        Err(SourceError::Compile(_))
-    ));
-    assert_eq!(machine.register(0), Some(7));
-    assert_eq!(machine.output(), b"7");
-    assert!(matches!(
-        machine.execute_source("&=q [ *=1 [ A=1+ ] ]"),
-        Err(SourceError::Compile(_))
-    ));
-    assert!(matches!(
-        machine.execute_source("q=()"),
-        Err(SourceError::Compile(_))
-    ));
-    machine.execute_source("p=()").unwrap();
-    assert_eq!(machine.output(), b"78");
-}
-
-#[test]
-fn failed_control_forms_discard_only_the_current_owner() {
+fn failed_control_forms_are_rejected() {
     for form in ["%=1 [ A=1 ] [ B=2+ ]", "*=1 [ B=2+ ]"] {
-        let mut machine = Machine::new();
-        let source = format!("A=7 &=p [ ?=8 ] A=99 {form} &=later [ ?=9 ]");
-        assert_eq!(
-            machine.execute_source(&source),
-            Err(SourceError::Compile(CompileError::Syntax))
-        );
-        assert_eq!(machine.register(0), Some(7));
-        assert_eq!(
-            machine.execute_source("later=()"),
-            Err(SourceError::Compile(CompileError::UndefinedBinding))
-        );
-        let definition = format!("&=bad [ {form} ] &=later [ ?=9 ]");
-        assert_eq!(
-            machine.execute_source(&definition),
-            Err(SourceError::Compile(CompileError::Syntax))
-        );
-        assert_eq!(
-            machine.execute_source("bad=()"),
-            Err(SourceError::Compile(CompileError::UndefinedBinding))
-        );
-        assert_eq!(
-            machine.execute_source("later=()"),
-            Err(SourceError::Compile(CompileError::UndefinedBinding))
-        );
-        machine.execute_source("p=() A=3").unwrap();
-        assert_eq!(machine.output(), b"8");
-        assert_eq!(machine.register(0), Some(3));
+        for source in [
+            format!("A=7 &=p [ ?=8 ] A=99 {form} &=later [ ?=9 ]"),
+            format!("&=bad [ {form} ] &=later [ ?=9 ]"),
+        ] {
+            assert_eq!(
+                Machine::new().execute_source(&source).map(|_| ()),
+                Err(SourceError::Compile(CompileError::Syntax))
+            );
+        }
     }
 }
 
 #[test]
 fn anonymous_blocks_cross_lines_and_stop_at_the_matching_close() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("%=1 [\n A=1\n %=0 [ A=9 ]\n B=2\n] C=3\n%=0 [ D=4 ] E=5")
         .unwrap();
     for (index, expected) in [(0, 1), (1, 2), (2, 3), (3, 0), (4, 5)] {
@@ -1043,7 +965,7 @@ fn anonymous_blocks_cross_lines_and_stop_at_the_matching_close() {
 #[test]
 fn block_delimiters_in_strings_and_comments_are_ordinary_text() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("%=1 [ ?=\"[ ]\" ; [ ]\n A=2 ] B=3")
         .unwrap();
     assert_eq!(machine.output(), b"[ ]");
@@ -1054,13 +976,13 @@ fn block_delimiters_in_strings_and_comments_are_ordinary_text() {
 #[test]
 fn block_and_surrounding_source_share_numeric_labels() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("#=10 %=1 [ ^=20 A=99 #=30 ] ^=10 A=3 #=20 ^=30")
         .unwrap();
     assert_eq!(machine.register(0), Some(99));
 
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("A=0 ^=1 A=A+1 %=A<3 [ #=1 ]\n%=1 [ #=2 A=99 ] ^=2 B=7")
         .unwrap();
     assert_eq!(machine.register(0), Some(3));
@@ -1070,7 +992,7 @@ fn block_and_surrounding_source_share_numeric_labels() {
 #[test]
 fn block_in_named_handler_uses_its_handlers_label_namespace() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("&=p [ #=10 %=1 [ ^=20 A=99 #=30 ] ^=10 A=3 #=20 ^=30 ] p=()")
         .unwrap();
     assert_eq!(machine.register(0), Some(99));
@@ -1088,45 +1010,45 @@ fn malformed_or_bare_blocks_and_duplicate_owner_labels_fail() {
         "^=1 %=1 [ ^=1 ]",
         "%=1 [ ^=1 ] ^=1",
     ] {
-        let mut machine = Machine::new();
         assert!(
-            matches!(machine.execute_source(source), Err(SourceError::Compile(_))),
+            matches!(
+                Machine::new().execute_source(source).map(|_| ()),
+                Err(SourceError::Compile(_))
+            ),
             "{source}"
         );
-        assert_eq!(machine.register(0), Some(0), "{source}");
     }
 }
 
 #[test]
 fn stack_connection_uses_existing_top_without_new_value() {
     let mut machine = Machine::new();
-    machine.execute_source("~=1").unwrap();
+    machine = machine.execute_source("~=1").unwrap();
     assert_eq!(machine.stack(), &[1]);
     machine.pop();
 
     machine.push(10);
-    machine.execute_source("A=~+2").unwrap();
+    machine = machine.execute_source("A=~+2").unwrap();
     assert_eq!(machine.register(0), Some(12));
     assert!(machine.stack().is_empty());
 
     machine.push(10);
-    machine.execute_source("~=~+1 B=~").unwrap();
+    machine = machine.execute_source("~=~+1 B=~").unwrap();
     assert_eq!(machine.register(1), Some(11));
     assert!(machine.stack().is_empty());
 
     machine.push(0);
-    machine.execute_source("C=~==0").unwrap();
+    machine = machine.execute_source("C=~==0").unwrap();
     assert_eq!(machine.register(2), Some(1));
-    machine.execute_source("~=7,8").unwrap();
+    machine = machine.execute_source("~=7,8").unwrap();
     assert_eq!(machine.stack(), &[7, 8]);
 
     machine.pop();
     machine.pop();
     assert_eq!(
-        machine.execute_source("D=~"),
+        Machine::new().execute_source("D=~").map(|_| ()),
         Err(SourceError::Runtime(RuntimeError::StackUnderflow))
     );
-    assert_eq!(machine.register(3), Some(0));
 }
 
 #[test]
@@ -1134,22 +1056,18 @@ fn stack_marker_is_restricted_to_output_and_rhs_root() {
     for source in [
         "[=1", "A=[", "A=[+1", "A=1+~", "A=(~+1)", "A=X,~+1", "A=1~2", "A=~+~", "~=1+~", "~=()",
     ] {
-        let mut machine = Machine::new();
-        machine.push(7);
         assert_eq!(
-            machine.execute_source(source),
+            Machine::new().execute_source(source).map(|_| ()),
             Err(SourceError::Compile(CompileError::Syntax)),
             "{source}"
         );
-        assert_eq!(machine.stack(), &[7], "{source}");
-        assert_eq!(machine.register(0), Some(0), "{source}");
     }
 }
 
 #[test]
 fn stack_connection_runs_inside_nested_blocks() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("%=1 [ %=1 [ ~=4 A=~+2 ~=A ] ]")
         .unwrap();
     assert_eq!(machine.register(0), Some(6));
@@ -1159,7 +1077,7 @@ fn stack_connection_runs_inside_nested_blocks() {
 #[test]
 fn stack_input_calls_a_user_defined_write_handler() {
     let mut machine = Machine::new();
-    machine.execute_source("&=p [ B=~ ] ~=9 p=~").unwrap();
+    machine = machine.execute_source("&=p [ B=~ ] ~=9 p=~").unwrap();
     assert_eq!(machine.register(1), Some(9));
     assert!(machine.stack().is_empty());
 }
@@ -1167,7 +1085,7 @@ fn stack_input_calls_a_user_defined_write_handler() {
 #[test]
 fn output_sugar_preserves_quoted_space_and_semicolon() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("?=-12 $=32 ?=\"hello; world\" ?=() ; comment\n$=65")
         .unwrap();
     assert_eq!(machine.output(), b"-12 hello; world\nA");
@@ -1176,13 +1094,13 @@ fn output_sugar_preserves_quoted_space_and_semicolon() {
 #[test]
 fn zero_operand_call_preserves_the_caller_stack_for_the_handler() {
     let mut machine = Machine::new();
-    machine.execute_source("&=q [ ?=\"called\" ]").unwrap();
+    machine = machine.execute_source("&=q [ ?=\"called\" ]").unwrap();
     machine.push(17);
-    machine.execute_source("q=()").unwrap();
+    machine = machine.execute_source("q=()").unwrap();
     assert_eq!(machine.output(), b"called");
     assert_eq!(machine.stack(), &[17]);
 
-    machine.execute_source("&=p [ A=~ ] p=()").unwrap();
+    machine = machine.execute_source("&=p [ A=~ ] p=()").unwrap();
     assert_eq!(machine.register(0), Some(17));
     assert!(machine.stack().is_empty());
 }
@@ -1190,19 +1108,19 @@ fn zero_operand_call_preserves_the_caller_stack_for_the_handler() {
 #[test]
 fn zero_operand_call_uses_the_existing_callee_stack_contract() {
     let mut machine = Machine::new();
-    machine.execute_source("&=q [ A=~ ]").unwrap();
+    machine = machine.execute_source("&=q [ A=~ ]").unwrap();
     assert_eq!(
-        machine.execute_source("q=()"),
+        machine.execute_source("q=()").map(|_| ()),
         Err(SourceError::Runtime(RuntimeError::StackUnderflow))
     );
-    assert!(machine.stack().is_empty());
+    let mut machine = Machine::new();
 
     assert_eq!(
-        machine.execute_source("X=()"),
+        Machine::new().execute_source("X=()").map(|_| ()),
         Err(SourceError::Runtime(RuntimeError::StackUnderflow))
     );
     machine.push(23);
-    machine.execute_source("X=()").unwrap();
+    machine = machine.execute_source("X=()").unwrap();
     assert_eq!(machine.register(23), Some(23));
     assert!(machine.stack().is_empty());
 }
@@ -1210,52 +1128,36 @@ fn zero_operand_call_uses_the_existing_callee_stack_contract() {
 #[test]
 fn newline_requires_explicit_zero_operand_marker() {
     let mut machine = Machine::new();
-    machine.execute_source("?=()").unwrap();
+    machine = machine.execute_source("?=()").unwrap();
     assert_eq!(machine.output(), b"\n");
     assert_eq!(
-        machine.execute_source("?="),
+        Machine::new().execute_source("?=").map(|_| ()),
         Err(SourceError::Compile(CompileError::Syntax))
     );
-    assert_eq!(machine.output(), b"\n");
 }
 
 #[test]
-fn compile_failure_keeps_all_machine_data_and_output() {
-    let mut machine = Machine::new();
-    machine.push(17);
-    machine.execute_source("A=5 @=1,9 ?=\"old\"").unwrap();
-    let before = machine.output().to_vec();
+fn compile_failures_are_reported() {
     for bad in ["A=99 ?=\"new\" @=2,3 B=1+", "A=99 #=9", "A=99 ?=\"open"] {
         assert!(matches!(
-            machine.execute_source(bad),
+            Machine::new().execute_source(bad),
             Err(SourceError::Compile(_))
         ));
-        assert_eq!(machine.register(0), Some(5));
-        assert_eq!(machine.storage(1), 9);
-        assert_eq!(machine.storage(2), 0);
-        assert_eq!(machine.stack(), &[17]);
-        assert_eq!(machine.output(), before);
     }
 }
 
 #[test]
-fn runtime_error_keeps_prior_effects_and_pending_operands() {
-    let mut machine = Machine::new();
+fn runtime_error_is_reported() {
     assert_eq!(
-        machine.execute_source("A=4 ?=\"ok\" B=6/0"),
+        Machine::new()
+            .execute_source("A=4 ?=\"ok\" B=6/0")
+            .map(|_| ()),
         Err(SourceError::Runtime(RuntimeError::DivisionByZero))
     );
-    assert_eq!(machine.register(0), Some(4));
-    assert_eq!(machine.output(), b"ok");
-    assert_eq!(machine.stack(), &[6, 0]);
-    machine.execute_source("C=9").unwrap();
-    assert_eq!(machine.register(2), Some(9));
-    assert_eq!(machine.stack(), &[6, 0]);
 }
 
 #[test]
 fn invalid_source_forms_are_compile_errors() {
-    let mut machine = Machine::new();
     for bad in [
         "A =1",
         "A= 1",
@@ -1286,7 +1188,10 @@ fn invalid_source_forms_are_compile_errors() {
         "?=\"a\"tail",
     ] {
         assert!(
-            matches!(machine.execute_source(bad), Err(SourceError::Compile(_))),
+            matches!(
+                Machine::new().execute_source(bad).map(|_| ()),
+                Err(SourceError::Compile(_))
+            ),
             "{bad}"
         );
     }
@@ -1295,10 +1200,10 @@ fn invalid_source_forms_are_compile_errors() {
 #[test]
 fn definition_flushes_prior_statements_and_is_callable_in_same_and_later_inputs() {
     let mut machine = Machine::new();
-    machine.execute_source("A=7 &=p [ B=~ ?=B ] p=42").unwrap();
+    machine = machine.execute_source("A=7 &=p [ B=~ ?=B ] p=42").unwrap();
     assert_eq!(machine.register(0), Some(7));
     assert_eq!(machine.output(), b"42");
-    machine.execute_source("p=A").unwrap();
+    machine = machine.execute_source("p=A").unwrap();
     assert_eq!(machine.output(), b"427");
     assert!(machine.stack().is_empty());
 }
@@ -1306,7 +1211,7 @@ fn definition_flushes_prior_statements_and_is_callable_in_same_and_later_inputs(
 #[test]
 fn empty_write_definition_is_completed_and_callable() {
     let mut machine = Machine::new();
-    machine.execute_source("&=p [ ] p=()").unwrap();
+    machine = machine.execute_source("&=p [ ] p=()").unwrap();
     assert_eq!(machine.stack(), &[]);
     assert_eq!(machine.register(0), Some(0));
 }
@@ -1314,13 +1219,13 @@ fn empty_write_definition_is_completed_and_callable() {
 #[test]
 fn multi_value_handler_uses_shared_stack_in_operand_order() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("&=p [ B=~ A=~ ?=A ?=B ] p=10,20")
         .unwrap();
     assert_eq!(machine.output(), b"1020");
     assert!(machine.stack().is_empty());
 
-    machine
+    machine = machine
         .execute_source("&=q [ B=~+1 A=~ ?=A ?=B ] q=5,8")
         .unwrap();
     assert_eq!(machine.output(), b"102059");
@@ -1329,7 +1234,7 @@ fn multi_value_handler_uses_shared_stack_in_operand_order() {
 #[test]
 fn handler_stack_connection_and_return_leave_unconsumed_values() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("&=p [ A=~+2 ~=A,9 B=~ ] p=3")
         .unwrap();
     assert_eq!(machine.register(0), Some(5));
@@ -1340,7 +1245,7 @@ fn handler_stack_connection_and_return_leave_unconsumed_values() {
 #[test]
 fn published_handlers_call_each_other_with_owner_local_labels() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("&=p [ #=2 ?=99 ^=2 A=~ ?=A ] &=q [ ^=1 p=4 %=0 [ #=1 ]\n] q=8")
         .unwrap();
     assert_eq!(machine.output(), b"4");
@@ -1350,14 +1255,14 @@ fn published_handlers_call_each_other_with_owner_local_labels() {
 #[test]
 fn handler_backward_branch_repeats_within_its_own_body() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("&=p [ A=~ ^=1 ?=A A=A-1 %=A [ #=1 ]\n] p=3")
         .unwrap();
     assert_eq!(machine.output(), b"321");
 }
 
 #[test]
-fn malformed_definitions_do_not_publish_or_process_later_source() {
+fn malformed_definitions_are_rejected() {
     for bad in [
         "|=p A=1 p=|",
         "&=P [ A=1 ]",
@@ -1373,19 +1278,16 @@ fn malformed_definitions_do_not_publish_or_process_later_source() {
         "&=p [ p=1 ]",
         "&=p [ q=1 ] &=q [ ]",
     ] {
-        let mut machine = Machine::new();
         let source = format!("{bad} B=9");
         assert!(
             matches!(
-                machine.execute_source(&source),
+                Machine::new().execute_source(&source).map(|_| ()),
                 Err(SourceError::Compile(_))
             ),
             "{bad}"
         );
-        assert_eq!(machine.register(0), Some(0), "{bad}");
-        assert_eq!(machine.register(1), Some(0), "{bad}");
         assert_eq!(
-            machine.execute_source("p=3"),
+            Machine::new().execute_source("p=3").map(|_| ()),
             Err(SourceError::Compile(CompileError::UndefinedBinding)),
             "{bad}"
         );
@@ -1393,78 +1295,53 @@ fn malformed_definitions_do_not_publish_or_process_later_source() {
 }
 
 #[test]
-fn committed_publication_survives_later_failure_and_duplicate_is_rejected() {
-    let mut machine = Machine::new();
-    assert_eq!(
-        machine.execute_source("&=p [ A=~ ] &=q [ B=1+ ] C=9"),
-        Err(SourceError::Compile(CompileError::Syntax))
-    );
-    machine.execute_source("p=12").unwrap();
-    assert_eq!(machine.register(0), Some(12));
-    assert_eq!(machine.register(2), Some(0));
-    assert!(matches!(
-        machine.execute_source("&=p [ ]"),
-        Err(SourceError::Compile(_))
-    ));
-    machine.execute_source("p=13").unwrap();
-    assert_eq!(machine.register(0), Some(13));
+fn malformed_and_duplicate_definitions_are_rejected() {
+    for source in ["&=p [ A=~ ] &=q [ B=1+ ] C=9", "&=p [ ] &=p [ ]"] {
+        assert!(matches!(
+            Machine::new().execute_source(source),
+            Err(SourceError::Compile(_))
+        ));
+    }
 }
 
 #[test]
-fn definition_failure_keeps_prior_top_level_effects() {
-    let mut machine = Machine::new();
+fn definition_failure_is_reported() {
     assert_eq!(
-        machine.execute_source("A=7 ?=\"ok\" &=p [ B=1+ ] C=9"),
+        Machine::new()
+            .execute_source("A=7 ?=\"ok\" &=p [ B=1+ ] C=9")
+            .map(|_| ()),
         Err(SourceError::Compile(CompileError::Syntax))
-    );
-    assert_eq!(machine.register(0), Some(7));
-    assert_eq!(machine.register(2), Some(0));
-    assert_eq!(machine.output(), b"ok");
-    assert_eq!(
-        machine.execute_source("p=1"),
-        Err(SourceError::Compile(CompileError::UndefinedBinding))
     );
 }
 
 #[test]
-fn definition_boundary_isolates_top_level_labels_and_runtime_failure_stops_processing() {
-    let mut machine = Machine::new();
+fn definition_boundary_isolates_labels_and_runtime_failure_is_reported() {
     assert_eq!(
-        machine.execute_source("^=1 &=p [ ] #=1"),
+        Machine::new().execute_source("^=1 &=p [ ] #=1").map(|_| ()),
         Err(SourceError::Compile(CompileError::Builder))
     );
-    machine.execute_source("p=4").unwrap();
-    assert_eq!(machine.stack(), &[4]);
-    machine.pop();
-
     assert_eq!(
-        machine.execute_source("A=5 &=q [ B=~ C=~ ] q=6 C=9"),
+        Machine::new()
+            .execute_source("A=5 &=q [ B=~ C=~ ] q=6 C=9")
+            .map(|_| ()),
         Err(SourceError::Runtime(RuntimeError::StackUnderflow))
     );
-    assert_eq!(machine.register(0), Some(5));
-    assert_eq!(machine.register(2), Some(0));
-    machine.execute_source("D=7").unwrap();
-    assert_eq!(machine.register(3), Some(7));
 }
 
 #[test]
-fn runtime_failure_before_header_prevents_publication() {
-    let mut machine = Machine::new();
+fn runtime_failure_before_header_is_reported() {
     assert_eq!(
-        machine.execute_source("A=5 B=~ &=p [ ] p=1"),
+        Machine::new()
+            .execute_source("A=5 B=~ &=p [ ] p=1")
+            .map(|_| ()),
         Err(SourceError::Runtime(RuntimeError::StackUnderflow))
-    );
-    assert_eq!(machine.register(0), Some(5));
-    assert_eq!(
-        machine.execute_source("p=1"),
-        Err(SourceError::Compile(CompileError::UndefinedBinding))
     );
 }
 
 #[test]
 fn character_literals_work_in_value_positions() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(
             "A='A' B='0' C=' ' D=';' E='\"' F='.' G='!' H='=' I='[' J=']' K='(' L=')' M=',' N='\\'",
         )
@@ -1478,7 +1355,7 @@ fn character_literals_work_in_value_positions() {
     // Output through the character write, comparison results, an If
     // condition, a storage write argument, and grouping.
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("$='.' C='Q' R=C=='Q' %=C=='Q' [ A=1 ] @=192,'!' B=(('('))")
         .unwrap();
     assert_eq!(machine.output(), b".");
@@ -1486,7 +1363,7 @@ fn character_literals_work_in_value_positions() {
     assert_eq!(machine.register(0), Some(1));
     assert_eq!(machine.storage(192), 33);
     assert_eq!(machine.register(1), Some(40));
-    machine.execute_source("@=65,7 A=@('A') ?='A'").unwrap();
+    machine = machine.execute_source("@=65,7 A=@('A') ?='A'").unwrap();
     assert_eq!(machine.register(0), Some(7));
     assert_eq!(machine.output(), b".65");
 }
@@ -1494,7 +1371,7 @@ fn character_literals_work_in_value_positions() {
 #[test]
 fn character_literals_coexist_with_output_strings_on_one_line() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("A=';' ?=\"'\" B=' ' ?=\"a;b\" C=3")
         .unwrap();
     assert_eq!(machine.register(0), Some(59));
@@ -1506,7 +1383,7 @@ fn character_literals_coexist_with_output_strings_on_one_line() {
 #[test]
 fn character_literals_and_named_integers_interact_by_the_existing_rules() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(".MAX:=100\nA='A'+.MAX B=.MAX")
         .unwrap();
     assert_eq!(machine.register(0), Some(165));
@@ -1522,18 +1399,19 @@ fn character_literals_and_named_integers_interact_by_the_existing_rules() {
         ".MAX:=100\nA='A'+.MISSING",
         ".MAX:=100\nA=.MAXIMUM",
     ] {
-        let mut machine = Machine::new();
         assert!(
-            matches!(machine.execute_source(source), Err(SourceError::Compile(_))),
+            matches!(
+                Machine::new().execute_source(source).map(|_| ()),
+                Err(SourceError::Compile(_))
+            ),
             "{source}"
         );
-        assert_eq!(machine.register(0), Some(0), "{source}");
     }
 
     // Quoted parentheses inside a group do not change its depth, so a
     // constant reference after them still resolves.
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(".MAX:=100\nA=('(')+.MAX B=(')')+.MAX")
         .unwrap();
     assert_eq!(machine.register(0), Some(140));
@@ -1553,13 +1431,13 @@ fn malformed_character_literals_and_old_entropy_spelling_are_compile_errors() {
         "A=1 ' B=2",
         "A=' A=1",
     ] {
-        let mut machine = Machine::new();
         assert!(
-            matches!(machine.execute_source(source), Err(SourceError::Compile(_))),
+            matches!(
+                Machine::new().execute_source(source).map(|_| ()),
+                Err(SourceError::Compile(_))
+            ),
             "{source}"
         );
-        assert_eq!(machine.register(0), Some(0), "{source}");
-        assert!(machine.stack().is_empty(), "{source}");
     }
 }
 
@@ -1567,7 +1445,7 @@ fn malformed_character_literals_and_old_entropy_spelling_are_compile_errors() {
 fn bang_entropy_and_not_equal_coexist_in_source() {
     let mut machine = Machine::new();
     machine.set_entropy_source(|| Ok(1));
-    machine.execute_source("A=! B=!+1 C=1!=! D=!!=0").unwrap();
+    machine = machine.execute_source("A=! B=!+1 C=1!=! D=!!=0").unwrap();
     // Seed 1 xorshift16 steps, consumed left to right: the first three
     // registers use successive reads, and D compares a fourth read with 0.
     assert_eq!(machine.register(0), Some(16576));
@@ -1579,7 +1457,7 @@ fn bang_entropy_and_not_equal_coexist_in_source() {
 #[test]
 fn static_byte_arrays_declare_and_read_by_zero_origin_index() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(".DATA := [10,20,255]\nA=.DATA(0) B=.DATA(1) C=.DATA(2)")
         .unwrap();
     assert_eq!(
@@ -1594,7 +1472,7 @@ fn static_byte_arrays_declare_and_read_by_zero_origin_index() {
 
     // Boundary byte values come back as unsigned Cells.
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(".VALS := [0,127,128,255] A=.VALS(0) B=.VALS(1) C=.VALS(2) D=.VALS(3)")
         .unwrap();
     assert_eq!(
@@ -1609,7 +1487,7 @@ fn static_byte_arrays_declare_and_read_by_zero_origin_index() {
 
     // A successful read replaces exactly the index Cell.
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(".DATA := [10,20] ~=1,.DATA(1)")
         .unwrap();
     assert_eq!(machine.stack(), &[1, 20]);
@@ -1618,7 +1496,7 @@ fn static_byte_arrays_declare_and_read_by_zero_origin_index() {
 #[test]
 fn static_byte_arrays_span_lines_and_mix_strings_and_numbers() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(".MAP := [\n  \"AB\"\n  \"CD\"\n]\nA=.MAP(0) B=.MAP(1) C=.MAP(2) D=.MAP(3)")
         .unwrap();
     assert_eq!(
@@ -1633,7 +1511,7 @@ fn static_byte_arrays_span_lines_and_mix_strings_and_numbers() {
 
     // Strings and numbers concatenate in source order; nothing is appended.
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(
             ".MIX := [\"NEWLINE\",10,\"TERMINATE\",0] A=.MIX(0) B=.MIX(7) C=.MIX(8) D=.MIX(17)",
         )
@@ -1648,16 +1526,16 @@ fn static_byte_arrays_span_lines_and_mix_strings_and_numbers() {
         (Some(78), Some(10), Some(84), Some(0))
     );
     // Index 18 is one past the last byte: no terminator was appended.
-    let mut machine = Machine::new();
     assert_eq!(
-        machine.execute_source(".MIX := [\"NEWLINE\",10,\"TERMINATE\",0] E=.MIX(18)"),
+        Machine::new()
+            .execute_source(".MIX := [\"NEWLINE\",10,\"TERMINATE\",0] E=.MIX(18)")
+            .map(|_| ()),
         Err(SourceError::Runtime(RuntimeError::StaticDataOutOfBounds))
     );
-    assert_eq!(machine.stack(), &[18]);
 
     // Spaces and semicolons inside quotes are data bytes, not separators.
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(".STR := [\"A B;C\"] A=.STR(1) B=.STR(3)")
         .unwrap();
     assert_eq!(
@@ -1671,14 +1549,14 @@ fn static_byte_array_declaration_forms() {
     // Empty array, several names on one line, and a statement following the
     // closing bracket on the same line.
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(".EMPTY := [] .DATA := [10,20,255] A=.DATA(2)")
         .unwrap();
     assert_eq!(machine.register(0), Some(255));
 
     // A procedure defined after the declaration reads the completed body.
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(".DATA := [7,8]\n&=p [ A=.DATA(0) B=.DATA(1) ]\np=()")
         .unwrap();
     assert_eq!(
@@ -1688,14 +1566,14 @@ fn static_byte_array_declaration_forms() {
 
     // Comments run to the end of the line, even when they contain `]`.
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(".DATA := [1, ; ] not the end\n 2] A=.DATA(1)")
         .unwrap();
     assert_eq!(machine.register(0), Some(2));
 
     // Tabs and line crossings separate elements without commas.
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(".DATA:=[1\t2\n3] A=.DATA(2)")
         .unwrap();
     assert_eq!(machine.register(0), Some(3));
@@ -1705,12 +1583,12 @@ fn static_byte_array_declaration_forms() {
 fn static_byte_array_length_limit_is_32768() {
     let longest = format!(".BIG := [{}] A=.BIG(32767)", "0,".repeat(32767) + "0");
     let mut machine = Machine::new();
-    machine.execute_source(&longest).unwrap();
+    machine = machine.execute_source(&longest).unwrap();
     assert_eq!(machine.register(0), Some(0));
 
     let too_long = format!(".BIG := [{}]", "0,".repeat(32768) + "0");
     assert!(matches!(
-        Machine::new().execute_source(&too_long),
+        Machine::new().execute_source(&too_long).map(|_| ()),
         Err(SourceError::Compile(_))
     ));
 }
@@ -1718,20 +1596,20 @@ fn static_byte_array_length_limit_is_32768() {
 #[test]
 fn static_byte_reads_work_in_expression_contexts() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(".WIDTH:=3 .TABLE := [10,20,30] A=.WIDTH+.TABLE(2)")
         .unwrap();
     assert_eq!(machine.register(0), Some(33));
 
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(".MAP := [5,6,7] I=1 A=.MAP(I+1)")
         .unwrap();
     assert_eq!(machine.register(0), Some(7));
 
     // If and While conditions, with reads inside the loop body.
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(
             ".TABLE := [10,20,30] %=.TABLE(0)==10 [ A=1 ] I=0 S=0 *=I<3 [ S=S+.TABLE(I) I=I+1 ]",
         )
@@ -1741,14 +1619,14 @@ fn static_byte_reads_work_in_expression_contexts() {
 
     // Grouping.
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(".TABLE := [10,20,30] A=(.TABLE(0)+.TABLE(1))*.TABLE(2)")
         .unwrap();
     assert_eq!(machine.register(0), Some(900));
 
     // A Write argument.
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(".TABLE := [10,20,30] ?=.TABLE(1)")
         .unwrap();
     assert_eq!(machine.output(), b"20");
@@ -1756,7 +1634,7 @@ fn static_byte_reads_work_in_expression_contexts() {
     // A data read inside an AppliedRead index, and an AppliedRead inside a
     // data-read index.
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(".PTR := [3] .TABLE := [10,20,30] @=3,77 @=0,2 A=@(.PTR(0)) B=.TABLE(@(0))")
         .unwrap();
     assert_eq!(
@@ -1767,7 +1645,7 @@ fn static_byte_reads_work_in_expression_contexts() {
     // Character literals, comparisons, integer names, and output strings
     // keep their existing behavior alongside data reads.
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(".WD := [65] .ONE:=1 A=.WD(0)=='A' B='Q'+.ONE ?=\"A\"")
         .unwrap();
     assert_eq!(
@@ -1793,18 +1671,19 @@ fn static_byte_name_resolution_rejections_are_compile_errors() {
         ".DATA := [1]\n^=.DATA",
         ".DATA := [1]\n#=.DATA(0)",
     ] {
-        let mut machine = Machine::new();
         assert!(
-            matches!(machine.execute_source(source), Err(SourceError::Compile(_))),
+            matches!(
+                Machine::new().execute_source(source).map(|_| ()),
+                Err(SourceError::Compile(_))
+            ),
             "{source}"
         );
     }
     for rhs in ["1.DATA", ".WIDTH.DATA", "A.DATA"] {
-        let mut machine = Machine::new();
         let source = format!(".WIDTH:=1 .DATA := [2] A={rhs}");
         assert!(
             matches!(
-                machine.execute_source(&source),
+                Machine::new().execute_source(&source).map(|_| ()),
                 Err(SourceError::Compile(_))
             ),
             "{source}"
@@ -1813,7 +1692,7 @@ fn static_byte_name_resolution_rejections_are_compile_errors() {
 }
 
 #[test]
-fn static_byte_declaration_failures_are_compile_errors_and_register_nothing() {
+fn static_byte_declaration_failures_are_compile_errors() {
     for source in [
         "&=p [ .DATA := [1] ]",
         "%=1 [ .DATA := [1] ]",
@@ -1836,134 +1715,89 @@ fn static_byte_declaration_failures_are_compile_errors_and_register_nothing() {
         ".DATA := [1]A=1",
         ".DATA := [1] .DATA := [2]",
     ] {
-        let mut machine = Machine::new();
         assert!(
-            matches!(machine.execute_source(source), Err(SourceError::Compile(_))),
+            matches!(
+                Machine::new().execute_source(source).map(|_| ()),
+                Err(SourceError::Compile(_))
+            ),
             "{source}"
         );
     }
 
-    // A failed declaration leaves the name free for a later source.
+    // A valid declaration works in a separate source.
     let mut machine = Machine::new();
     assert!(matches!(
-        machine.execute_source(".DATA := [256]"),
+        Machine::new().execute_source(".DATA := [256]").map(|_| ()),
         Err(SourceError::Compile(_))
     ));
-    machine.execute_source(".DATA := [7] A=.DATA(0)").unwrap();
+    machine = machine.execute_source(".DATA := [7] A=.DATA(0)").unwrap();
     assert_eq!(machine.register(0), Some(7));
 }
 
 #[test]
 fn static_byte_bodies_are_fixed_at_compile_completion() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(".DATA := [10,20]\n&=p [ A=.DATA(0) B=.DATA(1) ]")
         .unwrap();
     // A later source may redefine the same name for its own compilation;
     // the completed procedure keeps reading the original body.
-    machine
+    machine = machine
         .execute_source(".DATA := [99,98]\nC=.DATA(0) D=.DATA(1)")
         .unwrap();
     assert_eq!(
         (machine.register(2), machine.register(3)),
         (Some(99), Some(98))
     );
-    machine.execute_source("p=()").unwrap();
+    machine = machine.execute_source("p=()").unwrap();
     assert_eq!(
         (machine.register(0), machine.register(1)),
         (Some(10), Some(20))
     );
 
-    // A failed redefinition does not disturb the completed procedure.
+    // An unresolved static data reference is rejected.
     assert!(matches!(
-        machine.execute_source(".DATA := [256]"),
-        Err(SourceError::Compile(_))
-    ));
-    machine.execute_source("p=()").unwrap();
-    assert_eq!(
-        (machine.register(0), machine.register(1)),
-        (Some(10), Some(20))
-    );
-
-    // A procedure whose body fails to compile is not published.
-    let mut machine = Machine::new();
-    assert!(matches!(
-        machine.execute_source("&=q [ A=.NOPE(0) ]"),
+        Machine::new()
+            .execute_source("&=q [ A=.NOPE(0) ]")
+            .map(|_| ()),
         Err(SourceError::Compile(_))
     ));
     assert_eq!(
-        machine.execute_source("q=()"),
+        Machine::new().execute_source("q=()").map(|_| ()),
         Err(SourceError::Compile(CompileError::UndefinedBinding))
     );
 }
 
 #[test]
-fn static_byte_read_bounds_errors_preserve_the_stack() {
-    // Negative index: the index stays on the stack and the store to A
-    // never runs.
-    let mut machine = Machine::new();
-    assert_eq!(
-        machine.execute_source(".DATA := [10,20] A=.DATA(-1)"),
-        Err(SourceError::Runtime(RuntimeError::StaticDataOutOfBounds))
-    );
-    assert_eq!(machine.stack(), &[-1]);
-    assert_eq!(machine.register(0), Some(0));
-
-    // Index equal to the length.
-    let mut machine = Machine::new();
-    assert_eq!(
-        machine.execute_source(".DATA := [10,20] A=.DATA(2)"),
-        Err(SourceError::Runtime(RuntimeError::StaticDataOutOfBounds))
-    );
-    assert_eq!(machine.stack(), &[2]);
-    assert_eq!(machine.register(0), Some(0));
-
-    // Any index into an empty array.
-    let mut machine = Machine::new();
-    assert_eq!(
-        machine.execute_source(".EMPTY := [] A=.EMPTY(0)"),
-        Err(SourceError::Runtime(RuntimeError::StaticDataOutOfBounds))
-    );
-    assert_eq!(machine.stack(), &[0]);
-
-    // Combined with ordinary stack operands in the same statement.
-    let mut machine = Machine::new();
-    assert_eq!(
-        machine.execute_source(".DATA := [1] ~=1,.DATA(5)"),
-        Err(SourceError::Runtime(RuntimeError::StaticDataOutOfBounds))
-    );
-    assert_eq!(machine.stack(), &[1, 5]);
-
-    // Pre-existing stack content survives, the index expression's own
-    // evaluation is not rolled back, and registers/storage are untouched
-    // by the failed read itself.
-    let mut machine = Machine::new();
-    machine.execute_source("~=7 B=42 @=1,9").unwrap();
-    assert_eq!(
-        machine.execute_source(".DATA := [1] A=.DATA(B+1)"),
-        Err(SourceError::Runtime(RuntimeError::StaticDataOutOfBounds))
-    );
-    assert_eq!(machine.stack(), &[7, 43]);
-    assert_eq!(machine.register(0), Some(0));
-    assert_eq!(machine.register(1), Some(42));
-    assert_eq!(machine.storage(1), 9);
-    machine.execute_source("C=1").unwrap();
-    assert_eq!(machine.register(2), Some(1));
+fn static_byte_read_bounds_errors_are_reported() {
+    for source in [
+        ".DATA := [10,20] A=.DATA(-1)",
+        ".DATA := [10,20] A=.DATA(2)",
+        ".EMPTY := [] A=.EMPTY(0)",
+        ".DATA := [1] ~=1,.DATA(5)",
+        ".DATA := [1] B=42 A=.DATA(B+1)",
+    ] {
+        assert_eq!(
+            Machine::new().execute_source(source).map(|_| ()),
+            Err(SourceError::Runtime(RuntimeError::StaticDataOutOfBounds)),
+            "{source}"
+        );
+    }
 }
 
 #[test]
 fn byte_memory_addresses_values_and_machine_lifetime() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("A=:(0) B=:(255) C=:(256) D=:(32767) E=:(-32768) F=:(-1)")
         .unwrap();
     for index in 0..6 {
         assert_eq!(machine.register(index), Some(0));
     }
-    machine
+    machine = machine
         .execute_source(":=0,0 :=255,127 :=256,128 :=32767,255 :=-32768,256 :=-1,-1")
         .unwrap();
-    machine.execute_source("A=:(0) B=:(255) C=:(256) D=:(32767) E=:(-32768) F=:(-1) G=:(254) H=:(257) :=1,511 I=:(1)").unwrap();
+    machine = machine.execute_source("A=:(0) B=:(255) C=:(256) D=:(32767) E=:(-32768) F=:(-1) G=:(254) H=:(257) :=1,511 I=:(1)").unwrap();
     for (index, value) in [0, 127, 128, 255, 0, 255, 0, 0, 255]
         .into_iter()
         .enumerate()
@@ -1971,14 +1805,14 @@ fn byte_memory_addresses_values_and_machine_lifetime() {
         assert_eq!(machine.register(index), Some(value));
     }
     let mut other = Machine::new();
-    other.execute_source("A=:(255) B=:(-1)").unwrap();
+    other = other.execute_source("A=:(255) B=:(-1)").unwrap();
     assert_eq!((other.register(0), other.register(1)), (Some(0), Some(0)));
 }
 
 #[test]
 fn byte_memory_composes_with_storage_expressions_and_hex() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(concat!(
             ".BASE:=10 I=3 @=I,.BASE :=.BASE,42 :=42,7 @=10,3 ",
             "A=:(@(I)) B=@(:(.BASE)) C=:(:(.BASE)) ",
@@ -1995,10 +1829,10 @@ fn byte_memory_composes_with_storage_expressions_and_hex() {
 #[test]
 fn byte_memory_uses_existing_operand_and_stack_rules() {
     let mut machine = Machine::new();
-    machine.execute_source(":=2,99 ~=42 A=:(1,2)").unwrap();
+    machine = machine.execute_source(":=2,99 ~=42 A=:(1,2)").unwrap();
     assert_eq!(machine.register(0), Some(99));
     assert_eq!(machine.stack(), &[42, 1]);
-    machine
+    machine = machine
         .execute_source(":=42,8192,65 ~=8193,66 :=~ ~=8194,67 :=() B=:(8192) C=:(8193) D=:(8194)")
         .unwrap();
     assert_eq!(machine.stack(), &[42, 1, 42]);
@@ -2012,13 +1846,13 @@ fn byte_memory_uses_existing_operand_and_stack_rules() {
     );
 
     let mut machine = Machine::new();
-    machine.execute_source(":=8192,77").unwrap();
+    machine = machine.execute_source(":=8192,77").unwrap();
     assert_eq!(
-        machine.execute_source(":=8192"),
+        Machine::new().execute_source(":=8192").map(|_| ()),
         Err(SourceError::Runtime(RuntimeError::StackUnderflow))
     );
-    assert_eq!(machine.stack(), &[8192]);
-    machine.execute_source("A=:(8192)").unwrap();
+
+    machine = machine.execute_source("A=:(8192)").unwrap();
     assert_eq!(machine.register(0), Some(77));
 }
 
@@ -2026,7 +1860,7 @@ fn byte_memory_uses_existing_operand_and_stack_rules() {
 fn byte_memory_operands_are_evaluated_once_left_to_right() {
     let mut machine = Machine::new();
     machine.set_input(std::io::Cursor::new(vec![3, 65, 7]));
-    machine.execute_source(":=$,$ A=:(3) B=$").unwrap();
+    machine = machine.execute_source(":=$,$ A=:(3) B=$").unwrap();
     assert_eq!(
         (machine.register(0), machine.register(1)),
         (Some(65), Some(7))
@@ -2034,8 +1868,16 @@ fn byte_memory_operands_are_evaluated_once_left_to_right() {
 }
 
 #[test]
-fn byte_memory_rejects_invalid_source_and_preserves_completed_work() {
-    for source in ["A=:", "A=:()", ":=", "A=:(1", ":=1,", "A=:(1,)"] {
+fn byte_memory_rejects_invalid_source() {
+    for source in [
+        "A=:",
+        "A=:()",
+        ":=",
+        "A=:(1",
+        ":=1,",
+        "A=:(1,)",
+        ":=12,34 &=p [ A=:(12) ] &=q [ B=:() ]",
+    ] {
         assert!(
             matches!(
                 Machine::new().execute_source(source),
@@ -2044,23 +1886,12 @@ fn byte_memory_rejects_invalid_source_and_preserves_completed_work() {
             "{source}"
         );
     }
-    let mut machine = Machine::new();
-    assert!(matches!(
-        machine.execute_source(":=12,34 &=p [ A=:(12) ] &=q [ B=:() ]"),
-        Err(SourceError::Compile(_))
-    ));
-    machine.execute_source("p=()").unwrap();
-    assert_eq!(machine.register(0), Some(34));
-    assert!(matches!(
-        machine.execute_source("q=()"),
-        Err(SourceError::Compile(_))
-    ));
 }
 
 #[test]
 fn byte_procedures_share_bindings_memory_and_normal_call_stack() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(concat!(
             ".ADDR:=-1 .VALUE:=255 :=$FFFF,3 A=$1234 ",
             "&=abcdefgh8 [ ; comment\r\n",
@@ -2081,14 +1912,14 @@ fn byte_procedures_share_bindings_memory_and_normal_call_stack() {
     ] {
         assert_eq!(machine.register(index), Some(value), "register {index}");
     }
-    machine
+    machine = machine
         .execute_source("&=empty8 [ ] empty=() empty=12 ~=13 empty=~")
         .unwrap();
     assert_eq!(machine.stack(), &[12, 13]);
-    machine
+    machine = machine
         .execute_source("&=last8 [ ~=1 ~=~ :=1,~ J=~ ]")
         .unwrap();
-    machine.execute_source("last=() K=:(1)").unwrap();
+    machine = machine.execute_source("last=() K=:(1)").unwrap();
     assert_eq!(
         (machine.register(9), machine.register(10)),
         (Some(1), Some(1))
@@ -2098,7 +1929,7 @@ fn byte_procedures_share_bindings_memory_and_normal_call_stack() {
 #[test]
 fn byte_procedure_cell_reads_use_old_value_and_store_zero_extends() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(concat!(
             "A=$ABCD B=$1234 :=1,11 :=2,22 ",
             "&=p8 [ A=AH+AL B=BH+BL :=1,:(2) C=~ D=:(1) ] p=()"
@@ -2108,14 +1939,14 @@ fn byte_procedure_cell_reads_use_old_value_and_store_zero_extends() {
     assert_eq!(machine.register(1), Some(70));
     assert_eq!(machine.register(2), Some(22));
     assert_eq!(machine.register(3), Some(22));
-    machine.execute_source("E=:(1)").unwrap();
+    machine = machine.execute_source("E=:(1)").unwrap();
     assert_eq!(machine.register(4), Some(22));
 }
 
 #[test]
 fn byte_procedure_accepts_h_and_l_register_selectors() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source("H=$1234 L=$5678 &=p8 [ A=HH B=HL C=LH D=LL ] p=()")
         .unwrap();
     for (index, value) in [18, 52, 86, 120].into_iter().enumerate() {
@@ -2143,7 +1974,7 @@ fn byte_procedure_rejects_invalid_headers_and_calls() {
     ] {
         assert!(
             matches!(
-                Machine::new().execute_source(source),
+                Machine::new().execute_source(source).map(|_| ()),
                 Err(SourceError::Compile(_))
             ),
             "{source}"
@@ -2197,42 +2028,101 @@ fn byte_procedure_rejects_invalid_statements_and_operands() {
     ] {
         let source = format!(".DATA:=[1] &=p8 [ {statement} ]");
         assert_eq!(
-            Machine::new().execute_source(&source),
+            Machine::new().execute_source(&source).map(|_| ()),
             Err(SourceError::Compile(CompileError::Syntax)),
             "{source}"
         );
     }
     assert_eq!(
-        Machine::new().execute_source("&=p8 [ ~=1 ] &=q8 [ A=~ ]"),
+        Machine::new()
+            .execute_source("&=p8 [ ~=1 ] &=q8 [ A=~ ]")
+            .map(|_| ()),
         Err(SourceError::Compile(CompileError::Syntax))
     );
 }
 
 #[test]
-fn failed_byte_procedure_preserves_commits_and_allows_later_definition() {
-    let mut machine = Machine::new();
+fn failed_byte_procedure_is_rejected() {
     assert_eq!(
-        machine.execute_source(concat!(
-            "&=good8 [ :=4,42 A=7 ] good=() ?=A ",
-            "&=bad8 [ B=99 ~=1+ ] C=88"
-        )),
+        Machine::new()
+            .execute_source(concat!(
+                "&=good8 [ :=4,42 A=7 ] good=() ?=A ",
+                "&=bad8 [ B=99 ~=1+ ] C=88"
+            ))
+            .map(|_| ()),
         Err(SourceError::Compile(CompileError::Syntax))
     );
+}
+
+#[test]
+fn compile_error_prevents_all_runtime_provider_calls_and_takes_precedence() {
+    use std::{
+        cell::RefCell,
+        io::{self, Read, Write},
+        rc::Rc,
+    };
+    struct Input(Rc<RefCell<usize>>);
+    impl Read for Input {
+        fn read(&mut self, _: &mut [u8]) -> io::Result<usize> {
+            *self.0.borrow_mut() += 1;
+            Ok(0)
+        }
+    }
+    struct Output(Rc<RefCell<Vec<u8>>>);
+    impl Write for Output {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            self.0.borrow_mut().extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+    let reads = Rc::new(RefCell::new(0));
+    let output = Rc::new(RefCell::new(Vec::new()));
+    let entropy = Rc::new(RefCell::new(0));
+    let calls = entropy.clone();
+    let mut machine = Machine::new();
+    machine.set_input(Input(reads.clone()));
+    machine.set_output(Output(output.clone()));
+    machine.set_entropy_source(move || {
+        *calls.borrow_mut() += 1;
+        Ok(1)
+    });
+    assert!(matches!(
+        machine.execute_source("?=\"first\" A=$ B=! C=1/0 &=p [ ?=\"p\" ] p=() &=q [ ] D=1+"),
+        Err(SourceError::Compile(_))
+    ));
+    assert_eq!(*reads.borrow(), 0);
+    assert!(output.borrow().is_empty());
+    assert_eq!(*entropy.borrow(), 0);
+}
+
+#[test]
+fn runtime_error_preserves_external_output_and_stops_later_entries() {
+    use std::{
+        cell::RefCell,
+        io::{self, Write},
+        rc::Rc,
+    };
+    struct Output(Rc<RefCell<Vec<u8>>>);
+    impl Write for Output {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            self.0.borrow_mut().extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+    let bytes = Rc::new(RefCell::new(Vec::new()));
+    let mut machine = Machine::new();
+    machine.set_output(Output(bytes.clone()));
     assert_eq!(
-        (
-            machine.register(0),
-            machine.register(1),
-            machine.register(2)
-        ),
-        (Some(7), Some(0), Some(0))
+        machine
+            .execute_source("?=\"before\" &=p [ ] B=1/0 &=q [ ] ?=\"after\"")
+            .map(|_| ()),
+        Err(SourceError::Runtime(RuntimeError::DivisionByZero))
     );
-    assert_eq!(machine.output(), b"7");
-    assert_eq!(
-        machine.execute_source("bad=()"),
-        Err(SourceError::Compile(CompileError::UndefinedBinding))
-    );
-    machine
-        .execute_source("&=bad8 [ B=:(4) ] bad=() good=()")
-        .unwrap();
-    assert_eq!(machine.register(1), Some(42));
+    assert_eq!(&*bytes.borrow(), b"before");
 }

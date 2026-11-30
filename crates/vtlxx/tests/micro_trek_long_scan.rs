@@ -6,16 +6,17 @@ const PREFIX: &[i16] = &[-1234, 0, 32767];
 fn machine(u: i16, v: i16, damage: i16) -> Machine {
     let mut m = Machine::new();
     let definitions = SOURCE.split_once("; EC08_TEST_DEFINITIONS_END").unwrap().0;
-    m.execute_source(definitions).unwrap();
+    m = m.execute_source(definitions).unwrap();
     // Mixed observed and unobserved cells with distinct three-digit contents.
     for i in 0..64 {
         let value = (i * 7 + 3) % 400 + if i % 2 == 0 { 1000 } else { 0 };
-        m.execute_source(&format!("@={i},{value}")).unwrap();
+        m = m.execute_source(&format!("@={i},{value}")).unwrap();
     }
-    m.execute_source(&format!(
-        "@=165,{u} @=166,{v} @=167,4 @=168,5 @=66,{damage} @=192,12345"
-    ))
-    .unwrap();
+    m = m
+        .execute_source(&format!(
+            "@=165,{u} @=166,{v} @=167,4 @=168,5 @=66,{damage} @=192,12345"
+        ))
+        .unwrap();
     for &value in PREFIX {
         m.push(value);
     }
@@ -46,7 +47,7 @@ fn scan_marks_only_visible_cells_and_is_idempotent() {
         let mut m = machine(u, v, 0);
         let before: Vec<_> = (0..240).map(|i| m.storage(i)).collect();
         for count in 1..=2 {
-            m.execute_source("longscan=()").unwrap();
+            m = m.execute_source("longscan=()").unwrap();
             assert_eq!(m.stack(), PREFIX);
             assert_eq!(m.output(), expected(u, v).repeat(count).as_bytes());
             for i in 0..240 {
@@ -70,7 +71,7 @@ fn damaged_sensor_only_displays_device_and_position() {
     for damage in [1, 3] {
         let mut m = machine(4, 4, damage);
         let before: Vec<_> = (0..240).map(|i| m.storage(i)).collect();
-        m.execute_source("longscan=()").unwrap();
+        m = m.execute_source("longscan=()").unwrap();
         assert_eq!(m.stack(), PREFIX);
         assert_eq!(m.output(), format!("NOW: QUADRANT(44) SECTOR(45)\n*LONG RANGE SENSOR*DAMAGED!\n{damage}\n YEARS ESTIMATED FOR REPAIR.\n").as_bytes());
         for i in 0..240 {

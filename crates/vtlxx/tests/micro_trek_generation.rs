@@ -20,18 +20,20 @@ fn definitions() -> &'static str {
 
 fn machine(seed: i16) -> Machine {
     let mut m = Machine::new();
-    m.execute_source("I=0 *=I<240 [ @=I,I+2000 I=I+1 ] @=-1,-123")
+    m = m
+        .execute_source("I=0 *=I<240 [ @=I,I+2000 I=I+1 ] @=-1,-123")
         .unwrap();
     for index in 0..26 {
-        m.execute_source(&format!(
-            "{}={}",
-            char::from(b'A' + index),
-            3000 + i16::from(index)
-        ))
-        .unwrap();
+        m = m
+            .execute_source(&format!(
+                "{}={}",
+                char::from(b'A' + index),
+                3000 + i16::from(index)
+            ))
+            .unwrap();
     }
     m.set_entropy_source(move || Ok(seed));
-    m.execute_source(definitions()).unwrap();
+    m = m.execute_source(definitions()).unwrap();
     for &value in PREFIX {
         m.push(value);
     }
@@ -103,7 +105,7 @@ fn canonical_prng_is_callable_and_advances_once() {
     let mut state = -21279_i16;
     for bound in [1, 2, 3, 6, 8, 600, 999, 32767] {
         let value = draw(&mut state, bound);
-        m.execute_source(&format!("random={bound}")).unwrap();
+        m = m.execute_source(&format!("random={bound}")).unwrap();
         assert_eq!(m.pop().unwrap(), value);
         assert_eq!(m.stack(), PREFIX);
         assert_eq!(m.storage(192), 2192);
@@ -125,7 +127,7 @@ fn galaxy_draw_order_retries_thresholds_and_owned_state() {
         let mut m = machine(seed);
         let storage: Vec<_> = (0..=u16::MAX).map(|i| m.storage(i)).collect();
         let registers: Vec<_> = (0..26).map(|i| m.register(i)).collect();
-        m.execute_source("gengal=()").unwrap();
+        m = m.execute_source("gengal=()").unwrap();
         assert_eq!(m.stack(), PREFIX, "seed {seed}");
         assert_eq!(m.storage(163), expected.enemies, "K seed {seed}");
         assert_eq!(m.storage(164), expected.bases, "B seed {seed}");
@@ -184,7 +186,7 @@ fn seed_zero_has_a_reproducible_legal_galaxy() {
     let mut expected_cells = None;
     for _ in 0..2 {
         let mut m = machine(0);
-        m.execute_source("gengal=()").unwrap();
+        m = m.execute_source("gengal=()").unwrap();
         let cells: Vec<_> = (0..64).map(|i| m.storage(i)).collect();
         assert!(cells.iter().all(|cell| (0..=517).contains(cell)));
         assert!((1..=3).contains(&m.storage(164)));
