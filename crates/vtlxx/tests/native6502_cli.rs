@@ -390,6 +390,99 @@ fn byte_procedure_rejects_invalid_sources_before_runtime() {
 
 #[test]
 #[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+fn byte_procedure_sources_match_reference() {
+    use std::io::Cursor;
+    use vtlxx::{Machine, SourceError};
+
+    let temp = TestDir::new();
+    // The product link-map test checks $F000..$F003 with this same seed.
+    let run = |name: &str, source: &str, input: &[u8]| {
+        let path = temp.0.join(format!("byte-procedure-shared-{name}.vtl"));
+        let input_path = temp.0.join(format!("byte-procedure-shared-{name}.bin"));
+        fs::write(&path, source).unwrap();
+        fs::write(&input_path, input).unwrap();
+        Command::new(env!("CARGO_BIN_EXE_vtlxx6502"))
+            .arg(path)
+            .arg("--runtime-input")
+            .arg(input_path)
+            .args(["--seed", "1234", "--cycle-limit", "200000000"])
+            .output()
+            .unwrap()
+    };
+    let cases: &[(&str, &str, &[u8])] = &[
+        (
+            "memory",
+            ".BASE:=$F000 .VALUE:=7 :=.BASE,10 :=$F001,20 :=-4094,30 :=$F003,40 &=p8 [ ~=:(.BASE)+.VALUE :=-4095,~ :=$F001,~ :=$F002,:($F003) A=:(-4095) ] p=() ?=A ?=\",\" ?=:(.BASE) ?=\",\" ?=:($F001) ?=\",\" ?=:($F002) ?=\",\" ?=:($F003)",
+            b"17,10,17,40,40",
+        ),
+        (
+            "cells",
+            "A=$CAFE B=$FFFF &=p8 [ A=AH+AL-3&$F0|1^3 B=~ ~=~ C=~ ] p=() ?=A ?=\",\" ?=B ?=\",\" ?=C",
+            b"194,194,194",
+        ),
+        (
+            "calls",
+            "~=42 &=abcdefgh8 [ ] &=normal [ A=7 ] abcdefgh=() abcdefgh=12 ~=13 abcdefgh=~ normal=() ?=A ?=\",\" ?=~ ?=\",\" ?=~ ?=\",\" ?=~",
+            b"7,13,12,42",
+        ),
+        (
+            "readme",
+            ".BASE:=$F000 :=.BASE,10 &=inc8 [ A=:(.BASE)+1 :=.BASE,~ ] inc=() ?=A ?=\",\" ?=:(.BASE)",
+            b"11,11",
+        ),
+    ];
+    for &(name, source, expected) in cases {
+        let input = b"";
+        let mut machine = Machine::new();
+        machine.set_input(Cursor::new(input.to_vec()));
+        machine.execute_source(source).unwrap();
+        let target = run(name, source, input);
+        assert!(target.status.success(), "{name}: {target:?}");
+        assert_eq!(machine.output(), expected, "{name}");
+        assert_eq!(target.stdout, expected, "{name}");
+        assert_eq!(target.stdout, machine.output(), "{name}");
+    }
+
+    for (index, invalid) in [
+        "&=p8 [ ~=~ ]",
+        "&=p8 [ ~=256 ]",
+        "&=p8 [ ~=$FFFF ]",
+        "&=p8 [ ~=Ah ]",
+        "&=p8 [ :=1+2,1 ]",
+        "&=p8 [ ] &=p [ ]",
+        "p=() &=p8 [ ]",
+        "&=p8 [ ] p8=()",
+    ]
+    .iter()
+    .enumerate()
+    {
+        let mut machine = Machine::new();
+        assert!(
+            matches!(
+                machine.execute_source(invalid),
+                Err(SourceError::Compile(_))
+            ),
+            "{invalid}"
+        );
+        let target = run(&format!("invalid-{index}"), invalid, b"");
+        assert!(!target.status.success(), "{invalid}: {target:?}");
+        assert!(target.stdout.is_empty(), "{invalid}: {target:?}");
+    }
+
+    let source = "?=42 &=good8 [ A=7 ] good=() ?=A &=bad8 [ ~=1+ ]";
+    let mut machine = Machine::new();
+    assert!(matches!(
+        machine.execute_source(source),
+        Err(SourceError::Compile(_))
+    ));
+    assert_eq!(machine.output(), b"427");
+    let target = run("profile-failure", source, b"");
+    assert!(!target.status.success(), "{target:?}");
+    assert!(target.stdout.is_empty(), "{target:?}");
+}
+
+#[test]
+#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
 fn byte_memory_sources_match_reference() {
     use std::io::Cursor;
     use vtlxx::{Machine, RuntimeError, SourceError};
