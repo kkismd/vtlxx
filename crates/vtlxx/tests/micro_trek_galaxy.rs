@@ -12,11 +12,11 @@ fn machine() -> Machine {
     let mut machine = Machine::new();
     // Distinct sentinels in galaxy, devices, sector, enemies, scalar state,
     // PRNG[192] and scratch. Also exercise the high end of indexed storage.
-    machine
+    machine = machine
         .execute_source("I=0 *=I<240 [ @=I,I+2000 I=I+1 ] @=-1,-123 ?=42")
         .unwrap();
     for index in 0..26 {
-        machine
+        machine = machine
             .execute_source(&format!(
                 "{}={}",
                 char::from(b'A' + index),
@@ -30,22 +30,23 @@ fn machine() -> Machine {
     machine
 }
 
-fn set_cell(machine: &mut Machine, index: i16, stored: i16) {
-    machine
+fn set_cell(mut machine: Machine, index: i16, stored: i16) -> Machine {
+    machine = machine
         .execute_source(&format!("@={index},{stored}"))
         .unwrap();
+    machine
 }
 
 // Check the entire storage, not just the adjacent cells or known game state.
 // Register changes are allowed only in the documented caller-saved set.
 fn run(
-    machine: &mut Machine,
+    mut machine: Machine,
     source: &str,
     args: &[i16],
     results: &[i16],
     write: Option<(i16, i16)>,
     scratch: &str,
-) {
+) -> Machine {
     let mut storage: Vec<_> = (0..=u16::MAX).map(|i| machine.storage(i)).collect();
     if let Some((index, value)) = write {
         storage[index as usize] = value;
@@ -56,7 +57,7 @@ fn run(
     for &arg in args {
         machine.push(arg);
     }
-    machine.execute_source(source).unwrap();
+    machine = machine.execute_source(source).unwrap();
     assert_eq!(machine.stack(), [PREFIX, results].concat());
     for _ in results {
         machine.pop().unwrap();
@@ -70,6 +71,7 @@ fn run(
             assert_eq!(machine.register(index), expected, "register {index}");
         }
     }
+    machine
 }
 
 #[test]
@@ -81,16 +83,16 @@ fn all_legal_cells_roundtrip_with_both_observation_states() {
                 for s in 0..=7 {
                     for observed in 0..=1 {
                         let stored = 100 * k + 10 * b + s + 1000 * observed;
-                        run(
-                            &mut machine,
+                        machine = run(
+                            machine,
                             ENCODE,
                             &[index, k, b, s, observed],
                             &[],
                             Some((index, stored)),
                             "ACDEI",
                         );
-                        run(
-                            &mut machine,
+                        machine = run(
+                            machine,
                             DECODE,
                             &[index],
                             &[k, b, s, observed],
@@ -114,10 +116,10 @@ fn observation_and_guarded_removal_preserve_other_state_for_all_legal_cells() {
                     for observed in 0..=1 {
                         let base = 100 * k + 10 * b + s;
                         let stored = base + 1000 * observed;
-                        set_cell(&mut machine, index, stored);
+                        machine = set_cell(machine, index, stored);
                         for _ in 0..2 {
-                            run(
-                                &mut machine,
+                            machine = run(
+                                machine,
                                 OBSERVE,
                                 &[index],
                                 &[],
@@ -130,12 +132,12 @@ fn observation_and_guarded_removal_preserve_other_state_for_all_legal_cells() {
                             (REMOVE_BASE, b, 10),
                             (REMOVE_STAR, s, 1),
                         ] {
-                            set_cell(&mut machine, index, stored);
+                            machine = set_cell(machine, index, stored);
                             // Zero count is a caller precondition failure: no write,
                             // including observed zero (1000), with no new runtime error.
                             let expected = stored - if count > 0 { amount } else { 0 };
-                            run(
-                                &mut machine,
+                            machine = run(
+                                machine,
                                 source,
                                 &[index],
                                 &[],
@@ -154,8 +156,8 @@ fn observation_and_guarded_removal_preserve_other_state_for_all_legal_cells() {
 fn every_galaxy_address_supports_sequential_local_updates() {
     let mut machine = machine();
     for index in 0..64 {
-        run(
-            &mut machine,
+        machine = run(
+            machine,
             ENCODE,
             &[index, 1, 1, 1, 0],
             &[],
@@ -169,8 +171,8 @@ fn every_galaxy_address_supports_sequential_local_updates() {
             (REMOVE_STAR, 1000, "FI"),
             (OBSERVE, 1000, "I"),
         ] {
-            run(
-                &mut machine,
+            machine = run(
+                machine,
                 source,
                 &[index],
                 &[],
@@ -178,13 +180,6 @@ fn every_galaxy_address_supports_sequential_local_updates() {
                 scratch,
             );
         }
-        run(
-            &mut machine,
-            DECODE,
-            &[index],
-            &[0, 0, 0, 1],
-            None,
-            "ACDEFI",
-        );
+        machine = run(machine, DECODE, &[index], &[0, 0, 0, 1], None, "ACDEFI");
     }
 }

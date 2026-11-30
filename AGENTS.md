@@ -280,10 +280,10 @@ Issue本文の役割を「判断・調査の記録」と「現在有効な作業
 
 現行の profile では、回復方針と成果物の確定・実行時点を次のように区別する。
 
-* Rust（OwnerDiscard + IncrementalCommit、#714）: 後続 source 処理を中止し、構築中の失敗 owner を破棄する。先行確定済みの定義・実行結果と既存 Machine の次回利用を維持する。破棄する builder、label、target、reader、コンパイル用名前表等の回復は要求しない。静的 byte データの寿命等、保持される状態の既存契約は維持する。
+* Rust（OwnerDiscard + WholeProgramCompileRun、#743）: 全 source のコンパイル成功後に runtime を開始する。コンパイル失敗時は今回の runtime を開始しない。`Machine::execute_source` は Machine を消費し、正常時だけ同じ Machine を返す。compile/runtime error 時は Machine を破棄し、runtime error までに発生した外部副作用は巻き戻さない。正常時の再利用では定義、静的 byte データ、実行状態と provider の既存契約を維持する。破棄する状態の回復や事後観測は要求しない。
 * 6502（OwnerDiscard + WholeProgramCompileRun、#219、#221、#649）: 確定した fatal の最初の原因を診断し、全 runtime を開始せずに compile session を破棄する。安全な caller 復帰または規定の HALT、メモリ範囲・wrap・stack の物理安全性を維持する。正常時の全 template 事前予約等も採用 ADR に従う。破棄確定後の compiler-private な code（既存完成 code を含む）、binding、table、cursor、scratch 等について事後の内容・整合性を要求しない。正常コンパイル中の公開保護や物理安全性を緩和するものではない。
 
-全 runtime 非開始は WholeProgramCompileRun の保証であり、IncrementalCommit では先行確定済みの runtime 実行があり得る。実装 issue、着手前レビュー、PR レビュー、テスト設計のすべてで上記の区別を維持する。個別の保証は採用 ADR を正本とし、本書で新たな profile や回復契約を定めない。
+全 runtime 非開始は WholeProgramCompileRun の保証であり、一般に IncrementalCommit では先行確定済みの runtime 実行があり得る。実装 issue、着手前レビュー、PR レビュー、テスト設計では対象 profile の契約を適用する。個別の保証は採用 ADR を正本とし、本書で新たな profile や回復契約を定めない。
 
 issue にない重要な設計判断が必要になった場合は独自に確定せず、既存 ADR や仕様から一意に導けないものは調査・検討 issue または ADR issue へ分離する。
 

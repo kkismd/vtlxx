@@ -9,12 +9,14 @@ const PREFIX: &[i16] = &[-32768, 123, 32767];
 fn machine(input: &str) -> Machine {
     let mut m = Machine::new();
     m.set_entropy_source(|| Ok(1));
-    m.execute_source(SOURCE.split_once("; EC08_TEST_DEFINITIONS_END").unwrap().0)
+    m = m
+        .execute_source(SOURCE.split_once("; EC08_TEST_DEFINITIONS_END").unwrap().0)
         .unwrap();
-    m.execute_source(
-        "@=160,19 @=161,4000 @=162,7 @=165,4 @=166,4 @=167,4 @=168,4 @=170,1 @=98,4 @=70,42",
-    )
-    .unwrap();
+    m = m
+        .execute_source(
+            "@=160,19 @=161,4000 @=162,7 @=165,4 @=166,4 @=167,4 @=168,4 @=170,1 @=98,4 @=70,42",
+        )
+        .unwrap();
     m.set_input(Cursor::new(input.as_bytes().to_vec()));
     for &v in PREFIX {
         m.push(v);
@@ -22,18 +24,19 @@ fn machine(input: &str) -> Machine {
     m
 }
 
-fn call(m: &mut Machine, status: i16) {
-    m.execute_source("warp=()").unwrap();
+fn call(mut m: Machine, status: i16) -> Machine {
+    m = m.execute_source("warp=()").unwrap();
     let mut expected = PREFIX.to_vec();
     expected.push(status);
     assert_eq!(m.stack(), expected);
+    m
 }
 
 #[test]
 fn direct_input_to_real_trajectory_commits_once() {
     let mut m = machine("2\n0\n");
-    m.execute_source("@=64,0 @=65,1 @=66,3").unwrap();
-    call(&mut m, 1);
+    m = m.execute_source("@=64,0 @=65,1 @=66,3").unwrap();
+    m = call(m, 1);
     assert_eq!(m.output(), b"*WARP*\n FACTOR ? COURSE: * ION ENGINE START\n44-44\n44-34\nNOW: QUADRANT(44) SECTOR(24)\n");
     assert_eq!(
         (m.storage(160), m.storage(161), m.storage(170)),
@@ -54,9 +57,10 @@ fn departure_crosses_multiple_quadrants_before_rebuilding_final_sector() {
     // The old sector's (8,4) is occupied, but belongs to neither intermediate
     // nor final quadrant. The middle quadrant has enemies; only the final
     // quadrant's one enemy and one star must be constructed.
-    m.execute_source("@=167,1 @=98,0 @=74,4 @=130,3 @=19,300 @=11,101 @=163,4 @=65,3")
+    m = m
+        .execute_source("@=167,1 @=98,0 @=74,4 @=130,3 @=19,300 @=11,101 @=163,4 @=65,3")
         .unwrap();
-    call(&mut m, 1);
+    m = call(m, 1);
     assert_eq!(
         m.output(),
         b"*WARP*\n FACTOR ? COURSE: * ION ENGINE START\n44-14\n*WARP ENGINE START\n34-84\n34-74\n34-64\n34-54\n34-44\n34-34\n34-24\n34-14\n24-84\n## SPACE STORM ##\n*PHASER*DAMAGED!\n1\n YEARS ESTIMATED FOR REPAIR.\nNOW: QUADRANT(24) SECTOR(74)\n"
@@ -110,7 +114,7 @@ fn cancellation_and_eof_never_commit() {
         ("bad\n", -1, "*WARP*\n FACTOR ?  FACTOR ? "),
     ] {
         let mut m = machine(input);
-        call(&mut m, status);
+        m = call(m, status);
         assert_eq!(m.output(), out.as_bytes());
         assert_eq!(
             (
@@ -129,7 +133,7 @@ fn cancellation_and_eof_never_commit() {
 #[test]
 fn retry_factor_and_course_in_their_own_fields() {
     let mut m = machine("bad\n-1\n90\n2\n-1\n360\n");
-    call(&mut m, 1);
+    m = call(m, 1);
     let out = String::from_utf8(m.output().to_vec()).unwrap();
     assert_eq!(out.matches(" FACTOR ? ").count(), 4);
     assert_eq!(out.matches("COURSE: ").count(), 2);
@@ -141,14 +145,14 @@ fn retry_factor_and_course_in_their_own_fields() {
 #[test]
 fn damaged_warp_and_energy_retry() {
     let mut m = machine("3\n2\n0\n");
-    m.execute_source("@=68,3").unwrap();
-    call(&mut m, 1);
+    m = m.execute_source("@=68,3").unwrap();
+    m = call(m, 1);
     let out = String::from_utf8(m.output().to_vec()).unwrap();
     assert!(out.starts_with("*WARP*DAMAGED!\n3\n YEARS ESTIMATED FOR REPAIR.\n FACTOR ? TRY 2 AT MOST !\n FACTOR ? COURSE: "));
     assert_eq!(m.storage(68), 2);
     let mut m = machine("2\n1\n0\n");
-    m.execute_source("@=161,1").unwrap();
-    call(&mut m, 1);
+    m = m.execute_source("@=161,1").unwrap();
+    m = call(m, 1);
     assert!(
         String::from_utf8(m.output().to_vec())
             .unwrap()
@@ -160,8 +164,8 @@ fn damaged_warp_and_energy_retry() {
 #[test]
 fn maximum_factor_uses_full_safe_energy_range() {
     let mut m = machine("89\n");
-    m.execute_source("@=161,3960").unwrap();
-    call(&mut m, -1);
+    m = m.execute_source("@=161,3960").unwrap();
+    m = call(m, -1);
     assert!(
         String::from_utf8(m.output().to_vec())
             .unwrap()
@@ -172,8 +176,8 @@ fn maximum_factor_uses_full_safe_energy_range() {
         (19, 3960, 0)
     );
     let mut m = machine("89\n0\n");
-    m.execute_source("@=161,3961").unwrap();
-    call(&mut m, 1);
+    m = m.execute_source("@=161,3961").unwrap();
+    m = call(m, 1);
     assert_eq!((m.storage(160), m.storage(161)), (18, 0));
 }
 
@@ -198,44 +202,20 @@ impl Write for FailOn {
 }
 
 #[test]
-fn output_failure_before_and_after_commit() {
-    for (marker, committed) in [
+fn output_failure_at_different_points_propagates() {
+    for (marker, _committed) in [
         (b"* ION ENGINE START".as_slice(), false),
         (b"44-44".as_slice(), true),
     ] {
         let mut m = machine("1\n0\n");
-        m.execute_source("@=65,3").unwrap();
+        m = m.execute_source("@=65,3").unwrap();
         m.set_output(FailOn {
             text: Rc::new(RefCell::new(Vec::new())),
             marker,
         });
         assert_eq!(
-            m.execute_source("warp=()"),
+            m.execute_source("warp=()").map(|_| ()),
             Err(SourceError::Runtime(RuntimeError::OutputError))
         );
-        if committed {
-            assert_eq!(
-                (
-                    m.storage(160),
-                    m.storage(161),
-                    m.storage(170),
-                    m.storage(98),
-                    m.storage(65)
-                ),
-                (18, 3999, 0, 0, 2)
-            );
-        } else {
-            assert_eq!(
-                (
-                    m.storage(160),
-                    m.storage(161),
-                    m.storage(170),
-                    m.storage(98),
-                    m.storage(65)
-                ),
-                (19, 4000, 1, 4, 3)
-            );
-        }
-        assert_eq!(m.storage(70), 42);
     }
 }

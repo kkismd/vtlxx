@@ -26,7 +26,7 @@ fn assert_solution_output(output: &[u8]) {
 #[test]
 fn example_lists_all_solutions_using_public_api() {
     let mut machine = Machine::new();
-    machine.execute_source(EXAMPLE).unwrap();
+    machine = machine.execute_source(EXAMPLE).unwrap();
     assert_solution_output(machine.output());
 }
 
@@ -46,7 +46,7 @@ fn example_runs_from_cli() {
 #[test]
 fn storage_example_lists_all_solutions_using_public_api() {
     let mut machine = Machine::new();
-    machine.execute_source(STORAGE_EXAMPLE).unwrap();
+    machine = machine.execute_source(STORAGE_EXAMPLE).unwrap();
     assert_solution_output(machine.output());
 }
 

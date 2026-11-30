@@ -6,12 +6,13 @@ const PREFIX: &[i16] = &[-32768, 1234, -7, 32767];
 
 fn machine(input: impl Read + 'static) -> Machine {
     let mut m = Machine::new();
-    m.execute_source("I=0 *=I<240 [ @=I,I+2000 I=I+1 ]")
+    m = m
+        .execute_source("I=0 *=I<240 [ @=I,I+2000 I=I+1 ]")
         .unwrap();
     let mut parts = SOURCE.split("; EC08_TEST_DEFINITIONS_END");
-    m.execute_source(parts.next().unwrap()).unwrap();
+    m = m.execute_source(parts.next().unwrap()).unwrap();
     assert!(parts.next().is_some() && parts.next().is_none());
-    m.execute_source("I=109 J=110 K=111 L=112 M=113 N=114 O=115 P=116 Q=117 R=118 S=119 T=120 U=121 V=122 W=123 X=124 Y=125 Z=126").unwrap();
+    m = m.execute_source("I=109 J=110 K=111 L=112 M=113 N=114 O=115 P=116 Q=117 R=118 S=119 T=120 U=121 V=122 W=123 X=124 Y=125 Z=126").unwrap();
     m.set_input(input);
     for &v in PREFIX {
         m.push(v);
@@ -22,11 +23,11 @@ fn machine(input: impl Read + 'static) -> Machine {
 fn check(input: &[u8], expected: &[(i16, i16)]) {
     let mut m = machine(Cursor::new(input.to_vec()));
     for &(value, status) in expected {
-        m.execute_source("readnum=()").unwrap();
+        m = m.execute_source("readnum=()").unwrap();
         let mut stack = PREFIX.to_vec();
         stack.extend([value, status]);
         assert_eq!(m.stack(), stack, "input {input:?}");
-        m.execute_source("A=~ A=~").unwrap();
+        m = m.execute_source("A=~ A=~").unwrap();
         assert_eq!(m.stack(), PREFIX);
         assert!(m.output().is_empty());
         for i in 8..26 {
@@ -82,9 +83,9 @@ fn fatal_input_error_propagates() {
             Err(io::Error::other("failure"))
         }
     }
-    let mut m = machine(Broken);
+    let m = machine(Broken);
     assert_eq!(
-        m.execute_source("readnum=()"),
+        m.execute_source("readnum=()").map(|_| ()),
         Err(SourceError::Runtime(RuntimeError::InputError))
     );
 }

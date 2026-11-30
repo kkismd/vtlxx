@@ -12,7 +12,7 @@ use crate::{
         ExecutableId, Instruction, RuntimeError, StaticDataId,
     },
     primitive::Primitive,
-    source::{SourceError, execute_source},
+    source::{SourceError, compile_source},
 };
 
 const REGISTER_COUNT: usize = 26;
@@ -102,8 +102,13 @@ impl Default for Machine {
 }
 
 impl Machine {
-    pub fn execute_source(&mut self, source: &str) -> Result<(), SourceError> {
-        execute_source(self, source)
+    pub fn execute_source(mut self, source: &str) -> Result<Self, SourceError> {
+        let entries = compile_source(&mut self, source).map_err(SourceError::Compile)?;
+        for entry in entries {
+            self.execute_completed(entry)
+                .map_err(SourceError::Runtime)?;
+        }
+        Ok(self)
     }
 
     pub fn new() -> Self {
@@ -577,6 +582,30 @@ mod tests {
     use crate::builder::{BuildError, CodeBuilder};
 
     #[test]
+    fn static_byte_bounds_failures_preserve_evaluated_stack_and_state() {
+        for (source, stack) in [
+            (".DATA:=[10,20] A=.DATA(-1)", vec![7, -1]),
+            (".DATA:=[10,20] A=.DATA(2)", vec![7, 2]),
+            (".EMPTY:=[] A=.EMPTY(0)", vec![7, 0]),
+            (".DATA:=[1] ~=1,.DATA(5)", vec![7, 1, 5]),
+            (".DATA:=[1] A=.DATA(B+1)", vec![7, 43]),
+        ] {
+            let mut machine = Machine::new().execute_source("~=7 B=42 @=1,9").unwrap();
+            let entries = compile_source(&mut machine, source).unwrap();
+            assert_eq!(entries.len(), 1);
+            assert_eq!(
+                machine.execute_completed(entries[0]),
+                Err(RuntimeError::StaticDataOutOfBounds),
+                "{source}"
+            );
+            assert_eq!(machine.stack(), stack, "{source}");
+            assert_eq!(machine.register(0), Some(0));
+            assert_eq!(machine.register(1), Some(42));
+            assert_eq!(machine.storage(1), 9);
+        }
+    }
+
+    #[test]
     fn builtins_have_their_source_roles_and_composites_have_only_ids() {
         let machine = Machine::new();
         for (index, identity) in ('A'..='Z').enumerate() {
@@ -699,7 +728,7 @@ mod tests {
             .publish_initial('p', SourceRole::PrimaryRead, read.finish().unwrap())
             .unwrap();
 
-        machine.execute_source("&=p [ A=~ ] A=p p=7").unwrap();
+        let machine = machine.execute_source("&=p [ A=~ ] A=p p=7").unwrap();
         assert_eq!(machine.resolve('p', SourceRole::PrimaryRead), Some(read_id));
         assert_eq!(machine.register(0), Some(7));
         assert!(machine.stack().is_empty());

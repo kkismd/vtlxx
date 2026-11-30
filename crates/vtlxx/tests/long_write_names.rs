@@ -3,7 +3,7 @@ use vtlxx::{CompileError, Machine, SourceError};
 #[test]
 fn names_are_complete_and_calls_share_stack_across_nested_blocks() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(
             "&=a [ ?=\"a\" ] &=ab [ ?=\"b\" ] &=read [ A=~ ] \
          &=reads [ read=~ ] &=reader [ reads=~+1 ] &=eightchr [ %=1 [ reader=~ ] ] \
@@ -27,7 +27,7 @@ fn rust_accepts_more_than_sixty_four_completed_names() {
         source.push_str(&format!("{name}=() "));
     }
     let mut machine = Machine::new();
-    machine.execute_source(&source).unwrap();
+    machine = machine.execute_source(&source).unwrap();
     assert_eq!(machine.register(0), Some(65));
 }
 
@@ -48,37 +48,31 @@ fn invalid_names_and_unpublished_calls_are_rejected() {
         "&=open [ A=1",
         "&=self [ self=() ]",
     ] {
-        let mut machine = Machine::new();
         assert!(
-            matches!(machine.execute_source(source), Err(SourceError::Compile(_))),
+            matches!(
+                Machine::new().execute_source(source).map(|_| ()),
+                Err(SourceError::Compile(_))
+            ),
             "{source}"
         );
-        assert_eq!(machine.register(0), Some(0), "{source}");
-        assert!(machine.output().is_empty(), "{source}");
     }
 }
 
 #[test]
-fn completed_long_names_survive_failures_and_stay_machine_local() {
-    let mut machine = Machine::new();
-    assert!(matches!(
-        machine.execute_source("A=7 ?=\"ok\" &=persist [ B=~ ] &=broken [ C=1+ ]"),
-        Err(SourceError::Compile(_))
-    ));
-    assert_eq!(machine.register(0), Some(7));
-    assert_eq!(machine.output(), b"ok");
-    assert!(matches!(
-        machine.execute_source("broken=()"),
-        Err(SourceError::Compile(_))
-    ));
+fn completed_long_names_stay_machine_local() {
+    let machine = Machine::new().execute_source("&=persist [ B=~ ]").unwrap();
+    let machine = machine.execute_source("persist=42").unwrap();
+    assert_eq!(machine.register(1), Some(42));
     assert!(matches!(
         machine.execute_source("&=persist [ ]"),
         Err(SourceError::Compile(_))
     ));
-    machine.execute_source("persist=42").unwrap();
-    assert_eq!(machine.register(1), Some(42));
+    assert!(matches!(
+        Machine::new().execute_source("A=7 ?=\"ok\" &=persist [ B=~ ] &=broken [ C=1+ ]"),
+        Err(SourceError::Compile(_))
+    ));
     assert_eq!(
-        Machine::new().execute_source("persist=()"),
+        Machine::new().execute_source("persist=()").map(|_| ()),
         Err(SourceError::Compile(CompileError::UndefinedBinding))
     );
 }
@@ -90,14 +84,14 @@ fn normal_names_use_complete_name_for_collisions() {
         "&=ab [ B=2 ] &=a [ A=1 ] a=() ab=()",
     ] {
         let mut machine = Machine::new();
-        machine.execute_source(source).unwrap();
+        machine = machine.execute_source(source).unwrap();
         assert_eq!(machine.register(0), Some(1));
         assert_eq!(machine.register(1), Some(2));
     }
     for source in ["&=a [ ] &=a [ ]", "&=ab [ ] &=ab [ ]"] {
         assert!(
             matches!(
-                Machine::new().execute_source(source),
+                Machine::new().execute_source(source).map(|_| ()),
                 Err(SourceError::Compile(_))
             ),
             "{source}"
@@ -108,7 +102,7 @@ fn normal_names_use_complete_name_for_collisions() {
 #[test]
 fn existing_builtins_labels_and_named_integers_keep_their_meaning() {
     let mut machine = Machine::new();
-    machine
+    machine = machine
         .execute_source(
             ".VALUE:=3 &=value [ A=.VALUE+2 ] value=() @=4,A B=@(4) %=B==5 [ #=9 ] B=99 ^=9 ?=B",
         )

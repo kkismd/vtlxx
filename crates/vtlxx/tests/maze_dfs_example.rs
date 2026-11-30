@@ -7,7 +7,7 @@ const GOAL_PATH: [i16; 7] = [0, 1, 5, 9, 13, 14, 15];
 #[test]
 fn dfs_backtracks_from_two_and_keeps_only_the_goal_path_live() {
     let mut machine = Machine::new();
-    machine.execute_source(EXAMPLE).unwrap();
+    machine = machine.execute_source(EXAMPLE).unwrap();
 
     assert_eq!(machine.output(), b"7\n");
     assert!(machine.stack().is_empty());

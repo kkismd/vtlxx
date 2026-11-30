@@ -8,9 +8,10 @@ const PREFIX: &[i16] = &[-32768, 123, 32767];
 fn machine(input: &[u8]) -> Machine {
     let mut m = Machine::new();
     m.set_entropy_source(|| Ok(123));
-    m.execute_source(SOURCE.split_once("; EC08_TEST_DEFINITIONS_END").unwrap().0)
+    m = m
+        .execute_source(SOURCE.split_once("; EC08_TEST_DEFINITIONS_END").unwrap().0)
         .unwrap();
-    m.execute_source("@=160,30 @=192,123").unwrap();
+    m = m.execute_source("@=160,30 @=192,123").unwrap();
     m.set_input(Cursor::new(input.to_vec()));
     for &value in PREFIX {
         m.push(value);
@@ -33,7 +34,7 @@ fn retry_reads_complete_lines_and_preserves_state() {
     ] {
         let mut m = machine(input);
         let before: Vec<_> = (0..240).map(|i| m.storage(i)).collect();
-        m.execute_source("gameend=1").unwrap();
+        m = m.execute_source("gameend=1").unwrap();
         let mut stack = PREFIX.to_vec();
         stack.push(expected);
         assert_eq!(m.stack(), stack, "{input:?}");
@@ -47,13 +48,13 @@ fn retry_reads_complete_lines_and_preserves_state() {
         assert_eq!(output.matches("RETRY?(Y/N)").count(), prompts);
     }
     let mut m = machine(b"N\nX\n");
-    m.execute_source("gameend=2").unwrap();
+    m = m.execute_source("gameend=2").unwrap();
     assert_eq!(m.pop(), Some(0));
     assert!(
         String::from_utf8_lossy(m.output())
             .starts_with("IT IS STARDATE : 3200\nPLANETS UNION WAS CONQUERED \n")
     );
-    m.execute_source("command=()").unwrap();
+    m = m.execute_source("command=()").unwrap();
     assert_eq!(m.pop(), Some(-1));
     assert_eq!(m.stack(), PREFIX);
 }
@@ -63,13 +64,13 @@ fn replay_initialization_continues_the_random_stream() {
     fn run() -> (Vec<i16>, i16, Vec<i16>, i16) {
         let mut m = machine(b"Y\n");
         m.set_entropy_source(|| Ok(0));
-        m.execute_source("@=192,2468 initgame=()").unwrap();
+        m = m.execute_source("@=192,2468 initgame=()").unwrap();
         let first = (0..171).map(|i| m.storage(i)).collect();
         let first_seed = m.storage(192);
-        m.execute_source("gameend=1").unwrap();
+        m = m.execute_source("gameend=1").unwrap();
         assert_eq!(m.pop(), Some(1));
         assert_eq!(m.storage(192), first_seed);
-        m.execute_source("initgame=()").unwrap();
+        m = m.execute_source("initgame=()").unwrap();
         let second = (0..171).map(|i| m.storage(i)).collect();
         assert_eq!(m.stack(), PREFIX);
         (first, first_seed, second, m.storage(192))
@@ -91,7 +92,7 @@ fn retry_input_failure_is_not_eof() {
     let mut m = machine(b"");
     m.set_input(FailedInput);
     assert_eq!(
-        m.execute_source("gameend=1"),
+        m.execute_source("gameend=1").map(|_| ()),
         Err(SourceError::Runtime(RuntimeError::InputError))
     );
 }
@@ -101,10 +102,9 @@ fn startup_entropy_failure_remains_fatal_on_first_random_read() {
     let mut m = Machine::new();
     m.set_entropy_source(|| Err(io::ErrorKind::BrokenPipe.into()));
     assert_eq!(
-        m.execute_source(SOURCE),
+        m.execute_source(SOURCE).map(|_| ()),
         Err(SourceError::Runtime(RuntimeError::EntropyError))
     );
-    assert!(m.output().is_empty());
 }
 
 #[test]

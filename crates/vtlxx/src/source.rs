@@ -2,7 +2,9 @@ use crate::{
     binding::SourceRole,
     builder::{BuildError, ByteBodyBuilder, CodeBuilder},
     cell,
-    executable::{ByteAlu, ByteOperand, ByteSelector, Instruction, RuntimeError, StaticDataId},
+    executable::{
+        ByteAlu, ByteOperand, ByteSelector, ExecutableId, Instruction, RuntimeError, StaticDataId,
+    },
     expression::compile_rhs,
     machine::Machine,
 };
@@ -20,21 +22,23 @@ pub enum SourceError {
     Runtime(RuntimeError),
 }
 
-pub(crate) fn execute_source(machine: &mut Machine, source: &str) -> Result<(), SourceError> {
+pub(crate) fn compile_source(
+    machine: &mut Machine,
+    source: &str,
+) -> Result<Vec<ExecutableId>, CompileError> {
     let mut builder = CodeBuilder::new();
+    let mut entries = Vec::new();
     let mut has_statements = false;
     let mut reader = SourceReader::new(source);
     // This namespace belongs to one source compilation, not to Machine.
     let mut names = NameTable::default();
-    while let Some(token) = reader.next().map_err(SourceError::Compile)? {
+    while let Some(token) = reader.next()? {
         let text = match token {
             Token::ByteData { name, elements } => {
                 // The reader has fully validated the declaration; only a
                 // complete, valid declaration installs its body and
                 // registers the name (ADR #618).
-                names
-                    .validate_new_name(name)
-                    .map_err(SourceError::Compile)?;
+                names.validate_new_name(name)?;
                 let id = machine.install_static_data(elements);
                 names.register_byte_data(name, id);
                 continue;
@@ -42,42 +46,40 @@ pub(crate) fn execute_source(machine: &mut Machine, source: &str) -> Result<(), 
             Token::Text(text) => text,
         };
         if let Some(definition) = text.strip_prefix('.') {
-            names
-                .define_integer(definition)
-                .map_err(SourceError::Compile)?;
+            names.define_integer(definition)?;
             continue;
         }
-        let (target, rhs) = split_statement(text).map_err(SourceError::Compile)?;
+        let (target, rhs) = split_statement(text)?;
         if target == "&" {
             let (name, byte_body) = match rhs.strip_suffix('8') {
                 Some(name) => (name, true),
                 None => (rhs, false),
             };
             if !valid_write_name(name) {
-                return Err(SourceError::Compile(CompileError::Syntax));
+                return Err(CompileError::Syntax);
             }
             flush_top_level(
                 machine,
                 std::mem::replace(&mut builder, CodeBuilder::new()),
                 has_statements,
+                &mut entries,
             )?;
             has_statements = false;
             if machine.resolve_write(name).is_some() {
-                return Err(SourceError::Compile(CompileError::Syntax));
+                return Err(CompileError::Syntax);
             }
             let completed = if byte_body {
-                compile_byte_block(&mut reader, &names).map_err(SourceError::Compile)?
+                compile_byte_block(&mut reader, &names)?
             } else {
                 let mut definition_builder = CodeBuilder::new();
-                compile_required_block(&mut reader, machine, &names, &mut definition_builder)
-                    .map_err(SourceError::Compile)?;
+                compile_required_block(&mut reader, machine, &names, &mut definition_builder)?;
                 definition_builder
                     .finish()
-                    .map_err(|_| SourceError::Compile(CompileError::Builder))?
+                    .map_err(|_| CompileError::Builder)?
             };
             machine
                 .publish_write(name, completed)
-                .map_err(|_| SourceError::Compile(CompileError::Syntax))?;
+                .map_err(|_| CompileError::Syntax)?;
         } else {
             compile_source_statement(
                 Token::Text(text),
@@ -85,12 +87,12 @@ pub(crate) fn execute_source(machine: &mut Machine, source: &str) -> Result<(), 
                 machine,
                 &names,
                 &mut builder,
-            )
-            .map_err(SourceError::Compile)?;
+            )?;
             has_statements = true;
         }
     }
-    flush_top_level(machine, builder, has_statements)
+    flush_top_level(machine, builder, has_statements, &mut entries)?;
+    Ok(entries)
 }
 
 /// The value a compile-local name is bound to. Source names and kinds are
@@ -736,17 +738,15 @@ fn flush_top_level(
     machine: &mut Machine,
     builder: CodeBuilder,
     nonempty: bool,
-) -> Result<(), SourceError> {
+    entries: &mut Vec<ExecutableId>,
+) -> Result<(), CompileError> {
     if !nonempty {
         return Ok(());
     }
-    let completed = builder
-        .finish()
-        .map_err(|_| SourceError::Compile(CompileError::Builder))?;
+    let completed = builder.finish().map_err(|_| CompileError::Builder)?;
     let entry = machine.install_completed(completed);
-    machine
-        .execute_completed(entry)
-        .map_err(SourceError::Runtime)
+    entries.push(entry);
+    Ok(())
 }
 
 fn valid_write_name(name: &str) -> bool {
@@ -924,35 +924,21 @@ mod tests {
             .publish_initial('a', SourceRole::BinaryOperator, operator.finish().unwrap())
             .unwrap();
 
-        machine.execute_source(".MAX:=2\nB=3 A=.MAXaB").unwrap();
+        let machine = machine.execute_source(".MAX:=2\nB=3 A=.MAXaB").unwrap();
         assert_eq!(machine.register(0), Some(5));
     }
 
     #[test]
     fn adjacent_constant_cannot_create_an_applied_read() {
-        let mut machine = Machine::new();
-        machine
-            .publish_initial(
-                'a',
-                SourceRole::AppliedRead,
-                CodeBuilder::new().finish().unwrap(),
-            )
-            .unwrap();
-        machine
-            .publish_initial(
-                'a',
-                SourceRole::BinaryOperator,
-                CodeBuilder::new().finish().unwrap(),
-            )
-            .unwrap();
-        assert!(matches!(
-            machine.execute_source(".TWO:=2 A=a.TWO"),
-            Err(SourceError::Compile(_))
-        ));
-        assert!(matches!(
-            machine.execute_source(".TWO:=2 A=1+(a.TWO)"),
-            Err(SourceError::Compile(_))
-        ));
+        for source in [".TWO:=2 A=a.TWO", ".TWO:=2 A=1+(a.TWO)"] {
+            let mut machine = Machine::new();
+            for role in [SourceRole::AppliedRead, SourceRole::BinaryOperator] {
+                machine
+                    .publish_initial('a', role, CodeBuilder::new().finish().unwrap())
+                    .unwrap();
+            }
+            assert!(compile_source(&mut machine, source).is_err());
+        }
     }
 
     #[test]
@@ -979,16 +965,30 @@ mod tests {
 
     #[test]
     fn compile_failure_never_produces_completed_body() {
+        assert_eq!(
+            compile_source(&mut Machine::new(), "A=1 #=9"),
+            Err(CompileError::Builder)
+        );
+        assert_eq!(
+            compile_source(&mut Machine::new(), "A=1 B=2+"),
+            Err(CompileError::Syntax)
+        );
+    }
+
+    #[test]
+    fn successful_compilation_does_not_execute_entries() {
         let mut machine = Machine::new();
-        assert_eq!(
-            machine.execute_source("A=1 #=9"),
-            Err(SourceError::Compile(CompileError::Builder))
-        );
-        assert_eq!(
-            machine.execute_source("A=1 B=2+"),
-            Err(SourceError::Compile(CompileError::Syntax))
-        );
+        let entries = compile_source(&mut machine, "A=1 &=p [ B=2 ] p=() C=3").unwrap();
+        assert_eq!(entries.len(), 2);
         assert_eq!(machine.register(0), Some(0));
+        assert_eq!(machine.register(1), Some(0));
+        assert_eq!(machine.register(2), Some(0));
+        for entry in entries {
+            machine.execute_completed(entry).unwrap();
+        }
+        assert_eq!(machine.register(0), Some(1));
+        assert_eq!(machine.register(1), Some(2));
+        assert_eq!(machine.register(2), Some(3));
     }
 
     #[test]

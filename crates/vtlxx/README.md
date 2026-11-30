@@ -33,6 +33,7 @@ Rust package `vtlxx`、path `crates/vtlxx/`、CLI `vtlxx` / `vtlxx6502` は正�
 - [#688](https://github.com/kkismd/vtlxx/issues/688): 16 bit の AND・OR・XOR
 - [#678](https://github.com/kkismd/vtlxx/issues/678): byte 直接アクセス
 - [#729](https://github.com/kkismd/vtlxx/issues/729): 固定 8 bit 手続き
+- [#743](https://github.com/kkismd/vtlxx/issues/743): Rust の全 source コンパイル後実行と Machine の所有権
 - [#634](https://github.com/kkismd/vtlxx/issues/634): 名前付き整数の宣言式。[#469](https://github.com/kkismd/vtlxx/issues/469) の右辺をリテラル1個に限る判断を置換し、その他の契約と [#255](https://github.com/kkismd/vtlxx/issues/255) の定義順を継承
 - [#217](https://github.com/kkismd/vtlxx/issues/217): target profile ごとの indexed storage の容量とアドレス規則
 - [#433](https://github.com/kkismd/vtlxx/issues/433), [#528](https://github.com/kkismd/vtlxx/issues/528): SourceProcedure・手続テンプレートの廃止
@@ -59,6 +60,20 @@ cargo run -p vtlxx --bin vtlxx -- \
 cargo test --manifest-path crates/vtlxx/Cargo.toml
 cargo test --workspace
 ```
+
+Rust API の `Machine::execute_source` は Machine を消費し、正常終了時に同じ Machine を返します。成功した呼び出しの間は定義と実行状態を保持できます。
+
+```rust
+use vtlxx::{Machine, SourceError};
+
+fn run() -> Result<(), SourceError> {
+    let machine = Machine::new().execute_source("A=1")?;
+    let _machine = machine.execute_source("B=A+1")?;
+    Ok(())
+}
+```
+
+コンパイルまたは runtime のエラーでは `SourceError` を返し、Machine は破棄されます。全 source のコンパイルに成功してから実行するため、コンパイルエラー時に今回の runtime 入出力や状態操作は発生しません。runtime error 時はそこで実行を中止し、それまでに発生した外部副作用は残ります。
 
 Rust reference の `Machine` は `set_input` で待機入力用の `std::io::Read` を受け取り、`set_runtime_input` で待機・非ブロッキング両方に対応する `RuntimeInput` を受け取ります。`$` は NUL を読み捨てて `1..255` または EOF の `-1` を返します。バッククォートは一度だけ入力を試し、文字は `1..255`、物理 NUL と未入力は `0`、EOF は `-1` を返します。両者は同じ入力位置とEOF状態を共有し、入力エラーは runtime error になります。未設定時は両方とも EOF です。通常の `set_input(Read)` は待機入力専用で、バッククォートを実行すると入力を読まず runtime error になります。Unix の Rust CLI は stdin の単一 fd を使い、backtick の即時読取と `$` の OS 待機を行います。既定のTTYでは従来どおり行単位入力・echoを使い、`--raw-tty` を明示すると TTY から1文字ずつ読み、終了時に端末設定を戻します。canonical TTYでは backtick は行が確定するまで `0` を返すことがあります。非Unix CLIでは従来の待機入力を維持し、`--raw-tty` は未対応、backtick は runtime input error になります。stdoutは逐次出力します（#313）。
 
@@ -723,7 +738,7 @@ callee が stack input を要求する場合、zero-operand call でも existing
 
 source から procedure を公開するときは、本文のコンパイルと完成が成功してから binding に登録します。call site は source-processing 時に完全名を解決し、解決済みの呼出先を使用します。runtime で名前を再検索する仕組みはありません。同一完全名の再定義、未定義呼出、呼出先が後に定義される forward call はコンパイルエラーです。
 
-依存する procedure は、callee を先に定義してください。コンパイル失敗で未完成の手続きは公開・実行されません。Rust reference は先行して確定した定義と実行結果を保持し、同じ Machine を後で再利用できます（[#714](https://github.com/kkismd/vtlxx/issues/714)）。6502 はプログラム全体のコンパイル成功後に runtime を開始するため、コンパイル失敗時には先行 chunk も実行せず session を破棄します（[#219](https://github.com/kkismd/vtlxx/issues/219)、[#221](https://github.com/kkismd/vtlxx/issues/221)、[#649](https://github.com/kkismd/vtlxx/issues/649)）。
+依存する procedure は、callee を先に定義してください。コンパイル中に完成した手続きは後続のコンパイルから参照できますが、未完成の手続きは公開・実行されません。Rust と 6502 は source 全体のコンパイル成功後に runtime を開始するため、コンパイル失敗時には先行する実行単位も実行しません。Rust ではコンパイルまたは runtime のエラーで Machine を破棄し、正常終了時は返された Machine を再利用できます（[#743](https://github.com/kkismd/vtlxx/issues/743)）。6502 の失敗時契約は [#219](https://github.com/kkismd/vtlxx/issues/219)、[#221](https://github.com/kkismd/vtlxx/issues/221)、[#649](https://github.com/kkismd/vtlxx/issues/649) を参照してください。
 
 ### 長い通常手続名の現行サンプル
 

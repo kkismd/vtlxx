@@ -7,7 +7,7 @@ const TOKENS: [i16; 7] = [3, 4, -1, 2, -3, 7, -2];
 #[test]
 fn rpn_example_consumes_its_result_and_reads_all_source_initialized_tokens() {
     let mut machine = Machine::new();
-    machine.execute_source(EXAMPLE).unwrap();
+    machine = machine.execute_source(EXAMPLE).unwrap();
 
     assert_eq!(machine.output(), b"7\n");
     assert!(machine.stack().is_empty());
@@ -23,7 +23,7 @@ fn operators_consume_lhs_and_rhs_without_touching_an_older_stack_value() {
     for (operator, expected) in [('a', 17), ('s', 7), ('m', 60)] {
         let mut machine = Machine::new();
         let source = format!("{definitions}  ~=99,12,5\n  {operator}=()\n");
-        machine.execute_source(&source).unwrap();
+        machine = machine.execute_source(&source).unwrap();
         assert_eq!(machine.stack(), &[99, expected], "operator {operator}");
     }
 }
@@ -34,7 +34,7 @@ fn evaluator_preserves_a_callers_older_stack_value() {
     assert_ne!(source, EXAMPLE);
 
     let mut machine = Machine::new();
-    machine.execute_source(&source).unwrap();
+    machine = machine.execute_source(&source).unwrap();
 
     assert_eq!(machine.output(), b"7\n");
     assert_eq!(machine.stack(), &[99]);

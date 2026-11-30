@@ -2,7 +2,7 @@ use std::fs;
 use std::path::PathBuf;
 use std::process::Command;
 use std::sync::atomic::{AtomicUsize, Ordering};
-use vtlxx::{CompileError, Machine, SourceError};
+use vtlxx::{Machine, SourceError};
 
 const SUCCESS: &[(&str, &str, &[u8])] = &[(
     "success",
@@ -16,33 +16,33 @@ const PREFIX: &str = "A=7 ?=\"ok\" &=persist [ B=~ ] ";
 fn rust_shared_success_and_stack() {
     for (name, source, expected) in SUCCESS {
         let mut machine = Machine::new();
-        machine.execute_source(source).unwrap();
+        machine = machine.execute_source(source).unwrap();
         assert_eq!(machine.output(), *expected, "{name}");
         assert!(machine.stack().is_empty(), "{name}");
     }
 }
 
 #[test]
-fn rust_shared_failures_keep_completed_effects_and_bindings() {
+fn rust_shared_failures_do_not_start_runtime() {
     for source in INVALID.lines() {
-        let mut machine = Machine::new();
+        let file = SourceFile::new(&format!("{PREFIX}{source}"));
+        let output = Command::new(env!("CARGO_BIN_EXE_vtlxx"))
+            .arg(&file.0)
+            .output()
+            .unwrap();
+        assert!(!output.status.success(), "{source}");
+        assert!(output.stdout.is_empty(), "{source}");
+        assert!(
+            String::from_utf8_lossy(&output.stderr).contains("Compile"),
+            "{source}"
+        );
         assert!(
             matches!(
-                machine.execute_source(&format!("{PREFIX}{source}")),
+                Machine::new().execute_source(&format!("{PREFIX}{source}")),
                 Err(SourceError::Compile(_))
             ),
             "{source}"
         );
-        assert_eq!(machine.output(), b"ok", "{source}");
-        assert_eq!(machine.register(0), Some(7), "{source}");
-        machine.execute_source("persist=42").unwrap();
-        assert_eq!(machine.register(1), Some(42), "{source}");
-        if source.starts_with("&=open") {
-            assert_eq!(
-                machine.execute_source("open=()"),
-                Err(SourceError::Compile(CompileError::UndefinedBinding))
-            );
-        }
     }
 }
 

@@ -20,16 +20,13 @@ impl Write for Sink {
 }
 
 #[test]
-fn output_failure_stops_source_and_preserves_prefix_and_operand() {
+fn output_failure_stops_source_and_preserves_external_prefix() {
     let bytes = Rc::new(RefCell::new(Vec::new()));
     let mut machine = Machine::new();
     machine.set_output(Sink(bytes.clone()));
     assert_eq!(
-        machine.execute_source("?=123 A=7"),
+        machine.execute_source("?=123 A=7").map(|_| ()),
         Err(SourceError::Runtime(RuntimeError::OutputError))
     );
-    assert_eq!(machine.stack(), &[123]);
-    assert_eq!(machine.output(), b"1");
     assert_eq!(&*bytes.borrow(), b"1");
-    assert_eq!(machine.register(0), Some(0));
 }

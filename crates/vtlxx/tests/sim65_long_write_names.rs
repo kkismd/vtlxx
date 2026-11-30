@@ -63,7 +63,7 @@ fn name(n: usize) -> String {
 fn names_bind_completely_and_share_the_stack() {
     let source = "&=a [ ?=\"a\" ] &=ab [ ?=\"b\" ] &=read [ A=~ ] &=reads [ read=~ ] &=reader [ reads=~+1 ] &=eightchr [ %=1 [ reader=~ ] ] a=() ab=() read=2+3 eightchr=7 ?=A";
     let mut reference = vtlxx::Machine::new();
-    reference.execute_source(source).unwrap();
+    reference = reference.execute_source(source).unwrap();
     assert_eq!(reference.output(), b"ab8");
     success(source, reference.output());
     success(
