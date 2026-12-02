@@ -1191,6 +1191,7 @@ mod tests {
         assert_eq!(machine.read_byte(0x0202), 0x31);
         assert_eq!(machine.read_byte(0x7f10), 0x31);
 
+        machine.push(0x4567);
         machine.push(0x0202);
         machine.push(0x66);
         Primitive::StoreByte.execute(&mut machine).unwrap();
@@ -1206,27 +1207,33 @@ mod tests {
         machine.execute_completed(peeked_id).unwrap();
         assert_eq!(machine.read_byte(0x7f12), 0x66);
 
-        // Store into the indexed Cell, then read again in a later invocation.
-        // The second invocation must use its newly stored low byte (0x7a).
-        let mut update = ByteBodyBuilder::new();
-        update.load(ByteOperand::Immediate(0x7a)).unwrap();
-        update.store_indexed(0x1000, 0).unwrap();
-        update.store_cell(0).unwrap();
-        let update_id = machine
-            .publish_write("indexed_update", update.finish())
-            .unwrap();
-        machine.execute_completed(update_id).unwrap();
+        // Both indexed reads and the indexed store must observe A at their
+        // instruction position within this one body execution.
+        machine.write_byte(0x10ff, 0x31);
         machine.write_byte(0x107a, 0x63);
-
-        let mut reread = ByteBodyBuilder::new();
-        reread.load_indexed(0x1000, 0).unwrap();
-        reread.store(0x7f11).unwrap();
-        let reread_id = machine
-            .publish_write("indexed_reread", reread.finish())
+        machine.write_byte(0x20ff, 0xa5);
+        machine.write_byte(0x207a, 0x5a);
+        let mut update_and_reread = ByteBodyBuilder::new();
+        update_and_reread.load_indexed(0x1000, 0).unwrap();
+        update_and_reread.store(0x7f13).unwrap();
+        update_and_reread
+            .load(ByteOperand::Immediate(0x7a))
             .unwrap();
-        machine.execute_completed(reread_id).unwrap();
-        assert_eq!(machine.read_byte(0x7f11), 0x63);
+        update_and_reread.store_cell(0).unwrap();
+        update_and_reread.load_indexed(0x1000, 0).unwrap();
+        update_and_reread.store_indexed(0x2000, 0).unwrap();
+        update_and_reread.store(0x7f14).unwrap();
+        let update_and_reread_id = machine
+            .publish_write("indexed_update_and_reread", update_and_reread.finish())
+            .unwrap();
+        machine.execute_completed(update_and_reread_id).unwrap();
+
+        assert_eq!(machine.read_byte(0x7f13), 0x31);
+        assert_eq!(machine.read_byte(0x7f14), 0x63);
+        assert_eq!(machine.read_byte(0x20ff), 0xa5);
+        assert_eq!(machine.read_byte(0x207a), 0x63);
         assert_eq!(machine.register(0), Some(0x7a));
+        assert_eq!(machine.stack(), &[0x4567]);
     }
 
     #[test]
