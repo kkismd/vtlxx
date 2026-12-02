@@ -90,5 +90,37 @@ def main():
         subprocess.run([str(project/'target/debug/byte-index-measure'), str(output/'raw/probe.bin'), str(output/'raw/probe.lbl'), str(fixture), '', str(data), f'17,3,{window}', '25', 'window'], check=True)
 
 
+    # Fifteen cells in a 16x32 column, starting at row 15, cross the
+    # 256-byte window; I is full 16-bit and the two bodies use I.low.
+    def band_body(base):
+        return (f' B=:(${base:04X},IL) :=($B000,JL),:($A500,BL) J=JL+1 '
+                ':=($B000,JL),:($A700,BL) J=JL+1 ')
+    source = ('&=a8 [' + band_body(0xa000) + '] &=b8 [' + band_body(0xa100) + '] '
+              '&=p [ I=243 J=0 A=0 *=A<15 [ %=I<256 [ a=() ] [ b=() ] I=I+16 A=A+1 ] ] p=()')
+    fixture = output/'band.vtl'; fixture.write_text(source)
+    expected = bytearray()
+    for y in range(15,30):
+        terrain = (3*3+y*5)%4
+        expected.extend((11+10*terrain, 13+10*terrain))
+    expected.extend((0, 0))  # unchanged bytes immediately after the column
+    data = output/'band.bin'; data.write_bytes(expected)
+    subprocess.run([str(project/'target/debug/byte-index-measure'), str(output/'raw/probe.bin'), str(output/'raw/probe.lbl'), str(fixture), '', str(data), '15,2,483,30', '111', 'band'], check=True)
+
+    # Four independently selected quadrants, varying palette IDs and shadow
+    # indices; neighbouring shadow bytes are checked against their initial value.
+    source = ''
+    for q, name in enumerate('abcd'):
+        source += f'&={name}8 [ P=:(${0xa500+q*256:04X},BL) ~=:($B000,JL)&${masks[q]:02X}|PL :=($B000,JL),~ ] '
+    source += '&=p [ '
+    for q in range(4):
+        source += f'J={1+2*q} B={q} Q={q} %=Q<2 [ %=Q<1 [ a=() ] [ b=() ] ] [ %=Q<3 [ c=() ] [ d=() ] ] '
+    source += '] p=()'
+    fixture = output/'attributes.vtl'; fixture.write_text(source)
+    expected = bytearray([0xac]*32)
+    for q in range(4): expected[1+2*q] = (0xac & masks[q]) | (q << (2*q))
+    data = output/'attributes.bin'; data.write_bytes(expected)
+    subprocess.run([str(project/'target/debug/byte-index-measure'), str(output/'raw/probe.bin'), str(output/'raw/probe.lbl'), str(fixture), '', str(data), '3,7,192,3', '109', 'attributes'], check=True)
+
+
 if __name__ == '__main__':
     main()

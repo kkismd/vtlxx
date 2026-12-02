@@ -68,17 +68,19 @@ def build(output, revision):
     print(modules.strip())
     # Same segment-overlap check as tests/common/free_memory.rs.  This checks
     # this link only; target-reserved addresses must also be checked separately.
+    ranges = [(0xA000, 0xA1FF), (0xA500, 0xA803), (0xB000, 0xB0FF)]
     found = False
     for line in segments.splitlines():
         match = re.match(r"^\s*\S+\s+([0-9A-Fa-f]+)\s+([0-9A-Fa-f]+)\s+", line)
         if match:
             found = True
             first, last = (int(value, 16) for value in match.groups())
-            if first <= 0xF003 and last >= 0xF000:
-                raise RuntimeError(f"$F000..$F003 overlaps a linked segment: {line}")
+            for lo, hi in ranges:
+                if first <= hi and last >= lo:
+                    raise RuntimeError(f"${lo:04X}..${hi:04X} overlaps a linked segment: {line}")
     if not found:
         raise RuntimeError("no segments found in link map")
-    print("$F000..$F003: no linked segment overlap (target reservations separate)")
+    print("fixture ranges $A000..$A1FF, $A500..$A803, $B000..$B0FF: no linked segment overlap; services $FFEF..$FFF2 are separate")
 
 
 def main():

@@ -60,14 +60,18 @@ fn main() {
                     for id in 0..4u16 { for t in 0..4u16 {
                         cpu.memory.set_byte(0xa500+t*256+id, (11+id*10+t) as u8);
                     }}
-                    if args.get(8).is_some_and(|v| v == "window") {
+                    if args.get(8).is_some_and(|v| v == "window" || v == "band") {
                         for i in 0..256u16 {
                             cpu.memory.set_byte(0xa000+i, (10+((i%16)*3+(i/16)*5)%4) as u8);
                             cpu.memory.set_byte(0xa100+i, (20+((i%16)*3+(16+i/16)*5)%4) as u8);
                         }
                     }
-                    if args.get(8).is_some_and(|v| v == "attribute") {
-                        for i in 0..8u16 { cpu.memory.set_byte(0xb000+i, 0xac); }
+                    if args.get(8).is_some_and(|v| v == "band") {
+                        for y in 0..32u16 { for x in 0..16u16 { cpu.memory.set_byte(0xa000+y*16+x, ((x*3+y*5)%4) as u8); } }
+                    }
+                    if args.get(8).is_some_and(|v| v == "attribute" || v == "attributes") {
+                        for i in 0..32u16 { cpu.memory.set_byte(0xb000+i, 0xac); }
+                        for i in 0..4u16 { for q in 0..4u16 { cpu.memory.set_byte(0xa500+q*256+i, (i << (2*q)) as u8); } }
                     }
                 }
                 if index == 1 {
@@ -126,7 +130,7 @@ fn main() {
     let regs = labels[".rt_regs"];
     let cells: Vec<u16> = (0..26).map(|i| u16::from_le_bytes([cpu.memory.get_byte(regs+i*2), cpu.memory.get_byte(regs+i*2+1)])).collect();
     let expected_cells: Vec<u16> = args[6].split(',').map(|s| s.parse().unwrap()).collect();
-    let cell_indices: &[usize] = match args.get(8).map(String::as_str) { Some("attribute") => &[9,16], Some("window") => &[8,9,16], _ => &[0,1,8,9] };
+    let cell_indices: &[usize] = match args.get(8).map(String::as_str) { Some("attribute") => &[9,16], Some("attributes") => &[1,9,15,16], Some("window") => &[8,9,16], Some("band") => &[0,1,8,9], _ => &[0,1,8,9] };
     for (i, expected) in cell_indices.iter().zip(expected_cells) { assert_eq!(cells[*i], expected, "Cell {}", i); }
     println!("verified {} bytes; A,B,I,J={:?}", expected.len(), [cells[0],cells[1],cells[8],cells[9]]);
     for i in 0..26 { if !cell_indices.contains(&i) { assert_eq!(cells[i], 0, "Cell {}", i); } }

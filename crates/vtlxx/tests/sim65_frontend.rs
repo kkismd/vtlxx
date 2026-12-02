@@ -1072,7 +1072,7 @@ fn indexed_byte_syntax_rejects_invalid_forms_before_runtime() {
     ] {
         let source = format!("?=42 &=p8 [ {body} ]");
         let result = build_and_run(source.as_bytes(), b"");
-        assert!(!result.status.success(), "{source}: {result:?}");
+        assert_eq!(result.status.code(), Some(2), "{source}: {result:?}");
         assert!(result.stdout.is_empty(), "{source}: {result:?}");
     }
     for source in [
@@ -1082,7 +1082,7 @@ fn indexed_byte_syntax_rejects_invalid_forms_before_runtime() {
         "?=42 :=(1,AL),1",
     ] {
         let result = build_and_run(source.as_bytes(), b"");
-        assert!(!result.status.success(), "{source}: {result:?}");
+        assert_eq!(result.status.code(), Some(2), "{source}: {result:?}");
         assert!(result.stdout.is_empty(), "{source}: {result:?}");
     }
 }
@@ -1679,73 +1679,77 @@ fn stack_fixture() -> String {
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn byte_parser_stack_guard_checks_each_entry_at_boundary() {
-    let source = "?=42 &=p8 [ ~=1+2 A=AL ] p=()";
-    for entry in ["byte_block", "byte_stmt", "byte_arg", "byte_number"] {
-        for observed in [24, 25] {
-            let basic = stack_probe_basic();
-            let marker = format!("{entry}:\n    compile_stack_guard\n");
-            assert_eq!(basic.matches(&marker).count(), 1, "{entry}");
-            // Inject only the selected comparison; the real S and frames stay
-            // untouched, and all other guards continue to run normally.
-            let check = format!(
-                "{entry}:\n    ldx #{observed}\n    cpx #25\n    bcs :+\n    jmp compile_stack_exhausted\n:\n    compile_stack_guard\n"
-            );
-            let result = run_stack_probe(source, &basic.replace(&marker, &check));
-            assert_eq!(
-                result.status.code(),
-                Some(if observed == 24 { 132 } else { 0 }),
-                "{entry}: {result:?}"
-            );
-            assert_eq!(
-                result.stdout,
-                if observed == 24 {
-                    b"".as_slice()
-                } else {
-                    b"42".as_slice()
-                },
-                "{entry}"
-            );
-        }
-    }
-    for (start, end, marker) in [
-        (
-            "byte_block:",
-            "byte_require_input:",
-            "@next:\n    compile_stack_guard\n",
-        ),
-        (
-            "byte_stmt:",
-            "byte_operator_chars:",
-            "@operators:\n    compile_stack_guard\n",
-        ),
+    for source in [
+        "?=42 &=p8 [ ~=1+2 A=AL ] p=()",
+        ".BASE:=$F000 ?=42 &=p8 [ ~=:(.BASE,AL) :=(.BASE,ZL),~ ] p=()",
     ] {
-        for observed in [24, 25] {
-            let mut basic = stack_probe_basic();
-            let begin = basic.find(start).unwrap();
-            let finish = basic[begin..].find(end).unwrap() + begin;
-            let section = &basic[begin..finish];
-            assert_eq!(section.matches(marker).count(), 1);
-            let check = marker.replace(
+        for entry in ["byte_block", "byte_stmt", "byte_arg", "byte_number"] {
+            for observed in [24, 25] {
+                let basic = stack_probe_basic();
+                let marker = format!("{entry}:\n    compile_stack_guard\n");
+                assert_eq!(basic.matches(&marker).count(), 1, "{entry}");
+                // Inject only the selected comparison; the real S and frames stay
+                // untouched, and all other guards continue to run normally.
+                let check = format!(
+                    "{entry}:\n    ldx #{observed}\n    cpx #25\n    bcs :+\n    jmp compile_stack_exhausted\n:\n    compile_stack_guard\n"
+                );
+                let result = run_stack_probe(source, &basic.replace(&marker, &check));
+                assert_eq!(
+                    result.status.code(),
+                    Some(if observed == 24 { 132 } else { 0 }),
+                    "{entry}: {result:?}"
+                );
+                assert_eq!(
+                    result.stdout,
+                    if observed == 24 {
+                        b"".as_slice()
+                    } else {
+                        b"42".as_slice()
+                    },
+                    "{entry}"
+                );
+            }
+        }
+        for (start, end, marker) in [
+            (
+                "byte_block:",
+                "byte_require_input:",
+                "@next:\n    compile_stack_guard\n",
+            ),
+            (
+                "byte_stmt:",
+                "byte_operator_chars:",
+                "@operators:\n    compile_stack_guard\n",
+            ),
+        ] {
+            for observed in [24, 25] {
+                let mut basic = stack_probe_basic();
+                let begin = basic.find(start).unwrap();
+                let finish = basic[begin..].find(end).unwrap() + begin;
+                let section = &basic[begin..finish];
+                assert_eq!(section.matches(marker).count(), 1);
+                let check = marker.replace(
                 "    compile_stack_guard\n",
                 &format!("    ldx #{observed}\n    cpx #25\n    bcs :+\n    jmp compile_stack_exhausted\n:\n    compile_stack_guard\n"),
             );
-            let updated = section.replace(marker, &check);
-            basic.replace_range(begin..finish, &updated);
-            let result = run_stack_probe(source, &basic);
-            assert_eq!(
-                result.status.code(),
-                Some(if observed == 24 { 132 } else { 0 }),
-                "{marker}: {result:?}"
-            );
-            assert_eq!(
-                result.stdout,
-                if observed == 24 {
-                    b"".as_slice()
-                } else {
-                    b"42".as_slice()
-                },
-                "{marker}"
-            );
+                let updated = section.replace(marker, &check);
+                basic.replace_range(begin..finish, &updated);
+                let result = run_stack_probe(source, &basic);
+                assert_eq!(
+                    result.status.code(),
+                    Some(if observed == 24 { 132 } else { 0 }),
+                    "{marker}: {result:?}"
+                );
+                assert_eq!(
+                    result.stdout,
+                    if observed == 24 {
+                        b"".as_slice()
+                    } else {
+                        b"42".as_slice()
+                    },
+                    "{marker}"
+                );
+            }
         }
     }
 }
