@@ -1639,17 +1639,20 @@ probe_session:
     lda #255
     sta rt_regs+1
     sta rt_regs+51
-    lda #1
+    lda #2
     sta byte_target+1
+    lda #1
     sta byte_target+255
     lda #0
     sta byte_target
     jsr invoke
+    cmp #2
+    jne bad
+    lda rt_regs+50
     cmp #1
     jne bad
-    cmp rt_regs+50
-    jne bad
-    cmp byte_target
+    lda byte_target
+    cmp #1
     jne bad
     lda rt_regs+51
     jne bad
