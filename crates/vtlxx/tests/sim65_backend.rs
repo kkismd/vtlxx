@@ -241,31 +241,37 @@ fn indexed_generated_bytes_match_address_and_cycle_model() {
                 ]
             );
             for index in [0_u8, 1, 255] {
-                // Interpret the actual emitted instructions against isolated logical memory.
-                let mut memory = vec![0_u8; 65536];
-                memory[usize::from(code[1])] = index;
-                let y = memory[usize::from(code[1])];
-                let address = u16::from_le_bytes([code[3], code[4]]).wrapping_add(y.into());
-                let mut accesses = vec![(false, u16::from(code[1]))];
-                let mut a = 0x5a;
-                let cycles = match code[2] {
-                    0xb9 => {
-                        accesses.push((false, address));
-                        a = memory[usize::from(address)];
-                        7 + u8::from(u16::from(code[3]) + u16::from(y) > 255)
-                    }
-                    0x99 => {
-                        accesses.push((true, address));
-                        memory[usize::from(address)] = a;
-                        8
-                    }
-                    _ => panic!("unexpected opcode"),
-                };
+                // Execute the emitted bytes with the independent NMOS CPU model.
                 let expected = ((u32::from(base) + u32::from(index)) & 0xffff) as u16;
-                assert_eq!(accesses, [(false, u16::from(code[1])), (op == 1, expected)]);
-                if op == 1 {
-                    assert_eq!(a, 0x5a);
-                }
+                let mut bus = TraceBus {
+                    bytes: vec![0; 65536],
+                    accesses: Vec::new(),
+                };
+                bus.bytes[0x8000..0x8005].copy_from_slice(code);
+                bus.bytes[usize::from(expected)] = 0x3c;
+                bus.bytes[usize::from(code[1])] = index;
+                let mut cpu = mos6502::cpu::CPU::new(bus, mos6502::instruction::Nmos6502);
+                cpu.registers.program_counter = 0x8000;
+                cpu.registers.accumulator = 0x5a;
+                assert!(cpu.single_step());
+                assert!(cpu.single_step());
+                assert_eq!(cpu.registers.program_counter, 0x8005);
+                let accesses: Vec<_> = cpu
+                    .memory
+                    .accesses
+                    .iter()
+                    .copied()
+                    .filter(|(_, addr, _)| !(0x8000..0x8005).contains(addr))
+                    .collect();
+                let value = if op == 0 { 0x3c } else { 0x5a };
+                assert_eq!(
+                    accesses,
+                    [
+                        (false, u16::from(code[1]), index),
+                        (op == 1, expected, value)
+                    ]
+                );
+                assert_eq!(cpu.registers.accumulator, value);
                 let expected_cycles = if op == 1 {
                     8
                 } else if (base & 255) + u16::from(index) >= 256 {
@@ -273,8 +279,25 @@ fn indexed_generated_bytes_match_address_and_cycle_model() {
                 } else {
                     7
                 };
-                assert_eq!(cycles, expected_cycles);
+                assert_eq!(cpu.cycles, expected_cycles);
             }
         }
+    }
+}
+
+// This records the emulator logical bus operations; it does not model NMOS dummy reads.
+struct TraceBus {
+    bytes: Vec<u8>,
+    accesses: Vec<(bool, u16, u8)>,
+}
+impl mos6502::memory::Bus for TraceBus {
+    fn get_byte(&mut self, address: u16) -> u8 {
+        let value = self.bytes[usize::from(address)];
+        self.accesses.push((false, address, value));
+        value
+    }
+    fn set_byte(&mut self, address: u16, value: u8) {
+        self.bytes[usize::from(address)] = value;
+        self.accesses.push((true, address, value));
     }
 }
