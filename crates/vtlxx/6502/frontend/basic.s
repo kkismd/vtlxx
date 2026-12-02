@@ -14,7 +14,7 @@
 .import cc_is_bound, cc_publish, cc_resolve
 .import cc_name, cc_name_len
 .import cc_push_const, cc_call, cc_load_reg, cc_store_reg
-.import cc_byte_op, cc_byte_store_cell, cc_byte_operand
+.import cc_byte_op, cc_byte_store_cell, cc_byte_operand, cc_byte_indexed
 .import cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
 .import cc_static_start, cc_static_length
 .import cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
@@ -100,6 +100,10 @@ byte_initialized: .res 1
 byte_target: .res 1
 byte_address: .res 2
 byte_operation: .res 1
+; Destination survives the entire RHS; index_temp survives reader calls only.
+byte_indexed_target: .res 1
+byte_target_index: .res 1
+byte_index_temp: .res 1
 
 .segment "CODE"
 ; Carry clear on success; A/X is the completed entry. Compile errors never
@@ -1560,6 +1564,8 @@ byte_expect:
 
 byte_stmt:
     compile_stack_guard
+    lda #0
+    sta byte_indexed_target
     lda look_byte
     sta byte_target
     cmp #'~'
@@ -1577,11 +1583,28 @@ byte_stmt:
     lda byte_target
     cmp #':'
     bne @expression
+    jsr byte_require_input
+    lda look_byte
+    cmp #'('
+    bne @address
+    jsr take
+    lda #1
+    sta byte_indexed_target
+@address:
     jsr byte_number
     lda literal
     sta byte_address
     lda literal+1
     sta byte_address+1
+    lda byte_indexed_target
+    beq @address_end
+    lda #','
+    jsr byte_expect
+    jsr byte_index
+    stx byte_target_index
+    lda #')'
+    jsr byte_expect
+@address_end:
     lda #','
     jsr byte_expect
 @expression:
@@ -1623,6 +1646,12 @@ byte_stmt:
     sta cc_byte_operand
     lda byte_address+1
     sta cc_byte_operand+1
+    lda byte_indexed_target
+    beq @fixed_store
+    ldx byte_target_index
+    lda #1
+    jmp cc_byte_indexed
+@fixed_store:
     lda #1
     tax
     jmp cc_byte_op
@@ -1680,6 +1709,21 @@ byte_arg:
     sta cc_byte_operand
     lda literal+1
     sta cc_byte_operand+1
+    jsr byte_require_input
+    lda look_byte
+    cmp #','
+    bne @fixed_read
+    lda byte_operation
+    jne syntax_error
+    jsr take
+    jsr byte_index
+    stx byte_index_temp
+    lda #')'
+    jsr byte_expect
+    ldx byte_index_temp
+    lda #0
+    jmp cc_byte_indexed
+@fixed_read:
     lda #')'
     jsr byte_expect
     ldx #1
@@ -1694,6 +1738,23 @@ byte_arg:
 @emit:
     lda byte_operation
     jmp cc_byte_op
+
+; Parse an adjacent A-Z followed by L; return its zero-based Cell number in X.
+byte_index:
+    jsr byte_require_input
+    lda look_byte
+    cmp #'A'
+    jcc syntax_error
+    cmp #'Z'+1
+    jcs syntax_error
+    sec
+    sbc #'A'
+    sta byte_index_temp
+    jsr take
+    lda #'L'
+    jsr byte_expect
+    ldx byte_index_temp
+    rts
 
 ; Literal or previously declared integer constant, leaving raw16 in literal.
 byte_number:
