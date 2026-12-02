@@ -67,7 +67,7 @@ fn main() {
                         }
                     }
                     if args.get(8).is_some_and(|v| v == "band") {
-                        for y in 0..32u16 { for x in 0..16u16 { cpu.memory.set_byte(0xa000+y*16+x, ((x*3+y*5)%4) as u8); } }
+                        for y in 0..32u16 { for x in 0..16u16 { cpu.memory.set_byte(0xa000+y*16+x, ((x*3+y*5+y/16)%4) as u8); } }
                     }
                     if args.get(8).is_some_and(|v| v == "attribute" || v == "attributes") {
                         for i in 0..32u16 { cpu.memory.set_byte(0xb000+i, 0xac); }

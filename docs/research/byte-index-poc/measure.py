@@ -100,11 +100,13 @@ def main():
     fixture = output/'band.vtl'; fixture.write_text(source)
     expected = bytearray()
     for y in range(15,30):
-        terrain = (3*3+y*5)%4
+        terrain = (3*3+y*5+y//16)%4
+        if y >= 16:
+            assert terrain != (3*3+(y-16)*5)%4  # wrong first-window read
         expected.extend((11+10*terrain, 13+10*terrain))
     expected.extend((0, 0))  # unchanged bytes immediately after the column
     data = output/'band.bin'; data.write_bytes(expected)
-    subprocess.run([str(project/'target/debug/byte-index-measure'), str(output/'raw/probe.bin'), str(output/'raw/probe.lbl'), str(fixture), '', str(data), '15,2,483,30', '111', 'band'], check=True)
+    subprocess.run([str(project/'target/debug/byte-index-measure'), str(output/'raw/probe.bin'), str(output/'raw/probe.lbl'), str(fixture), '', str(data), '15,3,483,30', '111', 'band'], check=True)
 
     # Four independently selected quadrants, varying palette IDs and shadow
     # indices; neighbouring shadow bytes are checked against their initial value.
@@ -113,13 +115,15 @@ def main():
         source += f'&={name}8 [ P=:(${0xa500+q*256:04X},BL) ~=:($B000,JL)&${masks[q]:02X}|PL :=($B000,JL),~ ] '
     source += '&=p [ '
     for q in range(4):
-        source += f'J={1+2*q} B={q} Q={q} %=Q<2 [ %=Q<1 [ a=() ] [ b=() ] ] [ %=Q<3 [ c=() ] [ d=() ] ] '
+        source += f'J={1+2*q} B={(q+1)%4} Q={q} %=Q<2 [ %=Q<1 [ a=() ] [ b=() ] ] [ %=Q<3 [ c=() ] [ d=() ] ] '
     source += '] p=()'
     fixture = output/'attributes.vtl'; fixture.write_text(source)
     expected = bytearray([0xac]*32)
-    for q in range(4): expected[1+2*q] = (0xac & masks[q]) | (q << (2*q))
+    for q in range(4):
+        expected[1+2*q] = (0xac & masks[q]) | (((q+1)%4) << (2*q))
+        assert expected[1+2*q] != 0xac
     data = output/'attributes.bin'; data.write_bytes(expected)
-    subprocess.run([str(project/'target/debug/byte-index-measure'), str(output/'raw/probe.bin'), str(output/'raw/probe.lbl'), str(fixture), '', str(data), '3,7,192,3', '109', 'attributes'], check=True)
+    subprocess.run([str(project/'target/debug/byte-index-measure'), str(output/'raw/probe.bin'), str(output/'raw/probe.lbl'), str(fixture), '', str(data), '0,7,0,3', '109', 'attributes'], check=True)
 
 
 if __name__ == '__main__':
