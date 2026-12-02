@@ -46,8 +46,10 @@ pub(crate) enum ByteAlu {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum ByteInstruction {
     Load(ByteOperand),
+    LoadIndexed(u16, usize),
     Alu(ByteAlu, ByteOperand),
     Store(u16),
+    StoreIndexed(u16, usize),
     StoreCell(usize),
 }
 
