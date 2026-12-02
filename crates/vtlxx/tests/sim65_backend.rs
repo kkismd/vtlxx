@@ -272,9 +272,7 @@ fn indexed_generated_bytes_match_address_and_cycle_model() {
                     ]
                 );
                 assert_eq!(cpu.registers.accumulator, value);
-                let expected_cycles = if op == 1 {
-                    8
-                } else if (base & 255) + u16::from(index) >= 256 {
+                let expected_cycles = if op == 1 || (base & 255) + u16::from(index) >= 256 {
                     8
                 } else {
                     7
