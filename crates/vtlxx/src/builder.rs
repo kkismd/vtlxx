@@ -75,6 +75,14 @@ impl ByteBodyBuilder {
         self.initialized = true;
         Ok(())
     }
+    pub(crate) fn load_indexed(&mut self, base: u16, index: usize) -> Result<(), BuildError> {
+        if index >= 26 {
+            return Err(BuildError::InvalidByteRegister);
+        }
+        self.code.push(ByteInstruction::LoadIndexed(base, index));
+        self.initialized = true;
+        Ok(())
+    }
     pub(crate) fn seed_working(&self) -> Result<(), BuildError> {
         if self.initialized {
             Ok(())
@@ -91,6 +99,14 @@ impl ByteBodyBuilder {
     pub(crate) fn store(&mut self, address: u16) -> Result<(), BuildError> {
         self.seed_working()?;
         self.code.push(ByteInstruction::Store(address));
+        Ok(())
+    }
+    pub(crate) fn store_indexed(&mut self, base: u16, index: usize) -> Result<(), BuildError> {
+        self.seed_working()?;
+        if index >= 26 {
+            return Err(BuildError::InvalidByteRegister);
+        }
+        self.code.push(ByteInstruction::StoreIndexed(base, index));
         Ok(())
     }
     pub(crate) fn store_cell(&mut self, index: usize) -> Result<(), BuildError> {
@@ -283,6 +299,49 @@ mod tests {
                 ByteInstruction::Load(ByteOperand::Memory(42)),
                 ByteInstruction::Store(42),
                 ByteInstruction::Store(42)
+            ])
+        );
+    }
+
+    #[test]
+    fn byte_builder_validates_indexed_operations_and_preserves_order() {
+        let mut invalid_load = ByteBodyBuilder::new();
+        assert_eq!(
+            invalid_load.load_indexed(0x1234, 26),
+            Err(BuildError::InvalidByteRegister)
+        );
+        assert_eq!(
+            invalid_load.seed_working(),
+            Err(BuildError::UninitializedByte)
+        );
+        let mut uninitialized = ByteBodyBuilder::new();
+        assert_eq!(
+            uninitialized.store_indexed(0x1234, 0),
+            Err(BuildError::UninitializedByte)
+        );
+        assert_eq!(
+            uninitialized.store_indexed(0x1234, 26),
+            Err(BuildError::UninitializedByte)
+        );
+        assert_eq!(
+            uninitialized.seed_working(),
+            Err(BuildError::UninitializedByte)
+        );
+
+        let mut builder = ByteBodyBuilder::new();
+        builder.load_indexed(0x1234, 25).unwrap();
+        assert_eq!(
+            builder.store_indexed(0x5678, 26),
+            Err(BuildError::InvalidByteRegister)
+        );
+        builder.store_indexed(0x5678, 0).unwrap();
+        builder.store_indexed(0x5678, 0).unwrap();
+        assert_eq!(
+            builder.finish().into_body(),
+            ExecutableBody::ByteCompiled(vec![
+                ByteInstruction::LoadIndexed(0x1234, 25),
+                ByteInstruction::StoreIndexed(0x5678, 0),
+                ByteInstruction::StoreIndexed(0x5678, 0),
             ])
         );
     }

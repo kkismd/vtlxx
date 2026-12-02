@@ -449,6 +449,11 @@ impl Machine {
                     for operation in code {
                         match operation {
                             ByteInstruction::Load(operand) => value = self.byte_operand(operand),
+                            ByteInstruction::LoadIndexed(base, index) => {
+                                let offset = self.registers[index] as u16 as u8;
+                                let address = base.wrapping_add(u16::from(offset)) as Cell;
+                                value = self.read_byte(address);
+                            }
                             ByteInstruction::Alu(op, operand) => {
                                 let rhs = self.byte_operand(operand);
                                 value = match op {
@@ -461,6 +466,11 @@ impl Machine {
                             }
                             ByteInstruction::Store(address) => {
                                 self.write_byte(address as Cell, value)
+                            }
+                            ByteInstruction::StoreIndexed(base, index) => {
+                                let offset = self.registers[index] as u16 as u8;
+                                let address = base.wrapping_add(u16::from(offset)) as Cell;
+                                self.write_byte(address, value);
                             }
                             ByteInstruction::StoreCell(index) => {
                                 self.registers[index] = Cell::from(value)
@@ -1108,5 +1118,145 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn indexed_byte_reads_and_stores_use_unsigned_low_cell_byte_and_wrap() {
+        use crate::builder::ByteBodyBuilder;
+
+        let mut machine = Machine::new();
+        machine.push(0x4567);
+        let mut case = 0usize;
+        for base in [0, 255, 256, u16::MAX] {
+            for offset in [0u8, 1, 255] {
+                for index in 0..REGISTER_COUNT {
+                    let raw_index = match (case + index) % 3 {
+                        0 => i16::from(offset),
+                        1 => i16::from_be_bytes([0x12, offset]),
+                        _ => i16::from_be_bytes([0xff, offset]),
+                    };
+                    machine.registers[index] = raw_index;
+                    let address = base.wrapping_add(u16::from(offset));
+                    let expected_read = (case as u8).wrapping_mul(17).wrapping_add(index as u8);
+                    let wrong = expected_read.wrapping_add(1);
+                    machine.write_byte(address as Cell, expected_read);
+                    machine.write_byte(address.wrapping_add(1) as Cell, wrong);
+
+                    let mut read = ByteBodyBuilder::new();
+                    read.load_indexed(base, index).unwrap();
+                    read.store(0x7f00).unwrap();
+                    let read_id = machine
+                        .publish_write(&format!("indexed_read_{case}"), read.finish())
+                        .unwrap();
+                    machine.execute_completed(read_id).unwrap();
+                    assert_eq!(machine.read_byte(0x7f00), expected_read);
+
+                    let expected_store = (case as u8).wrapping_mul(31).wrapping_add(9);
+                    let mut store = ByteBodyBuilder::new();
+                    store.load(ByteOperand::Immediate(expected_store)).unwrap();
+                    store.store_indexed(base, index).unwrap();
+                    store.store(0x7f01).unwrap();
+                    let store_id = machine
+                        .publish_write(&format!("indexed_store_{case}"), store.finish())
+                        .unwrap();
+                    machine.execute_completed(store_id).unwrap();
+                    assert_eq!(machine.read_byte(address as Cell), expected_store);
+                    assert_eq!(machine.read_byte(0x7f01), expected_store);
+                    assert_eq!(machine.stack(), &[0x4567]);
+                    case += 1;
+                }
+            }
+        }
+        assert_eq!(case, 4 * 3 * REGISTER_COUNT);
+    }
+
+    #[test]
+    fn indexed_accesses_read_the_current_index_and_use_distinct_bases() {
+        use crate::builder::ByteBodyBuilder;
+
+        let mut machine = Machine::new();
+        machine.registers[0] = -1;
+        machine.registers[25] = 2;
+        machine.write_byte(0x0201, 0x31);
+        machine.write_byte(0x0202, 0x42);
+
+        let mut body = ByteBodyBuilder::new();
+        body.load_indexed(0x0102, 0).unwrap();
+        body.store_indexed(0x0200, 25).unwrap();
+        body.store(0x7f10).unwrap();
+        let id = machine
+            .publish_write("indexed_distinct", body.finish())
+            .unwrap();
+        machine.execute_completed(id).unwrap();
+        assert_eq!(machine.read_byte(0x0202), 0x31);
+        assert_eq!(machine.read_byte(0x7f10), 0x31);
+
+        machine.push(0x0202);
+        machine.push(0x66);
+        Primitive::StoreByte.execute(&mut machine).unwrap();
+        machine.push(0x0202);
+        Primitive::LoadByte.execute(&mut machine).unwrap();
+        assert_eq!(machine.pop(), Some(0x66));
+        let mut peeked = ByteBodyBuilder::new();
+        peeked.load_indexed(0x0200, 25).unwrap();
+        peeked.store(0x7f12).unwrap();
+        let peeked_id = machine
+            .publish_write("indexed_peek", peeked.finish())
+            .unwrap();
+        machine.execute_completed(peeked_id).unwrap();
+        assert_eq!(machine.read_byte(0x7f12), 0x66);
+
+        // Store into the indexed Cell, then read again in a later invocation.
+        // The second invocation must use its newly stored low byte (0x7a).
+        let mut update = ByteBodyBuilder::new();
+        update.load(ByteOperand::Immediate(0x7a)).unwrap();
+        update.store_indexed(0x1000, 0).unwrap();
+        update.store_cell(0).unwrap();
+        let update_id = machine
+            .publish_write("indexed_update", update.finish())
+            .unwrap();
+        machine.execute_completed(update_id).unwrap();
+        machine.write_byte(0x107a, 0x63);
+
+        let mut reread = ByteBodyBuilder::new();
+        reread.load_indexed(0x1000, 0).unwrap();
+        reread.store(0x7f11).unwrap();
+        let reread_id = machine
+            .publish_write("indexed_reread", reread.finish())
+            .unwrap();
+        machine.execute_completed(reread_id).unwrap();
+        assert_eq!(machine.read_byte(0x7f11), 0x63);
+        assert_eq!(machine.register(0), Some(0x7a));
+    }
+
+    #[test]
+    fn indexed_byte_body_runs_through_calls_direct_entry_and_repeated_execution() {
+        use crate::builder::ByteBodyBuilder;
+
+        let mut machine = Machine::new();
+        machine.registers[25] = 3;
+        machine.write_byte(0x3003, 0x5a);
+        let mut body = ByteBodyBuilder::new();
+        body.load_indexed(0x3000, 25).unwrap();
+        body.store_cell(0).unwrap();
+        let body_id = machine
+            .publish_write("indexed_entry", body.finish())
+            .unwrap();
+
+        let mut caller = CodeBuilder::new();
+        caller.emit(Instruction::PushConst(17)).unwrap();
+        caller.emit_call(body_id);
+        caller.emit_call(body_id);
+        caller.emit(Instruction::PushConst(19)).unwrap();
+        let caller_id = machine.install_completed(caller.finish().unwrap());
+        machine.push(11);
+        machine.execute_completed(caller_id).unwrap();
+        assert_eq!(machine.stack(), &[11, 17, 19]);
+        assert_eq!(machine.register(0), Some(0x5a));
+
+        machine.write_byte(0x3003, 0xa5);
+        machine.execute_completed(body_id).unwrap();
+        assert_eq!(machine.register(0), Some(0xa5));
+        assert_eq!(machine.stack(), &[11, 17, 19]);
     }
 }
