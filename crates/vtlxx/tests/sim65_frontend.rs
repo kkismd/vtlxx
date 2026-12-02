@@ -186,7 +186,7 @@ fn build_and_run_custom_with_adapter(
             config.contains("$FDF0 - __STACKSIZE__"),
             "software stack placement changed"
         );
-        free_memory::assert_free(&map, 0xf000, 0xf003);
+        free_memory::assert_free(&map, 0xf000, 0xf1ff);
     }
 
     run(
@@ -980,6 +980,136 @@ fn byte_procedure_emits_each_memory_access_in_source_order() {
 
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn indexed_byte_sources_execute_with_distinct_read_and_store_indices() {
+    // $f000..$f1ff is checked against the linked map above. Deliberately
+    // distinguish both bases, indices, high bytes and the retained work value.
+    let source = concat!(
+        ".BASE:=-4096 .DEST:=-3840 ",
+        ":=.BASE,13 :=.BASE+1,41 :=.BASE+255,63 :=.DEST,22 :=.DEST+3,7 ",
+        "A=258 B=257 J=515 K=256 Z=511 ",
+        "&=p8 [ :=(.DEST,JL),:(.BASE,BL)+AL C=~ ",
+        "J=JL+1 :=(.DEST,JL),9 :=(.DEST,AL),ZL ",
+        "D=:(.BASE,ZL) G=:(.BASE,KL) E=:($F0FF,BL) ",
+        ":=(.DEST,KL),~ :=$F000,~ F=~ H=1+:($F001) ] ",
+        "p=() ?=C ?=\",\" ?=D ?=\",\" ?=E ?=\",\" ?=F ?=\",\" ",
+        "?=:(.DEST+3) ?=\",\" ?=:(.DEST+4) ?=\",\" ?=:(.DEST+2) ?=\",\" ?=:(.BASE) ?=\",\" ?=G ?=\",\" ?=H"
+    );
+    expect(source, 0, b"43,63,22,22,43,9,255,22,13,42Z");
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn indexed_byte_source_emits_exact_templates_in_order() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let basic = fs::read_to_string(root.join("6502/frontend/basic.s")).unwrap();
+    let marker = "    jsr cc_complete_owner\n    ldx definition_length";
+    assert_eq!(basic.matches(marker).count(), 1);
+    let basic = basic.replace(
+        marker,
+        "    jsr probe_indexed_body\n    ldx definition_length",
+    );
+    // Check the completed owner before runtime, including wrap base $ffff
+    // without accessing a reserved physical address. Identical stores remain.
+    let basic = format!(
+        "{basic}\n\
+         .importzp rt_regs\n\
+         .segment \"ZEROPAGE\"\n\
+         probe_indexed_ptr: .res 2\n\
+         .segment \"RODATA\"\n\
+         probe_indexed_expected: .byte $A4,<(rt_regs+50),$B9,$FF,$FF,$A4,<rt_regs,$99,$00,$F1,$A4,<rt_regs,$99,$00,$F1,$60\n\
+         .segment \"CODE\"\n\
+         probe_indexed_body:\n\
+             jsr cc_complete_owner\n\
+             sta probe_indexed_ptr\n\
+             stx probe_indexed_ptr+1\n\
+             ldy #0\n\
+         @next:\n\
+             lda (probe_indexed_ptr),y\n\
+             cmp probe_indexed_expected,y\n\
+             bne @bad\n\
+             iny\n\
+             cpy #16\n\
+             bne @next\n\
+             rts\n\
+         @bad:\n\
+             lda #99\n\
+             jmp halt\n"
+    );
+    let source = b"&=p8 [ ~=:($FFFF,ZL) :=($F100,AL),~ :=($F100,AL),~ ]";
+    let mut input = (source.len() as u16).to_le_bytes().to_vec();
+    input.extend_from_slice(source);
+    let result = build_and_run_custom(
+        &input,
+        "tests/fixtures/sim65/frontend_basic.s",
+        Some(&basic),
+        None,
+    );
+    assert_eq!(result.status.code(), Some(0), "{result:?}");
+    assert!(result.stdout.is_empty(), "{result:?}");
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn indexed_byte_syntax_rejects_invalid_forms_before_runtime() {
+    for body in [
+        "~=:(1,AH)",
+        "~=:(1,A)",
+        "~=:(1,1)",
+        "~=:(1,~)",
+        "~=:(1,@L)",
+        "~=:(A,AL)",
+        "~=:(1,Al)",
+        "~=:(1, AL)",
+        "~=:(1 AL)",
+        "~=:(1,AL",
+        "~=:(1,AL,)",
+        "~=:(1,,AL)",
+        ":=(1,AH),1",
+        ":=(1,AL)1",
+        ":=(1,AL),~",
+        "~=1+:(1,AL)",
+        "~=:(.MISSING,AL)",
+    ] {
+        let source = format!("?=42 &=p8 [ {body} ]");
+        let result = build_and_run(source.as_bytes(), b"");
+        assert_eq!(result.status.code(), Some(2), "{source}: {result:?}");
+        assert!(result.stdout.is_empty(), "{source}: {result:?}");
+    }
+    for source in [
+        "?=42 .DATA:=[1] &=p8 [ ~=:(.DATA,AL) ]",
+        "?=42 &=p8 [ ~=1 ] &=q8 [ :=(1,AL),~ ]",
+        "?=42 A=:(1,AL)",
+        "?=42 :=(1,AL),1",
+    ] {
+        let result = build_and_run(source.as_bytes(), b"");
+        assert_eq!(result.status.code(), Some(2), "{source}: {result:?}");
+        assert!(result.stdout.is_empty(), "{source}: {result:?}");
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn indexed_byte_source_frame_end_and_transport_are_distinct() {
+    for source in [
+        "?=42 &=p8 [ ~=:($F000,",
+        "?=42 &=p8 [ ~=:($F000,A",
+        "?=42 &=p8 [ ~=:($F000,AL",
+        "?=42 &=p8 [ :=($F000,AL",
+        "?=42 &=p8 [ :=($F000,AL),",
+    ] {
+        let mut truncated = ((source.len() + 1) as u16).to_le_bytes().to_vec();
+        truncated.extend_from_slice(source.as_bytes());
+        let transport = build_and_run_input(&truncated);
+        assert_eq!(transport.status.code(), Some(1), "{source}: {transport:?}");
+        assert!(transport.stdout.is_empty(), "{source}: {transport:?}");
+        let frame = build_and_run(source.as_bytes(), b"");
+        assert_eq!(frame.status.code(), Some(2), "{source}: {frame:?}");
+        assert!(frame.stdout.is_empty(), "{source}: {frame:?}");
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn integer_declaration_long_expression_uses_bounded_stack() {
     let source = format!(".TOTAL:=1{} ?=.TOTAL", "+1".repeat(1000));
     expect(&source, 0, b"1001Z");
@@ -1549,73 +1679,77 @@ fn stack_fixture() -> String {
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn byte_parser_stack_guard_checks_each_entry_at_boundary() {
-    let source = "?=42 &=p8 [ ~=1+2 A=AL ] p=()";
-    for entry in ["byte_block", "byte_stmt", "byte_arg", "byte_number"] {
-        for observed in [24, 25] {
-            let basic = stack_probe_basic();
-            let marker = format!("{entry}:\n    compile_stack_guard\n");
-            assert_eq!(basic.matches(&marker).count(), 1, "{entry}");
-            // Inject only the selected comparison; the real S and frames stay
-            // untouched, and all other guards continue to run normally.
-            let check = format!(
-                "{entry}:\n    ldx #{observed}\n    cpx #25\n    bcs :+\n    jmp compile_stack_exhausted\n:\n    compile_stack_guard\n"
-            );
-            let result = run_stack_probe(source, &basic.replace(&marker, &check));
-            assert_eq!(
-                result.status.code(),
-                Some(if observed == 24 { 132 } else { 0 }),
-                "{entry}: {result:?}"
-            );
-            assert_eq!(
-                result.stdout,
-                if observed == 24 {
-                    b"".as_slice()
-                } else {
-                    b"42".as_slice()
-                },
-                "{entry}"
-            );
-        }
-    }
-    for (start, end, marker) in [
-        (
-            "byte_block:",
-            "byte_require_input:",
-            "@next:\n    compile_stack_guard\n",
-        ),
-        (
-            "byte_stmt:",
-            "byte_operator_chars:",
-            "@operators:\n    compile_stack_guard\n",
-        ),
+    for source in [
+        "?=42 &=p8 [ ~=1+2 A=AL ] p=()",
+        ".BASE:=$F000 ?=42 &=p8 [ ~=:(.BASE,AL) :=(.BASE,ZL),~ ] p=()",
     ] {
-        for observed in [24, 25] {
-            let mut basic = stack_probe_basic();
-            let begin = basic.find(start).unwrap();
-            let finish = basic[begin..].find(end).unwrap() + begin;
-            let section = &basic[begin..finish];
-            assert_eq!(section.matches(marker).count(), 1);
-            let check = marker.replace(
+        for entry in ["byte_block", "byte_stmt", "byte_arg", "byte_number"] {
+            for observed in [24, 25] {
+                let basic = stack_probe_basic();
+                let marker = format!("{entry}:\n    compile_stack_guard\n");
+                assert_eq!(basic.matches(&marker).count(), 1, "{entry}");
+                // Inject only the selected comparison; the real S and frames stay
+                // untouched, and all other guards continue to run normally.
+                let check = format!(
+                    "{entry}:\n    ldx #{observed}\n    cpx #25\n    bcs :+\n    jmp compile_stack_exhausted\n:\n    compile_stack_guard\n"
+                );
+                let result = run_stack_probe(source, &basic.replace(&marker, &check));
+                assert_eq!(
+                    result.status.code(),
+                    Some(if observed == 24 { 132 } else { 0 }),
+                    "{entry}: {result:?}"
+                );
+                assert_eq!(
+                    result.stdout,
+                    if observed == 24 {
+                        b"".as_slice()
+                    } else {
+                        b"42".as_slice()
+                    },
+                    "{entry}"
+                );
+            }
+        }
+        for (start, end, marker) in [
+            (
+                "byte_block:",
+                "byte_require_input:",
+                "@next:\n    compile_stack_guard\n",
+            ),
+            (
+                "byte_stmt:",
+                "byte_operator_chars:",
+                "@operators:\n    compile_stack_guard\n",
+            ),
+        ] {
+            for observed in [24, 25] {
+                let mut basic = stack_probe_basic();
+                let begin = basic.find(start).unwrap();
+                let finish = basic[begin..].find(end).unwrap() + begin;
+                let section = &basic[begin..finish];
+                assert_eq!(section.matches(marker).count(), 1);
+                let check = marker.replace(
                 "    compile_stack_guard\n",
                 &format!("    ldx #{observed}\n    cpx #25\n    bcs :+\n    jmp compile_stack_exhausted\n:\n    compile_stack_guard\n"),
             );
-            let updated = section.replace(marker, &check);
-            basic.replace_range(begin..finish, &updated);
-            let result = run_stack_probe(source, &basic);
-            assert_eq!(
-                result.status.code(),
-                Some(if observed == 24 { 132 } else { 0 }),
-                "{marker}: {result:?}"
-            );
-            assert_eq!(
-                result.stdout,
-                if observed == 24 {
-                    b"".as_slice()
-                } else {
-                    b"42".as_slice()
-                },
-                "{marker}"
-            );
+                let updated = section.replace(marker, &check);
+                basic.replace_range(begin..finish, &updated);
+                let result = run_stack_probe(source, &basic);
+                assert_eq!(
+                    result.status.code(),
+                    Some(if observed == 24 { 132 } else { 0 }),
+                    "{marker}: {result:?}"
+                );
+                assert_eq!(
+                    result.stdout,
+                    if observed == 24 {
+                        b"".as_slice()
+                    } else {
+                        b"42".as_slice()
+                    },
+                    "{marker}"
+                );
+            }
         }
     }
 }
