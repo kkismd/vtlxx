@@ -8,7 +8,7 @@
 .export cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
 .export cc_static_reset, cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
 .export cc_static_start, cc_static_length
-.export cc_byte_op, cc_byte_store_cell, cc_byte_operand
+.export cc_byte_op, cc_byte_store_cell, cc_byte_operand, cc_byte_indexed
 .import cc_reserve, cc_write_byte_raw, cc_emit_byte, cc_mark, cc_patch, cc_track_patch
 .import rt_push, rt_pop_condition, rt_load_reg, rt_store_reg, rt_print_bytes
 .import rt_read_static
@@ -146,6 +146,45 @@ byte_select_done:
 byte_bad:
     lda #3
     jmp session_backend_error
+
+; Private ABI: A=0 read, 1 store; X=Cell index 0..25;
+; cc_byte_operand=raw 16-bit base. Clobbers A, X, Y, flags and the
+; emitter-owned em_word, em_patch, em_index; inputs are saved before calls.
+; Generated LDY zp preserves the runtime working value A for store.
+cc_byte_indexed:
+    sta em_patch
+    stx em_index
+    lda cc_byte_operand
+    sta em_word
+    lda cc_byte_operand+1
+    sta em_word+1
+    jsr owner_require_active
+    lda em_patch
+    cmp #2
+    bcs byte_bad
+    lda em_index
+    cmp #26
+    bcs byte_bad
+    asl a
+    clc
+    adc #<rt_regs
+    sta em_index
+    lda #5
+    jsr cc_reserve
+    lda #164
+    jsr cc_write_byte_raw
+    lda em_index
+    jsr cc_write_byte_raw
+    lda #185
+    ldx em_patch
+    beq :+
+    lda #153
+:
+    jsr cc_write_byte_raw
+    lda em_word
+    jsr cc_write_byte_raw
+    lda em_word+1
+    jmp cc_write_byte_raw
 
 ; A=Cell index 0..25. STA low; LDX #0; STX high preserves A.
 cc_byte_store_cell:
