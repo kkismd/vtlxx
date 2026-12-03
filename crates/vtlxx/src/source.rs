@@ -636,12 +636,18 @@ fn compile_byte_statement(
     let (target, rhs) = text.split_once('=').ok_or(CompileError::Syntax)?;
     let mut pos = 0;
     let address = if target == ":" {
-        let address = names.integer_value(rhs, &mut pos)? as u16;
+        let address = if rhs.as_bytes().get(pos) == Some(&b'(') {
+            pos += 1;
+            let (base, index) = byte_address(rhs, &mut pos, names)?;
+            Some((base, Some(index.ok_or(CompileError::Syntax)?)))
+        } else {
+            Some((names.integer_value(rhs, &mut pos)? as u16, None))
+        };
         if rhs.as_bytes().get(pos) != Some(&b',') {
             return Err(CompileError::Syntax);
         }
         pos += 1;
-        Some(address)
+        address
     } else if target == "~" || (target.len() == 1 && target.as_bytes()[0].is_ascii_uppercase()) {
         None
     } else {
@@ -650,6 +656,18 @@ fn compile_byte_statement(
     if rhs.as_bytes().get(pos) == Some(&b'~') {
         pos += 1;
         builder.seed_working().map_err(byte_build_error)?;
+    } else if rhs.as_bytes().get(pos..pos + 2) == Some(b":(") {
+        pos += 2;
+        let (base, index) = byte_address(rhs, &mut pos, names)?;
+        if let Some(index) = index {
+            builder
+                .load_indexed(base, index)
+                .map_err(byte_build_error)?;
+        } else {
+            builder
+                .load(ByteOperand::Memory(base))
+                .map_err(byte_build_error)?;
+        }
     } else {
         let operand = byte_operand(rhs, &mut pos, names)?;
         builder.load(operand).map_err(byte_build_error)?;
@@ -669,13 +687,42 @@ fn compile_byte_statement(
     }
     match target {
         "~" => Ok(()),
-        ":" => builder
-            .store(address.expect("fixed address"))
-            .map_err(byte_build_error),
+        ":" => match address.expect("byte address") {
+            (base, Some(index)) => builder.store_indexed(base, index).map_err(byte_build_error),
+            (base, None) => builder.store(base).map_err(byte_build_error),
+        },
         _ => builder
             .store_cell(usize::from(target.as_bytes()[0] - b'A'))
             .map_err(byte_build_error),
     }
+}
+
+fn byte_address(
+    text: &str,
+    pos: &mut usize,
+    names: &NameTable,
+) -> Result<(u16, Option<usize>), CompileError> {
+    let base = names.integer_value(text, pos)? as u16;
+    let bytes = text.as_bytes();
+    let index = if bytes.get(*pos) == Some(&b',') {
+        *pos += 1;
+        let register = *bytes
+            .get(*pos)
+            .filter(|b| b.is_ascii_uppercase())
+            .ok_or(CompileError::Syntax)?;
+        if bytes.get(*pos + 1) != Some(&b'L') {
+            return Err(CompileError::Syntax);
+        }
+        *pos += 2;
+        Some(usize::from(register - b'A'))
+    } else {
+        None
+    };
+    if bytes.get(*pos) != Some(&b')') {
+        return Err(CompileError::Syntax);
+    }
+    *pos += 1;
+    Ok((base, index))
 }
 
 fn byte_operand(
@@ -686,11 +733,10 @@ fn byte_operand(
     let bytes = text.as_bytes();
     if bytes.get(*pos..*pos + 2) == Some(b":(") {
         *pos += 2;
-        let address = names.integer_value(text, pos)? as u16;
-        if bytes.get(*pos) != Some(&b')') {
+        let (address, index) = byte_address(text, pos, names)?;
+        if index.is_some() {
             return Err(CompileError::Syntax);
         }
-        *pos += 1;
         return Ok(ByteOperand::Memory(address));
     }
     if let Some(&register) = bytes.get(*pos).filter(|b| b.is_ascii_uppercase()) {

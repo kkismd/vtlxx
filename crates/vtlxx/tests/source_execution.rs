@@ -2126,3 +2126,124 @@ fn runtime_error_preserves_external_output_and_stops_later_entries() {
     );
     assert_eq!(&*bytes.borrow(), b"before");
 }
+
+#[test]
+fn indexed_byte_source_reads_and_stores_with_live_cell_indices() {
+    let machine = Machine::new()
+        .execute_source(concat!(
+            ".BASE:=-1 .DEST:=$2000 A=$1200 Z=$12FF H=2 L=0 ",
+            ":=$FFFF,10 :=0,20 :=$00FE,30 :=$1001,11 :=$1002,40 ",
+            ":=$2000,77 :=$2001,99 :=$2002,88 ",
+            "&=p8 [ B=:(.BASE,AL) A=1 C=:(-1,AL) D=:($FFFF,ZL) ",
+            ":=(.DEST,AL),:($1000,HL)+:(0)+AL+1 E=~ ",
+            ":=($2000,AL),~ :=($3000,LL),ZL :=($4000,LL),7 F=:(0)+:(1) ] ",
+            "p=123 G=:($2000) I=:($2001) J=:($FFFF) K=:(0) ",
+            "M=:($2002) N=:($3000) O=:($4000)"
+        ))
+        .unwrap();
+    for (index, value) in [
+        (0, 1),
+        (1, 10),
+        (2, 20),
+        (3, 30),
+        (4, 62),
+        (5, 20),
+        (6, 77),
+        (8, 62),
+        (9, 10),
+        (10, 20),
+        (12, 88),
+        (13, 255),
+        (14, 7),
+    ] {
+        assert_eq!(machine.register(index), Some(value), "register {index}");
+    }
+    assert_eq!(machine.stack(), &[123]);
+}
+
+#[test]
+fn indexed_byte_source_rejects_invalid_syntax() {
+    for statement in [
+        "A=:(1,AH)",
+        "A=:(1,A)",
+        "A=:(1,Al)",
+        "A=:(1,@L)",
+        "A=:(1,1)",
+        "A=:(1,~)",
+        "A=:(1,éL)",
+        "A=:(1,AL+1)",
+        "A=:(1,AL",
+        "A=:(1,,AL)",
+        "A=:(1, AL)",
+        "A=:(A,AL)",
+        "A=:(.DATA,AL)",
+        "A=:(.MISSING,AL)",
+        "A=:($10000,AL)",
+        ":=(1,AH),1",
+        ":=(1,A),1",
+        ":=(1,Al),1",
+        ":=(1,@L),1",
+        ":=(1,1),1",
+        ":=(1,~),1",
+        ":=(1,éL),1",
+        ":=(1,AL+1),1",
+        ":=(1,AL,1",
+        ":=(1,,AL),1",
+        ":=(1, AL),1",
+        ":=(A,AL),1",
+        ":=(.DATA,AL),1",
+        ":=(.MISSING,AL),1",
+        ":=($10000,AL),1",
+        "A=1+:(1,AL)",
+        ":=(1,AL),~",
+        ":=(1),1",
+        "A=:(1,AL)x",
+    ] {
+        let source = format!(".DATA:=[1] &=p8 [ {statement} ]");
+        assert_eq!(
+            Machine::new().execute_source(&source).map(|_| ()),
+            Err(SourceError::Compile(CompileError::Syntax)),
+            "{source}"
+        );
+    }
+    assert!(matches!(
+        Machine::new().execute_source("&=p [ A=:(1,AL) ]"),
+        Err(SourceError::Compile(_))
+    ));
+    for source in ["&=p8 [ A=:(1,AL)", "&=p8 [ A=:(1,AL) ] &=q8 [ A=~ ]"] {
+        assert_eq!(
+            Machine::new().execute_source(source).map(|_| ()),
+            Err(SourceError::Compile(CompileError::Syntax)),
+            "{source}"
+        );
+    }
+}
+
+#[test]
+fn invalid_indexed_body_prevents_prior_runtime_output() {
+    use std::{
+        cell::RefCell,
+        io::{self, Write},
+        rc::Rc,
+    };
+    struct Output(Rc<RefCell<Vec<u8>>>);
+    impl Write for Output {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            self.0.borrow_mut().extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+    let output = Rc::new(RefCell::new(Vec::new()));
+    let mut machine = Machine::new();
+    machine.set_output(Output(output.clone()));
+    assert_eq!(
+        machine
+            .execute_source("?=\"first\" &=p8 [ A=:(1,AL) ] p=() &=q8 [ A=:(1,AH) ]")
+            .map(|_| ()),
+        Err(SourceError::Compile(CompileError::Syntax))
+    );
+    assert!(output.borrow().is_empty());
+}
