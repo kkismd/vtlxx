@@ -2131,12 +2131,14 @@ fn runtime_error_preserves_external_output_and_stops_later_entries() {
 fn indexed_byte_source_reads_and_stores_with_live_cell_indices() {
     let machine = Machine::new()
         .execute_source(concat!(
-            ".BASE:=-1 A=$1200 Z=$12FF H=1 L=0 ",
-            ":=$FFFF,10 :=0,20 :=$00FE,30 :=$1001,40 :=$2001,99 ",
+            ".BASE:=-1 .DEST:=$2000 A=$1200 Z=$12FF H=2 L=0 ",
+            ":=$FFFF,10 :=0,20 :=$00FE,30 :=$1001,11 :=$1002,40 ",
+            ":=$2000,77 :=$2001,99 :=$2002,88 ",
             "&=p8 [ B=:(.BASE,AL) A=1 C=:(-1,AL) D=:($FFFF,ZL) ",
-            ":=($2000,AL),:($1000,HL)+:(0)+AL+1 E=~ ",
-            ":=($2000,AL),~ :=($2000,LL),7 F=:(0)+:(1) ] ",
-            "p=123 G=:($2000) I=:($2001) J=:($FFFF) K=:(0)"
+            ":=(.DEST,AL),:($1000,HL)+:(0)+AL+1 E=~ ",
+            ":=($2000,AL),~ :=($3000,LL),ZL :=($4000,LL),7 F=:(0)+:(1) ] ",
+            "p=123 G=:($2000) I=:($2001) J=:($FFFF) K=:(0) ",
+            "M=:($2002) N=:($3000) O=:($4000)"
         ))
         .unwrap();
     for (index, value) in [
@@ -2146,10 +2148,13 @@ fn indexed_byte_source_reads_and_stores_with_live_cell_indices() {
         (3, 30),
         (4, 62),
         (5, 20),
-        (6, 7),
+        (6, 77),
         (8, 62),
         (9, 10),
         (10, 20),
+        (12, 88),
+        (13, 255),
+        (14, 7),
     ] {
         assert_eq!(machine.register(index), Some(value), "register {index}");
     }
