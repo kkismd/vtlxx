@@ -1681,7 +1681,7 @@ fn stack_fixture() -> String {
 fn byte_parser_stack_guard_checks_each_entry_at_boundary() {
     for source in [
         "?=42 &=p8 [ ~=1+2 A=AL ] p=()",
-        ".BASE:=$F000 ?=42 &=p8 [ ~=:(.BASE,AL) :=(.BASE,ZL),~ ] p=()",
+        ".BASE:=-4096 ?=42 &=p8 [ ~=:(.BASE,AL) :=(.BASE,ZL),~ ] p=()",
     ] {
         for entry in ["byte_block", "byte_stmt", "byte_arg", "byte_number"] {
             for observed in [24, 25] {
