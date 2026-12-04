@@ -509,7 +509,7 @@ mod tests {
                 u32::from_str_radix(columns[2], 16),
             ) {
                 seen = true;
-                assert!(end < 0xf000 || start > 0xf003, "occupied test RAM: {line}");
+                assert!(end < 0xf000 || start > 0xf1ff, "occupied test RAM: {line}");
             }
         }
         assert!(seen);
