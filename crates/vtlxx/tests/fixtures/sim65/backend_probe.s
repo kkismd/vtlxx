@@ -2,7 +2,8 @@
 .setcpu "6502"
 .macpack longbranch
 .export _main
-.import cc_init, cc_mark, cc_emit_byte, cc_emit_u16, cc_patch
+.import cc_init, cc_mark, cc_emit_byte, cc_patch
+.import cc_reserve, cc_write_byte_raw
 .import cc_push_const, cc_call, cc_return, cc_jump, cc_jz
 .import cc_load_reg, cc_store_reg
 .import cc_byte_op, cc_byte_store_cell, cc_byte_operand, cc_byte_indexed
@@ -343,13 +344,17 @@ probe_session:
     WORD $abcd
     jsr cc_push_const
 .elseif TEST_CASE = 7
-    ; Cross a page while retaining little-endian order and cursor progress.
+    ; Reserve both bytes, then check the fixed start address and cursor separately.
     lda #$ff
     sta cc_cursor
     lda #>cc_arena+1
     sta cc_cursor+1
-    WORD $a1b2
-    jsr cc_emit_u16
+    lda #2
+    jsr cc_reserve
+    lda #$b2
+    jsr cc_write_byte_raw
+    lda #$a1
+    jsr cc_write_byte_raw
     OK
     lda cc_cursor
     cmp #1
@@ -357,21 +362,18 @@ probe_session:
     lda cc_cursor+1
     cmp #>cc_arena+2
     jne bad
-    jsr cc_mark
-    sec
-    sbc #2
-    sta cc_arg
-    txa
-    sbc #0
-    sta cc_arg+1
+    lda #$ff
+    sta probe_ptr
+    lda #>cc_arena+1
+    sta probe_ptr+1
     ldy #0
-    lda (cc_arg),y
+    lda (probe_ptr),y
     cmp #$b2
     beq :+
     jmp bad
 :
     iny
-    lda (cc_arg),y
+    lda (probe_ptr),y
     cmp #$a1
     beq :+
     jmp bad
