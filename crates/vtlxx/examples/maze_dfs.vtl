@@ -1,9 +1,10 @@
 ; Search a fixed 4x4 maze with iterative depth-first search and print the path length.
 ; Open cells: 0, 1, 2, 5, 9, 13, 14, 15. Start: 0. Goal: 15.
 ; Neighbors are tried in the fixed order right, down, left, up.
-; .MAZE is the immutable map (1=open); storage[16..31] is visited,
+; .MAZE is the immutable map (1=open); storage[16..31] is visited and starts at 0,
 ; [32..47] is the current path, and [48..63] is the next direction per depth.
 ; These three storage regions do not overlap. Only path[0..D] is live.
+; pushpath writes each frame's path and direction before they are read.
 ; C is the current cell and D is the path top; both are hot A-Z state.
 ; N is a candidate across calls. R and T are procedure scratch.
 
@@ -99,13 +100,6 @@
   &=showlen [
     ?=D+1
     ?=()
-  ]
-
-  ; Initialize only the mutable DFS state in storage[16..63].
-  I=16
-  *=I<64 [
-    @=I,0
-    I=I+1
   ]
 
   D=-1
