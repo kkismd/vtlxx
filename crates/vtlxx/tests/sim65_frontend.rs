@@ -1769,3 +1769,346 @@ fn compile_stack_guard_observes_nested_byte_and_storage_reads() {
     assert_eq!(result.stdout, b"0");
     eprintln!("8 nested :/@ pairs: minimum guard S={minimum}");
 }
+
+// Capture a completed byte owner emitted from source, before any runtime call.
+fn capture_wait_owner(source: &str, length: usize) -> Vec<u8> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let basic = fs::read_to_string(root.join("6502/frontend/basic.s")).unwrap();
+    let marker = "    jsr cc_complete_owner\n    ldx definition_length";
+    assert_eq!(basic.matches(marker).count(), 1);
+    let basic = basic.replace(
+        marker,
+        "    jsr probe_wait_owner\n    ldx definition_length",
+    );
+    let basic = format!(
+        "{basic}\n.import serial_out\n.segment \"ZEROPAGE\"\nprobe_wait_ptr: .res 2\n\
+         .segment \"CODE\"\nprobe_wait_owner:\n\
+             jsr cc_complete_owner\n    sta probe_wait_ptr\n    stx probe_wait_ptr+1\n\
+             ldy #0\n@next:\n    tya\n    pha\n\
+             lda (probe_wait_ptr),y\n    jsr serial_out\n    pla\n    tay\n\
+             iny\n    cpy #{length}\n    bne @next\n    rts\n"
+    );
+    let mut input = (source.len() as u16).to_le_bytes().to_vec();
+    input.extend_from_slice(source.as_bytes());
+    input.push(b'Z');
+    let output = build_and_run_custom(
+        &input,
+        "tests/fixtures/sim65/frontend_basic.s",
+        Some(&basic),
+        None,
+    );
+    assert_eq!(output.status.code(), Some(0), "{source}: {output:?}");
+    assert_eq!(output.stdout.len(), length + 1, "{output:?}");
+    assert_eq!(output.stdout[length], b'Z');
+    output.stdout[..length].to_vec()
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn byte_wait_source_traces_match_reference() {
+    use mos6502::{
+        cpu::CPU,
+        instruction::Nmos6502,
+        memory::{Bus, Memory},
+    };
+    #[derive(Debug, PartialEq, Eq)]
+    enum Access {
+        Read(u16, u8),
+        Write(u16, u8),
+    }
+    struct Scripted {
+        memory: Memory,
+        values: [Vec<u8>; 2],
+        counts: [usize; 2],
+        trace: Vec<Access>,
+    }
+    impl Bus for Scripted {
+        fn get_byte(&mut self, address: u16) -> u8 {
+            if (0xf000..=0xf001).contains(&address) {
+                let i = usize::from(address - 0xf000);
+                let value = self.values[i][self.counts[i].min(self.values[i].len() - 1)];
+                self.counts[i] += 1;
+                self.trace.push(Access::Read(address, value));
+                value
+            } else {
+                self.memory.get_byte(address)
+            }
+        }
+        fn set_byte(&mut self, address: u16, value: u8) {
+            if (0xf002..=0xf003).contains(&address) {
+                self.trace.push(Access::Write(address, value));
+            }
+            self.memory.set_byte(address, value);
+        }
+    }
+    // This model evaluates the source semantics directly, without decoding 6502 instructions.
+    fn reference(reads: [&[u8]; 2]) -> Vec<Access> {
+        let mut trace = Vec::new();
+        for (i, (mask, condition)) in [(0x40, true), (0x80, false)].into_iter().enumerate() {
+            let raw = reads[i]
+                .iter()
+                .copied()
+                .find(|&raw| {
+                    trace.push(Access::Read(0xf000 + i as u16, raw));
+                    (raw & mask != 0) == condition
+                })
+                .unwrap();
+            trace.push(Access::Write(0xf002 + i as u16, raw));
+        }
+        trace
+    }
+    let source = ".ADDR:=$F000 .MASK:=$40 .COND:=1 &=p8 [ *=.ADDR,.MASK,.COND :=$F002,~ *=$F001,$80,0 :=$F003,~ ]";
+    let code = capture_wait_owner(source, 25);
+    let reads = [vec![0x80, 0xc1, 0x41], vec![0x80, 0x80, 0x25, 0]];
+    let expected = reference([&reads[0], &reads[1]]);
+    assert_eq!(
+        expected,
+        vec![
+            Access::Read(0xf000, 0x80),
+            Access::Read(0xf000, 0xc1),
+            Access::Write(0xf002, 0xc1),
+            Access::Read(0xf001, 0x80),
+            Access::Read(0xf001, 0x80),
+            Access::Read(0xf001, 0x25),
+            Access::Write(0xf003, 0x25)
+        ]
+    );
+    let mut memory = Memory::new();
+    memory.set_bytes(0x0300, &code);
+    let mut cpu = CPU::new(
+        Scripted {
+            memory,
+            values: reads,
+            counts: [0; 2],
+            trace: Vec::new(),
+        },
+        Nmos6502,
+    );
+    cpu.registers.program_counter = 0x0300;
+    for _ in 0..100 {
+        if cpu.registers.program_counter == 0x0300 + (code.len() - 1) as u16 {
+            break;
+        }
+        cpu.single_step();
+    }
+    assert_eq!(
+        cpu.registers.program_counter,
+        0x0300 + (code.len() - 1) as u16
+    );
+    assert_eq!(cpu.memory.trace, expected);
+
+    // Bound observation on the host: a permanently false condition never
+    // reaches either write or the next statement, and introduces no timeout.
+    let mut memory = Memory::new();
+    memory.set_bytes(0x0300, &code);
+    let mut cpu = CPU::new(
+        Scripted {
+            memory,
+            values: [vec![0x80], vec![0]],
+            counts: [0; 2],
+            trace: Vec::new(),
+        },
+        Nmos6502,
+    );
+    cpu.registers.program_counter = 0x0300;
+    for _ in 0..20 {
+        cpu.single_step();
+    }
+    assert_eq!(
+        cpu.memory.trace,
+        vec![
+            Access::Read(0xf000, 0x80),
+            Access::Read(0xf000, 0x80),
+            Access::Read(0xf000, 0x80),
+            Access::Read(0xf000, 0x80),
+            Access::Read(0xf000, 0x80)
+        ]
+    );
+    assert!(cpu.registers.program_counter < 0x0300 + 9);
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn byte_wait_source_rejects_invalid_input_before_runtime() {
+    for (fragment, status) in [
+        ("*=$F000,0,1", 3),
+        ("*=$F000,256,1", 3),
+        ("*=$F000,$100,1", 3),
+        ("*=$F000,1,2", 3),
+        ("*=$F000,1,256", 3),
+        ("*=$F000 1,1", 2),
+        ("*=$F000,1 1", 2),
+        ("*=$F000,1,1+1", 2),
+        ("*=A,1,1", 2),
+        ("*=.DATA,1,1", 2),
+        ("*=$F000,1,", 2),
+    ] {
+        let source = format!(".DATA:=[1] ?=42 &=p8 [ {fragment} ]");
+        let result = build_and_run(source.as_bytes(), b"");
+        assert_eq!(result.status.code(), Some(status), "{source}: {result:?}");
+        assert!(result.stdout.is_empty(), "{source}: {result:?}");
+    }
+    for source in [
+        "?=42 *=$F000,1,1",
+        "?=42 &=p8 [ *=$F000,1,1 ] ?=",
+        "?=42 &=p8 [ *=$F000,1,",
+    ] {
+        let result = build_and_run(source.as_bytes(), b"");
+        assert!(!result.status.success(), "{source}: {result:?}");
+        assert!(result.stdout.is_empty(), "{source}: {result:?}");
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn byte_wait_source_clear_then_set_same_address() {
+    use mos6502::{
+        cpu::CPU,
+        instruction::Nmos6502,
+        memory::{Bus, Memory},
+    };
+    struct Scripted {
+        memory: Memory,
+        reads: usize,
+        trace: Vec<(char, u16, u8)>,
+    }
+    impl Bus for Scripted {
+        fn get_byte(&mut self, address: u16) -> u8 {
+            if address == 0xa000 {
+                let value = [0xc0, 0x80, 0x80, 0xc0][self.reads];
+                self.reads += 1;
+                self.trace.push(('R', address, value));
+                value
+            } else {
+                self.memory.get_byte(address)
+            }
+        }
+        fn set_byte(&mut self, address: u16, value: u8) {
+            if address == 0xa002 {
+                self.trace.push(('W', address, value));
+            }
+            self.memory.set_byte(address, value);
+        }
+    }
+    let source = "&=p8 [ *=$A000,$40,0 *=$A000,$40,1 :=$A002,1 :=$A002,2 ]";
+    let code = capture_wait_owner(source, 29);
+    assert_eq!(
+        &code[..18],
+        &[
+            0xad, 0x00, 0xa0, 0xaa, 0x29, 0x40, 0xd0, 0xf8, 0x8a, 0xad, 0x00, 0xa0, 0xaa, 0x29,
+            0x40, 0xf0, 0xf8, 0x8a
+        ]
+    );
+    let mut memory = Memory::new();
+    memory.set_bytes(0x300, &code);
+    let mut cpu = CPU::new(
+        Scripted {
+            memory,
+            reads: 0,
+            trace: Vec::new(),
+        },
+        Nmos6502,
+    );
+    cpu.registers.program_counter = 0x300;
+    let mut times = Vec::new();
+    while cpu.registers.program_counter != 0x300 + (code.len() - 1) as u16 {
+        let before = cpu.memory.trace.len();
+        cpu.single_step();
+        if cpu.memory.trace.len() != before {
+            times.push(cpu.cycles);
+        }
+        assert!(times.len() <= 6);
+    }
+    assert_eq!(
+        cpu.memory.trace,
+        vec![
+            ('R', 0xa000, 0xc0),
+            ('R', 0xa000, 0x80),
+            ('R', 0xa000, 0x80),
+            ('R', 0xa000, 0xc0),
+            ('W', 0xa002, 1),
+            ('W', 0xa002, 2)
+        ]
+    );
+    let intervals: Vec<_> = times[..4].windows(2).map(|w| w[1] - w[0]).collect();
+    let write_delays = [times[4] - times[3], times[5] - times[3]];
+    assert_eq!(intervals, [11, 12, 11]);
+    assert_eq!(write_delays, [14, 20]);
+    eprintln!(
+        "actual clear/set: bytes={} read intervals={intervals:?} final read to writes={write_delays:?}",
+        code.len()
+    );
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn byte_wait_source_operands_and_cell_result() {
+    for (address, mask, condition) in [
+        (0x35u16, 1u8, 0u8),
+        (0x35, 64, 1),
+        (0xf000, 128, 0),
+        (0xf001, 255, 1),
+    ] {
+        let source = format!(
+            ".ADDR:=${address:04X} .MASK:={mask} .COND:={condition} &=p8 [ ~=$77 *=.ADDR,.MASK,.COND ]"
+        );
+        let length = if address < 256 { 11 } else { 12 };
+        let code = capture_wait_owner(&source, length);
+        let mut expected = vec![0xa9, 0x77];
+        if address < 256 {
+            expected.extend([0xa5, address as u8]);
+        } else {
+            expected.extend([0xad, address as u8, (address >> 8) as u8]);
+        }
+        expected.extend([
+            0xaa,
+            0x29,
+            mask,
+            if condition == 0 { 0xd0 } else { 0xf0 },
+            if address < 256 { 0xf9 } else { 0xf8 },
+            0x8a,
+            0x60,
+        ]);
+        assert_eq!(code, expected, "{source}");
+    }
+    let source = ".BASE:=-4096 :=.BASE,193 A=4660 &=p8 [ *=$F000,$40,1 A=~ :=$F001,~ ] p=() ?=A ?=:(.BASE+1)";
+    let result = build_and_run(source.as_bytes(), b"Z");
+    assert_eq!(result.status.code(), Some(0), "{result:?}");
+    assert_eq!(result.stdout, b"193193Z");
+    // The procedure must leave both existing stack values in order.
+    let source = ".BASE:=-4096 :=.BASE,193 &=p8 [ *=$F000,$40,1 ] ~=42,99 p=() ?=~ ?=~";
+    let result = build_and_run(source.as_bytes(), b"Z");
+    assert_eq!(result.status.code(), Some(0), "{result:?}");
+    assert_eq!(result.stdout, b"9942Z");
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn byte_wait_guard_threshold_and_fatal_return() {
+    let source = "?=42 &=p8 [ *=$F000,$40,1 ]";
+    for entry in ["byte_stmt", "byte_number"] {
+        for observed in [24, 25] {
+            let basic = stack_probe_basic();
+            let marker = format!("{entry}:\n    compile_stack_guard\n");
+            assert_eq!(basic.matches(&marker).count(), 1);
+            let check = format!(
+                "{entry}:\n    ldx #{observed}\n    cpx #25\n    bcs :+\n    jmp compile_stack_exhausted\n:\n    compile_stack_guard\n"
+            );
+            let result = run_stack_probe(source, &basic.replace(&marker, &check));
+            assert_eq!(
+                result.status.code(),
+                Some(if observed == 24 { 132 } else { 0 }),
+                "{entry}: {result:?}"
+            );
+            assert_eq!(
+                result.stdout,
+                if observed == 24 {
+                    b"".as_slice()
+                } else {
+                    b"42".as_slice()
+                },
+                "{entry}"
+            );
+        }
+    }
+}
