@@ -18,7 +18,7 @@ def runner_checks():
     try:
         execute([sys.executable, "-c", "import time; time.sleep(30)"], root, 0.2)
     except RunFailure as error:
-        assert error.kind == "timeout", error
+        assert error.kind == "external_timeout", error
     else:
         raise AssertionError("external timeout failed to terminate child")
     try:
@@ -29,14 +29,19 @@ def runner_checks():
         raise AssertionError("missing agent succeeded")
     # A stand-in executable lets us check the actual JSONL parser and marker rules.
     fake = root / "fake-agent"
-    fake.write_text("#!" + sys.executable + "\nimport json, os\n"
+    fake.write_text("#!" + sys.executable + "\nimport json, os, sys\n"
                     "mode=os.environ['NES_FAKE_MODE']\n"
                     "if mode == 'bad-json': print('{')\n"
                     "else:\n"
-                    " print(json.dumps({'event':'lua_log','error_count': int(mode == 'lua-error'), 'text': '" + MARKER + "' if mode == 'ok' else 'no marker'}))\n"
-                    " print(json.dumps({'event':'summary','ok':mode != 'lua-error','reason':'lua_error' if mode == 'lua-error' else 'frame_limit','frames_executed':1}))\n")
+                    " print(json.dumps({'event':'lua_log','error_count': int(mode in ('lua-error', 'error-count')), 'text': 'no marker' if mode == 'no-marker' else '" + MARKER + "'}))\n"
+                    " print(json.dumps({'event':'summary','ok':mode not in ('lua-error', 'failed-summary', 'internal-timeout'), 'reason': {'lua-error':'lua_error', 'internal-timeout':'timeout', 'wrong-reason':'stopped'}.get(mode, 'frame_limit'), 'frames_executed':0 if mode == 'short-frame' else 1}))\n"
+                    "sys.exit(7 if mode == 'nonzero' else 0)\n")
     fake.chmod(0o755)
-    for mode, expected in [("ok", None), ("no-marker", "protocol"), ("bad-json", "protocol"), ("lua-error", "verification")]:
+    for mode, expected in [("ok", None), ("no-marker", "protocol"), ("bad-json", "protocol"),
+                           ("lua-error", "verification"), ("error-count", "verification"),
+                           ("nonzero", "protocol"), ("failed-summary", "protocol"),
+                           ("short-frame", "protocol"), ("wrong-reason", "protocol"),
+                           ("internal-timeout", "internal_timeout")]:
         os.environ["NES_FAKE_MODE"] = mode
         try:
             run(fake, root / "rom", root / "lua", 1, marker=MARKER)
@@ -45,7 +50,7 @@ def runner_checks():
         else:
             assert expected is None, mode
     del os.environ["NES_FAKE_MODE"]
-    print("runner: timeout, missing executable, Lua error, invalid JSON and missing marker verified", flush=True)
+    print("runner: timeout classifications, missing executable, status, summary, Lua and marker verified", flush=True)
 
 
 def build(root, source, mutation=None):

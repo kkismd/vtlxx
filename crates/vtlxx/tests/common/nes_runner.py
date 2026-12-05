@@ -29,7 +29,7 @@ def execute(command, directory, timeout, env=None):
         except subprocess.TimeoutExpired as error:
             os.killpg(process.pid, signal.SIGKILL)
             process.wait()
-            raise RunFailure("timeout", f"external timeout after {timeout}s", directory) from error
+            raise RunFailure("external_timeout", f"external timeout after {timeout}s", directory) from error
 
 
 def run(binary, rom, lua, frames, *, marker, input_spec=None, screenshot=False, timeout=20):
@@ -62,7 +62,7 @@ def run(binary, rom, lua, frames, *, marker, input_spec=None, screenshot=False, 
     except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as error:
         raise RunFailure("protocol", str(error), directory) from error
     if summary["reason"] == "timeout":
-        raise RunFailure("timeout", "agent internal timeout", directory)
+        raise RunFailure("internal_timeout", "agent internal timeout", directory)
     if summary["reason"] == "lua_error" or logs[0]["error_count"] != 0 or any(e["event"] == "lua_error" for e in events):
         raise RunFailure("verification", logs[0]["text"], directory)
     if status != 0 or summary["ok"] is not True or summary["reason"] != "frame_limit" or summary["frames_executed"] != frames:

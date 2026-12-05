@@ -5,11 +5,12 @@
 別の作業領域で release を取得し、展開前に archive の digest を検証する。
 
 ```sh
-mkdir -p /tmp/mesen-agent-v0.1.0
-cd /tmp/mesen-agent-v0.1.0
-curl -fL -o mesen-agent-linux-x64.tar.gz https://github.com/atonamy/mesen-agent/releases/download/v0.1.0/mesen-agent-linux-x64.tar.gz
-echo 'bff3c1d31a4b5ae5322b075330eccb3e78e96050d7a4e593c02804d8f1de7ae2  mesen-agent-linux-x64.tar.gz' | sha256sum -c -
-tar xzf mesen-agent-linux-x64.tar.gz
+agent_dir=$(mktemp -d /tmp/mesen-agent-v0.1.0.XXXXXX) &&
+curl -fL -o "$agent_dir/agent.tar.gz" https://github.com/atonamy/mesen-agent/releases/download/v0.1.0/mesen-agent-linux-x64.tar.gz &&
+echo 'bff3c1d31a4b5ae5322b075330eccb3e78e96050d7a4e593c02804d8f1de7ae2  '"$agent_dir"'/agent.tar.gz' | sha256sum -c - &&
+mkdir "$agent_dir/release" &&
+tar xzf "$agent_dir/agent.tar.gz" -C "$agent_dir/release" &&
+printf 'MESEN_AGENT=%s/release/mesen-agent\n' "$agent_dir"
 ```
 
 テストのたび、指定する実行ファイルと隣接するライブラリが、上で digest を確認した archive の展開物であることを確認する。出力される Mesen core 2.1.1 の表示は agent のバージョンを識別しない。
@@ -17,7 +18,7 @@ tar xzf mesen-agent-linux-x64.tar.gz
 リポジトリ root から明示実行する。通常の `cargo test` は agent を必要としない。
 
 ```sh
-MESEN_AGENT=/tmp/mesen-agent-v0.1.0/mesen-agent cargo test -p vtlxx --test nes_emulator -- --ignored --test-threads=1
+MESEN_AGENT="$agent_dir/release/mesen-agent" cargo test -p vtlxx --test nes_emulator -- --ignored --test-threads=1
 ```
 
 各実行は独立した `/tmp/vtlxx-nes-*` ディレクトリに home、出力、stdout JSONL と stderr を保存する。成功時も失敗時も保持するため、確認後は利用者が削除できる。失敗時には該当ディレクトリを診断に表示する。
