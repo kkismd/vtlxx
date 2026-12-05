@@ -270,8 +270,6 @@ fn build_image(entropy_seed: Option<u16>) -> Result<(TempDir, PathBuf), String> 
         if source.ends_with("6502/target/mos6502_adapter.s") {
             if let Some(define) = &entropy_define {
                 assemble_args.extend([OsStr::new("-D"), define.as_os_str()]);
-            } else {
-                assemble_args.extend([OsStr::new("-D"), OsStr::new("SIM65_ENTROPY_UNAVAILABLE")]);
             }
         }
         assemble_args.extend([source.as_os_str(), OsStr::new("-o"), object.as_os_str()]);

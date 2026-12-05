@@ -701,10 +701,6 @@ probe_session:
     beq :+
     jmp bad
 :
-    lda cc_pending_count+1
-    beq :+
-    jmp bad
-:
     lda patch
     ldx patch+1
     jsr cc_patch_here
@@ -714,16 +710,11 @@ probe_session:
     beq :+
     jmp bad
 :
-    lda cc_pending_count+1
-    beq :+
-    jmp bad
-:
     lda patch_two
     ldx patch_two+1
     jsr cc_patch_here
     OK
     lda cc_pending_count
-    ora cc_pending_count+1
     beq :+
     jmp bad
 :
@@ -746,7 +737,6 @@ probe_session:
     jsr cc_patch_here
     OK
     lda cc_pending_count
-    ora cc_pending_count+1
     beq :+
     jmp bad
 :
@@ -1054,8 +1044,6 @@ probe_session:
     lda cc_pending_count
     cmp #49
     jne bad
-    lda cc_pending_count+1
-    jne bad
     WORD $a15c
     sta cc_arg
     stx cc_arg+1
@@ -1090,13 +1078,11 @@ probe_session:
     dex
     bpl @resolve
     lda cc_pending_count
-    ora cc_pending_count+1
     jne bad
     ; A fresh session discards pending registrations.
     jsr cc_jump_placeholder
     jsr cc_init
     lda cc_pending_count
-    ora cc_pending_count+1
     jne bad
 .elseif TEST_CASE = 54
     ; A 50th real placeholder must abort after the first 49 succeeded.
@@ -1111,8 +1097,6 @@ probe_session:
     bne @fill_table
     lda cc_pending_count
     cmp #49
-    jne bad
-    lda cc_pending_count+1
     jne bad
     lda #$a5
     sta cc_arena+$6062
