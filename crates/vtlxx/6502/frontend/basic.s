@@ -1387,11 +1387,14 @@ scan_constant_tail:
 constant_find:
     lda #0
     sta constant_slot
+    lda #<constant_table
+    sta constant_ptr
+    lda #>constant_table
+    sta constant_ptr+1
 @find_slot:
     lda constant_slot
     cmp constant_count
     beq @not_found
-    jsr constant_address
     ldy #0
     ldx #0
 @compare:
@@ -1408,6 +1411,13 @@ constant_find:
     beq @found
 @next_slot:
     inc constant_slot
+    clc
+    lda constant_ptr
+    adc #22
+    sta constant_ptr
+    bcc :+
+    inc constant_ptr+1
+:
     jmp @find_slot
 @found:
     sec
