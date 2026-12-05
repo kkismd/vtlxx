@@ -46,7 +46,6 @@ cc_freeze:
 cc_patch_reset:
     lda #0
     sta cc_pending_count
-    sta cc_pending_count+1
     rts
 
 ; A/X = absolute address of next emitted byte.

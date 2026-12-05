@@ -718,8 +718,6 @@ statement:
     rts
 @condition_empty:
     jmp syntax_error
-@conditional_done:
-    rts
 @while:
     ; Compile one ordinary RHS condition at the loop target. The generated
     ; condition code then runs again after each body jump.
@@ -1518,9 +1516,6 @@ required_block:
     jsr require_form_boundary
     dec structured_depth
     rts
-@block_done:
-    rts
-
 ; Straight-line byte procedure. All scratch here is compile-only;
 ; the generated accumulator is the CPU A register, not a runtime allocation.
 byte_block:

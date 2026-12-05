@@ -71,7 +71,6 @@ cc_complete_owner:
     lda fixup_count
     bne @unresolved
     lda cc_pending_count
-    ora cc_pending_count+1
     beq @terminator
 @unresolved:
     lda #7

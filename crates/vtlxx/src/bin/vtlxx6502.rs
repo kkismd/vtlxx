@@ -267,12 +267,10 @@ fn build_image(entropy_seed: Option<u16>) -> Result<(TempDir, PathBuf), String> 
         let mut assemble_args = vec![OsStr::new("-D"), OsStr::new("VTLXX_RAW")];
         let entropy_define =
             entropy_seed.map(|seed| OsString::from(format!("SIM65_ENTROPY_SEED=${seed:04X}")));
-        if source.ends_with("6502/target/mos6502_adapter.s") {
-            if let Some(define) = &entropy_define {
-                assemble_args.extend([OsStr::new("-D"), define.as_os_str()]);
-            } else {
-                assemble_args.extend([OsStr::new("-D"), OsStr::new("SIM65_ENTROPY_UNAVAILABLE")]);
-            }
+        if source.ends_with("6502/target/mos6502_adapter.s")
+            && let Some(define) = &entropy_define
+        {
+            assemble_args.extend([OsStr::new("-D"), define.as_os_str()]);
         }
         assemble_args.extend([source.as_os_str(), OsStr::new("-o"), object.as_os_str()]);
         let output = run_tool("ca65", "assemble", &assemble_args, &[])?;
