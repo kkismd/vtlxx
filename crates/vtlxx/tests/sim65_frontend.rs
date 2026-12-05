@@ -521,6 +521,31 @@ fn scripted_frontend_compile_errors_leave_runtime_events_unread() {
 
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn compile_only_returns_callable_driver_without_starting_runtime() {
+    let fixture = "tests/fixtures/sim65/frontend_compile_only.s";
+    // Separate top-level chunks, a Write, and constant-folded multiplication.
+    let source = b"?=1 &=p [ ?=2 ] p=() ?=3 .KK:=6*7 ?=.KK";
+    let mut input = (source.len() as u16).to_le_bytes().to_vec();
+    input.extend_from_slice(source);
+    input.push(b'Z');
+    let result = build_and_run_input_with_frontend(&input, fixture);
+    assert_eq!(result.status.code(), Some(0), "{result:?}");
+    assert_eq!(result.stdout, b"12342Z", "{result:?}");
+
+    // All failures follow an emitted chunk; no generated output may occur.
+    for (input, status) in [
+        (vec![8, 0, b'?', b'=', b'4', b'2'], 65),
+        ([&[7, 0][..], b"?=42 A="].concat(), 66),
+        ([&[10, 0][..], b"?=42 a=()\n"].concat(), 40),
+    ] {
+        let result = build_and_run_input_with_frontend(&input, fixture);
+        assert_eq!(result.status.code(), Some(status), "{result:?}");
+        assert!(result.stdout.is_empty(), "{result:?}");
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn phase_transition_initializes_runtime_and_preserves_return_state() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let basic = fs::read_to_string(root.join("6502/frontend/basic.s")).unwrap();
