@@ -1,0 +1,10 @@
+[package]
+name = "nes-map-runner"
+version = "0.1.0"
+edition = "2024"
+default-run = "nes-map-runner"
+
+[dependencies]
+mos6502 = "=0.10.1"
+
+[workspace]
