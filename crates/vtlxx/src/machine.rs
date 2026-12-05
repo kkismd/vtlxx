@@ -633,14 +633,33 @@ mod tests {
             executable::{ByteAlu, ByteOperand, ByteWaitCondition},
         };
         use std::num::NonZeroU8;
-        for (address, mask, raw, condition) in [
-            (0, 1, 0x81u8, ByteWaitCondition::AnySet),
-            (255, 64, 0x80, ByteWaitCondition::Clear),
-            (256, 128, 0x81, ByteWaitCondition::AnySet),
-            (65535, 255, 0x40, ByteWaitCondition::AnySet),
+        for (address, mask, condition, values) in [
+            (
+                0,
+                1,
+                ByteWaitCondition::AnySet,
+                [(0x81, 0x82), (0x03, 0x04)],
+            ),
+            (
+                255,
+                64,
+                ByteWaitCondition::Clear,
+                [(0x80, 0x81), (0x21, 0x22)],
+            ),
+            (
+                256,
+                128,
+                ByteWaitCondition::AnySet,
+                [(0x81, 0x82), (0xc2, 0xc3)],
+            ),
+            (
+                65535,
+                255,
+                ByteWaitCondition::AnySet,
+                [(0x40, 0x41), (0xff, 0x00)],
+            ),
         ] {
             let mut machine = Machine::new();
-            machine.write_byte(address as Cell, raw);
             machine.write_byte(0x1234, 0x5a);
             machine.registers[2] = -123;
             machine.push(1234);
@@ -657,16 +676,22 @@ mod tests {
             let mut caller = CodeBuilder::new();
             caller.emit_call(id);
             let caller = machine.install_completed(caller.finish().unwrap());
-            machine.execute_completed(caller).unwrap();
-            machine.execute_completed(id).unwrap();
-            assert_eq!(machine.register(0), Some(raw.into()));
-            assert_eq!(machine.register(1), Some(raw.wrapping_add(1).into()));
-            assert_eq!(machine.register(3), Some(raw.into()));
-            assert_eq!(machine.register(2), Some(-123));
-            assert_eq!(machine.stack(), &[1234]);
-            assert_eq!(machine.read_byte(0x1234), 0x5a);
-            assert_eq!(machine.read_byte(0x1235), raw);
-            assert_eq!(machine.read_byte(address as Cell), raw);
+            for (entry, (raw, incremented)) in [caller, id].into_iter().zip(values) {
+                machine.write_byte(address as Cell, raw);
+                machine.registers[0] = -1;
+                machine.registers[1] = -1;
+                machine.registers[3] = -1;
+                machine.write_byte(0x1235, 0xee);
+                machine.execute_completed(entry).unwrap();
+                assert_eq!(machine.register(0), Some(raw.into()));
+                assert_eq!(machine.register(1), Some(incremented));
+                assert_eq!(machine.register(3), Some(raw.into()));
+                assert_eq!(machine.register(2), Some(-123));
+                assert_eq!(machine.stack(), &[1234]);
+                assert_eq!(machine.read_byte(0x1234), 0x5a);
+                assert_eq!(machine.read_byte(0x1235), raw);
+                assert_eq!(machine.read_byte(address as Cell), raw);
+            }
         }
     }
     use super::*;
