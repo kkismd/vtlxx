@@ -17,3 +17,5 @@ README は入口と実用上の案内です。Tracker、ADR、コード、テス
 ## 開発環境
 
 `sh scripts/install-git-hooks.sh` を各 clone で一度実行すると、push 対象のコミットに対して Clippy が自動実行されます。失敗した場合、push は中止されます。Rust と Clippy が必要です。既存の `core.hooksPath` がある場合、スクリプトは上書きせず手動統合を求めます。フックはローカルの補助であり、GitHub Actions でも引き続き検証します。
+
+既定の hooks ディレクトリに実行可能なフックがある場合も、無効化を避けるため登録を中止します。Clippy は毎回一時ディレクトリで実行され、既存の `target` は再利用しません。ローカル登録を解除するには `git config --local --unset core.hooksPath` を実行します。グローバル設定がある場合は解除後にその設定が適用されます。
