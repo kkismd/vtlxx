@@ -687,7 +687,7 @@ procedure は caller と同じ value stack を使います。`p=10,42` は `10`,
 
 `&=name8 [ ... ]` は、固定アドレスの byte 操作と Cell の byte 取得に使う手続きです（採用 ADR [#729](https://github.com/kkismd/vtlxx/issues/729)、indexed read/store は [#763](https://github.com/kkismd/vtlxx/issues/763)）。名前は ASCII 小文字 1〜8 文字で、末尾の `8` は定義時の印であり名前には含まれません。通常手続きと同じ名前空間・定義数制限を使うため、`&=p [ ... ]` と `&=p8 [ ... ]` は共存できません。呼出しは `p=()` を推奨します。`p=expr` や `p=~` も通常の呼出規則に従いますが、8 bit 手続き自体の stack effect は `( -- )` なので caller の未消費値は残ります。
 
-body は空でもよく、`[` と `]` は独立した form にします。通常の statement 区切りとコメントを使用できます。body 内の statement は次の3種類です。
+body は空でもよく、`[` と `]` は独立した form にします。通常の statement 区切りとコメントを使用できます。body 内では次の構文を使います。store には固定 base と indexed base の2形式があります。
 
 ```vtl
   ~=byte-expression

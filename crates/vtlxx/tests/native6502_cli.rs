@@ -480,23 +480,37 @@ fn byte_procedure_sources_match_reference() {
             "indexed-distinct-indices",
             concat!(
                 ".BASE:=-4096 .DEST:=-3840 ",
-                ":=.BASE,13 :=.BASE+1,41 :=.BASE+255,63 :=.DEST,22 :=.DEST+3,7 ",
+                ":=.BASE,13 :=.BASE+1,41 :=.BASE+255,63 ",
+                ":=.DEST,5 :=.DEST+1,99 :=.DEST+3,7 :=.DEST+4,8 ",
                 "A=258 B=257 J=515 K=256 Z=511 ",
                 "&=p8 [ :=(.DEST,JL),:(.BASE,BL)+AL C=~ ",
                 "J=JL+1 :=(.DEST,JL),9 :=(.DEST,AL),ZL ",
                 "D=:(.BASE,ZL) G=:(.BASE,KL) E=:($F0FF,BL) ",
-                ":=(.DEST,KL),~ :=$F000,~ F=~ H=1+:($F001) ] ",
+                "~=7 :=(.DEST,KL),~ :=$F000,~ F=~ H=1+:($F001) ] ",
                 "p=() ?=C ?=\",\" ?=D ?=\",\" ?=E ?=\",\" ?=F ?=\",\" ",
                 "?=:(.DEST+3) ?=\",\" ?=:(.DEST+4) ?=\",\" ?=:(.DEST+2) ",
+                "?=\",\" ?=:(.DEST) ?=\",\" ?=:(.DEST+1) ",
                 "?=\",\" ?=:(.BASE) ?=\",\" ?=G ?=\",\" ?=H"
             ),
-            b"43,63,22,22,43,9,255,22,13,42",
+            b"43,63,5,7,43,9,255,7,99,7,13,42",
+        ),
+        (
+            "indexed-updated-read-and-stack-call",
+            concat!(
+                ".BASE:=$F000 :=.BASE,11 :=.BASE+1,22 A=0 ",
+                "&=p8 [ B=:(.BASE,AL) A=AL+1 C=:(.BASE,AL) ] ",
+                "&=q [ p=() ] &=seed [ ] seed=123 q=() ",
+                "?=B ?=\",\" ?=C ?=\",\" ?=~"
+            ),
+            b"11,22,123",
         ),
     ];
     for &(name, source, expected) in indexed_cases {
         let mut machine = Machine::new();
         machine.set_input(Cursor::new(Vec::new()));
-        let machine = machine.execute_source(source).unwrap();
+        let machine = machine
+            .execute_source(source)
+            .unwrap_or_else(|error| panic!("{name}: {error:?}: {source}"));
         let target = run(name, source, b"");
         assert!(target.status.success(), "{name}: {target:?}");
         assert_eq!(machine.output(), expected, "{name}");
