@@ -2162,6 +2162,78 @@ fn indexed_byte_source_reads_and_stores_with_live_cell_indices() {
 }
 
 #[test]
+fn byte_wait_source_preserves_raw_values_and_composes_with_existing_operations() {
+    let machine = Machine::new()
+        .execute_source(concat!(
+            ".ADDR:=$FFFF .MASK:=64 .COND:=1 ",
+            ":=0,128 :=255,65 :=256,128 :=-1,65 :=300,77 ",
+            "Z=$1234 I=1 ~=1234 ",
+            "&=p8 [ *=.ADDR,.MASK,.COND A=~ :=302,~+1 ",
+            "*=0,1,0 B=~ *=255,128,0 C=~ *=255,255,1 R=~ ",
+            "~=7 *=$100,128,1 D=~ :=(300,IL),~ E=:(300,IL) ] ",
+            "p=() F=A G=:(302) H=:(301) :=-1,192 p=() J=A K=:(302) ",
+            "L=:(300) M=:(301) N=:(0) O=:(255) P=:(256) ",
+            "Q=0 *=Q<2 [ Q=Q+1 ]"
+        ))
+        .unwrap();
+    for (index, value) in [
+        (0, 192),
+        (1, 128),
+        (2, 65),
+        (3, 128),
+        (4, 128),
+        (5, 65),
+        (6, 66),
+        (7, 128),
+        (9, 192),
+        (10, 193),
+        (11, 77),
+        (12, 128),
+        (13, 128),
+        (14, 65),
+        (15, 128),
+        (16, 2),
+        (17, 65),
+        (25, 0x1234),
+    ] {
+        assert_eq!(machine.register(index), Some(value), "register {index}");
+    }
+    assert_eq!(machine.stack(), &[1234]);
+}
+
+#[test]
+fn invalid_byte_wait_prevents_all_runtime_output() {
+    use std::{
+        cell::RefCell,
+        io::{self, Write},
+        rc::Rc,
+    };
+    struct Output(Rc<RefCell<Vec<u8>>>);
+    impl Write for Output {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            self.0.borrow_mut().extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+    for source in [
+        "?=\"first\" &=p8 [ *=0,1,0 ] p=() &=q8 [ *=0,256,1 ]",
+        "?=\"first\" &=p8 [ *=0,1,0 ] p=() A=1+",
+    ] {
+        let output = Rc::new(RefCell::new(Vec::new()));
+        let mut machine = Machine::new();
+        machine.set_output(Output(output.clone()));
+        assert!(matches!(
+            machine.execute_source(source),
+            Err(SourceError::Compile(_))
+        ));
+        assert!(output.borrow().is_empty());
+    }
+}
+
+#[test]
 fn indexed_byte_source_rejects_invalid_syntax() {
     for statement in [
         "A=:(1,AH)",
