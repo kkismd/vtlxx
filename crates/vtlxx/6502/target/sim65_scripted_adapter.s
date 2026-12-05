@@ -1,7 +1,7 @@
 ; Test-only scripted input bridge. Link instead of sim65_adapter.s.
 .setcpu "6502"
 
-.export serial_in, serial_try_in, serial_out, halt, entropy16
+.export source_in, serial_in, serial_try_in, serial_out, compile_halt, halt, entropy16
 .exportzp script_cursor
 .export script_read_calls
 .export script_try_calls
@@ -56,6 +56,7 @@ serial_try_in:
     rts
 
 ; Wait input ignores NotReady events but preserves their event ordering.
+source_in:
 serial_in:
     inc script_read_calls
 @again:
@@ -128,6 +129,7 @@ serial_out:
     ldx #0
     jmp _putchar
 
+compile_halt:
 halt:
     jmp exit
 

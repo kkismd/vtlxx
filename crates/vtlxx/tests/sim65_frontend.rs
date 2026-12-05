@@ -113,7 +113,8 @@ fn build_and_run_custom_with_adapter(
     ];
     let temp = TempDir::new();
     if let Some(basic) = basic {
-        fs::write(temp.0.join("basic.s"), basic).unwrap();
+        // Instrumented probes use halt independently of the frontend guard.
+        fs::write(temp.0.join("basic.s"), format!(".import halt\n{basic}")).unwrap();
     }
     let mut objects = Vec::new();
     for (index, source_file) in sources.iter().enumerate() {
