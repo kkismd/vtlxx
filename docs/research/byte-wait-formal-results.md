@@ -4,7 +4,7 @@
 
 ## Rust / 6502 横断適合
 
-`native6502_cli` の同一 source を Rust `Machine` と製品 CLI で別々に実行し、それぞれ独立した期待出力 `65,65,19,19,66;192,65,34,34,193,4660,77,1234` と照合する。named 整数、複数 bit の any-set、mask 外 bit を含む raw 値、非 zero の clear 成立、未初期化の入口、後続 ALU/store、indexed と Cell、非対象メモリ・stack を含む。再呼出しの結果を `;` で区別するため、以前の結果の再利用も検出できる。反転した条件による無期限待機は Rust 子プロセスの時間制限、6502 の cycle limit で有限観測する。
+`native6502_cli` の同一 source を Rust `Machine` と製品 CLI で別々に実行し、それぞれ独立した期待出力 `65,65,19,55,19,66;192,65,34,66,34,193,4660,77,1234` と照合する。named 整数、複数 bit の any-set、mask 外 bit を含む raw 値、非 zero の clear 成立、未初期化の入口、後続 ALU/store、indexed と Cell、非対象メモリ・stack を含む。indexed store 先は待機元と異なり、各回の sentinel 99 / 88 から 19 / 34 への更新を直接確認する。indexed read は別アドレスの 55 / 66 を読み、直前の作業値 19 / 34 と区別する。再呼出しの結果を `;` で区別するため、以前の結果の再利用も検出できる。反転した条件による無期限待機は Rust 子プロセスの時間制限、6502 の cycle limit で有限観測する。
 
 負例は mask 0/256、condition 2/257、前方の整数名、静的 byte 名、余剰 operand、通常 body、未完 body などを含む。それぞれ先行出力を置き、両製品が compile error を返し外部出力が空であることを確認する。mask や condition の切捨て、通常 body への構文漏出、失敗前の runtime 開始を検出できる。固定 seed 1234 の製品 link map に対し、既存 frontend test が `$F000..$F1FF` 全域と全 linked segment の非重複を確認する。該当範囲は CPU stack `$0100..$01FF` と service `$FFEF..$FFF2` にも重複しない。
 
