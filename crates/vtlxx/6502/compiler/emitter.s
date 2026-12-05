@@ -8,7 +8,7 @@
 .export cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
 .export cc_static_reset, cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
 .export cc_static_start, cc_static_length
-.export cc_byte_op, cc_byte_store_cell, cc_byte_operand, cc_byte_indexed
+.export cc_byte_op, cc_byte_store_cell, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .import cc_reserve, cc_write_byte_raw, cc_emit_byte, cc_mark, cc_patch, cc_track_patch
 .import rt_push, rt_pop_condition, rt_load_reg, rt_store_reg, rt_print_bytes
 .import rt_read_static
@@ -40,6 +40,66 @@ cc_byte_operand: .res 2
 byte_base: .byte $a9, $89, $29, $09, $49, $69, $e9
 
 .segment "CODE"
+; Private compile-time ABI: cc_byte_operand=raw16 address, A=mask (1..255),
+; X=condition (0 wait for clear, 1 wait for any set bit). Inputs are copied
+; before calls. Clobbers A/X/Y and flags, plus emitter-owned em_word,
+; em_patch and em_index (zp_phase+62..66), whose lifetime ends on return.
+; Caller must not keep emitter scratch live across this call. Arena and owner
+; scratch occupy distinct ranges. No runtime scratch or stack is used.
+cc_byte_wait:
+    sta em_index
+    stx em_patch
+    lda cc_byte_operand
+    sta em_word
+    lda cc_byte_operand+1
+    sta em_word+1
+    jsr owner_require_active
+    lda em_index
+    beq @bad
+    lda em_patch
+    cmp #2
+    bcs @bad
+    lda #8
+    ldx em_word+1
+    beq :+
+    lda #9
+:
+    jsr cc_reserve
+    lda #$a5
+    ldx em_word+1
+    beq :+
+    lda #$ad
+:
+    jsr cc_write_byte_raw
+    lda em_word
+    jsr cc_write_byte_raw
+    lda em_word+1
+    beq :+
+    jsr cc_write_byte_raw
+:
+    lda #$aa
+    jsr cc_write_byte_raw
+    lda #$29
+    jsr cc_write_byte_raw
+    lda em_index
+    jsr cc_write_byte_raw
+    lda #$d0
+    ldx em_patch
+    beq :+
+    lda #$f0
+:
+    jsr cc_write_byte_raw
+    lda #$f9
+    ldx em_word+1
+    beq :+
+    lda #$f8
+:
+    jsr cc_write_byte_raw
+    lda #$8a
+    jmp cc_write_byte_raw
+@bad:
+    jmp byte_bad
+
 ; Private ABI: A=operation 0..6 (LOAD, STORE, AND, OR, XOR, ADD,
 ; SUB), X=kind (0 immediate, 1 raw address, 2 Cell byte), and
 ; cc_byte_operand=immediate/address or index,selector (0 low, 1 high).

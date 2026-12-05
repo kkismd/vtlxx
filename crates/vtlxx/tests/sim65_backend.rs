@@ -299,3 +299,134 @@ impl mos6502::memory::Bus for TraceBus {
         self.accesses.push((true, address, value));
     }
 }
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn byte_wait_immediate_and_failures() {
+    for case in (82..=86).chain([88, 90, 91]) {
+        expect(case, b"K");
+    }
+}
+
+// Execute the actual generated code with an independent NMOS 6502 core and
+// scripted logical reads. The step limit only bounds the test observation.
+fn run_wait(code: &[u8], start: u16, reads: &[u8], limit: usize) -> (Option<u8>, usize, u32) {
+    use mos6502::{
+        cpu::CPU,
+        instruction::Nmos6502,
+        memory::{Bus, Memory},
+    };
+    struct Provider<'a> {
+        memory: Memory,
+        address: u16,
+        reads: &'a [u8],
+        count: usize,
+    }
+    impl Bus for Provider<'_> {
+        fn get_byte(&mut self, address: u16) -> u8 {
+            if address == self.address {
+                let value = self.reads[self.count.min(self.reads.len() - 1)];
+                self.count += 1;
+                value
+            } else {
+                self.memory.get_byte(address)
+            }
+        }
+        fn set_byte(&mut self, address: u16, value: u8) {
+            self.memory.set_byte(address, value);
+        }
+    }
+    let address = if code[0] == 0xa5 {
+        u16::from(code[1])
+    } else {
+        u16::from_le_bytes([code[1], code[2]])
+    };
+    let mut memory = Memory::new();
+    memory.set_bytes(start, code);
+    let mut cpu = CPU::new(
+        Provider {
+            memory,
+            address,
+            reads,
+            count: 0,
+        },
+        Nmos6502,
+    );
+    cpu.registers.program_counter = start;
+    cpu.registers.accumulator = 0x42;
+    for _ in 0..limit {
+        cpu.single_step();
+        if cpu.registers.program_counter == start + code.len() as u16 {
+            return (
+                Some(cpu.registers.accumulator),
+                cpu.memory.count,
+                cpu.cycles as u32,
+            );
+        }
+    }
+    (None, cpu.memory.count, cpu.cycles as u32)
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn byte_wait_actual_bytes_and_dynamic_reads() {
+    let output = build_and_run(87).unwrap();
+    assert_eq!(output.status.code(), Some(0));
+    let mut offset = 0;
+    for mode in 0..2 {
+        for condition in 0..2 {
+            for (mask, selected) in [(1u8, 1u8), (64, 64), (128, 128), (255, 1)] {
+                let len = 8 + mode;
+                let code = &output.stdout[offset..offset + len];
+                let mut expected = if mode == 0 {
+                    vec![0xa5, 0x35]
+                } else {
+                    vec![0xad, 0x35, 1]
+                };
+                expected.extend([
+                    0xaa,
+                    0x29,
+                    mask,
+                    if condition == 0 { 0xd0 } else { 0xf0 },
+                    if mode == 0 { 0xf9 } else { 0xf8 },
+                    0x8a,
+                ]);
+                assert_eq!(code, expected);
+                let success = if condition == 0 {
+                    !mask
+                } else {
+                    selected | (!mask & 0x80)
+                };
+                let failure = if condition == 0 { selected } else { !mask };
+                assert_eq!(
+                    run_wait(code, 0x300, &[failure, failure, success], 30),
+                    (Some(success), 3, if mode == 0 { 31 } else { 34 })
+                );
+                assert_eq!(run_wait(code, 0x300, &[success, failure], 30).1, 1);
+                let endless = run_wait(code, 0x300, &[failure], 20);
+                assert!(endless.0.is_none());
+                assert_eq!(endless.1, 5);
+                let crossing_start = if mode == 0 { 0x03fa } else { 0x03f9 };
+                let crossed = run_wait(code, crossing_start, &[failure, success], 20);
+                assert_eq!(crossed.2, if mode == 0 { 22 } else { 24 });
+                offset += len;
+            }
+        }
+    }
+    assert_eq!(&output.stdout[offset..], b"K");
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn byte_wait_address_boundaries() {
+    let result = build_and_run(89).unwrap();
+    assert_eq!(result.status.code(), Some(0));
+    assert_eq!(
+        result.stdout,
+        [
+            0xa5, 0x00, 0xaa, 0x29, 0x40, 0xf0, 0xf9, 0x8a, 0xa5, 0xff, 0xaa, 0x29, 0x40, 0xf0,
+            0xf9, 0x8a, 0xad, 0x00, 0x01, 0xaa, 0x29, 0x40, 0xf0, 0xf8, 0x8a, 0xad, 0xff, 0xff,
+            0xaa, 0x29, 0x40, 0xf0, 0xf8, 0x8a, b'K',
+        ]
+    );
+}

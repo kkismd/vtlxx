@@ -6,7 +6,7 @@
 .import cc_reserve, cc_write_byte_raw
 .import cc_push_const, cc_call, cc_return, cc_jump, cc_jz
 .import cc_load_reg, cc_store_reg
-.import cc_byte_op, cc_byte_store_cell, cc_byte_operand, cc_byte_indexed
+.import cc_byte_op, cc_byte_store_cell, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .importzp rt_regs, rt_stack
 .import cc_jump_placeholder, cc_jz_placeholder, cc_patch_here, cc_jump_to
 .import cc_begin_owner, cc_complete_owner, cc_is_bound, cc_publish, cc_resolve
@@ -71,7 +71,7 @@ byte_target: .res 256
 _main:
     jsr rt_init
     jsr cc_init
-.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 65 .or TEST_CASE = 76 .or TEST_CASE = 77
+.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 65 .or TEST_CASE = 76 .or TEST_CASE = 77 .or TEST_CASE = 86 .or TEST_CASE = 91
     ; Detect even a single byte written beyond the arena.
     lda #$a5
     sta cc_arena+$6000
@@ -85,7 +85,7 @@ _main:
     lda sp+1
     sta software_sp+1
     jsr probe_session
-.if TEST_CASE = 4 .or TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 8 .or TEST_CASE = 9 .or TEST_CASE = 11 .or TEST_CASE = 12 .or TEST_CASE = 13 .or TEST_CASE = 15 .or TEST_CASE = 16 .or TEST_CASE = 19 .or TEST_CASE = 20 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 31 .or TEST_CASE = 32 .or TEST_CASE = 33 .or TEST_CASE = 34 .or TEST_CASE = 35 .or TEST_CASE = 36 .or TEST_CASE = 37 .or TEST_CASE = 38 .or TEST_CASE = 39 .or TEST_CASE = 40 .or TEST_CASE = 41 .or TEST_CASE = 42 .or TEST_CASE = 43 .or TEST_CASE = 44 .or TEST_CASE = 45 .or TEST_CASE = 46 .or TEST_CASE = 48 .or TEST_CASE = 49 .or TEST_CASE = 51 .or TEST_CASE = 52 .or TEST_CASE = 54 .or TEST_CASE = 55 .or TEST_CASE = 56 .or TEST_CASE = 57 .or TEST_CASE = 60 .or TEST_CASE = 61 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 64 .or TEST_CASE = 66 .or TEST_CASE = 67 .or TEST_CASE = 68 .or TEST_CASE = 69 .or TEST_CASE = 70 .or TEST_CASE = 71 .or TEST_CASE = 73 .or TEST_CASE = 74 .or TEST_CASE = 75 .or TEST_CASE = 76 .or TEST_CASE = 78
+.if TEST_CASE = 4 .or TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 8 .or TEST_CASE = 9 .or TEST_CASE = 11 .or TEST_CASE = 12 .or TEST_CASE = 13 .or TEST_CASE = 15 .or TEST_CASE = 16 .or TEST_CASE = 19 .or TEST_CASE = 20 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 31 .or TEST_CASE = 32 .or TEST_CASE = 33 .or TEST_CASE = 34 .or TEST_CASE = 35 .or TEST_CASE = 36 .or TEST_CASE = 37 .or TEST_CASE = 38 .or TEST_CASE = 39 .or TEST_CASE = 40 .or TEST_CASE = 41 .or TEST_CASE = 42 .or TEST_CASE = 43 .or TEST_CASE = 44 .or TEST_CASE = 45 .or TEST_CASE = 46 .or TEST_CASE = 48 .or TEST_CASE = 49 .or TEST_CASE = 51 .or TEST_CASE = 52 .or TEST_CASE = 54 .or TEST_CASE = 55 .or TEST_CASE = 56 .or TEST_CASE = 57 .or TEST_CASE = 60 .or TEST_CASE = 61 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 64 .or TEST_CASE = 66 .or TEST_CASE = 67 .or TEST_CASE = 68 .or TEST_CASE = 69 .or TEST_CASE = 70 .or TEST_CASE = 71 .or TEST_CASE = 73 .or TEST_CASE = 74 .or TEST_CASE = 75 .or TEST_CASE = 76 .or TEST_CASE = 78 .or TEST_CASE = 83 .or TEST_CASE = 84 .or TEST_CASE = 85 .or TEST_CASE = 86 .or TEST_CASE = 90 .or TEST_CASE = 91
     bcs :+
     jmp bad
 :
@@ -94,11 +94,11 @@ _main:
     beq :+
     jmp bad
 :
-.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 33 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 76 .or TEST_CASE = 78
+.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 33 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 76 .or TEST_CASE = 78 .or TEST_CASE = 86 .or TEST_CASE = 91
     lda #1
 .elseif TEST_CASE = 4 .or TEST_CASE = 16 .or TEST_CASE = 32 .or TEST_CASE = 48 .or TEST_CASE = 54 .or TEST_CASE = 55 .or TEST_CASE = 56 .or TEST_CASE = 57
     lda #2
-.elseif TEST_CASE = 34 .or TEST_CASE = 52 .or TEST_CASE = 60 .or TEST_CASE = 61 .or TEST_CASE = 64 .or TEST_CASE = 66 .or TEST_CASE = 67 .or TEST_CASE = 68 .or TEST_CASE = 69 .or TEST_CASE = 70 .or TEST_CASE = 71 .or TEST_CASE = 73 .or TEST_CASE = 74 .or TEST_CASE = 75
+.elseif TEST_CASE = 34 .or TEST_CASE = 52 .or TEST_CASE = 60 .or TEST_CASE = 61 .or TEST_CASE = 64 .or TEST_CASE = 66 .or TEST_CASE = 67 .or TEST_CASE = 68 .or TEST_CASE = 69 .or TEST_CASE = 70 .or TEST_CASE = 71 .or TEST_CASE = 73 .or TEST_CASE = 74 .or TEST_CASE = 75 .or TEST_CASE = 83 .or TEST_CASE = 84 .or TEST_CASE = 85 .or TEST_CASE = 90
     lda #3
 .elseif TEST_CASE = 11
     lda #4
@@ -125,7 +125,7 @@ _main:
     jmp bad
 :
 .endif
-.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 33 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 65 .or TEST_CASE = 76 .or TEST_CASE = 77
+.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 33 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 65 .or TEST_CASE = 76 .or TEST_CASE = 77 .or TEST_CASE = 86 .or TEST_CASE = 91
     lda cc_arena+$6000
     cmp #$a5
     jne bad
@@ -1762,6 +1762,220 @@ probe_session:
     lda counter
     cmp #40
     bne @dump
+.elseif TEST_CASE = 89
+    jsr cc_begin_owner
+    lda #0
+    sta byte_slot
+@boundary:
+    lda cc_cursor
+    sta probe_ptr
+    lda cc_cursor+1
+    sta probe_ptr+1
+    ldx byte_slot
+    lda wait_address_lo,x
+    sta cc_byte_operand
+    lda wait_address_hi,x
+    sta cc_byte_operand+1
+    lda #$40
+    ldx #1
+    jsr cc_byte_wait
+    ldy #0
+@boundary_output:
+    lda (probe_ptr),y
+    sty byte_expected
+    jsr serial_out
+    ldy byte_expected
+    iny
+    tya
+    clc
+    adc probe_ptr
+    cmp cc_cursor
+    bne @boundary_output
+    inc byte_slot
+    lda byte_slot
+    cmp #4
+    bne @boundary
+.elseif TEST_CASE = 90
+    ; Invalid mask wins over the capacity failure that would follow it.
+    jsr cc_begin_owner
+    lda #<(cc_arena+$5fff)
+    sta cc_cursor
+    lda #>(cc_arena+$5fff)
+    sta cc_cursor+1
+    lda #0
+    ldx #0
+    jsr cc_byte_wait
+.elseif TEST_CASE = 91
+    ; Absolute template needs nine bytes; only eight remain.
+    jsr cc_begin_owner
+    lda #<(cc_arena+$5ff8)
+    sta cc_cursor
+    lda #>(cc_arena+$5ff8)
+    sta cc_cursor+1
+    lda #1
+    sta cc_byte_operand+1
+    lda #1
+    ldx #1
+    jsr cc_byte_wait
+.elseif TEST_CASE = 88
+    ; Exact fit reserves only the template, not the owner's later RTS.
+    jsr cc_begin_owner
+    lda #<(cc_arena+$5ff8)
+    sta cc_cursor
+    lda #>(cc_arena+$5ff8)
+    sta cc_cursor+1
+    lda #0
+    sta cc_byte_operand+1
+    lda #1
+    ldx #0
+    jsr cc_byte_wait
+    lda cc_cursor
+    cmp #<(cc_arena+$6000)
+    jne bad
+    lda cc_cursor+1
+    cmp #>(cc_arena+$6000)
+    jne bad
+    jsr cc_init
+    jsr cc_begin_owner
+    lda #<(cc_arena+$5ff7)
+    sta cc_cursor
+    lda #>(cc_arena+$5ff7)
+    sta cc_cursor+1
+    lda #1
+    sta cc_byte_operand+1
+    lda #255
+    ldx #1
+    jsr cc_byte_wait
+    lda cc_cursor
+    cmp #<(cc_arena+$6000)
+    jne bad
+    lda cc_cursor+1
+    cmp #>(cc_arena+$6000)
+    jne bad
+.elseif TEST_CASE = 87
+    jsr cc_begin_owner
+    lda #0
+    sta byte_mode
+@wait_mode:
+    lda #0
+    sta byte_op
+@wait_condition:
+    lda #0
+    sta byte_slot
+@wait_mask:
+    lda cc_cursor
+    sta probe_ptr
+    lda cc_cursor+1
+    sta probe_ptr+1
+    lda #$35
+    sta cc_byte_operand
+    lda byte_mode
+    sta cc_byte_operand+1
+    ldx byte_slot
+    lda wait_masks,x
+    ldx byte_op
+    jsr cc_byte_wait
+    ldy #0
+@wait_output:
+    lda (probe_ptr),y
+    sty byte_expected
+    jsr serial_out
+    ldy byte_expected
+    iny
+    tya
+    clc
+    adc probe_ptr
+    cmp cc_cursor
+    bne @wait_output
+    inc byte_slot
+    lda byte_slot
+    cmp #4
+    bne @wait_mask
+    inc byte_op
+    lda byte_op
+    cmp #2
+    bne @wait_condition
+    inc byte_mode
+    lda byte_mode
+    cmp #2
+    bne @wait_mode
+.elseif TEST_CASE = 82
+    jsr cc_begin_owner
+    sta entry
+    stx entry+1
+    ; Interleave existing emitter operations to exercise scratch ownership.
+    lda #$21
+    sta cc_byte_operand
+    lda #0
+    ldx #0
+    jsr cc_byte_op
+    lda #<byte_target
+    sta cc_byte_operand
+    lda #>byte_target
+    sta cc_byte_operand+1
+    lda #$c1
+    sta byte_target
+    lda #$c0
+    ldx #1
+    jsr cc_byte_wait
+    lda #$01
+    sta cc_byte_operand
+    lda #4
+    ldx #0
+    jsr cc_byte_op
+    jsr cc_complete_owner
+    jsr rt_init
+    lda #$73
+    sta rt_regs
+    lda #$a9
+    sta rt_regs+1
+    lda #$55
+    ldx #$a6
+    jsr rt_push
+    lda #$41
+    jsr invoke
+    cmp #$c0
+    jne bad
+    lda rt_regs
+    cmp #$73
+    jne bad
+    lda rt_regs+1
+    cmp #$a9
+    jne bad
+    lda rt_depth
+    cmp #1
+    jne bad
+    lda rt_stack
+    cmp #$55
+    jne bad
+    lda rt_stack+1
+    cmp #$a6
+    jne bad
+.elseif TEST_CASE = 83
+    lda #1
+    ldx #0
+    jsr cc_byte_wait
+.elseif TEST_CASE = 84
+    jsr cc_begin_owner
+    lda #0
+    ldx #0
+    jsr cc_byte_wait
+.elseif TEST_CASE = 85
+    jsr cc_begin_owner
+    lda #1
+    ldx #2
+    jsr cc_byte_wait
+.elseif TEST_CASE = 86
+    jsr cc_begin_owner
+    lda #<(cc_arena+$5ff9)
+    sta cc_cursor
+    lda #>(cc_arena+$5ff9)
+    sta cc_cursor+1
+    lda #0
+    sta cc_byte_operand+1
+    lda #1
+    ldx #0
+    jsr cc_byte_wait
 .else
     .error "unknown backend probe case"
 .endif
@@ -1810,3 +2024,8 @@ verify_value:
 byte_opcodes:
     .byte $a9,$a5,$ad, $00,$85,$8d, $29,$25,$2d
     .byte $09,$05,$0d, $49,$45,$4d, $69,$65,$6d, $e9,$e5,$ed
+
+.segment "RODATA"
+wait_masks: .byte 1, 64, 128, 255
+wait_address_lo: .byte $00, $ff, $00, $ff
+wait_address_hi: .byte $00, $00, $01, $ff
