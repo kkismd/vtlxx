@@ -152,7 +152,7 @@ fn byte_procedure_executes_with_cells_memory_and_stack() {
 #[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
 fn byte_procedure_keeps_store_destination_during_address_operands() {
     let temp = TestDir::new();
-    // $F000..$F003 are checked against the product link map by the existing
+    // $F000..$F1FF are checked against the product link map by the existing
     // byte-access fixture. The two reads must not overwrite the destination.
     let source = concat!(
         ".DST:=-4096 .SRC:=-4095 .OTHER:=-4094 ",
@@ -420,7 +420,7 @@ fn byte_procedure_sources_match_reference() {
     use vtlxx::{Machine, SourceError};
 
     let temp = TestDir::new();
-    // The product link-map test checks $F000..$F003 with this same seed.
+    // The product link-map test checks $F000..$F1FF with this same seed.
     let run = |name: &str, source: &str, input: &[u8]| {
         let path = temp.0.join(format!("byte-procedure-shared-{name}.vtl"));
         let input_path = temp.0.join(format!("byte-procedure-shared-{name}.bin"));
@@ -468,30 +468,103 @@ fn byte_procedure_sources_match_reference() {
         assert_eq!(target.stdout, machine.output(), "{name}");
     }
 
-    for (index, invalid) in [
-        "&=p8 [ ~=~ ]",
-        "&=p8 [ ~=256 ]",
-        "&=p8 [ ~=$FFFF ]",
-        "&=p8 [ ~=Ah ]",
-        "&=p8 [ :=1+2,1 ]",
-        "&=p8 [ ] &=p [ ]",
-        "p=() &=p8 [ ]",
-        "&=p8 [ ] p8=()",
-    ]
-    .iter()
-    .enumerate()
-    {
+    // Indexed reads and stores share source with the Rust reference. Keep
+    // expected output independent of the cross-implementation comparison.
+    let indexed_cases: &[(&str, &str, &[u8])] = &[
+        (
+            "indexed-readme",
+            ".BASE:=$F000 .DEST:=$F100 :=.BASE+1,23 A=$0001 B=$0002 &=copy8 [ C=:(.BASE,AL) :=(.DEST,BL),CL ] copy=() ?=C ?=\",\" ?=:($F102)",
+            b"23,23",
+        ),
+        (
+            "indexed-distinct-indices",
+            concat!(
+                ".BASE:=-4096 .DEST:=-3840 ",
+                ":=.BASE,13 :=.BASE+1,41 :=.BASE+255,63 ",
+                ":=.DEST,5 :=.DEST+1,99 :=.DEST+3,7 :=.DEST+4,8 ",
+                "A=258 B=257 J=515 K=256 Z=511 ",
+                "&=p8 [ :=(.DEST,JL),:(.BASE,BL)+AL C=~ ",
+                "J=JL+1 :=(.DEST,JL),9 :=(.DEST,AL),ZL ",
+                "D=:(.BASE,ZL) G=:(.BASE,KL) E=:($F0FF,BL) ",
+                "~=7 :=(.DEST,KL),~ :=$F000,~ F=~ H=1+:($F001) ] ",
+                "p=() ?=C ?=\",\" ?=D ?=\",\" ?=E ?=\",\" ?=F ?=\",\" ",
+                "?=:(.DEST+3) ?=\",\" ?=:(.DEST+4) ?=\",\" ?=:(.DEST+2) ",
+                "?=\",\" ?=:(.DEST) ?=\",\" ?=:(.DEST+1) ",
+                "?=\",\" ?=:(.BASE) ?=\",\" ?=G ?=\",\" ?=H"
+            ),
+            b"43,63,5,7,43,9,255,7,99,7,13,42",
+        ),
+        (
+            "indexed-updated-read-and-stack-call",
+            concat!(
+                ".BASE:=$F000 :=.BASE,11 :=.BASE+1,22 A=0 ",
+                "&=p8 [ B=:(.BASE,AL) A=AL+1 C=:(.BASE,AL) ] ",
+                "&=q [ p=() ] &=seed [ ] seed=123 q=() ",
+                "?=B ?=\",\" ?=C ?=\",\" ?=~"
+            ),
+            b"11,22,123",
+        ),
+    ];
+    for &(name, source, expected) in indexed_cases {
+        let mut machine = Machine::new();
+        machine.set_input(Cursor::new(Vec::new()));
+        let machine = machine
+            .execute_source(source)
+            .unwrap_or_else(|error| panic!("{name}: {error:?}: {source}"));
+        let target = run(name, source, b"");
+        assert!(target.status.success(), "{name}: {target:?}");
+        assert_eq!(machine.output(), expected, "{name}");
+        assert_eq!(target.stdout, expected, "{name}");
+    }
+
+    let invalid_sources: &[(&str, i32)] = &[
+        ("&=p8 [ ~=~ ]", 130),
+        ("&=p8 [ ~=256 ]", 131),
+        ("&=p8 [ ~=$FFFF ]", 131),
+        ("&=p8 [ ~=Ah ]", 130),
+        ("&=p8 [ :=1+2,1 ]", 130),
+        ("&=p8 [ ~=:($F000,AL)+:($F001,BL) ]", 130),
+        ("&=p8 [ :=(1,AH),1 ]", 130),
+        ("&=p8 [ ~=:($F000,al) ]", 130),
+        ("&=p8 [ ~=:(1,AH) ]", 130),
+        ("&=p8 [ ~=:(1,A) ]", 130),
+        ("&=p8 [ ~=:(1,@L) ]", 130),
+        ("&=p8 [ ~=:(1,1) ]", 130),
+        ("&=p8 [ ~=:(1,~) ]", 130),
+        ("&=p8 [ ~=:(1,Al) ]", 130),
+        ("&=p8 [ ~=:(A,AL) ]", 130),
+        (".DATA:=[1] &=p8 [ ~=:(.DATA,AL) ]", 130),
+        ("&=p8 [ ~=:(.MISSING,AL) ]", 130),
+        ("&=p8 [ ~=:(1, AL) ]", 130),
+        ("&=p8 [ ~=:(1,,AL) ]", 130),
+        ("&=p8 [ ~=:(1,AL+1) ]", 130),
+        ("&=p8 [ ~=1+:(1,AL) ]", 130),
+        ("&=p8 [ :=($F000,AL),1+:($F001,BL) ]", 130),
+        ("&=p8 [ :=($F000,AL),~ ]", 130),
+        ("&=ordinary [ ~=:(1,AL) ]", 130),
+        ("&=p8 [ ~=:(1,AL)", 130),
+        ("&=p8 [ ] &=p [ ]", 130),
+        ("p=() &=p8 [ ]", 132),
+        ("&=p8 [ ] p8=()", 130),
+    ];
+    for (index, &(invalid, expected_status)) in invalid_sources.iter().enumerate() {
+        let invalid_source = format!("?=42 {invalid}");
+        assert_rust_compile_error_without_output(&invalid_source);
         let machine = Machine::new();
         assert!(
             matches!(
-                machine.execute_source(invalid),
+                machine.execute_source(&invalid_source),
                 Err(SourceError::Compile(_))
             ),
-            "{invalid}"
+            "{invalid_source}"
         );
-        let target = run(&format!("invalid-{index}"), invalid, b"");
-        assert!(!target.status.success(), "{invalid}: {target:?}");
-        assert!(target.stdout.is_empty(), "{invalid}: {target:?}");
+        let target = run(&format!("invalid-{index}"), &invalid_source, b"");
+        assert_eq!(
+            target.status.code(),
+            Some(expected_status),
+            "expected compile failure for {invalid_source}: {target:?}"
+        );
+        assert!(target.stdout.is_empty(), "{invalid_source}: {target:?}");
     }
 
     let source = "?=42 &=good8 [ A=7 ] good=() ?=A &=bad8 [ ~=1+ ]";
@@ -508,7 +581,7 @@ fn byte_memory_sources_match_reference() {
     use vtlxx::{Machine, RuntimeError, SourceError};
 
     let temp = TestDir::new();
-    // This seed matches the product link-map test for $F000..$F003.
+    // This seed matches the product link-map test for $F000..$F1FF.
     let run = |name: &str, source: &str, input: &[u8]| {
         let path = temp.0.join(format!("byte-shared-{name}.vtl"));
         let input_path = temp.0.join(format!("byte-shared-{name}.bin"));
