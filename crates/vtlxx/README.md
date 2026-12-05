@@ -190,6 +190,8 @@ cargo test -p vtlxx --test native6502_cli -- --ignored
 
 storage は target profile ごとにアドレス幅が決まる ring 状の記憶領域です（採用 ADR [#217](https://github.com/kkismd/vtlxx/issues/217)）。Rust reference は **16 bit / 65536 Cell**、現行 6502/sim65 は **8 bit / 256 Cell** です。どちらも値そのものは signed 16-bit Cell です。
 
+新しい Rust `Machine` と 6502 の新しい compile-run では、`@` storage の全 Cell が `0` で始まります（[#142](https://github.com/kkismd/vtlxx/issues/142)、[#508](https://github.com/kkismd/vtlxx/issues/508)）。Rust では正常終了後に同じ Machine で次の source を実行すると、storage の値は保持されます（[#743](https://github.com/kkismd/vtlxx/issues/743)）。これは Rust Machine / 6502 runtime が管理する `@` storage の契約であり、物理 RAM 全域や `:` による byte 直接アクセスの初期値は保証しません。
+
 ```vtl
   @=10,42
   A=@(10)
