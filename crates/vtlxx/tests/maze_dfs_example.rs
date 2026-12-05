@@ -16,7 +16,6 @@ fn dfs_backtracks_from_two_and_keeps_only_the_goal_path_live() {
 
     let open = [0, 1, 2, 5, 9, 13, 14, 15];
     for cell in 0..16 {
-        assert_eq!(machine.storage(cell), i16::from(open.contains(&cell)));
         assert_eq!(machine.storage(16 + cell), i16::from(open.contains(&cell)));
     }
 
@@ -28,6 +27,35 @@ fn dfs_backtracks_from_two_and_keeps_only_the_goal_path_live() {
     assert_eq!(machine.storage(18), 1);
     assert!(!path.contains(&2));
     assert_eq!(machine.storage(49), 2); // cell 1 resumed after trying right
+}
+
+#[test]
+fn dfs_ignores_and_preserves_legacy_map_storage() {
+    let mut machine = Machine::new();
+    let legacy_map = (0..16).map(|cell| 100 + cell as i16).collect::<Vec<_>>();
+    let setup = legacy_map
+        .iter()
+        .enumerate()
+        .map(|(cell, value)| format!("@={cell},{value}"))
+        .collect::<Vec<_>>()
+        .join("\n");
+    machine = machine.execute_source(&setup).unwrap();
+    machine = machine.execute_source(EXAMPLE).unwrap();
+
+    assert_eq!(machine.output(), b"7\n");
+    assert!(machine.stack().is_empty());
+    assert_eq!(machine.register(2), Some(15));
+    assert_eq!(machine.register(3), Some(6));
+    for (cell, expected) in legacy_map.into_iter().enumerate() {
+        assert_eq!(machine.storage(cell as u16), expected);
+    }
+
+    let path: Vec<_> = (0..GOAL_PATH.len())
+        .map(|depth| machine.storage(32 + depth as u16))
+        .collect();
+    assert_eq!(path, GOAL_PATH);
+    assert_eq!(machine.storage(18), 1);
+    assert_eq!(machine.storage(49), 2);
 }
 
 #[test]
