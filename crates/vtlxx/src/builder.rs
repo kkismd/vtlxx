@@ -1,10 +1,12 @@
 use std::{
     collections::HashMap,
+    num::NonZeroU8,
     sync::atomic::{AtomicUsize, Ordering},
 };
 
 use crate::executable::{
-    ByteAlu, ByteInstruction, ByteOperand, ExecutableBody, ExecutableId, Instruction,
+    ByteAlu, ByteInstruction, ByteOperand, ByteWaitCondition, ExecutableBody, ExecutableId,
+    Instruction,
 };
 
 static NEXT_OWNER: AtomicUsize = AtomicUsize::new(1);
@@ -82,6 +84,12 @@ impl ByteBodyBuilder {
         self.code.push(ByteInstruction::LoadIndexed(base, index));
         self.initialized = true;
         Ok(())
+    }
+    // The frontend must validate the mask and condition before constructing these types.
+    pub(crate) fn wait(&mut self, address: u16, mask: NonZeroU8, condition: ByteWaitCondition) {
+        self.code
+            .push(ByteInstruction::Wait(address, mask, condition));
+        self.initialized = true;
     }
     pub(crate) fn seed_working(&self) -> Result<(), BuildError> {
         if self.initialized {
@@ -250,6 +258,27 @@ impl CodeBuilder {
 mod tests {
     use super::*;
     use crate::executable::ByteSelector;
+
+    #[test]
+    fn byte_wait_initializes_and_preserves_instruction_order() {
+        let mut builder = ByteBodyBuilder::new();
+        assert!(NonZeroU8::new(0).is_none());
+        let mask = NonZeroU8::new(64).unwrap();
+        builder.wait(256, mask, ByteWaitCondition::Clear);
+        builder.seed_working().unwrap();
+        builder
+            .alu(ByteAlu::Add, ByteOperand::Immediate(1))
+            .unwrap();
+        builder.store(255).unwrap();
+        assert_eq!(
+            builder.finish().into_body(),
+            ExecutableBody::ByteCompiled(vec![
+                ByteInstruction::Wait(256, mask, ByteWaitCondition::Clear),
+                ByteInstruction::Alu(ByteAlu::Add, ByteOperand::Immediate(1)),
+                ByteInstruction::Store(255),
+            ])
+        );
+    }
 
     #[test]
     fn byte_builder_rejects_uninitialized_and_invalid_operands() {
