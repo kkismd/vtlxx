@@ -1,4 +1,5 @@
 use crate::{Cell, primitive::Primitive};
+use std::num::NonZeroU8;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub(crate) struct ExecutableId(pub(crate) usize);
@@ -44,9 +45,16 @@ pub(crate) enum ByteAlu {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ByteWaitCondition {
+    Clear,
+    AnySet,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum ByteInstruction {
     Load(ByteOperand),
     LoadIndexed(u16, usize),
+    Wait(u16, NonZeroU8, ByteWaitCondition),
     Alu(ByteAlu, ByteOperand),
     Store(u16),
     StoreIndexed(u16, usize),

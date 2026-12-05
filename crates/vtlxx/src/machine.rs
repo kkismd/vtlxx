@@ -8,8 +8,8 @@ use crate::{
     binding::{BindingError, Bindings, SourceRole},
     builder::CompletedBody,
     executable::{
-        ByteAlu, ByteInstruction, ByteOperand, ByteSelector, Executable, ExecutableBody,
-        ExecutableId, Instruction, RuntimeError, StaticDataId,
+        ByteAlu, ByteInstruction, ByteOperand, ByteSelector, ByteWaitCondition, Executable,
+        ExecutableBody, ExecutableId, Instruction, RuntimeError, StaticDataId,
     },
     primitive::Primitive,
     source::{SourceError, compile_source},
@@ -454,6 +454,11 @@ impl Machine {
                                 let address = base.wrapping_add(u16::from(offset)) as Cell;
                                 value = self.read_byte(address);
                             }
+                            ByteInstruction::Wait(address, mask, condition) => {
+                                value = wait_for_byte(mask, condition, || {
+                                    self.read_byte(address as Cell)
+                                });
+                            }
                             ByteInstruction::Alu(op, operand) => {
                                 let rhs = self.byte_operand(operand);
                                 value = match op {
@@ -586,8 +591,109 @@ fn validate_target(code: &[Instruction], target: usize) -> Result<(), RuntimeErr
     }
 }
 
+fn wait_for_byte(
+    mask: std::num::NonZeroU8,
+    condition: ByteWaitCondition,
+    mut read: impl FnMut() -> u8,
+) -> u8 {
+    loop {
+        let raw = read();
+        if (raw & mask.get() != 0) == (condition == ByteWaitCondition::AnySet) {
+            return raw;
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn wait_reads_until_first_match_and_retains_raw_byte() {
+        use super::{ByteWaitCondition, wait_for_byte};
+        use std::num::NonZeroU8;
+        for (condition, readings, expected, count) in [
+            (ByteWaitCondition::AnySet, vec![0x80, 0x81, 0xff], 0x81, 2),
+            (ByteWaitCondition::Clear, vec![0xc0, 0x41, 0x80, 0], 0x80, 3),
+            (ByteWaitCondition::AnySet, vec![0x41, 0xff], 0x41, 1),
+        ] {
+            let mut iter = readings.into_iter();
+            let mut reads = 0;
+            let raw = wait_for_byte(NonZeroU8::new(0x41).unwrap(), condition, || {
+                reads += 1;
+                iter.next().expect("unexpected extra read")
+            });
+            assert_eq!((raw, reads), (expected, count));
+        }
+    }
+
+    #[test]
+    fn byte_wait_dispatch_preserves_raw_and_machine_state() {
+        use super::*;
+        use crate::{
+            builder::ByteBodyBuilder,
+            executable::{ByteAlu, ByteOperand, ByteWaitCondition},
+        };
+        use std::num::NonZeroU8;
+        for (address, mask, condition, values) in [
+            (
+                0,
+                1,
+                ByteWaitCondition::AnySet,
+                [(0x81, 0x82), (0x03, 0x04)],
+            ),
+            (
+                255,
+                64,
+                ByteWaitCondition::Clear,
+                [(0x80, 0x81), (0x21, 0x22)],
+            ),
+            (
+                256,
+                128,
+                ByteWaitCondition::AnySet,
+                [(0x81, 0x82), (0xc2, 0xc3)],
+            ),
+            (
+                65535,
+                255,
+                ByteWaitCondition::AnySet,
+                [(0x40, 0x41), (0xff, 0x00)],
+            ),
+        ] {
+            let mut machine = Machine::new();
+            machine.write_byte(0x1234, 0x5a);
+            machine.registers[2] = -123;
+            machine.push(1234);
+            let mut body = ByteBodyBuilder::new();
+            body.load(ByteOperand::Immediate(17)).unwrap();
+            body.wait(address, NonZeroU8::new(mask).unwrap(), condition);
+            body.store_cell(0).unwrap();
+            body.store(0x1235).unwrap();
+            body.alu(ByteAlu::Add, ByteOperand::Immediate(1)).unwrap();
+            body.store_cell(1).unwrap();
+            body.wait(address, NonZeroU8::new(mask).unwrap(), condition);
+            body.store_cell(3).unwrap();
+            let id = machine.publish_write("wait", body.finish()).unwrap();
+            let mut caller = CodeBuilder::new();
+            caller.emit_call(id);
+            let caller = machine.install_completed(caller.finish().unwrap());
+            for (entry, (raw, incremented)) in [caller, id].into_iter().zip(values) {
+                machine.write_byte(address as Cell, raw);
+                machine.registers[0] = -1;
+                machine.registers[1] = -1;
+                machine.registers[3] = -1;
+                machine.write_byte(0x1235, 0xee);
+                machine.execute_completed(entry).unwrap();
+                assert_eq!(machine.register(0), Some(raw.into()));
+                assert_eq!(machine.register(1), Some(incremented));
+                assert_eq!(machine.register(3), Some(raw.into()));
+                assert_eq!(machine.register(2), Some(-123));
+                assert_eq!(machine.stack(), &[1234]);
+                assert_eq!(machine.read_byte(0x1234), 0x5a);
+                assert_eq!(machine.read_byte(0x1235), raw);
+                assert_eq!(machine.read_byte(address as Cell), raw);
+            }
+        }
+    }
     use super::*;
     use crate::builder::{BuildError, CodeBuilder};
 
