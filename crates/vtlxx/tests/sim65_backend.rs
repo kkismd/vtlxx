@@ -285,7 +285,7 @@ fn byte_wait_actual_bytes_and_dynamic_reads() {
     let mut offset = 0;
     for mode in 0..2 {
         for condition in 0..2 {
-            for mask in [1u8, 64, 128, 255] {
+            for (mask, selected) in [(1u8, 1u8), (64, 64), (128, 128), (255, 1)] {
                 let len = 8 + mode;
                 let code = &output.stdout[offset..offset + len];
                 let mut expected = if mode == 0 {
@@ -302,7 +302,6 @@ fn byte_wait_actual_bytes_and_dynamic_reads() {
                     0x8a,
                 ]);
                 assert_eq!(code, expected);
-                let selected = mask & mask.wrapping_neg();
                 let success = if condition == 0 {
                     !mask
                 } else {
