@@ -70,7 +70,9 @@ cargo test -p vtlxx --test sim65_runtime -- --ignored
 
 `compiler/arena.s` は生成コードと静的byte列の24,576 B arenaと、同時に未解決のoperand addressを追跡する49件の表（98 B）を保持する。手続テンプレートのsource保存領域や仮想readerは廃止済みであり、通常のsource frameは`frontend/source.s`が読み取る。コードの予約・patch・owner完成と、完成済みbindingのみ公開する順序は維持する。
 
-target 内の呼び出し規約は次の通り。u16 の主引数・戻り値は A=low、X=high。`cc_patch` は A/X に operand low-byte address、`cc_arg` に書き込む u16 を取る。`cc_is_bound`、`cc_publish`、`cc_resolve` は `cc_name_len` と `cc_name` に入れた ASCII 小文字1〜8文字の通常 Write 名を取る。`cc_is_bound` は bound なら carry set、unbound なら carry clear を返し、有効な問い合わせでは `cc_status` と binding table を変更しない。`cc_publish` は直前に完成した未公開 owner の entry を取得し、公開成功時に権限を消費し、`cc_resolve` は完全名から A/X に target を返す。raw arena pointer、table layout、scratch は frontend 向け contract に含めない。
+target 内の呼び出し規約は次の通り。u16 の主引数・戻り値は A=low、X=high。`cc_patch` は A/X に operand low-byte address、`cc_arg` に書き込む u16 を取る。`cc_is_bound`、`cc_publish`、`cc_resolve` は `cc_name_len` と `cc_name` に入れた ASCII 小文字1〜8文字の通常 Write 名を取る。`cc_is_bound` は bound なら carry set、unbound なら carry clear を返し、有効な問い合わせでは `cc_status` と binding table を変更しない。`cc_publish` は直前に完成した未公開 owner の entry を取得し、公開成功時に権限を消費して A/X に entry を返す。`cc_resolve` は完全名から A/X に target を返す。raw arena pointer、table layout、scratch は frontend 向け contract に含めない。
+
+target-private な `fe_compile_only_external` は、`fe_external_name_len` と `fe_external_name` に suffix 8 を除く ASCII 小文字1〜8文字を指定する。成功時は carry clear、A/X に driver、`fe_external_entry` に完成済み固定8bit手続きの entry を返す。両 entry は次の compile session まで有効な arena 内参照である。失敗時は carry set、外部要求の不正または解決不能は `fe_compile_status=5`、結果領域は未規定。入力不正は source 読取前に拒否し、解決不能は全 source と driver の完成後に判定する。従来の入口は外部要求なしで動作する。
 
 | 操作 | 役割 |
 | --- | --- |

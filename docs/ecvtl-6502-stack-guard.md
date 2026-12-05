@@ -1,5 +1,23 @@
 # EC07 コンパイル時 CPU stack guard の監査（#424）
 
+## 外部固定8bit entry（#812）
+
+外部入口の入力検証と名前照合は leaf で、JSR や push を追加しない。
+`cc_publish` の結果取得は 1 PHA を使うが、それは既存の2 PHAと
+`cc_consume_completed` の JSR が戻った後であり、公開経路の最大深度は
+増えない。比較は `statement` guard の後、body と publish の帰還後に行う。
+入口外の source・定数式・driver 経路に新しい JSR はなく、K=24、
+S>=25 と入口外19 Bの上界を維持する。割込みなし、既存 adapter・library
+の条件に限る。
+
+ca65 V2.18 の変更 module の object 比較では frontend CODE 4579→4718 B、
+BSS 3082→3103 B、binding CODE 182→192 B。他 segment は不変で、
+通常構成の増分は CODE 149 B、RODATA 0 B、ZEROPAGE 0 B、BSS 21 B。
+通常入口の各定義では公開結果の取得が23 cycles、frontend の追加分が
+約15 cycles。要求ありでは未解決の固定8bit定義に限り長さと最大8 byteを
+比較する（最大64定義）。一致後と要求なしでは名前比較しない。表の
+再探索や runtime 費用は追加しない。
+
 ## コンパイル完了入口の抽出（#789）
 
 通常入口は `JSR fe_compile_only` の復帰アドレス 2 B をコンパイル中だけ
