@@ -14,7 +14,7 @@
 .import cc_is_bound, cc_publish, cc_resolve
 .import cc_name, cc_name_len
 .import cc_push_const, cc_call, cc_load_reg, cc_store_reg
-.import cc_byte_op, cc_byte_store_cell, cc_byte_operand
+.import cc_byte_op, cc_byte_store_cell, cc_byte_operand, cc_byte_wait
 .import cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
 .import cc_static_start, cc_static_length
 .import cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
@@ -1561,6 +1561,8 @@ byte_expect:
 byte_stmt:
     compile_stack_guard
     lda look_byte
+    cmp #'*'
+    jeq byte_wait_stmt
     sta byte_target
     cmp #'~'
     beq @target_ok
@@ -1641,6 +1643,45 @@ byte_stmt:
 
 byte_operator_chars: .byte '+','-','&','|','^'
 byte_operator_codes: .byte 5,6,2,3,4
+
+; The address and mask remain live across subsequent integer readers. These
+; fields are otherwise used only by the mutually exclusive expression path.
+byte_wait_stmt:
+    jsr take
+    lda #'='
+    jsr byte_expect
+    jsr byte_number
+    lda literal
+    sta byte_address
+    lda literal+1
+    sta byte_address+1
+    lda #','
+    jsr byte_expect
+    jsr byte_number
+    lda literal+1
+    jne literal_error
+    lda literal
+    jeq literal_error
+    sta byte_operation
+    lda #','
+    jsr byte_expect
+    jsr byte_number
+    lda literal+1
+    jne literal_error
+    lda literal
+    cmp #2
+    jcs literal_error
+    jsr statement_end
+    lda byte_address
+    sta cc_byte_operand
+    lda byte_address+1
+    sta cc_byte_operand+1
+    ldx literal
+    lda byte_operation
+    jsr cc_byte_wait
+    lda #1
+    sta byte_initialized
+    rts
 
 byte_arg:
     compile_stack_guard
