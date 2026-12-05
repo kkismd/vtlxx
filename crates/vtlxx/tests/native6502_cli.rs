@@ -576,6 +576,78 @@ fn byte_procedure_sources_match_reference() {
 
 #[test]
 #[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+fn byte_wait_sources_match_reference() {
+    // A reversed condition or erroneously accepted invalid source can wait
+    // forever in static Rust RAM. Bound the whole test in a child process.
+    const CHILD: &str = "VTLXX_SHARED_BYTE_WAIT_CHILD";
+    if std::env::var_os(CHILD).is_none() {
+        let mut child = TimedChild(
+            Command::new(std::env::current_exe().unwrap())
+                .args(["--ignored", "--exact", "byte_wait_sources_match_reference"])
+                .env(CHILD, "1")
+                .spawn()
+                .unwrap(),
+        );
+        assert!(wait_bounded(&mut child.0).success());
+        return;
+    }
+
+    let temp = TestDir::new();
+    // The product link map checks $F000..$F1FF with seed 1234.
+    let run = |name: &str, source: &str| {
+        let path = temp.0.join(format!("wait-{name}.vtl"));
+        fs::write(&path, source).unwrap();
+        Command::new(env!("CARGO_BIN_EXE_vtlxx6502"))
+            .arg(path)
+            .args(["--seed", "1234", "--cycle-limit", "200000000"])
+            .output()
+            .unwrap()
+    };
+    let source = concat!(
+        ".ADDR:=$F000 .MASK:=$C0 .SET:=1 .CLEAR:=0 ",
+        ":=.ADDR,65 :=$F001,65 :=$F002,77 :=$F003,19 :=$F013,99 :=$F023,55 ",
+        "Z=$1234 I=3 ~=1234 ",
+        "&=p8 [ *=.ADDR,.MASK,.SET A=~ :=$F004,~+1 ",
+        "*=$F001,128,.CLEAR B=~ *=$F003,2,1 C=~ ",
+        ":=($F010,IL),~ D=:($F020,IL) ] ",
+        "p=() ?=A ?=\",\" ?=B ?=\",\" ?=C ?=\",\" ?=D ?=\",\" ?=:($F013) ?=\",\" ?=:($F004) ?=\";\" ",
+        ":=.ADDR,192 :=$F003,34 :=$F013,88 :=$F023,66 p=() ",
+        "?=A ?=\",\" ?=B ?=\",\" ?=C ?=\",\" ?=D ?=\",\" ?=:($F013) ?=\",\" ?=:($F004) ",
+        "?=\",\" ?=Z ?=\",\" ?=:($F002) ?=\",\" ?=~"
+    );
+    let expected = b"65,65,19,55,19,66;192,65,34,66,34,193,4660,77,1234";
+    let machine = vtlxx::Machine::new().execute_source(source).unwrap();
+    let target = run("valid", source);
+    assert!(target.status.success(), "{target:?}");
+    assert_eq!(machine.output(), expected);
+    assert_eq!(target.stdout, expected);
+
+    let invalid = [
+        "&=p8 [ *=$F000,0,1 ]",
+        "&=p8 [ *=$F000,256,1 ]",
+        "&=p8 [ *=$F000,1,257 ]",
+        "&=p8 [ *=$F000,1,2 ]",
+        "&=p8 [ *=.LATER,1,1 ] .LATER:=$F000",
+        ".DATA:=[1] &=p8 [ *=$F000,.DATA,1 ]",
+        "&=p8 [ *=$F000,1,1,1 ]",
+        "&=p [ *=$F000,1,1 ]",
+        "&=p8 [ *=$F000,1,1",
+        "&=p8 [ *=$F000,1,1 ] &=q8 [ ~=1+ ]",
+    ];
+    for (index, fragment) in invalid.iter().enumerate() {
+        let source = format!("?=42 {fragment}");
+        assert_rust_compile_error_without_output(&source);
+        let target = run(&format!("invalid-{index}"), &source);
+        assert!(
+            matches!(target.status.code(), Some(130 | 131)),
+            "{source}: {target:?}"
+        );
+        assert!(target.stdout.is_empty(), "{source}: {target:?}");
+    }
+}
+
+#[test]
+#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
 fn byte_memory_sources_match_reference() {
     use std::io::Cursor;
     use vtlxx::{Machine, RuntimeError, SourceError};

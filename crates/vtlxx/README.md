@@ -33,6 +33,7 @@ Rust package `vtlxx`、path `crates/vtlxx/`、CLI `vtlxx` / `vtlxx6502` は正�
 - [#688](https://github.com/kkismd/vtlxx/issues/688): 16 bit の AND・OR・XOR
 - [#678](https://github.com/kkismd/vtlxx/issues/678): byte 直接アクセス
 - [#729](https://github.com/kkismd/vtlxx/issues/729): 固定 8 bit 手続き
+- [#796](https://github.com/kkismd/vtlxx/issues/796): 固定 8 bit 手続きの専用 bit 待機
 - [#743](https://github.com/kkismd/vtlxx/issues/743): Rust の全 source コンパイル後実行と Machine の所有権
 - [#634](https://github.com/kkismd/vtlxx/issues/634): 名前付き整数の宣言式。[#469](https://github.com/kkismd/vtlxx/issues/469) の右辺をリテラル1個に限る判断を置換し、その他の契約と [#255](https://github.com/kkismd/vtlxx/issues/255) の定義順を継承
 - [#217](https://github.com/kkismd/vtlxx/issues/217): target profile ごとの indexed storage の容量とアドレス規則
@@ -687,7 +688,7 @@ procedure は caller と同じ value stack を使います。`p=10,42` は `10`,
 
 ### 固定 8 bit 手続き
 
-`&=name8 [ ... ]` は、固定アドレスの byte 操作と Cell の byte 取得に使う手続きです（採用 ADR [#729](https://github.com/kkismd/vtlxx/issues/729)、indexed read/store は [#763](https://github.com/kkismd/vtlxx/issues/763)）。名前は ASCII 小文字 1〜8 文字で、末尾の `8` は定義時の印であり名前には含まれません。通常手続きと同じ名前空間・定義数制限を使うため、`&=p [ ... ]` と `&=p8 [ ... ]` は共存できません。呼出しは `p=()` を推奨します。`p=expr` や `p=~` も通常の呼出規則に従いますが、8 bit 手続き自体の stack effect は `( -- )` なので caller の未消費値は残ります。
+`&=name8 [ ... ]` は、固定アドレスの byte 操作と Cell の byte 取得に使う手続きです（採用 ADR [#729](https://github.com/kkismd/vtlxx/issues/729)、indexed read/store は [#763](https://github.com/kkismd/vtlxx/issues/763)、bit 待機は [#796](https://github.com/kkismd/vtlxx/issues/796)）。名前は ASCII 小文字 1〜8 文字で、末尾の `8` は定義時の印であり名前には含まれません。通常手続きと同じ名前空間・定義数制限を使うため、`&=p [ ... ]` と `&=p8 [ ... ]` は共存できません。呼出しは `p=()` を推奨します。`p=expr` や `p=~` も通常の呼出規則に従いますが、8 bit 手続き自体の stack effect は `( -- )` なので caller の未消費値は残ります。
 
 body は空でもよく、`[` と `]` は独立した form にします。通常の statement 区切りとコメントを使用できます。body 内では次の構文を使います。store には固定 base と indexed base の2形式があります。
 
@@ -696,9 +697,10 @@ body は空でもよく、`[` と `]` は独立した form にします。通常
   :=fixed-address,byte-expression
   :=(fixed-address,registerL),byte-expression
   A=byte-expression
+  *=fixed-address,mask,condition
 ```
 
-最後の代入先には `A`〜`Z` を使えます。固定アドレスは整数リテラルまたは事前定義済みの名前付き整数の raw 16 bit です（`-1` は `$FFFF`）。indexed address の `registerL` は A〜Z Cell の下位 byte を unsigned offset として使います。実効アドレスは raw 16 bit base と offset の和を 16 bit で wrap した値です。byte 式は即値、固定読取 `:(fixed-address)`、indexed read `:(fixed-address,registerL)`、Cell の上位・下位 byte `AH` / `AL` 等、または `~` から始まり、`+`、`-`、`&`、`|`、`^` を左結合で続けられます。加減算は 256 で wrap します。即値には raw 16 bit が `0..255` の符号付き十進、16進、名前付き整数を使えます（`-0` は可、`-1`、`$FFFF`、`256` は不可）。selector は register に隣接する大文字 `H` / `L` です。Cell への代入は結果を 16 bit にゼロ拡張して Cell 全体を更新します。
+Cell の代入先には `A`〜`Z` を使えます。固定アドレスは整数リテラルまたは事前定義済みの名前付き整数の raw 16 bit です（`-1` は `$FFFF`）。indexed address の `registerL` は A〜Z Cell の下位 byte を unsigned offset として使います。実効アドレスは raw 16 bit base と offset の和を 16 bit で wrap した値です。byte 式は即値、固定読取 `:(fixed-address)`、indexed read `:(fixed-address,registerL)`、Cell の上位・下位 byte `AH` / `AL` 等、または `~` から始まり、`+`、`-`、`&`、`|`、`^` を左結合で続けられます。加減算は 256 で wrap します。即値には raw 16 bit が `0..255` の符号付き十進、16進、名前付き整数を使えます（`-0` は可、`-1`、`$FFFF`、`256` は不可）。selector は register に隣接する大文字 `H` / `L` です。Cell への代入は結果を 16 bit にゼロ拡張して Cell 全体を更新します。
 
 indexed read は初期値として `~=` または `A=` の byte 式に使えます。二項演算子の右 operand には固定読取を使えますが、indexed read は使えません。indexed store の RHS は通常の byte 式で、評価が完了してから store 時点の index Cell を読みます。index は自動更新されず、作業値 `~` は読み書きの後も保持されます。例えば次は A と B の下位 byte を別々の base に使います。
 
@@ -717,9 +719,32 @@ indexed read は初期値として `~=` または `A=` の byte 式に使えま�
 
 `A=1` のため `.BASE+1` を読み、`B=2` のため `.DEST+2` に書きます。出力は `23,23` です。実行可能な同一 source の Rust / 6502 照合は [`tests/native6502_cli.rs`](tests/native6502_cli.rs) にあります。
 
-`~` はこの body 内だけの単一の 8 bit 作業値です。入口では未初期化で、初期化前の `~` の使用はコンパイルエラーです。即値・固定 / indexed 読取・Cell byte を評価すると初期化されます。式の評価後も、固定 / indexed 書込みや Cell への代入後も保持され、初期化後の `~=~` は何もしません。手続き終了時には破棄されます。これは通常の 16 bit 式の stack 接続 `~` とは異なります。
+`~` はこの body 内だけの単一の 8 bit 作業値です。入口では未初期化で、初期化前の `~` の使用はコンパイルエラーです。即値・固定 / indexed 読取・Cell byte の評価または bit 待機の成立で初期化されます。式の評価後も、固定 / indexed 書込みや Cell への代入後も保持され、初期化後の `~=~` は何もしません。手続き終了時には破棄されます。これは通常の 16 bit 式の stack 接続 `~` とは異なります。
 
-二項演算子の右 operand は即値・固定読取・Cell byte に限ります。indexed read は seed としてのみ使えます。アドレスを計算する式（固定整数以外）、式中の空白、一般の括弧による grouping、文字リテラル、裸の register、部分代入、小文字 selector、二項演算子の右側の `~`、定数宣言、label、RETURN、手続き呼出し・制御構文・入れ子の block は使えません。通常の式にこれらの byte selector や作業値の意味が追加されるわけではありません。
+二項演算子の右 operand は即値・固定読取・Cell byte に限ります。indexed read は seed としてのみ使えます。アドレスを計算する式（固定整数以外）、式中の空白、一般の括弧による grouping、文字リテラル、裸の register、部分代入、小文字 selector、二項演算子の右側の `~`、定数宣言、label、RETURN、手続き呼出し・汎用制御構文・入れ子の block は使えません。通常の式にこれらの byte selector や作業値の意味が追加されるわけではありません。
+
+`*=address,mask,condition` は固定アドレスを繰り返し読み、指定 bit の状態を待ちます。各 operand は整数リテラルまたは事前定義済みの名前付き整数で、raw 16 bit 値として address は `0..65535`、mask は `1..255`、condition は `0` または `1` です。一般式、動的・indexed address、静的 byte 列は指定できません。condition が `0` なら mask 対象の全 bit が 0、`1` なら対象のいずれかの bit が 1 で成立します。成立した read の **mask 前の byte 全体**を `~` に設定し、再読せず次へ進みます。入口で `~` が未初期化でも使え、既存の作業値は置き換わります。条件が成立しなければ無期限に待機し、timeout や yield はありません。通常手続きの `*=condition [ ... ]` とは異なる構文です。
+
+次は RAM の初期値を明示し、即時成立した read の生値 `130` を表示します。`/tmp/wait.vtl` に保存して実行します。`$F000` は製品 CLI の link 配置では処理系・service・stack と重ならない書込み可能 RAM であることを確認しています。他の 6502 配置では使用者が非干渉を確認してください。
+
+```vtl
+  .PORT:=$F000
+  .MASK:=$03
+  :=.PORT,$82
+  &=wait8 [
+    *=.PORT,.MASK,1
+    A=~
+  ]
+  wait=()
+  ?=A
+```
+
+```sh
+cargo run -p vtlxx --bin vtlxx -- /tmp/wait.vtl
+cargo run -p vtlxx --bin vtlxx6502 -- /tmp/wait.vtl --cycle-limit 4000000
+```
+
+Rust の byte memory は静的な仮想 RAM なので、待機中に外部から値を変えられず、不成立なら終了しません。6502 は実アドレスを読むため、他の処理系領域と干渉しない配置が必要です。実機の MMIO、IRQ、NMI、DMA の動作は保証しません。
 
 6502 では indexed read は NMOS `LDA absolute,Y`、indexed store は `STA absolute,Y` に対応します。read は page crossing 時に誤ページへの dummy read が追加され、store は常に dummy read を行います。したがって保証対象は他と干渉しない RAM / ROM の read と RAM の store です。indexed MMIO の副作用や実機 bus 動作は保証しません。固定 read/store の既存 MMIO 契約とも異なります。8 bit 手続きは汎用 loop や動的 base を提供せず、`@` / `H` index、16 bit index、indexed ALU 右 operand も対象外です。
 
