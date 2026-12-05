@@ -28,7 +28,7 @@
 .import rt_eq, rt_ne, rt_lt, rt_le, rt_gt, rt_ge
 .import rt_print_number, rt_print_char, rt_read_char, rt_try_read_char, rt_read_entropy
 .importzp fe_status, cc_arg
-.import halt
+.import compile_halt
 
 ; Compile-private CPU stack guard (#417/#424). The audited unguarded
 ; increment is at most 24 bytes; reserve one further byte at the page bottom.
@@ -293,7 +293,7 @@ compile_stack_exhausted:
     lda #4
     sta fe_compile_status
     lda #$84
-    jmp halt
+    jmp compile_halt
 
 source_error:
     lda #1

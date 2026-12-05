@@ -5,7 +5,7 @@
 
 .export fe_init, fe_next
 .exportzp fe_remaining, fe_status
-.import serial_in
+.import source_in
 
 .importzp zp_phase
 fe_remaining = zp_phase + 40
@@ -14,10 +14,10 @@ fe_status = zp_phase + 42
 .segment "CODE"
 ; Read the frame length. Carry is clear on success, set on truncated header.
 fe_init:
-    jsr serial_in
+    jsr source_in
     bcs @truncated
     sta fe_remaining
-    jsr serial_in
+    jsr source_in
     bcs @truncated
     sta fe_remaining+1
     lda #0
@@ -30,17 +30,17 @@ fe_init:
     sec
     rts
 
-; serial_in returns a byte with carry clear; carry set indicates transport EOF.
+; source_in returns a byte with carry clear; carry set indicates transport EOF.
 ; Return A=next source byte with carry clear; carry set means frame end or error.
 ; fe_status distinguishes successful frame end (0) from premature EOF (1).
-; The caller must not call serial_in after frame end.
+; The caller must not call source_in after frame end.
 fe_next:
     lda fe_status
     bne @failed
     lda fe_remaining
     ora fe_remaining+1
     beq @end
-    jsr serial_in
+    jsr source_in
     bcs @truncated
     pha
     lda fe_remaining

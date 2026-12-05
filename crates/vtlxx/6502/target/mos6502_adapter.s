@@ -1,11 +1,12 @@
 ; Private bridge for the VTLXX mos6502 host. Link instead of sim65_adapter.s.
 .setcpu "6502"
 
-.export serial_in, serial_try_in, serial_out, halt, entropy16
+.export source_in, serial_in, serial_try_in, serial_out, compile_halt, halt, entropy16
 
 .segment "CODE"
 
 ; The host returns Byte in A with X=0, EOF with X=2, and Fatal with X=3.
+source_in:
 serial_in:
     jsr $fff0
     cpx #0
@@ -28,6 +29,7 @@ serial_try_in:
 serial_out:
     jmp $fff1
 
+compile_halt:
 halt:
     jmp $fff2
 

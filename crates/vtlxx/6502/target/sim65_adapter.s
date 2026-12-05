@@ -2,7 +2,7 @@
 ; and an 8-bit process status for HALT. This is not the ECVTL runtime ABI.
 .setcpu "6502"
 
-.export serial_in, serial_try_in, serial_out, halt, entropy16
+.export source_in, serial_in, serial_try_in, serial_out, compile_halt, halt, entropy16
 .ifdef ENTROPY16_TEST
 .export entropy_test_calls
 .segment "DATA"
@@ -12,6 +12,7 @@ entropy_test_calls: .byte 0
 
 .segment "CODE"
 
+source_in:
 serial_in:
     jsr _getchar                 ; cc65 int result is in A/X; smoke uses one byte
     cpx #$ff                     ; getchar returns -1 (EOF) as $ffff
@@ -32,6 +33,7 @@ serial_out:
     ldx #$00                    ; cc65 putchar(int) takes A/X
     jmp _putchar
 
+compile_halt:
 halt:
     jmp exit                    ; sim6502.lib passes A to simulator status
 
