@@ -13,3 +13,7 @@ Rust の参照実装と actual NMOS 6502 向けネイティブコンパイラが
 - 重要な個別言語設計は従来ECVTLの現在有効な採用済みADR、現在の実装事実はコードとテストを正本とします。
 
 README は入口と実用上の案内です。Tracker、ADR、コード、テストと食い違う場合は README を確定仕様として扱わず、対象に適用される `AGENTS.md` の確認順序に従って現在状態を確認してください。
+
+## 開発環境
+
+`sh scripts/install-git-hooks.sh` を各 clone で一度実行すると、push 対象のコミットに対して Clippy が自動実行されます。失敗した場合、push は中止されます。Rust と Clippy が必要です。既存の `core.hooksPath` がある場合、スクリプトは上書きせず手動統合を求めます。フックはローカルの補助であり、GitHub Actions でも引き続き検証します。
