@@ -3,11 +3,13 @@ use crate::{
     builder::{BuildError, ByteBodyBuilder, CodeBuilder},
     cell,
     executable::{
-        ByteAlu, ByteOperand, ByteSelector, ExecutableId, Instruction, RuntimeError, StaticDataId,
+        ByteAlu, ByteOperand, ByteSelector, ByteWaitCondition, ExecutableId, Instruction,
+        RuntimeError, StaticDataId,
     },
     expression::compile_rhs,
     machine::Machine,
 };
+use std::num::NonZeroU8;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CompileError {
@@ -635,6 +637,30 @@ fn compile_byte_statement(
     }
     let (target, rhs) = text.split_once('=').ok_or(CompileError::Syntax)?;
     let mut pos = 0;
+    if target == "*" {
+        let address = names.integer_value(rhs, &mut pos)? as u16;
+        if rhs.as_bytes().get(pos) != Some(&b',') {
+            return Err(CompileError::Syntax);
+        }
+        pos += 1;
+        let mask = names.integer_value(rhs, &mut pos)? as u16;
+        let mask = NonZeroU8::new(u8::try_from(mask).map_err(|_| CompileError::Syntax)?)
+            .ok_or(CompileError::Syntax)?;
+        if rhs.as_bytes().get(pos) != Some(&b',') {
+            return Err(CompileError::Syntax);
+        }
+        pos += 1;
+        let condition = match names.integer_value(rhs, &mut pos)? as u16 {
+            0 => ByteWaitCondition::Clear,
+            1 => ByteWaitCondition::AnySet,
+            _ => return Err(CompileError::Syntax),
+        };
+        if pos != rhs.len() {
+            return Err(CompileError::Syntax);
+        }
+        builder.wait(address, mask, condition);
+        return Ok(());
+    }
     let address = if target == ":" {
         let address = if rhs.as_bytes().get(pos) == Some(&b'(') {
             pos += 1;
@@ -941,6 +967,60 @@ fn compile_statement(
 mod tests {
     use super::*;
     use crate::primitive::Primitive;
+
+    #[test]
+    fn byte_wait_rejects_invalid_operands_without_executing() {
+        let bad = [
+            "*=0,0,0",
+            "*=0,-1,0",
+            "*=0,256,0",
+            "*=0,257,0",
+            "*=0,$100,0",
+            "*=0,1,-1",
+            "*=0,1,2",
+            "*=0,1,256",
+            "*=0,1,257",
+            "*=0,1,$100",
+            "*=32768,1,0",
+            "*=-32769,1,0",
+            "*=A,1,0",
+            "*=(0,AL),1,0",
+            "*=.DATA,1,0",
+            "*=0,.DATA,0",
+            "*=0,1,.DATA",
+            "*=.LATER,1,0",
+            "*=0,.LATER,0",
+            "*=0,1,.LATER",
+            "*=0+1,1,0",
+            "*=0,1+1,0",
+            "*=0,1,0+1",
+            "*=0,1,0,1",
+            "*=0,,0",
+            "*=0,1,",
+            "*=0,1",
+            "*=01,1",
+            "*=0  ,1,0",
+            "*=0, 1,0",
+            "*=0,1, 0",
+            "*=0,1,0é",
+            "*=0,1,0x",
+        ];
+        for statement in bad {
+            let source = format!(".DATA:=[1] &=p8 [ {statement} ] .LATER:=1");
+            assert_eq!(
+                compile_source(&mut Machine::new(), &source),
+                Err(CompileError::Syntax),
+                "{statement}"
+            );
+        }
+        for source in ["&=p8 [ *=0,1,0", "&=p [ *=0,1,0 ]", "*=0,1,0"] {
+            assert!(
+                compile_source(&mut Machine::new(), source).is_err(),
+                "{source}"
+            );
+        }
+        assert!(compile_source(&mut Machine::new(), "&=p8 [ *=0,1,1 ]").is_ok());
+    }
 
     #[test]
     fn failed_integer_expression_does_not_publish_or_modify_names() {

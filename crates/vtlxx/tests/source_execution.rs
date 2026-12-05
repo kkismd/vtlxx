@@ -2162,6 +2162,137 @@ fn indexed_byte_source_reads_and_stores_with_live_cell_indices() {
 }
 
 #[test]
+fn byte_wait_source_preserves_raw_values_and_composes_with_existing_operations() {
+    use std::{
+        process::Command,
+        thread,
+        time::{Duration, Instant},
+    };
+
+    const CHILD: &str = "VTLXX_BYTE_WAIT_TEST_CHILD";
+    if std::env::var_os(CHILD).is_none() {
+        let mut child = Command::new(std::env::current_exe().unwrap())
+            .args([
+                "--exact",
+                "byte_wait_source_preserves_raw_values_and_composes_with_existing_operations",
+                "--nocapture",
+            ])
+            .env(CHILD, "1")
+            .spawn()
+            .unwrap();
+        let deadline = Instant::now() + Duration::from_secs(10);
+        loop {
+            if let Some(status) = child.try_wait().unwrap() {
+                assert!(status.success(), "byte wait child failed: {status}");
+                return;
+            }
+            if Instant::now() >= deadline {
+                child.kill().unwrap();
+                child.wait().unwrap();
+                panic!("byte wait child timed out");
+            }
+            thread::sleep(Duration::from_millis(10));
+        }
+    }
+    let mut machine = Machine::new()
+        .execute_source(concat!(
+            ".ADDR:=$FFFF .MASK:=64 .COND:=1 ",
+            ":=0,128 :=255,65 :=256,128 :=-1,65 :=300,77 ",
+            "Z=$1234 I=1 ~=1234 ",
+            "&=p8 [ *=.ADDR,.MASK,.COND A=~ :=302,~+1 ",
+            "*=0,1,0 B=~ *=255,128,0 C=~ *=255,255,1 R=~ ",
+            "~=7 *=$100,128,1 D=~ :=(300,IL),~ E=:(300,IL) ] ",
+            "p=() L=:(300) M=:(301) N=:(0) O=:(255) P=:(256) S=:(302) T=:(-1) ",
+            "Q=0 *=Q<2 [ Q=Q+1 ]"
+        ))
+        .unwrap();
+    for (index, value) in [
+        (0, 65),
+        (1, 128),
+        (2, 65),
+        (3, 128),
+        (4, 128),
+        (11, 77),
+        (12, 128),
+        (13, 128),
+        (14, 65),
+        (15, 128),
+        (16, 2),
+        (17, 65),
+        (18, 66),
+        (19, 65),
+        (25, 0x1234),
+    ] {
+        assert_eq!(machine.register(index), Some(value), "register {index}");
+    }
+    assert_eq!(machine.stack(), &[1234]);
+
+    machine = machine
+        .execute_source(concat!(
+            ":=-1,192 B=9 C=9 D=9 E=9 R=9 :=301,9 :=302,9 ",
+            "p=() L=:(300) M=:(301) N=:(0) O=:(255) P=:(256) S=:(302) T=:(-1)"
+        ))
+        .unwrap();
+    for (index, value) in [
+        (0, 192),
+        (1, 128),
+        (2, 65),
+        (3, 128),
+        (4, 128),
+        (8, 1),
+        (11, 77),
+        (12, 128),
+        (13, 128),
+        (14, 65),
+        (15, 128),
+        (16, 2),
+        (17, 65),
+        (18, 193),
+        (19, 192),
+        (25, 0x1234),
+    ] {
+        assert_eq!(
+            machine.register(index),
+            Some(value),
+            "second call register {index}"
+        );
+    }
+    assert_eq!(machine.stack(), &[1234]);
+}
+
+#[test]
+fn invalid_byte_wait_prevents_all_runtime_output() {
+    use std::{
+        cell::RefCell,
+        io::{self, Write},
+        rc::Rc,
+    };
+    struct Output(Rc<RefCell<Vec<u8>>>);
+    impl Write for Output {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            self.0.borrow_mut().extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+    for source in [
+        "?=\"first\" &=p8 [ *=0,1,0 ] p=() &=q8 [ *=0,256,1 ]",
+        "?=\"first\" &=p8 [ *=0,1,0 ] p=() A=1+",
+    ] {
+        let output = Rc::new(RefCell::new(Vec::new()));
+        let mut machine = Machine::new();
+        machine.set_output(Output(output.clone()));
+        assert!(matches!(
+            machine.execute_source(source),
+            Err(SourceError::Compile(_))
+        ));
+        assert!(output.borrow().is_empty());
+    }
+}
+
+#[test]
 fn indexed_byte_source_rejects_invalid_syntax() {
     for statement in [
         "A=:(1,AH)",
