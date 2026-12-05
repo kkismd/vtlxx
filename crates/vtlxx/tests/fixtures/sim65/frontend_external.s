@@ -68,6 +68,11 @@ _main:
     sta $f000
     sta $f001
     jsr call_driver
+    lda $f000
+    cmp #11
+    bne bad
+    lda $f001
+    bne bad
     jsr call_external
     lda $f000
     jsr serial_out

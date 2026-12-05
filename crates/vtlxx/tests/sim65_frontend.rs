@@ -2408,7 +2408,8 @@ fn external_request_is_reset_between_successful_sessions_and_normal_entry() {
     let mut input = Vec::new();
     for source in [
         ".BASE:=-4096 &=a8 [ :=$F001,21 ]",
-        ".BASE:=-4096 &=b8 [ :=$F001,22 ]",
+        // The old entry now executes a (99), while b has a later entry (22).
+        ".BASE:=-4096 &=a8 [ :=$F001,99 ] &=b8 [ :=$F001,22 ]",
         ".BASE:=-4096 &=ordinary [ A=1 ]",
     ] {
         input.extend_from_slice(&(source.len() as u16).to_le_bytes());
