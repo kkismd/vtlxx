@@ -74,7 +74,7 @@ target 内の呼び出し規約は次の通り。u16 の主引数・戻り値は
 
 | 操作 | 役割 |
 | --- | --- |
-| `cc_mark`、`cc_emit_byte`、`cc_emit_u16`、`cc_patch` | append と既存 operand の little-endian patch |
+| `cc_mark`、`cc_emit_byte`、`cc_patch` | append と既存 operand の little-endian patch |
 | `cc_push_const`、`cc_call`、`cc_return`、`cc_jump`、`cc_jz` | 固定のnative命令列を生成（廃止された手続テンプレートとは別） |
 | `cc_load_reg`、`cc_store_reg` | X = register index 0..25 を受け取り、index setup と register helper call を backend で emit |
 | `cc_jump_placeholder`、`cc_jz_placeholder`、`cc_patch_here`、`cc_jump_to` | absolute target の後方 patch と直接 jump |

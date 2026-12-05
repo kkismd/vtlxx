@@ -2,7 +2,7 @@
 .setcpu "6502"
 .import session_backend_error
 
-.export cc_arena_reset, cc_mark, cc_emit_byte, cc_emit_u16, cc_patch
+.export cc_arena_reset, cc_mark, cc_emit_byte, cc_patch
 .export cc_patch_reset, cc_track_patch, cc_freeze
 .export cc_reserve, cc_write_byte_raw
 .export cc_arena, cc_patch_table
@@ -95,19 +95,6 @@ cc_emit_byte:
     lda #1
     jsr cc_reserve
     lda cc_value
-    jsr cc_write_byte_raw
-@done:
-    rts
-
-; A/X = little-endian u16.
-cc_emit_u16:
-    sta cc_value
-    stx cc_value+1
-    lda #2
-    jsr cc_reserve
-    lda cc_value
-    jsr cc_write_byte_raw
-    lda cc_value+1
     jsr cc_write_byte_raw
 @done:
     rts
