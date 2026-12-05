@@ -1,5 +1,23 @@
 # EC07 コンパイル時 CPU stack guard の監査（#424）
 
+## コンパイル完了入口の抽出（#789）
+
+通常入口は `JSR fe_compile_only` の復帰アドレス 2 B をコンパイル中だけ
+保持する。共通入口はその S を保存し、fatal 時の `session_abort` はそこへ
+復元して wrapper の carry 判定に戻る。wrapper は失敗時に RTS する。
+guard 間の呼出しと push は変わらず、追加 frame は guard の観測 S に
+含まれるため K=24、S>=25 を維持する。guard NG は従来どおり push なしで
+HALT する。入口外の #650 の最大 19 B は共通入口からの増分として不変で、
+sim6502 の wrapper 入口 S=$FB からは追加 2 B を含め S>=230。
+mos6502 の wrapper 入口 S=$FD では S>=232。割込みなし、従来と同じ
+adapter/library の条件に限る。共通入口の RTS は runtime 開始前に frame を
+消費するので、生成 driver 実行中の stack 深度は従来と同じ。
+
+同一 ca65 V2.18 の frontend object 比較では CODE 4572→4579 B（+7）、
+RODATA 30 B、ZEROPAGE 3 B、BSS 3082 B は不変。他 module に変更はなく、
+通常製品の segment 増減も CODE +7 B、その他 0 B。通常成功経路には
+JSR/RTS 各1回と carry 判定1回が増える。反復や状態の複製は追加しない。
+
 この文書の各計測値と sim6502 / cc65 startup に関する記述は、その節の監査当時の構成を保存する。現行の mos6502 製品配置については末尾の #672 の記述を参照する。
 
 ## 対象・前提

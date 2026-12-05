@@ -5,7 +5,7 @@
 
 .importzp fe_compile_status, session_entry_sp
 .import session_abort
-.export fe_compile_run
+.export fe_compile_run, fe_compile_only
 
 .import fe_init, fe_next, cc_init, cc_begin_owner, cc_complete_owner
 .import cc_define_label, cc_label_jump, cc_return
@@ -110,6 +110,25 @@ byte_index_temp: .res 1
 ; enter generated code. The caller may inspect fe_compile_status/cc_status.
 ; CPU stack exhaustion alone halts immediately instead of returning.
 fe_compile_run:
+    jsr fe_compile_only
+    bcs @failed
+    jsr rt_init
+    ; JSR through a completed entry, preserving a normal return address.
+    lda #>(@returned-1)
+    pha
+    lda #<(@returned-1)
+    pha
+    jmp (entry)
+@returned:
+    lda entry
+    ldx entry+1
+    clc
+@failed:
+    rts
+
+; Return a completed driver in A/X without starting runtime. Its arena address
+; remains valid only until the next compile session reinitializes the arena.
+fe_compile_only:
     tsx
     stx session_entry_sp
     lda #0
@@ -146,16 +165,6 @@ fe_compile_run:
     ; only runtime entry. No chunk executes until the whole source compiles.
     jsr fe_finish_chunk
     jsr fe_build_driver
-    lda entry
-    ldx entry+1
-    jsr rt_init
-    ; JSR through a completed entry, preserving a normal return address.
-    lda #>(@returned-1)
-    pha
-    lda #<(@returned-1)
-    pha
-    jmp (entry)
-@returned:
     lda entry
     ldx entry+1
     clc
