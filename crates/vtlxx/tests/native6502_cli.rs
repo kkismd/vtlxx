@@ -1052,6 +1052,39 @@ fn dotted_constants_compile_and_execute_in_source_order() {
 
 #[test]
 #[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+fn constant_lookup_fits_default_cycle_limit() {
+    let temp = TestDir::new();
+    let definitions: String = (0..93).map(|i| format!(".N{i}:={i}\n")).collect();
+    let path = temp.0.join("constant-default-limit.vtl");
+    fs::write(&path, format!("{definitions}?=.N0 ?=() ?=.N46 ?=() ?=.N92")).unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_vtlxx6502"))
+        .arg(&path)
+        .output()
+        .unwrap();
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(output.stdout, b"0\n46\n92");
+}
+
+#[test]
+#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+fn constant_lookup_distinguishes_prefixes_across_pages_and_kinds() {
+    let temp = TestDir::new();
+    let fillers: String = (0..30).map(|i| format!(".N{i}:={i}\n")).collect();
+    let source = format!(
+        ".AB:=17 .ABC:=[31,47] {fillers} .ABCD:=63 \
+         ?=.AB ?=() ?=.ABC(1) ?=() ?=.N15 ?=() ?=.ABCD"
+    );
+    assert_runtime_input_output(
+        &temp,
+        "constant-prefix-pages",
+        source.as_bytes(),
+        b"",
+        b"17\n47\n15\n63",
+    );
+}
+
+#[test]
+#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
 fn constant_table_accepts_128_entries_and_rejects_129() {
     let temp = TestDir::new();
     let definitions: String = (0..128).map(|i| format!(".N{i}:={i}+0\n")).collect();
