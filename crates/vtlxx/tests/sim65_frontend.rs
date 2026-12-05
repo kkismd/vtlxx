@@ -2101,10 +2101,19 @@ fn byte_wait_source_rejects_invalid_input_before_runtime() {
         "?=42 *=$F000,1,1",
         "?=42 &=p8 [ *=$F000,1,1 ] ?=",
         "?=42 &=p8 [ *=$F000,1,",
+        ".BASE:=-4096 :=.BASE,64 &=p8 [ *=.BASE,64,1 ] p=() ?=99 ?=",
     ] {
         let result = build_and_run(source.as_bytes(), b"");
-        assert!(!result.status.success(), "{source}: {result:?}");
+        assert_eq!(result.status.code(), Some(2), "{source}: {result:?}");
         assert!(result.stdout.is_empty(), "{source}: {result:?}");
+    }
+    for fragment in ["*=.LATER,1,1", "*=$F000,.LATER,1", "*=$F000,1,.LATER"] {
+        for declaration in ["", " .LATER:=1"] {
+            let source = format!("?=42 &=p8 [ {fragment} ]{declaration}");
+            let result = build_and_run(source.as_bytes(), b"");
+            assert_eq!(result.status.code(), Some(2), "{source}: {result:?}");
+            assert!(result.stdout.is_empty(), "{source}: {result:?}");
+        }
     }
 }
 
