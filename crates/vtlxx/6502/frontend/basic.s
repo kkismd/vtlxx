@@ -5,7 +5,8 @@
 
 .importzp fe_compile_status, session_entry_sp
 .import session_abort
-.export fe_compile_run, fe_compile_only
+.export fe_compile_run, fe_compile_only, fe_compile_only_external
+.export fe_external_name_len, fe_external_name, fe_external_entry
 
 .import fe_init, fe_next, cc_init, cc_begin_owner, cc_complete_owner
 .import cc_define_label, cc_label_jump, cc_return
@@ -104,6 +105,14 @@ byte_operation: .res 1
 byte_indexed_target: .res 1
 byte_target_index: .res 1
 byte_index_temp: .res 1
+; Caller input is independent of the source and parser scratch. On successful
+; external compilation only, fe_external_entry is valid until the next session.
+fe_external_name_len: .res 1
+fe_external_name: .res 8
+fe_external_entry: .res 2
+external_length: .res 1
+external_name: .res 8
+external_found: .res 1
 
 .segment "CODE"
 ; Carry clear on success; A/X is the completed entry. Compile errors never
@@ -129,6 +138,37 @@ fe_compile_run:
 ; Return a completed driver in A/X without starting runtime. Its arena address
 ; remains valid only until the next compile session reinitializes the arena.
 fe_compile_only:
+    lda #0
+    sta external_length
+    jmp fe_compile_common
+
+; Caller supplies 1..8 ASCII lowercase bytes in fe_external_name and length
+; in fe_external_name_len. Success returns driver in A/X, C clear, and the
+; completed external entry in fe_external_entry. On failure C is set and the
+; result is undefined. No runtime initialization or execution is performed.
+fe_compile_only_external:
+    tsx
+    stx session_entry_sp
+    lda #0
+    sta fe_defer_error
+    sta fe_compile_status
+    lda fe_external_name_len
+    jeq external_error
+    cmp #9
+    jcs external_error
+    sta external_length
+    tax
+@copy_external:
+    dex
+    lda fe_external_name,x
+    cmp #'a'
+    jcc external_error
+    cmp #'z'+1
+    jcs external_error
+    sta external_name,x
+    cpx #0
+    bne @copy_external
+fe_compile_common:
     tsx
     stx session_entry_sp
     lda #0
@@ -140,6 +180,7 @@ fe_compile_only:
     sta chunk_count
     sta constant_count
     sta byte_mode
+    sta external_found
     jsr fe_init
     jcs source_error
     jsr cc_init
@@ -165,10 +206,19 @@ fe_compile_only:
     ; only runtime entry. No chunk executes until the whole source compiles.
     jsr fe_finish_chunk
     jsr fe_build_driver
+    lda external_length
+    beq :+
+    lda external_found
+    jeq external_error
+:
     lda entry
     ldx entry+1
     clc
     rts
+
+external_error:
+    lda #5
+    jmp set_error
 
 ; Start one top-level runtime chunk. #294 uses the same operation after a
 ; named definition owner has completed and published.
@@ -822,7 +872,7 @@ statement:
     cmp #'a'
     jcc @write_definition_syntax
     cmp #'z'+1
-    bcs @write_definition_syntax
+    jcs @write_definition_syntax
     sta cc_name
     lda #1
     sta cc_name_len
@@ -866,8 +916,6 @@ statement:
 :
     jsr required_block
 :
-    lda #0
-    sta byte_mode
     jsr cc_complete_owner
     ldx definition_length
     stx cc_name_len
@@ -878,6 +926,35 @@ statement:
     cpx #0
     bne @restore_definition_name
     jsr cc_publish
+    ; The published entry is the only candidate: skip name comparisons when
+    ; no request exists, it is already resolved, or this is a normal Write.
+    sta chunk_target
+    stx chunk_target+1
+    lda byte_mode
+    beq @published
+    lda external_length
+    beq @published
+    lda external_found
+    bne @published
+    lda external_length
+    cmp definition_length
+    bne @published
+    tax
+@compare_external:
+    dex
+    lda external_name,x
+    cmp definition_name,x
+    bne @published
+    cpx #0
+    bne @compare_external
+    lda chunk_target
+    sta fe_external_entry
+    lda chunk_target+1
+    sta fe_external_entry+1
+    inc external_found
+@published:
+    lda #0
+    sta byte_mode
     jsr fe_start_chunk
     rts
 @write_definition_syntax:

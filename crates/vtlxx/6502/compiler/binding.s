@@ -31,6 +31,7 @@ cc_is_bound:
     rts
 
 ; Input name. Publish the most recently completed owner, count last.
+; On success A/X contain the published entry; flags are unspecified.
 cc_publish:
     jsr binding_find
     bcc @available
@@ -63,6 +64,13 @@ cc_publish:
     sta (binding_ptr),y
     inc binding_count
     jsr cc_consume_completed
+    ldy #9
+    lda (binding_ptr),y
+    pha
+    iny
+    lda (binding_ptr),y
+    tax
+    pla
 @done:
     rts
 @bad:

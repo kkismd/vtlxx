@@ -2332,3 +2332,94 @@ fn byte_wait_frame_end_and_transport_are_distinct() {
         assert!(frame.stdout.is_empty(), "{source}: {frame:?}");
     }
 }
+
+fn run_external(name: &[u8], declared_len: u8, source: &[u8]) -> Output {
+    let mut input = vec![declared_len];
+    let mut padded = [b'x'; 8];
+    let n = name.len().min(8);
+    padded[..n].copy_from_slice(&name[..n]);
+    input.extend_from_slice(&padded);
+    input.extend_from_slice(&(source.len() as u16).to_le_bytes());
+    input.extend_from_slice(source);
+    input.push(b'Z');
+    build_and_run_input_with_frontend(&input, "tests/fixtures/sim65/frontend_external.s")
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn external_compile_only_selects_exact_completed_byte_entry() {
+    let source = b".BASE:=-4096 :=.BASE,11 &=a8 [ :=$F001,21 ] &=ab8 [ :=$F001,22 ] &=ac8 [ :=$F001,23 ] &=abcdefgh8 [ :=$F001,24 ] &=ordinary [ A=1 ]";
+    for (name, value) in [("a", 21), ("ab", 22), ("ac", 23), ("abcdefgh", 24)] {
+        let output = run_external(name.as_bytes(), name.len() as u8, source);
+        assert_eq!(output.status.code(), Some(0), "{name}: {output:?}");
+        assert_eq!(output.stdout, [11, value, b'Z'], "{name}: {output:?}");
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn external_compile_only_rejects_bad_request_without_consuming_source() {
+    let source = b".BASE:=-4096 &=a8 [ :=$F001,1 ]";
+    for (name, length) in [
+        (b"a".as_slice(), 0),
+        (b"abcdefghi".as_slice(), 9),
+        (b"A".as_slice(), 1),
+        (b"a1".as_slice(), 2),
+        (b"a8".as_slice(), 2),
+        (b"\x80".as_slice(), 1),
+    ] {
+        let output = run_external(name, length, source);
+        assert_eq!(output.status.code(), Some(69), "{name:?}: {output:?}");
+        assert_eq!(output.stdout, [source.len() as u8], "{name:?}: {output:?}");
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn external_compile_only_reports_unresolved_and_prioritizes_source_errors() {
+    for source in [
+        ".BASE:=-4096 &=other8 [ :=$F001,1 ]",
+        ".BASE:=-4096 &=target [ A=1 ]",
+    ] {
+        let output = run_external(b"target", 6, source.as_bytes());
+        assert_eq!(output.status.code(), Some(69), "{source}: {output:?}");
+        assert_eq!(output.stdout, b"Z", "{source}: {output:?}");
+    }
+    for (source, status) in [
+        (".BASE:=-4096 &=target8 [ :=$F001,1 ", 66),
+        (".BASE:=-4096 &=target8 [ :=$F001,1 ] &=target [ A=1 ]", 66),
+        (".BASE:=-4096 &=target8 [ :=$F001,1 ] ?=", 66),
+        (".BASE:=-4096 &=other8 [ :=$F001,1 ] ?=", 66),
+        (
+            ".BASE:=-4096 &=target8 [ :=$F001,1 ] &=target8 [ :=$F001,2 ]",
+            66,
+        ),
+        (".BASE:=-4096 &=target [ A=1 ] &=target8 [ :=$F001,1 ]", 66),
+        (".BASE:=-4096 target=() &=target8 [ :=$F001,1 ]", 40),
+    ] {
+        let output = run_external(b"target", 6, source.as_bytes());
+        assert_eq!(output.status.code(), Some(status), "{source}: {output:?}");
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn external_request_is_reset_between_successful_sessions_and_normal_entry() {
+    let mut input = Vec::new();
+    for source in [
+        ".BASE:=-4096 &=a8 [ :=$F001,21 ]",
+        // The old entry now executes a (99), while b has a later entry (22).
+        ".BASE:=-4096 &=a8 [ :=$F001,99 ] &=b8 [ :=$F001,22 ]",
+        ".BASE:=-4096 &=ordinary [ A=1 ]",
+    ] {
+        input.extend_from_slice(&(source.len() as u16).to_le_bytes());
+        input.extend_from_slice(source.as_bytes());
+    }
+    input.push(b'Z');
+    let output = build_and_run_input_with_frontend(
+        &input,
+        "tests/fixtures/sim65/frontend_external_sessions.s",
+    );
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    assert_eq!(output.stdout, b"Z");
+}
