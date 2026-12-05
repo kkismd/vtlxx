@@ -1961,6 +1961,87 @@ fn byte_wait_source_rejects_invalid_input_before_runtime() {
 
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn byte_wait_source_clear_then_set_same_address() {
+    use mos6502::{
+        cpu::CPU,
+        instruction::Nmos6502,
+        memory::{Bus, Memory},
+    };
+    struct Scripted {
+        memory: Memory,
+        reads: usize,
+        trace: Vec<(char, u16, u8)>,
+    }
+    impl Bus for Scripted {
+        fn get_byte(&mut self, address: u16) -> u8 {
+            if address == 0xa000 {
+                let value = [0xc0, 0x80, 0x80, 0xc0][self.reads];
+                self.reads += 1;
+                self.trace.push(('R', address, value));
+                value
+            } else {
+                self.memory.get_byte(address)
+            }
+        }
+        fn set_byte(&mut self, address: u16, value: u8) {
+            if address == 0xa002 {
+                self.trace.push(('W', address, value));
+            }
+            self.memory.set_byte(address, value);
+        }
+    }
+    let source = "&=p8 [ *=$A000,$40,0 *=$A000,$40,1 :=$A002,1 :=$A002,2 ]";
+    let code = capture_wait_owner(source, 29);
+    assert_eq!(
+        &code[..18],
+        &[
+            0xad, 0x00, 0xa0, 0xaa, 0x29, 0x40, 0xd0, 0xf8, 0x8a, 0xad, 0x00, 0xa0, 0xaa, 0x29,
+            0x40, 0xf0, 0xf8, 0x8a
+        ]
+    );
+    let mut memory = Memory::new();
+    memory.set_bytes(0x300, &code);
+    let mut cpu = CPU::new(
+        Scripted {
+            memory,
+            reads: 0,
+            trace: Vec::new(),
+        },
+        Nmos6502,
+    );
+    cpu.registers.program_counter = 0x300;
+    let mut times = Vec::new();
+    while cpu.registers.program_counter != 0x300 + (code.len() - 1) as u16 {
+        let before = cpu.memory.trace.len();
+        cpu.single_step();
+        if cpu.memory.trace.len() != before {
+            times.push(cpu.cycles);
+        }
+        assert!(times.len() <= 6);
+    }
+    assert_eq!(
+        cpu.memory.trace,
+        vec![
+            ('R', 0xa000, 0xc0),
+            ('R', 0xa000, 0x80),
+            ('R', 0xa000, 0x80),
+            ('R', 0xa000, 0xc0),
+            ('W', 0xa002, 1),
+            ('W', 0xa002, 2)
+        ]
+    );
+    let intervals: Vec<_> = times[..4].windows(2).map(|w| w[1] - w[0]).collect();
+    let write_delays = [times[4] - times[3], times[5] - times[3]];
+    assert_eq!(intervals, [11, 12, 11]);
+    assert_eq!(write_delays, [14, 20]);
+    eprintln!(
+        "actual clear/set: bytes={} read intervals={intervals:?} final read to writes={write_delays:?}",
+        code.len()
+    );
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn byte_wait_source_operands_and_cell_result() {
     for (address, mask, condition) in [
         (0x35u16, 1u8, 0u8),

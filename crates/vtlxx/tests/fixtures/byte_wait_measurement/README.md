@@ -5,6 +5,7 @@ ca65/ld65/da65、Python 3、Rust、`mos6502` 0.10.1 の offline cache と git ob
 ```sh
 python3 crates/vtlxx/tests/fixtures/sim65/measure_byte_wait_versions.py /tmp/vtlxx-752-map
 python3 crates/vtlxx/tests/fixtures/byte_wait_measurement/compare.py
+cargo test -p vtlxx --test sim65_frontend byte_wait_source_clear_then_set_same_address -- --ignored --nocapture
 VTL752_INTEGRATED=1 bash crates/vtlxx/tests/fixtures/byte_wait_measurement/reproduce747.sh /tmp/vtl747-integrated
 ```
 
@@ -19,6 +20,8 @@ VTL752_INTEGRATED=1 bash crates/vtlxx/tests/fixtures/byte_wait_measurement/repro
 
 両者とも入力列 0…0、$40、後続 write $A002=1,2 と Cell A=0 を照合。統合版は raw 値を明示的に `~=~&0` で 0 にして Cell を揃えるため、作業値を保持した状態の意味論は同一ではない。実行時値はこの配置と入力に限定される。
 
-`compare.py` は別の assembly fixture と独立命令モデルで clear→set 入力 $C0,$80,$80,$C0、write 1,2 と別の Cell=42 を比較する。raw / masked / BIT 無効化の snapshot はそれぞれ $C0 / $40 / 未更新 $55 であり、同じ意味論ではない。JSR/RTS 込みは 81 / 71 / 60 cycles、crossing 配置では 82 / 72 / 61、生成量 38 / 35 / 29 B。branch の page crossing は配置 $80FC で確認。fixture 内の追加 Cell 更新のため、上記 actual source とは個々の時間を直接比較しない。
+actual source の連続待機 `*=$A000,$40,0 *=$A000,$40,1` から生成した 29 B の owner を $0300 に配置して実行するテストは、同一 address の入力 $C0,$80,$80,$C0 と $A002 への write 1,2 を順に検証する。前 frame の $C0 では clear が成立せず、$80 の後にのみ set を待つ。read 完了間隔は 11 / 12 / 11 cycles、最後の read 完了から write 完了までは 14 / 20 cycles。値は生成コードと mos6502 による論理観測であり、実機 PPU の検証ではない。
+
+`compare.py` は別の assembly fixture と独立命令モデルで同じ clear→set 入力、write 1,2 と別の Cell=42 を比較する。raw は各待機の成立直後に TXA を実行する #750/#751 基準方式である。raw / masked / BIT 無効化の snapshot はそれぞれ $C0 / $40 / 未更新 $55 であり、同じ意味論ではない。JSR/RTS 込みは 83 / 71 / 60 cycles、crossing 配置では 84 / 72 / 61、生成量 39 / 35 / 29 B。raw の read 間隔は 11 / 12 / 11、$80FC 配置では 12 / 12 / 11 cycles。成立 read→2 write は 27 / 33 cycles。配置 $80FC の最初の branch で page crossing が発生する。比較 fixture は snapshot と Cell を別途格納するため、上記 actual source の write までの費用とは直接比較しない。
 
 stack audit: `byte_stmt` guard から `byte_expect` → `byte_require_input` → `peek` は、それぞれの JSR 6 B、PHA 1 B と peek 内既存上界 9 B で最大 16 B。`byte_number` は入口で再度 guard し、`read_raw16` → `parse_literal` → `peek` は JSR 4 B、PHA 2 B、peek 内 9 B で最大 15 B。`cc_byte_wait` は caller と leaf helper の JSR 各 2 B で最大 4 B、失敗は `session_backend_error` → `session_abort` で保存した S に戻り RTS、追加 push はない。linked label と逆アセンブルは上記 map command で保存する。既存 K=24 / S>=25 を維持し、IRQ/NMI は対象外。

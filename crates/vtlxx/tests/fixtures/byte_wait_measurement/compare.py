@@ -22,6 +22,7 @@ def run(name, address):
 .segment "CODE"
 clear: {read}
  {clear} clear
+ {'txa' if name == 'raw' else ''}
 set: {read}
  {set_} set
  {save}
@@ -114,6 +115,11 @@ set: {read}
     assert accesses == [("R", 0xa000, value) for value in (0xc0, 0x80, 0x80, 0xc0)] + [("W", 0xa002, 1), ("W", 0xa002, 2)]
     assert memory[0x20] == {"raw": 0xc0, "masked": 0x40, "bit-invalid": 0x55}[name]
     assert memory[0x22:0x24] == bytes([42, 0])
+    assert len(code) == {"raw": 39, "masked": 35, "bit-invalid": 29}[name]
+    assert cycles == {"raw": 83, "masked": 71, "bit-invalid": 60}[name] + (address == 0x80fc)
+    if name == "raw":
+        assert [b-a for a, b in zip(times[:3], times[1:4])] == [11 + (address == 0x80fc), 12, 11]
+        assert [t-times[3] for t in times[4:]] == [27, 33]
     print(f'{name} origin=${address:04x} asm_source={len(source.encode())} bytes={len(code)} cycles_jsr_rts={cycles} reads={times[:4]} intervals={[b-a for a,b in zip(times[:4], times[1:4])]} final_read_to_writes={[t-times[3] for t in times[4:]]} snapshot=${memory[0x20]:02x} cell=42 accesses={accesses}')
 
 
