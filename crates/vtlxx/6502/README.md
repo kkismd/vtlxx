@@ -4,11 +4,19 @@
 
 ## NES target 専用 link
 
-`target/nes_startup.s`、`nes_adapter.s`、`nes.cfg` は NROM-256/NTSC の内部実行環境であり、通常の mos6502 build には入らない。RESET は IRQ・DMC・描画を止め、PPUSTATUS を読んだ後に二度の VBlank を待ち、書込み無視期間後に PPUCTRL/PPUMASK を再度 0 にする。live frame のない状態で内部 RAM を消去し、OAM shadow を `$ff` にした後、共通 `rt_init` と link 時に解決される `nes_driver` を一度ずつ呼ぶ。`nes_driver_operand` はその JSR operand の link symbol である。正常復帰と fatal は `halt` 入口の A で区別し、NMI、描画を停止して待機する。入力と entropy は取得不可、文字出力は内部 status 8 で停止する。正式 vector、割込み入口、host/target 同一 link と ROM 構築は後続の対象である。
+`target/nes_startup.s`、`nes_adapter.s`、`nes_interrupt.s`、`nes.cfg` は NROM-256/NTSC の内部実行環境であり、通常の mos6502 build には入らない。RESET は IRQ・DMC・描画を止め、PPUSTATUS を読んだ後に二度の VBlank を待ち、書込み無視期間後に PPUCTRL/PPUMASK を再度 0 にする。live frame のない状態で内部 RAM を消去し、OAM shadow を `$ff` にした後、共通 `rt_init` と link 時に解決される `nes_driver` を一度ずつ呼ぶ。`nes_driver_operand` はその JSR operand の link symbol である。正常復帰と fatal は `halt` 入口の A で区別し、NMI、描画を停止して待機する。入力と entropy は取得不可、文字出力は内部 status 8 で停止する。正式 vector の選択、host/target 同一 link と ROM 構築は後続の対象である。
+
+登録 NMI 入口 `nes_nmi_registered` は A/X/Y を保存し、link 時に解決された `nes_nmi_body` を通常の JSR/RTS で呼び、復元して RTI する。`nes_nmi_operand` はその JSR operand の位置であり、最終 body と vector の選択は packager の責務である。未登録入口 `nes_nmi_unregistered` は RTI のみ、`nes_irq` は内部理由 9 で既存 halt へ移る。RESET と登録だけでは NMI を有効化しない。halt は SEI 後に PPUCTRL と PPUMASK を 0 にする。停止に移行中の NMI が保留されても、handler が NMI enable を操作せず次の NMI までに終了する限り、handler 復帰後に停止へ進む。IRQ frame 上で NMI が一度発生する場合も同じである。
+
+main と NMI は runtime scratch、値 stack、処理系予約 RAM を互いに破壊してはならない。同じ 16bit Cell を非同期更新せず、NMI 専用 Cell/RAM や 1 byte 通知と所有権移譲を使う。PPU の latch・address・scroll の操作も main と NMI で競合させない。固定8bit body の bit 待機を含め、各 handler を次の NMI までに終了させるのは利用者の責任であり、timeout はない。
+
+割込み stack の静的監査: RESET は S=$ff に設定し、RAM 消去中に live frame はない。`rt_init` は leaf で driver とは同時に生存しない。driver JSR 2 B、逐次実行する chunk JSR 2 B、完成済み binding のみを呼ぶ最大64段の通常手続き 128 Bを保守的に合算する。現行 emitter の call は直接 JSR、return は RTS であり、runtime の state/arithmetic/primitives と NES adapter の現行 call graph では生成コードからの JSR を含め最大6 B。比較経路の `rt_eq` 等 → `compare_cells` → `rt_need_two` が JSR 3段で、他の helper や PHA の同時使用量はこれ以下である。NES adapter は追加 push なし、入出力 fatal は halt へ JMP する。これに登録 NMI の CPU frame 3 B、A/X/Y 3 B、body JSR 2 Bを足して146 B、IRQ/BRK frame 3 B上で NMI が到着する停止経路をさらに保守的に合算して149 B、S は少なくとも $6a。固定8bit emitter の命令は通常の load/store/演算、indexed access と bit 待機で、body 内の JSR/PHA はなく、RTS は wrapper の JSR frame を消費する。これは raw access が予約領域を壊さず、IRQを通常使用せず、NMI が入れ子にならない条件での現行 call graph の静的評価であり、正式 link の全経路再監査は後続で行う。
+
+登録 wrapper は hardware entry 7、保存 13、JSR 6、復元 16、RTI 6 の合計48 cycles、stack 8 B（body とその RTS は別）。未登録は RTI のみ。追加 segment は CODE 20 B、RODATA/ZP/BSS 各 0 B。既存の 24 KiB arena を変更しない。
 
 試験 driver を含む ca65/ld65 link では ZP `$0000..$0063` (100 B)、BSS `$0300..$050e` (527 B)、CODE `$8000..$8661` (1634 B)、RODATA `$8662..$866b` (10 B)。stack `$0100..$01ff` と OAM `$0200..$02ff` を予約し、BSS 後の内部 RAM は 753 B 空く。arena `$9ffa..$fff9` は連続 24576 B、vector は `$fffa..$ffff`。runtime 領域の残りは fixture を含め 6542 B。これらは当該 fixture の実測で、driver の大きさに依存する。RAM clear の loop は約 10239 cycles、OAM は約 2559 cycles、さらに共通 `rt_init` が約 4300 cycles を要する。重複は起動時だけであり共通 runtime の契約を維持するため残す。二 VBlank の待ち時間は起動位相に依存する。
 
-RESET の RAM 消去中には stack frame がない。`rt_init` と driver の JSR は各 2 B、fixture の runtime helper はさらに JSR 2 段まで生存し、観測した最小 S は正常 `$fd`、fatal `$f9` で wrap しない。adapter 自体は追加 push を行わず、入口から serial_in は JMP 3 cycles、try は LDX/RTS 8 cycles、out は LDA/JMP 5 cycles、entropy は SEC/RTS 8 cycles（caller の JSR と後続 fatal/halt は別）。全生成 driver や割込みを含む最大 stack は後続で検証する。
+RESET の RAM 消去中には stack frame がない。`rt_init` と driver の JSR は各 2 B、fixture の runtime helper はさらに JSR 2 段まで生存し、観測した最小 S は正常 `$fd`、fatal `$f9` で wrap しない。adapter 自体は追加 push を行わず、入口から serial_in は JMP 3 cycles、try は LDX/RTS 8 cycles、out は LDA/JMP 5 cycles、entropy は SEC/RTS 8 cycles（caller の JSR と後続 fatal/halt は別）。
 
 NTSC NES の起動時、PPUCTRL/PPUMASK などへの書込みは約 29658 CPU cycles 無視され得る。[NESdev の PPU power up state](https://www.nesdev.org/wiki/PPU_power_up_state) に記載された、PPUSTATUS 読出しで既存 VBlank を消してから二度待つ手順に従い、待機後に制御値を再書込みする。mesen-agent v0.1.0 では二度の VBlank、待機後の書込みと無効状態を観測したが、独立 ROM による起動直後の非ゼロ書込みは反映され、write 無視期間そのものは再現できなかった。
 

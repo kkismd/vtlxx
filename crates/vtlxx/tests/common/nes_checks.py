@@ -177,6 +177,44 @@ def run_runtime_fixtures(binary):
         print(f"runtime fixture {case}: status {expected}; {directory}", flush=True)
 
 
+def run_interrupt_fixtures(binary):
+    root = Path(tempfile.mkdtemp(prefix="vtlxx-nes-interrupt-"))
+    sources = [NATIVE / "target" / n for n in
+               ("nes_startup.s", "nes_adapter.s", "nes_interrupt.s", "zp_layout.s")]
+    sources += [NATIVE / "runtime" / n for n in ("state.s", "arithmetic.s", "primitives.s")]
+    objects = []
+    for source in sources:
+        obj = root / (source.stem + ".o")
+        subprocess.run(["ca65", str(source), "-o", str(obj)], check=True)
+        objects.append(obj)
+    for case in range(3):
+        obj, rom, labels = root / f"driver{case}.o", root / f"interrupt{case}.nes", root / f"interrupt{case}.lbl"
+        subprocess.run(["ca65", str(FIXTURES / "interrupt_driver.s"), "-D", f"CASE={case}", "-o", str(obj)], check=True)
+        subprocess.run(["ld65", "-C", str(NATIVE / "target" / "nes.cfg"), "-o", str(rom),
+                        "-Ln", str(labels), *map(str, objects), str(obj)], check=True)
+        syms = {}
+        for line in labels.read_text().splitlines():
+            parts = line.split()
+            if len(parts) == 3 and parts[0] == "al":
+                syms[parts[2].lstrip(".")] = int(parts[1], 16)
+        data = rom.read_bytes()
+        entry = syms["nes_nmi_unregistered" if case == 1 else "nes_nmi_registered"]
+        operand = syms["nes_nmi_operand"]
+        assert int.from_bytes(data[16 + 0x7ffa:16 + 0x7ffc], "little") == entry
+        assert int.from_bytes(data[16 + 0x7ffe:16 + 0x8000], "little") == syms["nes_irq"]
+        assert data[16 + operand - 0x8001] == 0x20
+        assert int.from_bytes(data[16 + operand - 0x8000:18 + operand - 0x8000], "little") == syms["nes_nmi_body"]
+        lua = (FIXTURES / "interrupt_check.lua").read_text()
+        for key, value in (("ENTRY", entry), ("BODY", syms["nes_nmi_body"]), ("LOOP", syms["fixture_loop"]),
+                           ("ENABLE", syms["fixture_enable"]), ("IRQ", syms["nes_irq"]),
+                           ("HALT", syms["halt"]), ("CASE", case)):
+            lua = lua.replace(key, str(value))
+        script = root / f"interrupt{case}.lua"
+        script.write_text(lua)
+        directory = run(binary, rom, script, 9, marker=MARKER)
+        print(f"interrupt fixture {case}: {directory}", flush=True)
+
+
 def main():
     runner_checks()
     binary = os.environ.get("MESEN_AGENT")
@@ -185,6 +223,7 @@ def main():
     binary = Path(binary).resolve()
     run_fixtures(binary)
     run_runtime_fixtures(binary)
+    run_interrupt_fixtures(binary)
 
 
 if __name__ == "__main__":
