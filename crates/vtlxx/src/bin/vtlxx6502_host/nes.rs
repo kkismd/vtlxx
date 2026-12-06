@@ -2,6 +2,7 @@
 use std::collections::HashMap;
 use std::ffi::{OsStr, OsString};
 use std::path::Path;
+use std::sync::Arc;
 
 use mos6502::{
     cpu::CPU,
@@ -35,7 +36,7 @@ impl Region {
     }
 }
 
-#[derive(Debug)]
+#[derive(Debug, Clone)]
 struct Metadata {
     host: Region,
     target: Region,
@@ -49,6 +50,7 @@ struct Metadata {
     halt: u16,
     external_name: u16,
     external_len: u16,
+    result: u16,
     reset: u16,
     nmi: u16,
     nmi_empty: u16,
@@ -60,7 +62,7 @@ struct Metadata {
 #[derive(Debug)]
 struct NesLinkedImage {
     host: Vec<u8>,
-    target: Vec<u8>,
+    target: Arc<Vec<u8>>,
     metadata: Metadata,
     #[cfg(test)]
     symbols: HashMap<String, u32>,
@@ -162,6 +164,7 @@ impl NesLinkedImage {
             halt: u16::try_from(get("nes_cross_stop")?).map_err(|_| "invalid halt service")?,
             external_name: symbol("fe_external_name", host_bss, 8)?,
             external_len: symbol("fe_external_name_len", host_bss, 1)?,
+            result: symbol("nes_cross_result", host_bss, 7)?,
             reset: symbol("nes_reset", target, 1)?,
             nmi: symbol("nes_nmi_registered", target, 1)?,
             nmi_empty: symbol("nes_nmi_unregistered", target, 1)?,
@@ -215,7 +218,7 @@ impl NesLinkedImage {
         }
         Ok(Self {
             host: host_bytes.to_vec(),
-            target: target_bytes.to_vec(),
+            target: Arc::new(target_bytes.to_vec()),
             metadata,
             #[cfg(test)]
             symbols,
@@ -226,7 +229,7 @@ impl NesLinkedImage {
         let mut memory = Memory::new();
         for (region, bytes) in [
             (self.metadata.host, &self.host),
-            (self.metadata.target, &self.target),
+            (self.metadata.target, self.target.as_ref()),
         ] {
             for (index, byte) in bytes.iter().enumerate() {
                 memory.set_byte((region.start + index as u32) as u16, *byte);
@@ -234,6 +237,104 @@ impl NesLinkedImage {
         }
         memory
     }
+}
+
+#[derive(Debug)]
+struct NesCompiledArtifact {
+    target: Arc<Vec<u8>>,
+    metadata: TargetMetadata,
+    origin: u16,
+    bytes: Vec<u8>,
+    driver: u16,
+    external: Option<u16>,
+}
+
+#[derive(Debug)]
+struct TargetMetadata {
+    region: Region,
+    reset: u16,
+    nmi: u16,
+    nmi_empty: u16,
+    irq: u16,
+    driver_operand: u16,
+    nmi_operand: u16,
+}
+
+fn compile_nes(
+    image: &NesLinkedImage,
+    source: &[u8],
+    external: Option<&[u8]>,
+    limit: u64,
+) -> Result<NesCompiledArtifact, String> {
+    if external.is_some_and(|name| {
+        name.is_empty() || name.len() > 8 || !name.iter().all(u8::is_ascii_lowercase)
+    }) {
+        return Err("invalid external name".into());
+    }
+    let framed = crate::frame_input(source, b"")?;
+    let (outcome, mut cpu) = compile(image, framed, external, limit).map_err(|e| e.to_string())?;
+    match outcome {
+        HostOutcome::GuestExit { status: 0, .. } => {}
+        HostOutcome::GuestExit { status, .. } => {
+            return Err(format!("compile guest status ${status:02x}"));
+        }
+        HostOutcome::CycleLimit { cycles } => {
+            return Err(format!("compile cycle limit at {cycles}"));
+        }
+        HostOutcome::Interrupted { signal } => {
+            return Err(format!("compile interrupted by signal {signal}"));
+        }
+    }
+    artifact_from_memory(image, &mut cpu.memory, external.is_some())
+}
+
+fn artifact_from_memory(
+    image: &NesLinkedImage,
+    memory: &mut Memory,
+    requested: bool,
+) -> Result<NesCompiledArtifact, String> {
+    let result = image.metadata.result;
+    if memory.get_byte(result + 6) != 1 {
+        return Err("invalid compile result marker".into());
+    }
+    let mut word = |offset| {
+        u16::from_le_bytes([
+            memory.get_byte(result + offset),
+            memory.get_byte(result + offset + 1),
+        ])
+    };
+    let driver = word(0);
+    let end = u32::from(word(2));
+    let external = word(4);
+    let origin = image.metadata.arena.start;
+    if end <= origin
+        || end > image.metadata.arena.end()?
+        || end - origin > 0x6000
+        || !(origin..end).contains(&u32::from(driver))
+        || (requested && !(origin..end).contains(&u32::from(external)))
+        || (!requested && external != 0)
+    {
+        return Err("invalid compile result range or entry".into());
+    }
+    let bytes = (origin..end)
+        .map(|address| memory.get_byte(address as u16))
+        .collect();
+    Ok(NesCompiledArtifact {
+        target: Arc::clone(&image.target),
+        metadata: TargetMetadata {
+            region: image.metadata.target,
+            reset: image.metadata.reset,
+            nmi: image.metadata.nmi,
+            nmi_empty: image.metadata.nmi_empty,
+            irq: image.metadata.irq,
+            driver_operand: image.metadata.driver_operand,
+            nmi_operand: image.metadata.nmi_operand,
+        },
+        origin: origin as u16,
+        bytes,
+        driver,
+        external: requested.then_some(external),
+    })
 }
 
 fn build() -> Result<NesLinkedImage, String> {

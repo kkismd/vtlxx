@@ -33,6 +33,143 @@ fn word(cpu: &mut CPU<Memory, Nmos6502>, addr: u16) -> u16 {
 
 #[test]
 #[ignore = "requires ca65 and ld65"]
+fn owned_artifact_contains_completed_code_and_selected_entry() {
+    let source = b".NN:=3*7 .MM:=.NN+5-2 A=.MM .DATA:=[11,22,33] &=a8 [ :=$2001,21 ] &=abcdefgh8 [ :=$2001,24 ]";
+    let image = build().unwrap();
+    for (name, value) in [(b"a".as_slice(), 21), (b"abcdefgh".as_slice(), 24)] {
+        let push = image.symbols["rt_push"] as u16;
+        let artifact = compile_nes(&image, source, Some(name), 10_000_000).unwrap();
+        assert_eq!(artifact.origin, 0x9ffa);
+        assert!(!artifact.target.is_empty());
+        assert!(artifact.bytes.windows(3).any(|w| w == [11, 22, 33]));
+        let [lo, hi] = push.to_le_bytes();
+        assert!(
+            artifact
+                .bytes
+                .windows(7)
+                .any(|w| w == [0xa9, 24, 0xa2, 0, 0x20, lo, hi])
+        );
+        let entry = artifact.external.unwrap();
+        let offset = usize::from(entry - artifact.origin);
+        assert_eq!(
+            &artifact.bytes[offset..offset + 6],
+            &[0xa9, value, 0x8d, 0x01, 0x20, 0x60]
+        );
+        let driver = usize::from(artifact.driver - artifact.origin);
+        assert_eq!(artifact.bytes[driver], 0x20);
+    }
+    let artifact = compile_nes(&build().unwrap(), b"A=1", None, 10_000_000).unwrap();
+    assert_eq!(artifact.external, None);
+}
+
+#[test]
+#[ignore = "requires ca65 and ld65"]
+fn owned_artifact_rejects_invalid_requests_and_compile_failures() {
+    let image = build().unwrap();
+    for name in [b"".as_slice(), b"abcdefghi", b"A", b"a1", b"a8", b"\x80"] {
+        assert!(
+            compile_nes(&image, b"A=1", Some(name), 10_000_000).is_err(),
+            "{name:?}"
+        );
+    }
+    for source in [
+        b"&=other8 [ :=$2001,1 ]".as_slice(),
+        b"&=target [ A=1 ]",
+        b"&=target8 [ :=$2001,1 ",
+        b"&=target8 [ :=$2001,1 ] ?=",
+        b"&=target8 [ :=$2001,1 ] &=target8 [ :=$2001,2 ]",
+    ] {
+        assert!(
+            compile_nes(&image, source, Some(b"target"), 10_000_000).is_err(),
+            "{source:?}"
+        );
+    }
+    assert!(crate::frame_input(&vec![b' '; 65535], b"").is_ok());
+    assert!(compile_nes(&image, &vec![b' '; 65536], None, 10_000_000).is_err());
+    let source = format!(".DATA:=[{}]", vec!["0"; 24577].join(","));
+    let error = compile_nes(&image, source.as_bytes(), None, 100_000_000).unwrap_err();
+    assert!(error.contains("compile guest status $8"), "{error}");
+}
+
+#[test]
+#[ignore = "requires ca65 and ld65"]
+fn completed_callback_does_not_publish_before_guest_stop() {
+    let image = build().unwrap();
+    let mut completion_cycles = None;
+    let (outcome, _) = compile_observed(
+        &image,
+        crate::frame_input(b"A=1", b"").unwrap(),
+        None,
+        10_000_000,
+        &mut |cpu| completion_cycles = Some(cpu.cycles),
+    )
+    .unwrap();
+    let HostOutcome::GuestExit { status: 0, cycles } = outcome else {
+        panic!("{outcome:?}")
+    };
+    println!(
+        "host image {} B, BSS {} B; completion to stop {} cycles",
+        image.metadata.host.len,
+        image.metadata.host_bss.len,
+        cycles - completion_cycles.unwrap()
+    );
+    let limit = cycles - 1;
+    assert!(limit > completion_cycles.unwrap());
+    let (outcome, mut cpu) = compile(
+        &image,
+        crate::frame_input(b"A=1", b"").unwrap(),
+        None,
+        limit,
+    )
+    .unwrap();
+    assert!(matches!(outcome, HostOutcome::CycleLimit { .. }));
+    assert_eq!(cpu.memory.get_byte(image.metadata.result + 6), 1);
+    assert!(compile_nes(&image, b"A=1", None, limit).is_err());
+}
+
+#[test]
+#[ignore = "requires ca65 and ld65"]
+fn result_block_rejects_bad_markers_ranges_and_entries() {
+    let image = build().unwrap();
+    let result = image.metadata.result;
+    let mut memory = image.memory();
+    let set_result = |memory: &mut Memory, driver: u16, end: u16, external: u16, valid: u8| {
+        let block = [
+            driver.to_le_bytes(),
+            end.to_le_bytes(),
+            external.to_le_bytes(),
+        ]
+        .concat();
+        for (index, byte) in block.into_iter().chain([valid]).enumerate() {
+            memory.set_byte(result + index as u16, byte);
+        }
+    };
+    set_result(&mut memory, 0x9ffa, 0xfffa, 0xfff9, 1);
+    let artifact = artifact_from_memory(&image, &mut memory, true).unwrap();
+    assert_eq!(artifact.bytes.len(), 24576);
+    assert_eq!(artifact.external, Some(0xfff9));
+    for (driver, end, external, valid, requested) in [
+        (0x9ffa, 0x9ffb, 0, 0, false),
+        (0x9ffa, 0x9ffb, 0, 2, false),
+        (0x9ffa, 0x9ffa, 0, 1, false),
+        (0x9ffa, 0x9ff9, 0, 1, false),
+        (0x9ffa, 0xfffb, 0, 1, false),
+        (0x9ff9, 0x9ffb, 0, 1, false),
+        (0x9ffb, 0x9ffb, 0, 1, false),
+        (0x9ffa, 0x9ffb, 0, 1, true),
+        (0x9ffa, 0x9ffb, 0x9ffb, 1, true),
+        (0x9ffa, 0x9ffb, 0x9ffa, 1, false),
+    ] {
+        set_result(&mut memory, driver, end, external, valid);
+        assert!(
+            artifact_from_memory(&image, &mut memory, requested).is_err(),
+            "{driver:04x} {end:04x} {external:04x} {valid} {requested}"
+        );
+    }
+}
+
+#[test]
+#[ignore = "requires ca65 and ld65"]
 fn compiled_constants_and_external_entry_have_expected_machine_code() {
     let image = build().unwrap();
     let source = b".NN:=3*7 .MM:=.NN+5-2 A=.MM &=handler8 [ :=$2001,21 ]";
@@ -143,7 +280,8 @@ fn linked_guard_boundary_uses_host_compile_halt() {
 #[ignore = "requires ca65 and ld65"]
 fn runtime_multiplication_and_static_read_use_same_link() {
     let image = build().unwrap();
-    let (outcome, mut cpu, driver) = run(&image, b"A=3*7 .DATA:=[11,22,33] B=.DATA(1)", None);
+    let source = b"&=p [ C=42 ] p=() A=3*7 .DATA:=[11,22,33] B=.DATA(1)";
+    let (outcome, mut cpu, driver) = run(&image, source, None);
     assert!(
         matches!(outcome, HostOutcome::GuestExit { status: 0, .. }),
         "{outcome:?}"
@@ -153,6 +291,11 @@ fn runtime_multiplication_and_static_read_use_same_link() {
     let code: Vec<_> = (0x9ffa..cursor)
         .map(|address| byte(&mut cpu, address))
         .collect();
+    let artifact = compile_nes(&image, source, None, 10_000_000).unwrap();
+    assert_eq!(artifact.origin, 0x9ffa);
+    assert_eq!(artifact.driver, driver);
+    assert_eq!(artifact.bytes.len(), usize::from(cursor - artifact.origin));
+    assert_eq!(artifact.bytes, code);
     let payload_offset = code
         .windows(3)
         .position(|bytes| bytes == [11, 22, 33])
@@ -193,19 +336,19 @@ fn runtime_multiplication_and_static_read_use_same_link() {
 
     // Copy only target runtime and completed arena to a fresh address space.
     let mut memory = Memory::new();
-    for (offset, value) in image.target.iter().copied().enumerate() {
+    for (offset, value) in artifact.target.iter().copied().enumerate() {
         memory.set_byte(
-            (image.metadata.target.start as usize + offset) as u16,
+            (artifact.metadata.region.start as usize + offset) as u16,
             value,
         );
     }
-    for address in 0x9ffa..cursor {
-        memory.set_byte(address, byte(&mut cpu, address));
+    for (offset, value) in artifact.bytes.iter().copied().enumerate() {
+        memory.set_byte(artifact.origin + offset as u16, value);
     }
     let mut cpu = CPU::new(memory, Nmos6502);
     let init = image.symbols["rt_init"] as u16;
     let [i0, i1] = init.to_le_bytes();
-    let [d0, d1] = driver.to_le_bytes();
+    let [d0, d1] = artifact.driver.to_le_bytes();
     let [s0, s1] = image.metadata.halt.to_le_bytes();
     for (offset, value) in [0x20, i0, i1, 0x20, d0, d1, 0x4c, s0, s1]
         .into_iter()
@@ -228,4 +371,5 @@ fn runtime_multiplication_and_static_read_use_same_link() {
     let regs = image.symbols["rt_regs"] as u16;
     assert_eq!(word(&mut cpu, regs), 21);
     assert_eq!(word(&mut cpu, regs + 2), 22);
+    assert_eq!(word(&mut cpu, regs + 4), 42);
 }
