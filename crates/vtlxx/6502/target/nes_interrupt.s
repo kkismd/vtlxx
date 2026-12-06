@@ -2,7 +2,15 @@
 .setcpu "6502"
 .export nes_nmi_registered, nes_nmi_unregistered, nes_irq, nes_nmi_operand
 .import nes_nmi_body, halt
-.segment "CODE"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_CODE"
+  .else
+    .segment "TARGET_CODE"
+  .endif
+.else
+  .segment "CODE"
+.endif
 nes_nmi_registered:
     pha
     txa

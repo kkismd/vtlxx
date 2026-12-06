@@ -17,14 +17,30 @@ owner_word = zp_phase + 72
 owner_target = zp_phase + 74
 owner_index = zp_phase + 76
 
-.segment "BSS"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_BSS"
+  .else
+    .segment "TARGET_BSS"
+  .endif
+.else
+  .segment "BSS"
+.endif
 label_values: .res 64
 label_targets: .res 64
 fixup_values: .res 64
 fixup_patches: .res 64
 fixup_active: .res 32
 
-.segment "CODE"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_CODE"
+  .else
+    .segment "TARGET_CODE"
+  .endif
+.else
+  .segment "CODE"
+.endif
 cc_init:
     lda #0
     sta cc_status

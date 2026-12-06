@@ -3,6 +3,7 @@
 //! Private runner for fixed-address VTLXX raw images.
 pub(crate) mod image;
 mod input;
+mod nes;
 mod services;
 
 use mos6502::{cpu::CPU, instruction::Nmos6502, memory::Memory};
@@ -145,7 +146,11 @@ impl HostRunner {
             }
             let pc = self.cpu.registers.program_counter;
             if pc == image::SERVICE_START || pc == image::SERVICE_START + 1 {
-                woken = !services::input_service(&mut self.cpu, pc, &mut self.input);
+                woken = !services::input_service(
+                    &mut self.cpu,
+                    pc == image::SERVICE_START,
+                    &mut self.input,
+                );
             } else if pc >= 0xfff1 {
                 let service = services::dispatch(&mut self.cpu, pc, stdout);
                 match service? {

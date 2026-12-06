@@ -13,7 +13,7 @@ pub(super) enum ServiceResult {
     Exit(u8),
 }
 
-fn return_from_service(cpu: &mut CPU<Memory, Nmos6502>) {
+pub(super) fn return_from_service(cpu: &mut CPU<Memory, Nmos6502>) {
     cpu.registers.stack_pointer.increment();
     let low = cpu.memory.get_byte(cpu.registers.stack_pointer.to_u16());
     cpu.registers.stack_pointer.increment();
@@ -23,10 +23,10 @@ fn return_from_service(cpu: &mut CPU<Memory, Nmos6502>) {
 
 pub(super) fn input_service(
     cpu: &mut CPU<Memory, Nmos6502>,
-    pc: u16,
+    try_only: bool,
     input: &mut HostInput,
 ) -> bool {
-    let event = if pc == 0xffef {
+    let event = if try_only {
         input.try_byte()
     } else {
         input.wait_byte()

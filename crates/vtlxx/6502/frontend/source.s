@@ -11,7 +11,15 @@
 fe_remaining = zp_phase + 40
 fe_status = zp_phase + 42
 
-.segment "CODE"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_CODE"
+  .else
+    .segment "TARGET_CODE"
+  .endif
+.else
+  .segment "CODE"
+.endif
 ; Read the frame length. Carry is clear on success, set on truncated header.
 fe_init:
     jsr source_in

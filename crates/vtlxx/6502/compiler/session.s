@@ -6,7 +6,11 @@
 .segment "ZEROPAGE"
 fe_compile_status: .res 1
 session_entry_sp: .res 1
+.ifdef NES_CROSS
+.segment "HOST_CODE"
+.else
 .code
+.endif
 session_backend_error:
     sta cc_status
     lda #4

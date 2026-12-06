@@ -9,7 +9,15 @@
 .segment "ZEROPAGE"
 binding_ptr: .res 2
 
-.segment "BSS"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_BSS"
+  .else
+    .segment "TARGET_BSS"
+  .endif
+.else
+  .segment "BSS"
+.endif
 ; Caller-owned input, valid until the next caller modifies it.
 cc_name_len: .res 1
 cc_name: .res 8
@@ -18,7 +26,15 @@ binding_remaining: .res 1
 ; length, eight name bytes, completed target (little endian).
 binding_entries: .res 704
 
-.segment "CODE"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_CODE"
+  .else
+    .segment "TARGET_CODE"
+  .endif
+.else
+  .segment "CODE"
+.endif
 cc_binding_reset:
     lda #0
     sta binding_count

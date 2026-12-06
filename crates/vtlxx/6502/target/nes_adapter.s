@@ -2,7 +2,15 @@
 .setcpu "6502"
 .export serial_in, serial_try_in, serial_out, entropy16, halt
 .import rt_input_failure
-.segment "CODE"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_CODE"
+  .else
+    .segment "TARGET_CODE"
+  .endif
+.else
+  .segment "CODE"
+.endif
 serial_in:
     jmp rt_input_failure
 serial_try_in:

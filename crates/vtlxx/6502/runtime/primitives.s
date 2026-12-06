@@ -15,15 +15,39 @@ number_place = zp_phase + 96
 number_started = zp_phase + 97
 bytes_pointer = zp_phase + 98
 
-.segment "BSS"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_BSS"
+  .else
+    .segment "TARGET_BSS"
+  .endif
+.else
+  .segment "BSS"
+.endif
 bytes_remaining: .res 1
 entropy_scratch: .res 2
 
-.segment "RODATA"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_RODATA"
+  .else
+    .segment "TARGET_RODATA"
+  .endif
+.else
+  .segment "RODATA"
+.endif
 decimal_low:  .byte <10000, <1000, <100, <10, <1
 decimal_high: .byte >10000, >1000, >100, >10, >1
 
-.segment "CODE"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_CODE"
+  .else
+    .segment "TARGET_CODE"
+  .endif
+.else
+  .segment "CODE"
+.endif
 ; Blocking PrimaryRead: discard physical NUL, map transport EOF to -1, and
 ; commit exactly one Cell only after the input result is known.
 rt_read_char:

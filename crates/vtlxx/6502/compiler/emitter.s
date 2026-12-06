@@ -22,7 +22,15 @@ em_word = zp_phase + 62
 em_patch = zp_phase + 64
 em_index = zp_phase + 66
 
-.segment "BSS"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_BSS"
+  .else
+    .segment "TARGET_BSS"
+  .endif
+.else
+  .segment "BSS"
+.endif
 literal_patch: .res 2
 literal_start: .res 2
 literal_count: .res 1
@@ -35,11 +43,27 @@ static_byte: .res 1
 ; Input word is owned by the caller until entry; copied before nested calls.
 cc_byte_operand: .res 2
 
-.segment "RODATA"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_RODATA"
+  .else
+    .segment "TARGET_RODATA"
+  .endif
+.else
+  .segment "RODATA"
+.endif
 ; Immediate opcode bases; STORE immediate is rejected before selection.
 byte_base: .byte $a9, $89, $29, $09, $49, $69, $e9
 
-.segment "CODE"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_CODE"
+  .else
+    .segment "TARGET_CODE"
+  .endif
+.else
+  .segment "CODE"
+.endif
 ; Private compile-time ABI: cc_byte_operand=raw16 address, A=mask (1..255),
 ; X=condition (0 wait for clear, 1 wait for any set bit). Inputs are copied
 ; before calls. Clobbers A/X/Y and flags, plus emitter-owned em_word,
@@ -274,10 +298,26 @@ cc_byte_store_cell:
     adc #1
     jmp cc_write_byte_raw
 
-.segment "RODATA"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_RODATA"
+  .else
+    .segment "TARGET_RODATA"
+  .endif
+.else
+  .segment "RODATA"
+.endif
 byte_delta: .byte 0, $fc, 4
 .assert <rt_regs + 51 <= $ff, lderror, "Cell registers must fit in zero page"
-.segment "CODE"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_CODE"
+  .else
+    .segment "TARGET_CODE"
+  .endif
+.else
+  .segment "CODE"
+.endif
 ; Static payload operations are sequential and require an active top-level
 ; owner. A fatal error aborts the compile session; only successful
 ; finish exposes cc_static_start/cc_static_length to the frontend.

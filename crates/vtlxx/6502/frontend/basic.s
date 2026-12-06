@@ -74,13 +74,29 @@ constant_index = zp_phase + 36
 constant_char = zp_phase + 37
 constant_ptr = zp_phase + 38
 
-.segment "RODATA"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_RODATA"
+  .else
+    .segment "TARGET_RODATA"
+  .endif
+.else
+  .segment "RODATA"
+.endif
 operator_chars: .byte '+','-','*','/','%','<','>','&','|','^'
 operator_low:   .byte <rt_add,<rt_sub,<rt_mul,<rt_div,<rt_rem,<rt_lt,<rt_gt,<rt_and,<rt_or,<rt_xor
 operator_high:  .byte >rt_add,>rt_sub,>rt_mul,>rt_div,>rt_rem,>rt_lt,>rt_gt,>rt_and,>rt_or,>rt_xor
 operator_count = * - operator_high
 
-.segment "BSS"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_BSS"
+  .else
+    .segment "TARGET_BSS"
+  .endif
+.else
+  .segment "BSS"
+.endif
 constant_name: .res 16
 constant_table: .res 128*22 ; name[17], kind, value/start, length
 static_slots: .res 16
@@ -114,7 +130,15 @@ external_length: .res 1
 external_name: .res 8
 external_found: .res 1
 
-.segment "CODE"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_CODE"
+  .else
+    .segment "TARGET_CODE"
+  .endif
+.else
+  .segment "CODE"
+.endif
 ; Carry clear on success; A/X is the completed entry. Compile errors never
 ; enter generated code. The caller may inspect fe_compile_status/cc_status.
 ; CPU stack exhaustion alone halts immediately instead of returning.

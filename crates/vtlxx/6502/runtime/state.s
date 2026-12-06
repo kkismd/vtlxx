@@ -28,14 +28,30 @@ rt_result = zp_phase + 89
 rt_index = zp_phase + 91
 rt_input_eof = zp_phase + 92
 
-.segment "BSS"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_BSS"
+  .else
+    .segment "TARGET_BSS"
+  .endif
+.else
+  .segment "BSS"
+.endif
 rt_storage: .res 512
 rt_rng_state: .res 2
 .ifdef RT_TEST_PROBE
 .export rt_storage
 .endif
 
-.segment "CODE"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_CODE"
+  .else
+    .segment "TARGET_CODE"
+  .endif
+.else
+  .segment "CODE"
+.endif
 rt_init:
     lda #0
     sta rt_depth

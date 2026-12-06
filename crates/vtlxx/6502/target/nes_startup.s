@@ -2,7 +2,15 @@
 .setcpu "6502"
 .export nes_reset, nes_driver_operand
 .import rt_init, nes_driver, halt
-.segment "CODE"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_CODE"
+  .else
+    .segment "TARGET_CODE"
+  .endif
+.else
+  .segment "CODE"
+.endif
 nes_reset:
     sei
     cld

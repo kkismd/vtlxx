@@ -4,18 +4,37 @@
 .export rt_add, rt_sub, rt_mul, rt_div, rt_rem
 .export rt_and, rt_or, rt_xor
 .export cell_add, cell_sub, cell_mul
+.ifdef NES_CROSS
+.export work_q, work_d
+.endif
 .export rt_eq, rt_ne, rt_lt, rt_le, rt_gt, rt_ge
 .importzp rt_lhs, rt_rhs, rt_result
 .import rt_need_two, rt_commit_binary, rt_div_zero, rt_rem_zero
 
-.segment "BSS"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_BSS"
+  .else
+    .segment "TARGET_BSS"
+  .endif
+.else
+  .segment "BSS"
+.endif
 work_q:      .res 2             ; dividend, then quotient
 work_d:      .res 2             ; unsigned divisor
 work_r:      .res 3             ; 17-bit partial remainder
 work_sign:   .res 1             ; bit 7: quotient sign, bit 6: remainder sign
 compare_hi:  .res 2
 
-.segment "CODE"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_CODE"
+  .else
+    .segment "TARGET_CODE"
+  .endif
+.else
+  .segment "CODE"
+.endif
 
 rt_add:
     jsr rt_need_two
