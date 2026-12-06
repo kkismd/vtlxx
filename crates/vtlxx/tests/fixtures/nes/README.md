@@ -27,4 +27,6 @@ MESEN_AGENT="$agent_dir/release/mesen-agent" cargo test -p vtlxx --test nes_emul
 
 `MUTATION_NO_NMI`、`MUTATION_BAD_DMA`、`MUTATION_LATE`、`MUTATION_SKIP_PPU`、`MUTATION_BAD_IMAGE` は ca65 の `-D NAME=1` で有効化する実 ROM の異常である。中間フレームだけの PPU 欠落も各 NMI の確定時に検出する。実行時間は環境に依存するが、#817 の WSL2 実測では 9 frames 約 0.3 秒、120 frames 約 2.1 秒が目安。CI runner 上の実行は未確認。
 
-`runtime_driver.s` は production の NES RESET、adapter、runtime を実際に link する6種類の driver を提供する。正常復帰と除算ゼロ、入力2種類、出力、entropy 不可を別 ROM で実行し、halt の理由と非復帰を確認する。`runtime_check.lua` は RESET 開始時に全内部 RAM を非ゼロにし、driver 到達時の初期値、PPU と CPU の状態、2回の VBlank、停止前の描画・NMI 有効化と停止後の無効化を検査する。rt_init の作用を識別するため、RAM clear の直後に一部の状態を再び非ゼロにする。map と labels による配置・接続・JSR operand の監査も行う。正式 ROM、登録 NMI、IRQ の契約は検証対象外である。
+`runtime_driver.s` は production の NES RESET、adapter、runtime を実際に link する6種類の driver を提供する。正常復帰と除算ゼロ、入力2種類、出力、entropy 不可を別 ROM で実行し、halt の理由と非復帰を確認する。`runtime_check.lua` は RESET 開始時に全内部 RAM を非ゼロにし、driver 到達時の初期値、PPU と CPU の状態、2回の VBlank、停止前の描画・NMI 有効化と停止後の無効化を検査する。rt_init の作用を識別するため、RAM clear の直後に一部の状態を再び非ゼロにする。map と labels による配置・接続・JSR operand の監査も行う。
+
+`interrupt_driver.s` は production の割込み入口を link する登録 NMI、未登録 NMI、BRK の3種類の ROM を提供する。各 NMI の CPU frame と復帰後のレジスタ、stack、sentinel、body の副作用を確認し、vector と JSR operand は ROM bytes と link label を照合する。body は assembly fixture であり、正式 VTLXX 生成 body や packager による vector 公開の検証ではない。
