@@ -1,0 +1,211 @@
+use super::*;
+
+fn run(
+    image: &NesLinkedImage,
+    source: &[u8],
+    name: Option<&[u8]>,
+) -> (HostOutcome, CPU<Memory, Nmos6502>) {
+    compile(
+        image,
+        crate::frame_input(source, b"").unwrap(),
+        name,
+        10_000_000,
+    )
+    .unwrap()
+}
+
+fn byte(cpu: &mut CPU<Memory, Nmos6502>, addr: u16) -> u8 {
+    cpu.memory.get_byte(addr)
+}
+
+fn word(cpu: &mut CPU<Memory, Nmos6502>, addr: u16) -> u16 {
+    u16::from_le_bytes([byte(cpu, addr), byte(cpu, addr + 1)])
+}
+
+#[test]
+#[ignore = "requires ca65 and ld65"]
+fn compiled_constants_and_external_entry_have_expected_machine_code() {
+    let image = build().unwrap();
+    let source = b".NN:=3*7 .MM:=.NN+5-2 A=.MM &=handler8 [ :=$2001,21 ]";
+    let (outcome, mut cpu) = run(&image, source, Some(b"handler"));
+    assert!(
+        matches!(outcome, HostOutcome::GuestExit { status: 0, .. }),
+        "{outcome:?}"
+    );
+    let driver = u16::from_le_bytes([cpu.registers.accumulator, cpu.registers.index_x]);
+    assert!((0x9ffa..0xfffa).contains(&driver));
+    let cursor = word(&mut cpu, 45);
+    assert!(driver < cursor && cursor <= 0xfffa);
+    let generated: Vec<_> = (0x9ffa..cursor).map(|a| byte(&mut cpu, a)).collect();
+    let push = image.symbols["rt_push"] as u16;
+    let [lo, hi] = push.to_le_bytes();
+    assert!(
+        generated
+            .windows(7)
+            .any(|w| w == [0xa9, 24, 0xa2, 0, 0x20, lo, hi]),
+        "constant expression or linked rt_push target: {generated:02x?}"
+    );
+    let external = image.symbols["fe_external_entry"] as u16;
+    let entry = word(&mut cpu, external);
+    assert!((0x9ffa..cursor).contains(&entry));
+    let actual: Vec<_> = (entry..entry + 6).map(|a| byte(&mut cpu, a)).collect();
+    assert_eq!(actual, [0xa9, 21, 0x8d, 0x01, 0x20, 0x60]);
+    assert_eq!(byte(&mut cpu, driver), 0x20, "driver starts with a JSR");
+    let chunk = word(&mut cpu, driver + 1);
+    assert!((0x9ffa..cursor).contains(&chunk));
+}
+
+#[test]
+#[ignore = "requires ca65 and ld65"]
+fn compile_only_without_request_and_failures_stop_at_host() {
+    let image = build().unwrap();
+    for (source, name, status) in [
+        (b"A=1".as_slice(), None, 0),
+        (
+            b"&=other8 [ :=$2001,1 ]".as_slice(),
+            Some(b"target".as_slice()),
+            0x85,
+        ),
+        (b"A=".as_slice(), None, 0x82),
+    ] {
+        let (outcome, cpu) = run(&image, source, name);
+        assert!(
+            matches!(outcome, HostOutcome::GuestExit { status: actual, .. } if actual == status),
+            "{source:?}: {outcome:?}"
+        );
+        assert_eq!(
+            cpu.registers.program_counter,
+            if status == 0 {
+                image.metadata.complete
+            } else {
+                image.metadata.halt
+            }
+        );
+    }
+    let (outcome, _) = compile(&image, vec![5, 0, b'?', b'=', b'6'], None, 10_000_000).unwrap();
+    assert!(matches!(
+        outcome,
+        HostOutcome::GuestExit { status: 0x81, .. }
+    ));
+    let (outcome, _) = compile(&image, crate::frame_input(b"A=1", b"").unwrap(), None, 1).unwrap();
+    assert!(matches!(outcome, HostOutcome::CycleLimit { .. }));
+}
+
+#[test]
+#[ignore = "requires ca65 and ld65"]
+fn linked_guard_boundary_uses_host_compile_halt() {
+    let image = build().unwrap();
+    for forced in [24, 25] {
+        let mut cpu = CPU::new(image.memory(), Nmos6502);
+        cpu.registers.program_counter = image.metadata.entry;
+        cpu.registers.stack_pointer.0 = 0xff;
+        let mut input = HostInput::memory(crate::frame_input(b"~=40 ?=~+2", b"").unwrap());
+        let mut injected = false;
+        loop {
+            assert!(cpu.cycles < 10_000_000);
+            let pc = cpu.registers.program_counter;
+            if pc == image.metadata.halt || pc == image.metadata.complete {
+                break;
+            }
+            if pc == image.metadata.wait {
+                services::input_service(&mut cpu, false, &mut input);
+                continue;
+            }
+            if !injected
+                && byte(&mut cpu, pc) == 0xe0
+                && byte(&mut cpu, pc + 1) == 25
+                && pc > 0
+                && byte(&mut cpu, pc - 1) == 0xba
+                && byte(&mut cpu, pc + 2) == 0xb0
+            {
+                cpu.registers.index_x = forced;
+                injected = true;
+            }
+            cpu.single_step();
+        }
+        assert!(injected, "linked guard not reached");
+        if forced == 24 {
+            assert_eq!(cpu.registers.program_counter, image.metadata.halt);
+            assert_eq!(cpu.registers.accumulator, 0x84);
+        } else {
+            assert_eq!(cpu.registers.program_counter, image.metadata.complete);
+        }
+    }
+}
+
+#[test]
+#[ignore = "requires ca65 and ld65"]
+fn runtime_multiplication_and_static_read_use_same_link() {
+    let image = build().unwrap();
+    let (outcome, mut cpu) = run(&image, b"A=3*7 .DATA:=[11,22,33] B=.DATA(1)", None);
+    assert!(
+        matches!(outcome, HostOutcome::GuestExit { status: 0, .. }),
+        "{outcome:?}"
+    );
+    let driver = u16::from_le_bytes([cpu.registers.accumulator, cpu.registers.index_x]);
+    let cursor = word(&mut cpu, 45);
+    let code: Vec<_> = (0x9ffa..cursor)
+        .map(|address| byte(&mut cpu, address))
+        .collect();
+    let payload_offset = code
+        .windows(3)
+        .position(|bytes| bytes == [11, 22, 33])
+        .unwrap();
+    let payload = 0x9ffau16 + payload_offset as u16;
+    let [p0, p1] = payload.to_le_bytes();
+    let lhs = image.symbols["rt_lhs"] as u8;
+    let helper = image.symbols["rt_read_static"] as u16;
+    let [h0, h1] = helper.to_le_bytes();
+    let expected = [
+        0xa9,
+        p0,
+        0x85,
+        lhs,
+        0xa9,
+        p1,
+        0x85,
+        lhs + 1,
+        0xa9,
+        3,
+        0x85,
+        lhs + 2,
+        0xa9,
+        0,
+        0x85,
+        lhs + 3,
+        0x20,
+        h0,
+        h1,
+    ];
+    assert!(
+        code.windows(expected.len()).any(|bytes| bytes == expected),
+        "static payload, ZP and helper operands: {code:02x?}"
+    );
+    let mul = image.symbols["rt_mul"] as u16;
+    let [m0, m1] = mul.to_le_bytes();
+    assert!(code.windows(3).any(|bytes| bytes == [0x20, m0, m1]));
+
+    // Execute the completed driver on a separate CPU with the very same
+    // linked runtime bytes. The trampoline is test-private host memory.
+    let mut cpu = CPU::new(cpu.memory, Nmos6502);
+    let init = image.symbols["rt_init"] as u16;
+    let [i0, i1] = init.to_le_bytes();
+    let [d0, d1] = driver.to_le_bytes();
+    let [s0, s1] = image.metadata.halt.to_le_bytes();
+    for (offset, value) in [0x20, i0, i1, 0x20, d0, d1, 0x4c, s0, s1]
+        .into_iter()
+        .enumerate()
+    {
+        cpu.memory.set_byte(0x7000 + offset as u16, value);
+    }
+    cpu.registers.program_counter = 0x7000;
+    cpu.registers.stack_pointer.0 = 0xff;
+    let end = cpu.cycles + 1_000_000;
+    while cpu.registers.program_counter != image.metadata.halt {
+        assert!(cpu.cycles < end, "runtime failed to return");
+        cpu.single_step();
+    }
+    let regs = image.symbols["rt_regs"] as u16;
+    assert_eq!(word(&mut cpu, regs), 21);
+    assert_eq!(word(&mut cpu, regs + 2), 22);
+}

@@ -20,12 +20,34 @@ cc_value = zp_phase + 53
 cc_pending_count = zp_phase + 55
 cc_reserve_count = zp_phase + 57
 
-.segment "BSS"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_BSS"
+  .else
+    .segment "TARGET_BSS"
+  .endif
+.else
+  .segment "BSS"
+.endif
+.ifdef NES_CROSS
+.segment "ARENA"
+.endif
 cc_arena:     .res 24576
 cc_arena_end:
+.ifdef NES_CROSS
+.segment "HOST_BSS"
+.endif
 cc_patch_table: .res 98
 
-.segment "CODE"
+.ifdef NES_CROSS
+  .ifdef NES_CROSS_HOST
+    .segment "HOST_CODE"
+  .else
+    .segment "TARGET_CODE"
+  .endif
+.else
+  .segment "CODE"
+.endif
 cc_arena_reset:
     lda #<cc_arena
     sta cc_cursor

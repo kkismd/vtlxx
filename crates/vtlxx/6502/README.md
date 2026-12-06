@@ -2,9 +2,23 @@
 
 このディレクトリは VTLXX の 6502 target と host 別 adapter を置く。`target/sim65_adapter.s` が byte と EOF を carry flag で区別する `serial_in`、readinessを提供できない場合に Fatal statusを返す `serial_try_in`、1 byte の `serial_out`、8-bit status の `halt` を提供する。`serial_in` は A に任意の byte（`$ff` を含む）を返し carry clear、EOF は carry setで返す。`serial_try_in` はsim65 stdinを読まず X=3 (Fatal/unsupported) を返す。A register を受け渡しに使う呼び出し規約と `sim6502.lib` への接続はこの target 内だけの取り決めであり、portable VTLXX runtime ABI ではない。
 
+## NES cross link（#824）
+
+`nes_cross.cfg` は host compiler と NES runtime を一度の ld65 link で絶対配置する。host ENTRY/CODE/RODATA の実体に target CODE/RODATA の実体が続き、各 segment の開始・長さは同じ link の labels から取得する。BSS、arena、header、vector、CHR はこの実体に含めない。NES 側の未確定 driver/NMI body は target 内の RTS stub に解決し、後続の packager が operand と vector を決める。正式 ROM や完成 arena の公開はここでは行わない。
+
+ca65/ld65 V2.18 の実測（zp_layout、host adapter、frontend、compiler、runtime、NES adapter/startup/interrupt、stub の順）では、共有 ZP `$0000..$0063`、compiler 専用 ZP `$0064..$006b`、target BSS `$0300..$050e`（527 B）。host ENTRY `$0800..$081b`（28 B）、CODE `$081c..$21ec`（6609 B）、RODATA `$21ed..$2214`（40 B）、BSS `$2215..$3290`（4220 B）。target CODE `$8000..$865f`（1632 B）、RODATA `$8660..$8669`（10 B）、arena `$9ffa..$fff9`（24576 B）。stack `$0100..$01ff`、OAM `$0200..$02ff`、host service `$7ff0..$7fff`、vector `$fffa..$ffff` は別予約である。アドレスは source 順に依存し、実際の link metadata を使う。host は平坦 64 KiB memory であり `$0800` 以降を NES RAM とみなさない。
+
+比較として同 toolchain の通常 raw link は ZP 108 B、ENTRY 17 B、CODE 8118 B、RODATA 50 B、BSS 29323 B（arena を含む）。通常構成では segment と ABI は従来どおりで、cross の条件付き segment 選択は通常経路に実行時分岐や複製を加えない。共有 `cell_add/sub/mul` は target CODE に一組だけあり、compile 時は共有 ZP の offset 85..90 と target BSS の乗算 scratch を使い、runtime state の初期化や target I/O は開始しない。
+
+host CPU は S=$ff、D=0、割込みなしで `nes_cross_entry` に入る。呼出元が外部名長を 0 または 1..8 に設定し、入口は `fe_compile_only` または `fe_compile_only_external` を JSR する。成功時 `nes_cross_complete` では A/X が driver を保持し、その後 status 0 で停止する。compile fatal は status に `$80` を付け、source wait の Fatal または不正 status は 6、guard NG は `$84` で停止する。source wait `$7ff0` は A=byte/X=0、EOF X=2、Fatal X=3、停止 `$7ff1` は A=status。source adapter は wait を JSR し正常 byte で C clear、EOF で C set を返す。target の serial と halt は NES adapter に解決する。
+
+入口から compile-only に残る frame は 2 B、adapter の wait JSR は追加 2 B で、通常 mos6502 adapter の同経路と同じ。guard 間は従来の K=24 B、S>=25 を維持し、NG から停止までは push しない。入口外の既存上界19 Bを加えて S>=234（IRQ なし）。wait 呼出しを含む source adapter の byte 経路は 19 guest cycles（呼出元 JSR と host service の処理を除く、branch page crossing があれば追加1）。target runtime の命令・ABI は変わらず、上記の条件付き 149 B の監査を維持する。
+
+mos6502 CPU で `.NN:=3*7 .MM:=.NN+5-2 A=.MM` を compile-only 実行した場合は 10,467 cycles。host service の仮想処理時間は含まない。
+
 ## NES target 専用 link
 
-`target/nes_startup.s`、`nes_adapter.s`、`nes_interrupt.s`、`nes.cfg` は NROM-256/NTSC の内部実行環境であり、通常の mos6502 build には入らない。RESET は IRQ・DMC・描画を止め、PPUSTATUS を読んだ後に二度の VBlank を待ち、書込み無視期間後に PPUCTRL/PPUMASK を再度 0 にする。live frame のない状態で内部 RAM を消去し、OAM shadow を `$ff` にした後、共通 `rt_init` と link 時に解決される `nes_driver` を一度ずつ呼ぶ。`nes_driver_operand` はその JSR operand の link symbol である。正常復帰と fatal は `halt` 入口の A で区別し、NMI、描画を停止して待機する。入力と entropy は取得不可、文字出力は内部 status 8 で停止する。正式 vector の選択、host/target 同一 link と ROM 構築は後続の対象である。
+`target/nes_startup.s`、`nes_adapter.s`、`nes_interrupt.s`、`nes.cfg` は NROM-256/NTSC の内部実行環境であり、通常の mos6502 build には入らない。RESET は IRQ・DMC・描画を止め、PPUSTATUS を読んだ後に二度の VBlank を待ち、書込み無視期間後に PPUCTRL/PPUMASK を再度 0 にする。live frame のない状態で内部 RAM を消去し、OAM shadow を `$ff` にした後、共通 `rt_init` と link 時に解決される `nes_driver` を一度ずつ呼ぶ。`nes_driver_operand` はその JSR operand の link symbol である。正常復帰と fatal は `halt` 入口の A で区別し、NMI、描画を停止して待機する。入力と entropy は取得不可、文字出力は内部 status 8 で停止する。正式 vector の選択と ROM 構築は後続の対象である。
 
 登録 NMI 入口 `nes_nmi_registered` は A/X/Y を保存し、link 時に解決された `nes_nmi_body` を通常の JSR/RTS で呼び、復元して RTI する。`nes_nmi_operand` はその JSR operand の位置であり、最終 body と vector の選択は packager の責務である。未登録入口 `nes_nmi_unregistered` は RTI のみ、`nes_irq` は内部理由 9 で既存 halt へ移る。RESET と登録だけでは NMI を有効化しない。halt は SEI 後に PPUCTRL と PPUMASK を 0 にする。停止に移行中の NMI が保留されても、handler が NMI enable を操作せず次の NMI までに終了する限り、handler 復帰後に停止へ進む。IRQ frame 上で NMI が一度発生する場合も同じである。
 
@@ -20,7 +34,7 @@ RESET の RAM 消去中には stack frame がない。`rt_init` と driver の J
 
 NTSC NES の起動時、PPUCTRL/PPUMASK などへの書込みは約 29658 CPU cycles 無視され得る。[NESdev の PPU power up state](https://www.nesdev.org/wiki/PPU_power_up_state) に記載された、PPUSTATUS 読出しで既存 VBlank を消してから二度待つ手順に従い、待機後に制御値を再書込みする。mesen-agent v0.1.0 では二度の VBlank、待機後の書込みと無効状態を観測したが、独立 ROM による起動直後の非ゼロ書込みは反映され、write 無視期間そのものは再現できなかった。
 
-`source_in` はコンパイル時のソース入力、`compile_halt` はコンパイル時のスタック枯渇による停止を担当する target-private symbol である。通常の mos6502、sim65、scripted adapter では、それぞれ `serial_in`、`halt` と同一アドレスを共有する。後続の NES 専用 link では別アドレスの host 側 adapter に接続できる。runtime の文字入力と停止は引き続き `serial_in` と `halt` を使用する。
+`source_in` はコンパイル時のソース入力、`compile_halt` はコンパイル時のスタック枯渇による停止を担当する target-private symbol である。通常の mos6502、sim65、scripted adapter では、それぞれ `serial_in`、`halt` と同一アドレスを共有する。NES cross link では別アドレスの host 側 adapter に接続する。runtime の文字入力と停止は引き続き `serial_in` と `halt` を使用する。
 
 `target/sim65_scripted_adapter.s` はnative試験専用で、通常adapterと同時にはlinkしない。fixtureが所有するタグ付きイベント列を `serial_in` と `serial_try_in` で共有し、TryのNotReady/Byte/EOF/FatalとWait入力の順序を再現する。2-byte eventの範囲外・不完全event・tag 0..3以外はfixture破損としてsim65 status 64で終了する。これは入力FatalのX=3や同期入力失敗status 6とは別である。明示EOFのみstickyになり、明示FatalはTryでX=3、Waitでstatus 6となる。この経路はCLI optionや標準sim65 stdinのreadinessを提供しない。
 
