@@ -4,14 +4,23 @@ fn run(
     image: &NesLinkedImage,
     source: &[u8],
     name: Option<&[u8]>,
-) -> (HostOutcome, CPU<Memory, Nmos6502>) {
-    compile(
+) -> (HostOutcome, CPU<Memory, Nmos6502>, Option<u16>) {
+    let mut driver = None;
+    let (outcome, cpu) = compile_observed(
         image,
         crate::frame_input(source, b"").unwrap(),
         name,
         10_000_000,
+        &mut |cpu| {
+            assert!(driver.is_none());
+            driver = Some(u16::from_le_bytes([
+                cpu.registers.accumulator,
+                cpu.registers.index_x,
+            ]));
+        },
     )
-    .unwrap()
+    .unwrap();
+    (outcome, cpu, driver)
 }
 
 fn byte(cpu: &mut CPU<Memory, Nmos6502>, addr: u16) -> u8 {
@@ -27,12 +36,14 @@ fn word(cpu: &mut CPU<Memory, Nmos6502>, addr: u16) -> u16 {
 fn compiled_constants_and_external_entry_have_expected_machine_code() {
     let image = build().unwrap();
     let source = b".NN:=3*7 .MM:=.NN+5-2 A=.MM &=handler8 [ :=$2001,21 ]";
-    let (outcome, mut cpu) = run(&image, source, Some(b"handler"));
+    let (outcome, mut cpu, driver) = run(&image, source, Some(b"handler"));
     assert!(
         matches!(outcome, HostOutcome::GuestExit { status: 0, .. }),
         "{outcome:?}"
     );
-    let driver = u16::from_le_bytes([cpu.registers.accumulator, cpu.registers.index_x]);
+    assert_eq!(cpu.registers.program_counter, image.metadata.halt);
+    assert_eq!(cpu.registers.accumulator, 0);
+    let driver = driver.expect("success must pass the completion point");
     assert!((0x9ffa..0xfffa).contains(&driver));
     let cursor = word(&mut cpu, 45);
     assert!(driver < cursor && cursor <= 0xfffa);
@@ -68,19 +79,14 @@ fn compile_only_without_request_and_failures_stop_at_host() {
         ),
         (b"A=".as_slice(), None, 0x82),
     ] {
-        let (outcome, cpu) = run(&image, source, name);
+        let (outcome, cpu, driver) = run(&image, source, name);
         assert!(
             matches!(outcome, HostOutcome::GuestExit { status: actual, .. } if actual == status),
             "{source:?}: {outcome:?}"
         );
-        assert_eq!(
-            cpu.registers.program_counter,
-            if status == 0 {
-                image.metadata.complete
-            } else {
-                image.metadata.halt
-            }
-        );
+        assert_eq!(cpu.registers.program_counter, image.metadata.halt);
+        assert_eq!(cpu.registers.accumulator, status);
+        assert_eq!(driver.is_some(), status == 0);
     }
     let (outcome, _) = compile(&image, vec![5, 0, b'?', b'=', b'6'], None, 10_000_000).unwrap();
     assert!(matches!(
@@ -137,12 +143,12 @@ fn linked_guard_boundary_uses_host_compile_halt() {
 #[ignore = "requires ca65 and ld65"]
 fn runtime_multiplication_and_static_read_use_same_link() {
     let image = build().unwrap();
-    let (outcome, mut cpu) = run(&image, b"A=3*7 .DATA:=[11,22,33] B=.DATA(1)", None);
+    let (outcome, mut cpu, driver) = run(&image, b"A=3*7 .DATA:=[11,22,33] B=.DATA(1)", None);
     assert!(
         matches!(outcome, HostOutcome::GuestExit { status: 0, .. }),
         "{outcome:?}"
     );
-    let driver = u16::from_le_bytes([cpu.registers.accumulator, cpu.registers.index_x]);
+    let driver = driver.expect("success must pass the completion point");
     let cursor = word(&mut cpu, 45);
     let code: Vec<_> = (0x9ffa..cursor)
         .map(|address| byte(&mut cpu, address))
@@ -185,9 +191,18 @@ fn runtime_multiplication_and_static_read_use_same_link() {
     let [m0, m1] = mul.to_le_bytes();
     assert!(code.windows(3).any(|bytes| bytes == [0x20, m0, m1]));
 
-    // Execute the completed driver on a separate CPU with the very same
-    // linked runtime bytes. The trampoline is test-private host memory.
-    let mut cpu = CPU::new(cpu.memory, Nmos6502);
+    // Copy only target runtime and completed arena to a fresh address space.
+    let mut memory = Memory::new();
+    for (offset, value) in image.target.iter().copied().enumerate() {
+        memory.set_byte(
+            (image.metadata.target.start as usize + offset) as u16,
+            value,
+        );
+    }
+    for address in 0x9ffa..cursor {
+        memory.set_byte(address, byte(&mut cpu, address));
+    }
+    let mut cpu = CPU::new(memory, Nmos6502);
     let init = image.symbols["rt_init"] as u16;
     let [i0, i1] = init.to_le_bytes();
     let [d0, d1] = driver.to_le_bytes();
@@ -203,6 +218,11 @@ fn runtime_multiplication_and_static_read_use_same_link() {
     let end = cpu.cycles + 1_000_000;
     while cpu.registers.program_counter != image.metadata.halt {
         assert!(cpu.cycles < end, "runtime failed to return");
+        let pc = cpu.registers.program_counter;
+        assert!(
+            pc < 0x0800 || (0x7000..0x7009).contains(&pc) || pc >= 0x8000,
+            "runtime entered host-only region at ${pc:04x}"
+        );
         cpu.single_step();
     }
     let regs = image.symbols["rt_regs"] as u16;

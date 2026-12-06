@@ -302,6 +302,16 @@ fn compile(
     external: Option<&[u8]>,
     limit: u64,
 ) -> Result<(HostOutcome, CPU<Memory, Nmos6502>), HostError> {
+    compile_observed(image, framed, external, limit, &mut |_| {})
+}
+
+fn compile_observed(
+    image: &NesLinkedImage,
+    framed: Vec<u8>,
+    external: Option<&[u8]>,
+    limit: u64,
+    on_complete: &mut impl FnMut(&CPU<Memory, Nmos6502>),
+) -> Result<(HostOutcome, CPU<Memory, Nmos6502>), HostError> {
     let mut cpu = CPU::new(image.memory(), Nmos6502);
     cpu.registers.program_counter = image.metadata.entry;
     cpu.registers.stack_pointer.0 = 0xff;
@@ -322,14 +332,9 @@ fn compile(
         }
         let pc = cpu.registers.program_counter;
         if pc == image.metadata.complete {
-            return Ok((
-                HostOutcome::GuestExit {
-                    status: 0,
-                    cycles: cpu.cycles,
-                },
-                cpu,
-            ));
-        } else if pc == image.metadata.wait {
+            on_complete(&cpu);
+        }
+        if pc == image.metadata.wait {
             services::input_service(&mut cpu, false, &mut input);
         } else if pc == image.metadata.halt {
             return Ok((

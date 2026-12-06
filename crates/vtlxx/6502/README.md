@@ -14,7 +14,7 @@ host CPU は S=$ff、D=0、割込みなしで `nes_cross_entry` に入る。呼�
 
 入口から compile-only に残る frame は 2 B、adapter の wait JSR は追加 2 B で、通常 mos6502 adapter の同経路と同じ。guard 間は従来の K=24 B、S>=25 を維持し、NG から停止までは push しない。入口外の既存上界19 Bを加えて S>=234（IRQ なし）。wait 呼出しを含む source adapter の byte 経路は 19 guest cycles（呼出元 JSR と host service の処理を除く、branch page crossing があれば追加1）。target runtime の命令・ABI は変わらず、上記の条件付き 149 B の監査を維持する。
 
-mos6502 CPU で `.NN:=3*7 .MM:=.NN+5-2 A=.MM` を compile-only 実行した場合は 10,467 cycles。host service の仮想処理時間は含まない。
+mos6502 CPU で `.NN:=3*7 .MM:=.NN+5-2 A=.MM` を compile-only 実行し、完了点に到達するまでの時間は 10,467 cycles。host service の仮想処理時間は含まない。
 
 ## NES target 専用 link
 
