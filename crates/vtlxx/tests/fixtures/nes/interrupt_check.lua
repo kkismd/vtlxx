@@ -46,8 +46,14 @@ emu.addMemoryCallback(function(a)
  if halted then assert(a>=halt and a<=halt+11, 'returned from halt') end
 end,emu.callbackType.exec,0x8000,0xffff)
 local frames=0
+local previous_n, previous_returned = 0, 0
 emu.addEventCallback(function()
  frames=frames+1
+ if case~=2 and frames>=4 and frames<=8 then
+  assert(n==previous_n+1 and returned==previous_returned+1 and not pending,
+   'missing or duplicate NMI/return in frame '..frames)
+ end
+ previous_n, previous_returned = n, returned
  if frames==8 then
   if case==2 then
    assert(halted and irqs==1, 'missing IRQ halt')
