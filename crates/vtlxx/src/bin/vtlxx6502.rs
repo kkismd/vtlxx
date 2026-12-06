@@ -763,6 +763,88 @@ mod tests {
 
     #[test]
     #[cfg(target_os = "linux")]
+    fn nes_cli_arguments_resolve_all_fields_and_override_source() {
+        let args = [
+            "games/demo.vtl",
+            "--target",
+            "nes-nrom",
+            "--prg",
+            "32",
+            "--chr",
+            "cli tiles.chr",
+            "--mirroring",
+            "vertical",
+            "--nmi",
+            "tick",
+            "-o",
+            "build/game.nes",
+            "--cycle-limit",
+            "9876543",
+        ];
+        let ParsedArguments::Run(args) = parse_arguments(args.map(OsString::from)).unwrap() else {
+            panic!("expected run arguments");
+        };
+        let source =
+            b";@target nes-nrom\n;@chr source.chr\n;@mirroring horizontal\n;@nmi vblank\nA=1\n";
+        let settings = nes_config::parse_source(source).unwrap();
+        assert_eq!(
+            nes_config::resolve(args.nes, settings, &args.source, args.cycle_limit.unwrap())
+                .unwrap(),
+            Some(nes_config::NesConfig {
+                target: (),
+                prg: 32,
+                chr: "cli tiles.chr".into(),
+                mirroring: nes_config::Mirroring::Vertical,
+                nmi: Some("tick".into()),
+                output: "build/game.nes".into(),
+                compile_limit: 9_876_543,
+            })
+        );
+    }
+
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn source_nes_target_rejects_runtime_options_before_execution() {
+        let temp = TempDir::new().unwrap();
+        let path = temp.0.join("input.vtl");
+        fs::write(&path, b";@target nes-nrom\n;@chr tiles\n?=123\n").unwrap();
+        for options in [
+            vec!["--seed", "1"],
+            vec!["--runtime-input", "missing-input"],
+            vec!["--interactive"],
+        ] {
+            let args = std::iter::once(path.clone().into_os_string())
+                .chain(options.into_iter().map(OsString::from));
+            let ParsedArguments::Run(args) = parse_arguments(args).unwrap() else {
+                panic!("expected run arguments");
+            };
+            let error = execute_with_provider(args, || panic!("entropy must not be requested"))
+                .unwrap_err();
+            assert!(
+                error.contains("NES target does not support runtime input"),
+                "{error}"
+            );
+            assert!(!path.with_extension("nes").exists());
+        }
+        let error = parse_arguments(
+            [
+                "missing",
+                "--target",
+                "nes-nrom",
+                "--interactive",
+                "--raw-tty",
+            ]
+            .map(OsString::from),
+        )
+        .unwrap_err();
+        assert!(
+            error.contains("NES target does not support runtime input"),
+            "{error}"
+        );
+    }
+
+    #[test]
+    #[cfg(target_os = "linux")]
     fn nes_dispatch_stops_before_entropy_and_output() {
         let temp = TempDir::new().unwrap();
         for (source, options) in [
