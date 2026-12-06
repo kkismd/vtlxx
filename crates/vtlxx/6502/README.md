@@ -10,6 +10,8 @@
 
 RESET の RAM 消去中には stack frame がない。`rt_init` と driver の JSR は各 2 B、fixture の runtime helper はさらに JSR 2 段まで生存し、観測した最小 S は正常 `$fd`、fatal `$f9` で wrap しない。adapter 自体は追加 push を行わず、入口から serial_in は JMP 3 cycles、try は LDX/RTS 8 cycles、out は LDA/JMP 5 cycles、entropy は SEC/RTS 8 cycles（caller の JSR と後続 fatal/halt は別）。全生成 driver や割込みを含む最大 stack は後続で検証する。
 
+NTSC NES の起動時、PPUCTRL/PPUMASK などへの書込みは約 29658 CPU cycles 無視され得る。[NESdev の PPU power up state](https://www.nesdev.org/wiki/PPU_power_up_state) に記載された、PPUSTATUS 読出しで既存 VBlank を消してから二度待つ手順に従い、待機後に制御値を再書込みする。mesen-agent v0.1.0 では二度の VBlank、待機後の書込みと無効状態を観測したが、独立 ROM による起動直後の非ゼロ書込みは反映され、write 無視期間そのものは再現できなかった。
+
 `source_in` はコンパイル時のソース入力、`compile_halt` はコンパイル時のスタック枯渇による停止を担当する target-private symbol である。通常の mos6502、sim65、scripted adapter では、それぞれ `serial_in`、`halt` と同一アドレスを共有する。後続の NES 専用 link では別アドレスの host 側 adapter に接続できる。runtime の文字入力と停止は引き続き `serial_in` と `halt` を使用する。
 
 `target/sim65_scripted_adapter.s` はnative試験専用で、通常adapterと同時にはlinkしない。fixtureが所有するタグ付きイベント列を `serial_in` と `serial_try_in` で共有し、TryのNotReady/Byte/EOF/FatalとWait入力の順序を再現する。2-byte eventの範囲外・不完全event・tag 0..3以外はfixture破損としてsim65 status 64で終了する。これは入力FatalのX=3や同期入力失敗status 6とは別である。明示EOFのみstickyになり、明示FatalはTryでX=3、Waitでstatus 6となる。この経路はCLI optionや標準sim65 stdinのreadinessを提供しない。
