@@ -9,6 +9,7 @@ import tempfile
 from nes_runner import RunFailure, execute, run
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "nes"
+NATIVE = Path(__file__).resolve().parents[2] / "6502"
 MARKER = "VTLXX_NES_CHECK_COMPLETE"
 
 
@@ -129,6 +130,53 @@ def run_fixtures(binary):
             raise AssertionError(f"bad input {spec} unexpectedly passed")
 
 
+def run_runtime_fixtures(binary):
+    root = Path(tempfile.mkdtemp(prefix="vtlxx-nes-runtime-"))
+    sources = [NATIVE / "target" / n for n in ("nes_startup.s", "nes_adapter.s", "zp_layout.s")]
+    sources += [NATIVE / "runtime" / n for n in ("state.s", "arithmetic.s", "primitives.s")]
+    objects = []
+    for source in sources:
+        obj = root / (source.stem + ".o")
+        subprocess.run(["ca65", str(source), "-o", str(obj)], check=True)
+        objects.append(obj)
+    for case, expected in enumerate((0, 3, 6, 6, 8, 5)):
+        obj, rom = root / f"driver{case}.o", root / f"runtime{case}.nes"
+        labels, mapping = root / f"runtime{case}.lbl", root / f"runtime{case}.map"
+        subprocess.run(["ca65", str(FIXTURES / "runtime_driver.s"), "-D", f"CASE={case}", "-o", str(obj)], check=True)
+        subprocess.run(["ld65", "-C", str(NATIVE / "target" / "nes.cfg"), "-o", str(rom),
+                        "-Ln", str(labels), "-m", str(mapping), *map(str, objects), str(obj)], check=True)
+        syms = {}
+        for line in labels.read_text().splitlines():
+            parts = line.split()
+            if len(parts) == 3 and parts[0] == "al":
+                syms[parts[2].lstrip(".")] = int(parts[1], 16)
+        reset, driver, halt, operand = (syms[n] for n in ("nes_reset", "nes_driver", "halt", "nes_driver_operand"))
+        data = rom.read_bytes()
+        assert len(data) == 16 + 0x8000 + 0x2000
+        assert (syms["__ZEROPAGE_RUN__"], syms["__ZEROPAGE_SIZE__"]) == (0, 100)
+        assert syms["__BSS_RUN__"] == 0x300 and syms["__BSS_SIZE__"] == 0x20f
+        assert (syms["__ARENA_START__"], syms["__ARENA_SIZE__"]) == (0x9ffa, 0x6000)
+        assert syms["__CODE_RUN__"] == 0x8000
+        assert syms["__RODATA_RUN__"] + syms["__RODATA_SIZE__"] <= 0x9ffa
+        map_text = mapping.read_text()
+        for name in ("serial_in", "serial_try_in", "serial_out", "entropy16"):
+            assert f"{name} (nes_adapter.o):" in map_text, f"adapter does not own {name}"
+        for name in ("source_in", "compile_halt", "frontend.o", "backend.o"):
+            assert name not in map_text, f"unexpected host/compiler symbol {name}"
+        assert data[16 + operand - 0x8001] == 0x20, "driver call is not JSR"
+        assert int.from_bytes(data[16 + operand - 0x8000:18 + operand - 0x8000], "little") == driver
+        assert int.from_bytes(data[16 + 0x7ffc:16 + 0x7ffe], "little") == reset
+        lua = (FIXTURES / "runtime_check.lua").read_text()
+        for key, value in (("RESET", reset), ("DRIVER", driver), ("HALT", halt), ("INIT", syms["rt_init"]),
+                           ("DEPTH", syms["rt_depth"]), ("EOF", syms["rt_input_eof"]),
+                           ("REGS", syms["rt_regs"]), ("RNG", syms["rt_rng_state"]), ("EXPECTED", expected)):
+            lua = lua.replace(key, str(value))
+        script = root / f"runtime{case}.lua"
+        script.write_text(lua)
+        directory = run(binary, rom, script, 9, marker=MARKER)
+        print(f"runtime fixture {case}: status {expected}; {directory}", flush=True)
+
+
 def main():
     runner_checks()
     binary = os.environ.get("MESEN_AGENT")
@@ -136,6 +184,7 @@ def main():
         raise RuntimeError("MESEN_AGENT must name the pinned v0.1.0 executable; see fixtures/nes/README.md")
     binary = Path(binary).resolve()
     run_fixtures(binary)
+    run_runtime_fixtures(binary)
 
 
 if __name__ == "__main__":

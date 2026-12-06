@@ -2,6 +2,16 @@
 
 このディレクトリは VTLXX の 6502 target と host 別 adapter を置く。`target/sim65_adapter.s` が byte と EOF を carry flag で区別する `serial_in`、readinessを提供できない場合に Fatal statusを返す `serial_try_in`、1 byte の `serial_out`、8-bit status の `halt` を提供する。`serial_in` は A に任意の byte（`$ff` を含む）を返し carry clear、EOF は carry setで返す。`serial_try_in` はsim65 stdinを読まず X=3 (Fatal/unsupported) を返す。A register を受け渡しに使う呼び出し規約と `sim6502.lib` への接続はこの target 内だけの取り決めであり、portable VTLXX runtime ABI ではない。
 
+## NES target 専用 link
+
+`target/nes_startup.s`、`nes_adapter.s`、`nes.cfg` は NROM-256/NTSC の内部実行環境であり、通常の mos6502 build には入らない。RESET は IRQ・DMC・描画を止め、PPUSTATUS を読んだ後に二度の VBlank を待ち、書込み無視期間後に PPUCTRL/PPUMASK を再度 0 にする。live frame のない状態で内部 RAM を消去し、OAM shadow を `$ff` にした後、共通 `rt_init` と link 時に解決される `nes_driver` を一度ずつ呼ぶ。`nes_driver_operand` はその JSR operand の link symbol である。正常復帰と fatal は `halt` 入口の A で区別し、NMI、描画を停止して待機する。入力と entropy は取得不可、文字出力は内部 status 8 で停止する。正式 vector、割込み入口、host/target 同一 link と ROM 構築は後続の対象である。
+
+試験 driver を含む ca65/ld65 link では ZP `$0000..$0063` (100 B)、BSS `$0300..$050e` (527 B)、CODE `$8000..$8661` (1634 B)、RODATA `$8662..$866b` (10 B)。stack `$0100..$01ff` と OAM `$0200..$02ff` を予約し、BSS 後の内部 RAM は 753 B 空く。arena `$9ffa..$fff9` は連続 24576 B、vector は `$fffa..$ffff`。runtime 領域の残りは fixture を含め 6542 B。これらは当該 fixture の実測で、driver の大きさに依存する。RAM clear の loop は約 10239 cycles、OAM は約 2559 cycles、さらに共通 `rt_init` が約 4300 cycles を要する。重複は起動時だけであり共通 runtime の契約を維持するため残す。二 VBlank の待ち時間は起動位相に依存する。
+
+RESET の RAM 消去中には stack frame がない。`rt_init` と driver の JSR は各 2 B、fixture の runtime helper はさらに JSR 2 段まで生存し、観測した最小 S は正常 `$fd`、fatal `$f9` で wrap しない。adapter 自体は追加 push を行わず、入口から serial_in は JMP 3 cycles、try は LDX/RTS 8 cycles、out は LDA/JMP 5 cycles、entropy は SEC/RTS 8 cycles（caller の JSR と後続 fatal/halt は別）。全生成 driver や割込みを含む最大 stack は後続で検証する。
+
+NTSC NES の起動時、PPUCTRL/PPUMASK などへの書込みは約 29658 CPU cycles 無視され得る。[NESdev の PPU power up state](https://www.nesdev.org/wiki/PPU_power_up_state) に記載された、PPUSTATUS 読出しで既存 VBlank を消してから二度待つ手順に従い、待機後に制御値を再書込みする。mesen-agent v0.1.0 では二度の VBlank、待機後の書込みと無効状態を観測したが、独立 ROM による起動直後の非ゼロ書込みは反映され、write 無視期間そのものは再現できなかった。
+
 `source_in` はコンパイル時のソース入力、`compile_halt` はコンパイル時のスタック枯渇による停止を担当する target-private symbol である。通常の mos6502、sim65、scripted adapter では、それぞれ `serial_in`、`halt` と同一アドレスを共有する。後続の NES 専用 link では別アドレスの host 側 adapter に接続できる。runtime の文字入力と停止は引き続き `serial_in` と `halt` を使用する。
 
 `target/sim65_scripted_adapter.s` はnative試験専用で、通常adapterと同時にはlinkしない。fixtureが所有するタグ付きイベント列を `serial_in` と `serial_try_in` で共有し、TryのNotReady/Byte/EOF/FatalとWait入力の順序を再現する。2-byte eventの範囲外・不完全event・tag 0..3以外はfixture破損としてsim65 status 64で終了する。これは入力FatalのX=3や同期入力失敗status 6とは別である。明示EOFのみstickyになり、明示FatalはTryでX=3、Waitでstatus 6となる。この経路はCLI optionや標準sim65 stdinのreadinessを提供しない。
