@@ -280,7 +280,8 @@ fn linked_guard_boundary_uses_host_compile_halt() {
 #[ignore = "requires ca65 and ld65"]
 fn runtime_multiplication_and_static_read_use_same_link() {
     let image = build().unwrap();
-    let (outcome, mut cpu, driver) = run(&image, b"A=3*7 .DATA:=[11,22,33] B=.DATA(1)", None);
+    let source = b"&=p [ C=42 ] p=() A=3*7 .DATA:=[11,22,33] B=.DATA(1)";
+    let (outcome, mut cpu, driver) = run(&image, source, None);
     assert!(
         matches!(outcome, HostOutcome::GuestExit { status: 0, .. }),
         "{outcome:?}"
@@ -290,6 +291,11 @@ fn runtime_multiplication_and_static_read_use_same_link() {
     let code: Vec<_> = (0x9ffa..cursor)
         .map(|address| byte(&mut cpu, address))
         .collect();
+    let artifact = compile_nes(&image, source, None, 10_000_000).unwrap();
+    assert_eq!(artifact.origin, 0x9ffa);
+    assert_eq!(artifact.driver, driver);
+    assert_eq!(artifact.bytes.len(), usize::from(cursor - artifact.origin));
+    assert_eq!(artifact.bytes, code);
     let payload_offset = code
         .windows(3)
         .position(|bytes| bytes == [11, 22, 33])
@@ -330,19 +336,19 @@ fn runtime_multiplication_and_static_read_use_same_link() {
 
     // Copy only target runtime and completed arena to a fresh address space.
     let mut memory = Memory::new();
-    for (offset, value) in image.target.iter().copied().enumerate() {
+    for (offset, value) in artifact.target.iter().copied().enumerate() {
         memory.set_byte(
-            (image.metadata.target.start as usize + offset) as u16,
+            (artifact.metadata.region.start as usize + offset) as u16,
             value,
         );
     }
-    for address in 0x9ffa..cursor {
-        memory.set_byte(address, byte(&mut cpu, address));
+    for (offset, value) in artifact.bytes.iter().copied().enumerate() {
+        memory.set_byte(artifact.origin + offset as u16, value);
     }
     let mut cpu = CPU::new(memory, Nmos6502);
     let init = image.symbols["rt_init"] as u16;
     let [i0, i1] = init.to_le_bytes();
-    let [d0, d1] = driver.to_le_bytes();
+    let [d0, d1] = artifact.driver.to_le_bytes();
     let [s0, s1] = image.metadata.halt.to_le_bytes();
     for (offset, value) in [0x20, i0, i1, 0x20, d0, d1, 0x4c, s0, s1]
         .into_iter()
@@ -365,4 +371,5 @@ fn runtime_multiplication_and_static_read_use_same_link() {
     let regs = image.symbols["rt_regs"] as u16;
     assert_eq!(word(&mut cpu, regs), 21);
     assert_eq!(word(&mut cpu, regs + 2), 22);
+    assert_eq!(word(&mut cpu, regs + 4), 42);
 }
