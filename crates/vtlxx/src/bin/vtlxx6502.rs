@@ -8,6 +8,8 @@ use std::process::{Command, Output, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+#[path = "vtlxx6502_nes/config.rs"]
+mod nes_config;
 mod vtlxx6502_host;
 #[cfg(target_os = "linux")]
 mod vtlxx6502_tty;
@@ -63,6 +65,7 @@ struct Arguments {
     seed: Option<i16>,
     interactive: bool,
     raw_tty: bool,
+    nes: nes_config::Unresolved,
 }
 
 #[derive(Debug)]
@@ -81,6 +84,7 @@ fn parse_arguments(args: impl IntoIterator<Item = OsString>) -> Result<ParsedArg
     let mut seed = None;
     let mut seed_seen = false;
     let mut raw_tty = false;
+    let mut nes = nes_config::Unresolved::default();
     while let Some(arg) = args.next() {
         if arg == "-h" || arg == "--help" {
             return Ok(ParsedArguments::Help);
@@ -147,6 +151,24 @@ fn parse_arguments(args: impl IntoIterator<Item = OsString>) -> Result<ParsedArg
                     .parse::<i16>()
                     .map_err(|_| "--seed is outside the signed 16-bit range".to_string())?,
             );
+        } else if let Some(key) = [
+            ("--target", "target"),
+            ("--prg", "prg"),
+            ("--chr", "chr"),
+            ("--mirroring", "mirroring"),
+            ("--nmi", "nmi"),
+            ("-o", "output"),
+        ]
+        .iter()
+        .find_map(|(option, key)| (arg == *option).then_some(*key))
+        {
+            let value = args
+                .next()
+                .ok_or_else(|| format!("{} requires a value", arg.to_string_lossy()))?;
+            if value.to_string_lossy().starts_with('-') {
+                return Err(format!("{} requires a value", arg.to_string_lossy()));
+            }
+            nes.set(key, &value)?;
         } else if arg.to_string_lossy().starts_with('-') {
             return Err(format!("unknown option: {}", arg.to_string_lossy()));
         } else if source.replace(PathBuf::from(arg)).is_some() {
@@ -158,6 +180,11 @@ fn parse_arguments(args: impl IntoIterator<Item = OsString>) -> Result<ParsedArg
     }
     if raw_tty && !interactive {
         return Err("--raw-tty requires --interactive".into());
+    }
+    if nes.has_target() && (interactive || raw_tty || runtime_input.is_some() || seed.is_some()) {
+        return Err(
+            "NES target does not support runtime input, interactive mode, raw tty, or seed".into(),
+        );
     }
     if cfg!(not(target_os = "linux")) {
         return Err("mos6502 execution is supported only on Linux".into());
@@ -177,6 +204,7 @@ fn parse_arguments(args: impl IntoIterator<Item = OsString>) -> Result<ParsedArg
         seed,
         interactive,
         raw_tty,
+        nes,
     }))
 }
 
@@ -393,11 +421,30 @@ fn execute_with_provider(
     arguments: Arguments,
     provider: impl FnOnce() -> io::Result<u16>,
 ) -> Result<Output, String> {
-    // Explicit seeds bypass the host entropy provider entirely. For OS entropy
-    // failure, link an unavailable adapter so unused `'` programs still run.
-    let entropy_seed = select_entropy_seed(arguments.seed, provider);
     let source = fs::read(&arguments.source)
         .map_err(|error| format!("read source {}: {error}", arguments.source.display()))?;
+    let source_settings = nes_config::parse_source(&source)?;
+    let config = nes_config::resolve(
+        arguments.nes,
+        source_settings,
+        &arguments.source,
+        arguments.cycle_limit.unwrap_or(DEFAULT_CYCLE_LIMIT),
+    )?;
+    if config.is_some() {
+        if arguments.interactive
+            || arguments.raw_tty
+            || arguments.runtime_input.is_some()
+            || arguments.seed.is_some()
+        {
+            return Err(
+                "NES target does not support runtime input, interactive mode, raw tty, or seed"
+                    .into(),
+            );
+        }
+        return Err("NES target is not yet integrated".into());
+    }
+    // Explicit seeds bypass the host entropy provider; unavailable entropy is allowed.
+    let entropy_seed = select_entropy_seed(arguments.seed, provider);
     let runtime_input = match arguments.runtime_input {
         Some(path) => fs::read(&path)
             .map_err(|error| format!("read runtime input {}: {error}", path.display()))?,
@@ -715,6 +762,48 @@ mod tests {
     }
 
     #[test]
+    #[cfg(target_os = "linux")]
+    fn nes_dispatch_stops_before_entropy_and_output() {
+        let temp = TempDir::new().unwrap();
+        for (source, options) in [
+            (
+                b"?=123".as_slice(),
+                vec!["--target", "nes-nrom", "--chr", "tiles"],
+            ),
+            (b";@target nes-nrom\n;@chr tiles\n?=123".as_slice(), vec![]),
+        ] {
+            let path = temp.0.join("input.vtl");
+            fs::write(&path, source).unwrap();
+            let args = std::iter::once(path.clone().into_os_string())
+                .chain(options.into_iter().map(OsString::from));
+            let ParsedArguments::Run(args) = parse_arguments(args).unwrap() else {
+                panic!()
+            };
+            let result = execute_with_provider(args, || panic!("entropy must not be requested"));
+            assert!(result.unwrap_err().contains("not yet integrated"));
+            assert!(!path.with_extension("nes").exists());
+            assert_eq!(fs::read(path).unwrap(), source);
+        }
+        for args in [
+            vec!["missing", "--target", "nes-nrom", "--seed", "1"],
+            vec!["missing", "--target", "nes-nrom", "--interactive"],
+            vec![
+                "missing",
+                "--target",
+                "nes-nrom",
+                "--runtime-input",
+                "input",
+            ],
+            vec!["missing", "--target", "bad"],
+            vec!["missing", "--prg", "16"],
+            vec!["-"],
+            vec!["missing", "--chr"],
+        ] {
+            assert!(parse_arguments(args.into_iter().map(OsString::from)).is_err());
+        }
+    }
+
+    #[test]
     #[ignore = "requires Linux, ca65 and ld65"]
     fn failed_os_entropy_only_fails_when_bang_executes() {
         let temp = TempDir::new().unwrap();
@@ -729,6 +818,7 @@ mod tests {
                     seed: None,
                     interactive: false,
                     raw_tty: false,
+                    nes: nes_config::Unresolved::default(),
                 },
                 || Err(io::Error::other("injected entropy failure")),
             )
