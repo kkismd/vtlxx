@@ -160,6 +160,56 @@ cargo test -p vtlxx --test native6502_cli -- --ignored
 cargo test -p vtlxx --test native6502_cli -- --ignored
 ```
 
+## NES ROM の生成
+
+Linux の `vtlxx6502` と `ca65` / `ld65` を使い、単一 source file から NTSC NES の NROM-256 ROM を生成できます。通常の compile-run と異なり、ホストの `mos6502` は実際の 6502 コンパイラを動かして ROM を生成し、生成コードはホストで実行しません。生成コードは NES 上で実行します。通常製品と同様に `sim6502.lib` は不要です。source は最大 65535 bytes、stdin からの source 入力は未対応です。
+
+対象は iNES mapper 0、PRG 32 KiB、CHR 8 KiB です。8192 bytes の raw CHR 素材が必須で、画像変換や空 CHR の自動生成はありません。次は repository root から、[正式検証 fixture](tests/fixtures/nes/README.md) の同じ source / CHR を使い、NMI 登録あり・なしを別々の新規ファイルへ出力します。
+
+```sh
+out_dir=$(mktemp -d)
+cargo run -p vtlxx --bin vtlxx6502 -- \
+  crates/vtlxx/tests/fixtures/nes/formal.vtl --target nes-nrom \
+  --chr crates/vtlxx/tests/fixtures/nes/formal.chr --nmi handler -o "$out_dir/registered.nes"
+cargo run -p vtlxx --bin vtlxx6502 -- \
+  crates/vtlxx/tests/fixtures/nes/formal.vtl --target nes-nrom \
+  --chr crates/vtlxx/tests/fixtures/nes/formal.chr -o "$out_dir/unregistered.nes"
+```
+
+成功時は出力先が表示され、各 ROM は 40976 bytes です。既存出力を上書きせず、source や CHR と同一実体の出力も拒否します。完成した ROM は同一 directory の一時ファイルから hard link で確定するため、hard link 非対応などの場合は診断して失敗します。電源断に対する永続性は保証しません。
+
+| オプション | 意味 |
+| --- | --- |
+| `--target nes-nrom` | NES ビルドを選択 |
+| `--prg 32` | PRG サイズ KiB。既定・唯一の対応値は 32 |
+| `--chr PATH` | 必須の 8192 bytes raw CHR |
+| `--mirroring horizontal\|vertical` | nametable mirroring。既定は horizontal。変更するとゲームの配置前提も変わる |
+| `--nmi NAME` | 固定 8 bit Write の名前を登録。ASCII 小文字 1〜8 文字、定義名の末尾 `8` を除く。既定は未登録 |
+| `-o PATH` | 出力先。省略時は source の拡張子を `.nes` に置換 |
+| `--cycle-limit N` | ホストのコンパイルのみの上限。正の u32 十進数、既定 4000000 cycles |
+
+`--runtime-input`、`--interactive`、`--raw-tty`、`--seed` は NES ビルドでは使えません。NMI の登録だけでは NMI は有効になりません。
+
+設定は source 冒頭のコメントにも記述できます。例えば fixture の source と CHR を同じ directory に置いた場合、次を先頭に追加できます。
+
+```vtl
+;@target nes-nrom
+;@prg 32
+;@chr formal.chr
+;@mirroring horizontal
+;@nmi handler
+```
+
+先頭から最初の通常行までの空行とコメント行を走査し、独立行の `;@key value` を設定として扱います。行頭と値の前後には ASCII space / HTAB を使え、LF / CRLF に対応します。key は `target`、`prg`、`chr`、`mirroring`、`nmi` のみです。最初の通常行以降の `;@` は設定になりません。source bytes は変更せずコンパイラへ渡します。CHR の値には内部空白を含められますが、引用符、escape、inline comment、環境変数に特別な解釈はありません。
+
+優先順位は CLI、冒頭設定、既定値の順です。各入力元内の重複や不正値は、後から上書きされても拒否されます。NES 用設定だけでは target は選択されません。登録解除用の特別値はありません。冒頭設定の相対 CHR path は source の directory、CLI の相対 path と `-o` は現在の directory を基準とし、`-o` は CLI 専用です。
+
+RESET は割込み・描画を止め、VBlank を待ち、内部 RAM と OAM shadow を初期化して `rt_init` と生成 driver を呼びます。正常復帰・異常停止とも描画と NMI を停止します。文字出力は停止し、待機入力と非ブロッキング入力は利用できず、後者は Fatal になります。entropy も利用できません。PPU、CHR の使い方、nametable、palette、scroll の初期化と描画・NMI の有効化は source の責務です。
+
+MMIO には固定 8 bit 操作を推奨します。通常の `:=` が使う `rt_poke` の `STA (zp),Y` は dummy read を伴い、PPUDATA 等の読取りに副作用があるレジスタへ影響し得ます。main と NMI は値 stack、runtime scratch、処理系予約 RAM、同一の 16 bit Cell を非同期に干渉させず、PPU latch / address / scroll も競合させないでください。固定 8 bit の bit 待機に timeout はなく、handler を次の NMI までに終了させる責任は利用者にあります。通常 IRQ、DMC、入れ子 NMI を使用しない前提です。
+
+正式配置・資源の詳細は [6502 README](6502/README.md)、エミュレータ検証と再現条件は [fixture README](tests/fixtures/nes/README.md) を参照してください。実機と実用的な可変 BG worker は未検証です。追加 mapper、PAL、CHR-RAM は対象外です。
+
 ## 基本モデル
 
 ### Cell

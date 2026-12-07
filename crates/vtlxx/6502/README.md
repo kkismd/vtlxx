@@ -2,33 +2,130 @@
 
 このディレクトリは VTLXX の 6502 target と host 別 adapter を置く。`target/sim65_adapter.s` が byte と EOF を carry flag で区別する `serial_in`、readinessを提供できない場合に Fatal statusを返す `serial_try_in`、1 byte の `serial_out`、8-bit status の `halt` を提供する。`serial_in` は A に任意の byte（`$ff` を含む）を返し carry clear、EOF は carry setで返す。`serial_try_in` はsim65 stdinを読まず X=3 (Fatal/unsupported) を返す。A register を受け渡しに使う呼び出し規約と `sim6502.lib` への接続はこの target 内だけの取り決めであり、portable VTLXX runtime ABI ではない。
 
-## NES cross link（#824）
+## 正式 NES cross link の構成と資源
 
-`nes_cross.cfg` は host compiler と NES runtime を一度の ld65 link で絶対配置する。host ENTRY/CODE/RODATA の実体に target CODE/RODATA の実体が続き、各 segment の開始・長さは同じ link の labels から取得する。BSS、arena、header、vector、CHR はこの実体に含めない。NES 側の未確定 driver/NMI body は target 内の RTS stub に解決し、後続の packager が operand と vector を決める。正式 ROM や完成 arena の公開はここでは行わない。
+以下は main `ca33326392b5eccbdcb8e737a9c7fdec7cfe4466`、Linux x64、ca65/ld65 V2.18（Ubuntu package 2.19-1）での実 link。両端を含むアドレスで表示する。`nes_cross.cfg` は host compiler と NES runtime を一度に絶対配置し、実体ファイルは host ENTRY/CODE/RODATA と target CODE/RODATA の順で 8,369 B。host 実体 6,727 B と target 実体 1,642 B の和で、BSS、arena、header、vector、CHR は含まない。`nes.cfg` を使う独立 assembly fixture の link とは異なる。
 
-ca65/ld65 V2.18 の実測（zp_layout、host adapter、frontend、compiler、runtime、NES adapter/startup/interrupt、stub の順）では、共有 ZP `$0000..$0063`、compiler 専用 ZP `$0064..$006b`、target BSS `$0300..$050e`（527 B）。host ENTRY `$0800..$081b`（28 B）、CODE `$081c..$21ec`（6609 B）、RODATA `$21ed..$2214`（40 B）、BSS `$2215..$3290`（4220 B）。target CODE `$8000..$865f`（1632 B）、RODATA `$8660..$8669`（10 B）、arena `$9ffa..$fff9`（24576 B）。stack `$0100..$01ff`、OAM `$0200..$02ff`、host service `$7ff0..$7fff`、vector `$fffa..$ffff` は別予約である。アドレスは source 順に依存し、実際の link metadata を使う。host は平坦 64 KiB memory であり `$0800` 以降を NES RAM とみなさない。
+| 構成 | segment | 配置（両端を含む） | サイズ |
+| --- | --- | --- | ---: |
+| 共通 | ZEROPAGE | `$0000..$006b` | 108 B |
+| 通常 raw | ENTRY / CODE / RODATA | `$0200..$0210` / `$0211..$21c6` / `$21c7..$21f8` | 17 / 8,118 / 50 B |
+| 通常 raw | BSS | `$21f9..$9483` | 29,323 B（arena 24,576 B 込み、除外 4,747 B） |
+| NES host | ENTRY / CODE / RODATA | `$0800..$084d` / `$084e..$221e` / `$221f..$2246` | 78 / 6,609 / 40 B |
+| NES host | BSS | `$2247..$32c9` | 4,227 B |
+| NES target | CODE / RODATA | `$8000..$865f` / `$8660..$8669` | 1,632 / 10 B |
+| NES target | BSS | `$0300..$050e` | 527 B |
+| NES target | arena | `$9ffa..$fff9` | 24,576 B |
 
-比較として同 toolchain の通常 raw link は ZP 108 B、ENTRY 17 B、CODE 8118 B、RODATA 50 B、BSS 29323 B（arena を含む）。通常構成では segment と ABI は従来どおりで、cross の条件付き segment 選択は通常経路に実行時分岐や複製を加えない。共有 `cell_add/sub/mul` は target CODE に一組だけあり、compile 時は共有 ZP の offset 85..90 と target BSS の乗算 scratch を使い、runtime state の初期化や target I/O は開始しない。
+通常 raw 実体は 8,185 B。#824 の中間報告と比べ、#825 の結果領域追加で host ENTRY が 50 B、BSS が 7 B 増え、その他の上記 segment は一致する。ZP 108 B のうち `$0000..$0063` の 100 B は compile/runtime で時間的に共有し、`$0064..$006b` の 8 B は compiler 専用。共有 `cell_add/sub/mul` は target CODE に一組だけあり、算術呼出し中に共有 ZP offset 85..90 と target BSS scratch を使用する。host は平坦 64 KiB であり `$0800` 以降は NES RAM ではない。host service `$7ff0..$7fff` は別予約。
 
-host CPU は S=$ff、D=0、割込みなしで `nes_cross_entry` に入る。呼出元が外部名長を 0 または 1..8 に設定し、入口は `fe_compile_only` または `fe_compile_only_external` を JSR する。成功時 `nes_cross_complete` では A/X が driver を保持し、その後 status 0 で停止する。compile fatal は status に `$80` を付け、source wait の Fatal または不正 status は 6、guard NG は `$84` で停止する。source wait `$7ff0` は A=byte/X=0、EOF X=2、Fatal X=3、停止 `$7ff1` は A=status。source adapter は wait を JSR し正常 byte で C clear、EOF で C set を返す。target の serial と halt は NES adapter に解決する。
+NES 内部 RAM 2,048 B は ZP page `$0000..$00ff`、hardware stack `$0100..$01ff`、OAM shadow `$0200..$02ff` を予約し、runtime BSS `$0300..$050e` の後 `$050f..$07ff` に 753 B が空く。共有 ZP の実使用 100 B と page 全体の予約を区別し、未使用の 156 B を一般 RAM に解放しない。mirror は容量に加算しない。将来の属性 shadow/staging は実装済み予約ではない。
 
-入口から compile-only に残る frame は 2 B、adapter の wait JSR は追加 2 B で、通常 mos6502 adapter の同経路と同じ。guard 間は従来の K=24 B、S>=25 を維持し、NG から停止までは push しない。入口外の既存上界19 Bを加えて S>=234（IRQ なし）。wait 呼出しを含む source adapter の byte 経路は 19 guest cycles（呼出元 JSR と host service の処理を除く、branch page crossing があれば追加1）。target runtime の命令・ABI は変わらず、上記の条件付き 149 B の監査を維持する。
+PRG 32,768 B は runtime 予約 `$8000..$9ff9` 8,186 B、生成 arena 24,576 B、vector `$fffa..$ffff` 6 B。runtime 実体 1,642 B を除く予約内 6,544 B は arena や自由領域ではない。packager は header 16 B、PRG、CHR 8,192 B を合計 40,976 B とし、未使用 PRG を `$ff` で埋め、driver/NMI の operand と vector を確定する。host compiler/BSS は ROM に含めない。
 
-mos6502 CPU で `.NN:=3*7 .MM:=.NN+5-2 A=.MM` を compile-only 実行し、完了点に到達するまでの時間は 10,467 cycles。host service の仮想処理時間は含まない。
+### 計測の再現
+
+repository root から次を実行する。`build_image` と `nes::build` の source 順、define、cfg、通常 raw の link define に対応し、同一 link の map・labels と実体長を保存する。出力先は新規一時 directory である。
+
+```sh
+tmp=$(mktemp -d)
+python3 - "$tmp" <<'PYLINK'
+from pathlib import Path
+import subprocess, sys
+root = Path('crates/vtlxx/6502')
+out = Path(sys.argv[1])
+core = ['frontend/basic.s', 'frontend/source.s', 'compiler/session.s',
+        'compiler/arena.s', 'compiler/emitter.s', 'compiler/owner.s', 'compiler/binding.s']
+rt = ['runtime/state.s', 'runtime/primitives.s', 'runtime/arithmetic.s']
+raw = ['target/sim65_cli.s'] + core + ['target/zp_layout.s'] + rt + ['target/mos6502_adapter.s']
+cross = ['target/zp_layout.s', 'target/nes_cross_host.s'] + core + rt + [
+    'target/nes_adapter.s', 'target/nes_startup.s', 'target/nes_interrupt.s', 'target/nes_cross_stubs.s']
+for name, sources in [('raw', raw), ('cross', cross)]:
+    objects = []
+    for i, source in enumerate(sources):
+        obj = out / f'{name}{i}.o'
+        args = ['ca65', '-D', 'VTLXX_RAW']
+        if name == 'cross':
+            args += ['-D', 'NES_CROSS=1']
+            if 1 <= i <= 8:
+                args += ['-D', 'NES_CROSS_HOST=1']
+        subprocess.run(args + [str(root / source), '-o', str(obj)], check=True)
+        objects.append(str(obj))
+    cfg = 'target/mos6502.cfg' if name == 'raw' else 'target/nes_cross.cfg'
+    args = ['ld65', '-C', str(root / cfg)]
+    if name == 'raw':
+        args += ['-D', 'VTLXX_LOAD=0x0200', '-D', 'VTLXX_SERVICE=0xffef']
+    subprocess.run(args + ['-o', str(out / f'{name}.bin'), '-m', str(out / f'{name}.map'),
+                          '-Ln', str(out / f'{name}.lbl')] + objects, check=True)
+    print(name, (out / f'{name}.bin').stat().st_size, 'bytes')
+    print((out / f'{name}.map').read_text().split('Segment list:')[1].split('Exports list')[0])
+print('labels and maps:', out)
+PYLINK
+```
+
+成功時 host の入力は u16 little-endian 長と raw source bytes の frame。S=`$ff`、D=0、割込みなしで `nes_cross_entry` に入り、compile-only の戻り後に driver・終端（排他）・外部 entry 各 u16 と marker 1 B を host BSS に確定する。marker を設定後、実停止 `$7ff1` に status 0 で到達した場合のみ、host は検査済み範囲を所有する。source wait `$7ff0` は byte/EOF/Fatal を返す。fatal は非公開のまま停止する。入口から残る frame は 2 B、wait JSR は追加 2 B。guard 間 K=24、S>=25、入口外 19 B を加え S>=234（IRQ なし）。#825 は入口に 6 cycles、完了点から停止まで無要求時 65 cycles（旧 5 より 60 増）を追加し、leaf `cc_mark` の JSR は一時 2 B を要する。
+
+同版の private `build` / `compile` と `artifact_from_memory` を一時 test から呼び、`HostOutcome::GuestExit` の cycles と同じ成果物の `bytes.len()` を確認した。仮想 host service の処理時間は含まない。再現には `nes.rs` の `image_tests` 内で `build()`、`frame_input(source, b"")`、`compile(&image, frame, external, 4_000_000)`、`artifact_from_memory(&image, &mut cpu.memory, external.is_some())` をこの順に呼ぶ。測定用 test は製品に含めない。
+
+次の一時 test は同じ観測を再現し、終了時に source を元に戻す。作業中の `nes.rs` を上書きするため、実行中にそのファイルを編集しない。
+
+```sh
+python3 - <<'PYMEASURE'
+from pathlib import Path
+import subprocess
+p = Path('crates/vtlxx/src/bin/vtlxx6502_host/nes.rs')
+original = p.read_bytes()
+marker = b'    #[test]\n    fn label_parser_rejects_conflicting_values()'
+test = b'''    #[test]
+    #[ignore]
+    fn measure_830() {
+        let image = build().unwrap();
+        let formal = std::fs::read(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/nes/formal.vtl")).unwrap();
+        for (name, source, ext) in [
+            ("constant", b".NN:=3*7 .MM:=.NN+5-2 A=.MM".as_slice(), None),
+            ("formal-no-nmi", formal.as_slice(), None),
+            ("formal-nmi", formal.as_slice(), Some(b"handler".as_slice())),
+        ] {
+            let frame = crate::frame_input(source, b"").unwrap();
+            let (outcome, mut cpu) = compile(&image, frame, ext, 4_000_000).unwrap();
+            let artifact = artifact_from_memory(&image, &mut cpu.memory, ext.is_some()).unwrap();
+            println!("{name}: {outcome:?} arena={} remaining={}",
+                     artifact.bytes.len(), 24576 - artifact.bytes.len());
+        }
+    }
+
+'''
+assert original.count(marker) == 1
+try:
+    p.write_bytes(original.replace(marker, test + marker))
+    subprocess.run(['cargo', 'test', '-p', 'vtlxx', '--bin', 'vtlxx6502',
+                    'measure_830', '--', '--ignored', '--nocapture'], check=True)
+finally:
+    p.write_bytes(original)
+PYMEASURE
+```
+
+| source / external | compile 開始から実停止 | 完成 arena / 残量 |
+| --- | ---: | ---: |
+| `.NN:=3*7 .MM:=.NN+5-2 A=.MM` / なし | 10,538 cycles | 17 / 24,559 B |
+| `tests/fixtures/nes/formal.vtl` / なし | 348,051 cycles | 666 / 23,910 B |
+| 同 source / `handler` | 348,462 cycles | 666 / 23,910 B |
+
+#824 の 10,467 cycles は同定数式の旧完了点までの測定で、現行の停止までの値ではない。上限 4,000,000 は実測値ではない。host は source を一回読み、link・compile・pack を各一回行い、完成 arena の取得と ROM への各 copy、ROM の一回の書込み・確定を行う。
 
 ## NES target 専用 link
 
-`target/nes_startup.s`、`nes_adapter.s`、`nes_interrupt.s`、`nes.cfg` は NROM-256/NTSC の内部実行環境であり、通常の mos6502 build には入らない。RESET は IRQ・DMC・描画を止め、PPUSTATUS を読んだ後に二度の VBlank を待ち、書込み無視期間後に PPUCTRL/PPUMASK を再度 0 にする。live frame のない状態で内部 RAM を消去し、OAM shadow を `$ff` にした後、共通 `rt_init` と link 時に解決される `nes_driver` を一度ずつ呼ぶ。`nes_driver_operand` はその JSR operand の link symbol である。正常復帰と fatal は `halt` 入口の A で区別し、NMI、描画を停止して待機する。入力と entropy は取得不可、文字出力は内部 status 8 で停止する。正式 vector の選択と ROM 構築は後続の対象である。
+`target/nes_startup.s`、`nes_adapter.s`、`nes_interrupt.s`、`nes.cfg` は NROM-256/NTSC の内部実行環境であり、通常の mos6502 build には入らない。RESET は IRQ・DMC・描画を止め、PPUSTATUS を読んだ後に二度の VBlank を待ち、書込み無視期間後に PPUCTRL/PPUMASK を再度 0 にする。live frame のない状態で内部 RAM を消去し、OAM shadow を `$ff` にした後、共通 `rt_init` と link 時に解決される `nes_driver` を一度ずつ呼ぶ。`nes_driver_operand` はその JSR operand の link symbol である。正常復帰と fatal は `halt` 入口の A で区別し、NMI、描画を停止して待機する。入力と entropy は取得不可、文字出力は内部 status 8 で停止する。正式 vector の選択と ROM 構築は上記 packager が行う。
 
 登録 NMI 入口 `nes_nmi_registered` は A/X/Y を保存し、link 時に解決された `nes_nmi_body` を通常の JSR/RTS で呼び、復元して RTI する。`nes_nmi_operand` はその JSR operand の位置であり、最終 body と vector の選択は packager の責務である。未登録入口 `nes_nmi_unregistered` は RTI のみ、`nes_irq` は内部理由 9 で既存 halt へ移る。RESET と登録だけでは NMI を有効化しない。halt は SEI 後に PPUCTRL と PPUMASK を 0 にする。停止に移行中の NMI が保留されても、handler が NMI enable を操作せず次の NMI までに終了する限り、handler 復帰後に停止へ進む。IRQ frame 上で NMI が一度発生する場合も同じである。
 
 main と NMI は runtime scratch、値 stack、処理系予約 RAM を互いに破壊してはならない。同じ 16bit Cell を非同期更新せず、NMI 専用 Cell/RAM や 1 byte 通知と所有権移譲を使う。PPU の latch・address・scroll の操作も main と NMI で競合させない。固定8bit body の bit 待機を含め、各 handler を次の NMI までに終了させるのは利用者の責任であり、timeout はない。
 
-割込み stack の静的監査: RESET は S=$ff に設定し、RAM 消去中に live frame はない。`rt_init` は leaf で driver とは同時に生存しない。driver JSR 2 B、逐次実行する chunk JSR 2 B、完成済み binding のみを呼ぶ最大64段の通常手続き 128 Bを保守的に合算する。現行 emitter の call は直接 JSR、return は RTS であり、runtime の state/arithmetic/primitives と NES adapter の現行 call graph では生成コードからの JSR を含め最大6 B。比較経路の `rt_eq` 等 → `compare_cells` → `rt_need_two` が JSR 3段で、他の helper や PHA の同時使用量はこれ以下である。NES adapter は追加 push なし、入出力 fatal は halt へ JMP する。これに登録 NMI の CPU frame 3 B、A/X/Y 3 B、body JSR 2 Bを足して146 B、IRQ/BRK frame 3 B上で NMI が到着する停止経路をさらに保守的に合算して149 B、S は少なくとも $6a。固定8bit emitter の命令は通常の load/store/演算、indexed access と bit 待機で、body 内の JSR/PHA はなく、RTS は wrapper の JSR frame を消費する。これは raw access が予約領域を壊さず、IRQを通常使用せず、NMI が入れ子にならない条件での現行 call graph の静的評価であり、正式 link の全経路再監査は後続で行う。
+割込み stack の静的監査: RESET は S=$ff に設定し、RAM 消去中に live frame はない。`rt_init` は leaf で driver とは同時に生存しない。driver JSR 2 B、逐次実行する chunk JSR 2 B、完成済み binding のみを呼ぶ最大64段の通常手続き 128 Bを保守的に合算する。現行 emitter の call は直接 JSR、return は RTS であり、runtime の state/arithmetic/primitives と NES adapter の現行 call graph では生成コードからの JSR を含め最大6 B。比較経路の `rt_eq` 等 → `compare_cells` → `rt_need_two` が JSR 3段で、他の helper や PHA の同時使用量はこれ以下である。NES adapter は追加 push なし、入出力 fatal は halt へ JMP する。これに登録 NMI の CPU frame 3 B、A/X/Y 3 B、body JSR 2 Bを足して146 B、IRQ/BRK frame 3 B上で NMI が到着する停止経路をさらに保守的に合算して149 B、S は少なくとも $6a。固定8bit emitter の命令は通常の load/store/演算、indexed access と bit 待機で、body 内の JSR/PHA はなく、RTS は wrapper の JSR frame を消費する。これは raw access が予約領域を壊さず、IRQを通常使用せず、NMI が入れ子にならない条件での現行 call graph の静的評価であり、正式 cross link でも runtime 命令と ABI は同じである。
 
 登録 wrapper は hardware entry 7、保存 13、JSR 6、復元 16、RTI 6 の合計48 cycles、stack 8 B（body とその RTS は別）。未登録は RTI のみ。追加 segment は CODE 20 B、RODATA/ZP/BSS 各 0 B。既存の 24 KiB arena を変更しない。
 
-試験 driver を含む ca65/ld65 link では ZP `$0000..$0063` (100 B)、BSS `$0300..$050e` (527 B)、CODE `$8000..$8661` (1634 B)、RODATA `$8662..$866b` (10 B)。stack `$0100..$01ff` と OAM `$0200..$02ff` を予約し、BSS 後の内部 RAM は 753 B 空く。arena `$9ffa..$fff9` は連続 24576 B、vector は `$fffa..$ffff`。runtime 領域の残りは fixture を含め 6542 B。これらは当該 fixture の実測で、driver の大きさに依存する。RAM clear の loop は約 10239 cycles、OAM は約 2559 cycles、さらに共通 `rt_init` が約 4300 cycles を要する。重複は起動時だけであり共通 runtime の契約を維持するため残す。二 VBlank の待ち時間は起動位相に依存する。
+試験 driver を含む ca65/ld65 link では ZP `$0000..$0063` (100 B)、BSS `$0300..$050e` (527 B)、CODE `$8000..$8661` (1634 B)、RODATA `$8662..$866b` (10 B)。stack `$0100..$01ff` と OAM `$0200..$02ff` を予約し、BSS 後の内部 RAM は 753 B 空く。arena `$9ffa..$fff9` は連続 24576 B、vector は `$fffa..$ffff`。runtime 領域の残りは fixture を含め 6542 B。これらは当該 fixture の実測で、driver の大きさに依存する。現行 cross link の命令列では RAM clear loop は 9,983 cycles（`256 × (4 + 6 × 5 + 2 + 3) - 1`。`sta $0000,x` は zero-page indexed）、OAM loop は 2,559 cycles（`256 × (5 + 2 + 3) - 1`）。共通 `rt_init` は入口から RTS まで `18 + (52 × 9 - 1) + 2 + (256 × 15 - 1) + 6 = 4,332` cycles（呼出元 JSR 6 cycles 別）。各 loop の最終分岐だけ 1 cycle 短い。`-Ln` の `rt_init=$8000` と ca65 listing の loop offset `$000e..$0012`、`$0014..$001c`、`nes_reset=$85f6` と RESET listing の分岐先 `$8621` / `$863a` を同一 link で照合し、いずれも分岐による page crossing はない。#820 の約 10,239 cycles は最初の zero-page indexed store を 5 cycles とした見積りであり、現行実体では 4 cycles に訂正する。これは固定費であり、二 VBlank 待ちを含まない。重複は起動時だけであり共通 runtime の契約を維持するため残す。二 VBlank の待ち時間は起動位相に依存する。
 
 RESET の RAM 消去中には stack frame がない。`rt_init` と driver の JSR は各 2 B、fixture の runtime helper はさらに JSR 2 段まで生存し、観測した最小 S は正常 `$fd`、fatal `$f9` で wrap しない。adapter 自体は追加 push を行わず、入口から serial_in は JMP 3 cycles、try は LDX/RTS 8 cycles、out は LDA/JMP 5 cycles、entropy は SEC/RTS 8 cycles（caller の JSR と後続 fatal/halt は別）。
 
