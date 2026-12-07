@@ -1,5 +1,166 @@
 use super::*;
 
+#[test]
+#[ignore = "requires ca65 and ld65"]
+fn nrom_packaging_preserves_images_and_sets_vectors() {
+    use crate::nes_config::Mirroring;
+    let image = build().unwrap();
+    let chr: Vec<u8> = (0..8192)
+        .map(|i| ((i * 37 + i / 256) & 255) as u8)
+        .collect();
+    let source = b"&=handler8 [ :=$2001,21 ] &=p [ C=42 ] p=() .DATA:=[11,22,33] B=.DATA(1)";
+    for external in [None, Some(b"handler".as_slice())] {
+        let artifact = compile_nes(&image, source, external, 10_000_000).unwrap();
+        let original_target = artifact.target.as_ref().clone();
+        let original_arena = artifact.bytes.clone();
+        let horizontal = pack_nrom(&artifact, &chr, Mirroring::Horizontal).unwrap();
+        let vertical = pack_nrom(&artifact, &chr, Mirroring::Vertical).unwrap();
+        assert_eq!(horizontal.len(), 40976);
+        assert_eq!(&horizontal[..16], b"NES\x1a\x02\x01\0\0\0\0\0\0\0\0\0\0");
+        let mut expected_vertical = horizontal.clone();
+        expected_vertical[6] = 1;
+        assert_eq!(vertical, expected_vertical);
+        assert_eq!(&horizontal[32784..], chr);
+        let offset = |address: u32| 16 + (address - 0x8000) as usize;
+        let symbol = |name: &str| image.symbols[name] as u16;
+        let vectors = [
+            if external.is_some() {
+                symbol("nes_nmi_registered")
+            } else {
+                symbol("nes_nmi_unregistered")
+            },
+            symbol("nes_reset"),
+            symbol("nes_irq"),
+        ];
+        for (i, value) in vectors.into_iter().enumerate() {
+            assert_eq!(
+                &horizontal[32778 + i * 2..32780 + i * 2],
+                &value.to_le_bytes()
+            );
+        }
+        let mut expected_runtime = original_target.clone();
+        let driver =
+            usize::from(artifact.metadata.driver_operand) - artifact.metadata.region.start as usize;
+        expected_runtime[driver..driver + 2].copy_from_slice(&artifact.driver.to_le_bytes());
+        let nmi =
+            usize::from(artifact.metadata.nmi_operand) - artifact.metadata.region.start as usize;
+        if let Some(entry) = artifact.external {
+            expected_runtime[nmi..nmi + 2].copy_from_slice(&entry.to_le_bytes());
+            let entry_offset = usize::from(entry - artifact.origin);
+            assert_eq!(
+                &artifact.bytes[entry_offset..entry_offset + 6],
+                &[0xa9, 21, 0x8d, 1, 0x20, 0x60]
+            );
+        } else {
+            assert_eq!(
+                &expected_runtime[nmi..nmi + 2],
+                &original_target[nmi..nmi + 2]
+            );
+            assert_eq!(
+                horizontal[offset(u32::from(symbol("nes_nmi_unregistered")))],
+                0x40
+            );
+        }
+        let start = offset(artifact.metadata.region.start);
+        assert_eq!(
+            &horizontal[start..start + expected_runtime.len()],
+            expected_runtime
+        );
+        let arena = offset(0x9ffa);
+        assert_eq!(
+            &horizontal[arena..arena + original_arena.len()],
+            original_arena
+        );
+        assert!(horizontal[16..start].iter().all(|&b| b == 0xff));
+        assert!(
+            horizontal[start + expected_runtime.len()..arena]
+                .iter()
+                .all(|&b| b == 0xff)
+        );
+        assert!(
+            horizontal[arena + original_arena.len()..32778]
+                .iter()
+                .all(|&b| b == 0xff)
+        );
+        assert!(original_arena.windows(3).any(|w| w == [11, 22, 33]));
+        assert_eq!(*artifact.target, original_target);
+        assert_eq!(artifact.bytes, original_arena);
+    }
+}
+
+#[test]
+#[ignore = "requires ca65 and ld65"]
+fn nrom_packaging_rejects_invalid_ranges_entries_and_patches() {
+    use crate::nes_config::Mirroring;
+    let image = build().unwrap();
+    let make = || compile_nes(&image, b"A=1", None, 10_000_000).unwrap();
+    let chr = vec![0; 8192];
+    for size in [8191, 8193] {
+        assert!(
+            pack_nrom(&make(), &vec![0; size], Mirroring::Horizontal)
+                .unwrap_err()
+                .contains("CHR")
+        );
+    }
+    let reject = |artifact: &NesCompiledArtifact, message: &str| {
+        let err = pack_nrom(artifact, &chr, Mirroring::Horizontal).unwrap_err();
+        assert!(err.contains(message), "{err}");
+    };
+    for region in [
+        Region {
+            start: 0xffff,
+            len: 2,
+        },
+        Region {
+            start: 0x8000,
+            len: 0,
+        },
+        Region {
+            start: 0x9ff9,
+            len: 2,
+        },
+        Region {
+            start: 0x8000,
+            len: 1,
+        },
+    ] {
+        let mut a = make();
+        a.metadata.region = region;
+        reject(&a, "runtime");
+    }
+    let mut a = make();
+    a.origin = 0x9ff9;
+    reject(&a, "arena");
+    let mut a = make();
+    a.bytes.clear();
+    reject(&a, "arena");
+    let mut a = make();
+    a.bytes.resize(24577, 0);
+    reject(&a, "arena");
+    let mut a = make();
+    a.driver = 0xfffa;
+    reject(&a, "entry");
+    let mut a = make();
+    a.external = Some(0x9ff9);
+    reject(&a, "entry");
+    let mut a = make();
+    a.metadata.reset = 0x7fff;
+    reject(&a, "entry");
+    let mut a = make();
+    a.metadata.driver_operand = a.metadata.region.start as u16;
+    reject(&a, "operand range");
+    let mut a = make();
+    a.metadata.driver_operand = (a.metadata.region.start + a.metadata.region.len - 1) as u16;
+    reject(&a, "operand range");
+    let mut a = make();
+    let pos = usize::from(a.metadata.driver_operand) - a.metadata.region.start as usize - 1;
+    Arc::make_mut(&mut a.target)[pos] = 0xea;
+    reject(&a, "opcode");
+    let mut a = make();
+    a.metadata.nmi_operand = a.metadata.driver_operand;
+    reject(&a, "overlapping");
+}
+
 fn run(
     image: &NesLinkedImage,
     source: &[u8],

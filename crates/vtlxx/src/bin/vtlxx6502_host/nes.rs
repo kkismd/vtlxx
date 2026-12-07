@@ -260,6 +260,115 @@ struct TargetMetadata {
     nmi_operand: u16,
 }
 
+// The configuration parser already owns the two supported mirroring values.
+fn pack_nrom(
+    artifact: &NesCompiledArtifact,
+    chr: &[u8],
+    mirroring: crate::nes_config::Mirroring,
+) -> Result<Vec<u8>, String> {
+    const PRG_START: u32 = 0x8000;
+    const ARENA_START: u32 = 0x9ffa;
+    const VECTOR_START: u32 = 0xfffa;
+    const HEADER: usize = 16;
+    const PRG: usize = 32768;
+    const CHR: usize = 8192;
+
+    if chr.len() != CHR {
+        return Err("invalid CHR length".into());
+    }
+    let runtime = artifact.metadata.region;
+    if runtime.len == 0
+        || usize::try_from(runtime.len).ok() != Some(artifact.target.len())
+        || !runtime.within(PRG_START, ARENA_START)
+    {
+        return Err("invalid runtime range or length".into());
+    }
+    let arena_len = u32::try_from(artifact.bytes.len()).map_err(|_| "invalid arena length")?;
+    let arena = Region {
+        start: u32::from(artifact.origin),
+        len: arena_len,
+    };
+    if arena.start != ARENA_START || arena.len == 0 || !arena.within(ARENA_START, VECTOR_START) {
+        return Err("invalid arena range or length".into());
+    }
+    let m = &artifact.metadata;
+    if [m.reset, m.nmi, m.nmi_empty, m.irq]
+        .into_iter()
+        .any(|entry| !runtime.contains(u32::from(entry), 1))
+        || !arena.contains(u32::from(artifact.driver), 1)
+        || artifact
+            .external
+            .is_some_and(|entry| !arena.contains(u32::from(entry), 1))
+    {
+        return Err("entry outside its image range".into());
+    }
+    let mut instructions = [0u32; 2];
+    for (index, operand) in [m.driver_operand, m.nmi_operand].into_iter().enumerate() {
+        let operand = u32::from(operand);
+        let Some(opcode) = operand.checked_sub(1) else {
+            return Err("invalid JSR operand range".into());
+        };
+        if !runtime.contains(opcode, 3) {
+            return Err("invalid JSR operand range".into());
+        }
+        if artifact.target[(opcode - runtime.start) as usize] != 0x20 {
+            return Err("invalid JSR opcode".into());
+        }
+        instructions[index] = opcode;
+    }
+    if instructions[0] < instructions[1] + 3 && instructions[1] < instructions[0] + 3 {
+        return Err("overlapping JSR instructions".into());
+    }
+
+    let mut rom = vec![0xff; HEADER + PRG + CHR];
+    rom[..HEADER].copy_from_slice(&[
+        b'N',
+        b'E',
+        b'S',
+        0x1a,
+        2,
+        1,
+        u8::from(matches!(mirroring, crate::nes_config::Mirroring::Vertical)),
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+    ]);
+    let offset = |address: u32| HEADER + (address - PRG_START) as usize;
+    let target_offset = offset(runtime.start);
+    rom[target_offset..target_offset + artifact.target.len()].copy_from_slice(&artifact.target);
+    let arena_offset = offset(arena.start);
+    rom[arena_offset..arena_offset + artifact.bytes.len()].copy_from_slice(&artifact.bytes);
+    let driver_offset = offset(u32::from(m.driver_operand));
+    rom[driver_offset..driver_offset + 2].copy_from_slice(&artifact.driver.to_le_bytes());
+    if let Some(entry) = artifact.external {
+        let nmi_offset = offset(u32::from(m.nmi_operand));
+        rom[nmi_offset..nmi_offset + 2].copy_from_slice(&entry.to_le_bytes());
+    }
+    for (index, entry) in [
+        if artifact.external.is_some() {
+            m.nmi
+        } else {
+            m.nmi_empty
+        },
+        m.reset,
+        m.irq,
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        let position = offset(VECTOR_START) + index * 2;
+        rom[position..position + 2].copy_from_slice(&entry.to_le_bytes());
+    }
+    rom[HEADER + PRG..].copy_from_slice(chr);
+    Ok(rom)
+}
+
 fn compile_nes(
     image: &NesLinkedImage,
     source: &[u8],
