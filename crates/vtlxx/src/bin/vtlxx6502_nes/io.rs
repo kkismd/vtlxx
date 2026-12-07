@@ -48,12 +48,16 @@ pub(super) fn check_output(path: &Path) -> Result<(), String> {
     }
 }
 
-fn create_temp_with<F>(directory: &Path, mut name: F) -> io::Result<(PathBuf, File)>
+fn create_temp_with<F>(output: &Path, mut name: F) -> io::Result<(PathBuf, File)>
 where
     F: FnMut() -> String,
 {
     for _ in 0..128 {
-        let path = directory.join(name());
+        let candidate = name();
+        if output.file_name() == Some(std::ffi::OsStr::new(&candidate)) {
+            continue;
+        }
+        let path = parent(output).join(candidate);
         match OpenOptions::new().write(true).create_new(true).open(&path) {
             Ok(file) => return Ok((path, file)),
             Err(e) if e.kind() == io::ErrorKind::AlreadyExists => continue,
@@ -66,8 +70,8 @@ where
     ))
 }
 
-fn create_temp(directory: &Path) -> io::Result<(PathBuf, File)> {
-    create_temp_with(directory, || {
+fn create_temp(output: &Path) -> io::Result<(PathBuf, File)> {
+    create_temp_with(output, || {
         format!(
             ".vtlxx-{}-{}.tmp",
             std::process::id(),
@@ -97,7 +101,7 @@ where
     W: FnOnce(&mut File, &[u8]) -> io::Result<()>,
     B: FnOnce() -> io::Result<()>,
 {
-    let (temp, mut file) = create_temp(parent(path)).map_err(|e| {
+    let (temp, mut file) = create_temp(path).map_err(|e| {
         format!(
             "cannot create temporary output in {}: {e}",
             parent(path).display()
@@ -214,9 +218,22 @@ mod tests {
         let existing = dir.0.join("collision");
         fs::write(&existing, b"other").unwrap();
         let mut names = ["collision", "own"].into_iter();
-        let (path, file) = create_temp_with(&dir.0, || names.next().unwrap().to_owned()).unwrap();
+        let (path, file) =
+            create_temp_with(&dir.0.join("out"), || names.next().unwrap().to_owned()).unwrap();
         drop(file);
         assert_eq!(fs::read(&existing).unwrap(), b"other");
         assert_eq!(path, dir.0.join("own"));
+    }
+
+    #[test]
+    fn temporary_name_never_creates_the_final_output() {
+        let dir = Directory::new();
+        let output = dir.0.join("final.nes");
+        let mut names = ["final.nes", "own"].into_iter();
+        let (path, file) = create_temp_with(&output, || names.next().unwrap().to_owned()).unwrap();
+        assert!(!output.exists());
+        assert_eq!(path, dir.0.join("own"));
+        assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
+        drop(file);
     }
 }
