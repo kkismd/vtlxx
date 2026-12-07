@@ -4,6 +4,7 @@
 pub(crate) mod image;
 mod input;
 mod nes;
+pub(crate) use nes::build_rom;
 mod services;
 
 use mos6502::{cpu::CPU, instruction::Nmos6502, memory::Memory};

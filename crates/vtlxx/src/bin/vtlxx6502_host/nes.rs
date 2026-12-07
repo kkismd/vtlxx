@@ -261,6 +261,18 @@ struct TargetMetadata {
 }
 
 // The configuration parser already owns the two supported mirroring values.
+pub(crate) fn build_rom(
+    source: &[u8],
+    chr: &[u8],
+    mirroring: crate::nes_config::Mirroring,
+    nmi: Option<&[u8]>,
+    limit: u64,
+) -> Result<Vec<u8>, String> {
+    let image = build()?;
+    let artifact = compile_nes(&image, source, nmi, limit)?;
+    pack_nrom(&artifact, chr, mirroring)
+}
+
 fn pack_nrom(
     artifact: &NesCompiledArtifact,
     chr: &[u8],
@@ -385,7 +397,15 @@ fn compile_nes(
     match outcome {
         HostOutcome::GuestExit { status: 0, .. } => {}
         HostOutcome::GuestExit { status, .. } => {
-            return Err(format!("compile guest status ${status:02x}"));
+            let cause = match status {
+                0x81 => "source or transport error",
+                0x82 => "syntax error",
+                0x83 => "literal range error",
+                0x84 => "compiler resource error",
+                0x85 => "external entry not found or invalid",
+                _ => "unexpected guest status",
+            };
+            return Err(format!("NES compile guest status ${status:02x}: {cause}"));
         }
         HostOutcome::CycleLimit { cycles } => {
             return Err(format!("compile cycle limit at {cycles}"));
