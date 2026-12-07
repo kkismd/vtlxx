@@ -128,6 +128,17 @@ fn nrom_packaging_rejects_invalid_ranges_entries_and_patches() {
         a.metadata.region = region;
         reject(&a, "runtime");
     }
+    // Keep the declared length and bytes consistent so only placement is invalid.
+    let mut a = make();
+    let length = (0x9ffb - a.metadata.region.start) as usize;
+    Arc::make_mut(&mut a.target).resize(length, 0);
+    a.metadata.region.len = length as u32;
+    reject(&a, "runtime");
+    let mut a = make();
+    Arc::make_mut(&mut a.target).insert(0, 0);
+    a.metadata.region.start -= 1;
+    a.metadata.region.len += 1;
+    reject(&a, "runtime");
     let mut a = make();
     a.origin = 0x9ff9;
     reject(&a, "arena");
@@ -158,6 +169,11 @@ fn nrom_packaging_rejects_invalid_ranges_entries_and_patches() {
     reject(&a, "opcode");
     let mut a = make();
     a.metadata.nmi_operand = a.metadata.driver_operand;
+    reject(&a, "overlapping");
+    let mut a = make();
+    a.metadata.nmi_operand = a.metadata.driver_operand + 2;
+    let opcode = usize::from(a.metadata.nmi_operand) - a.metadata.region.start as usize - 1;
+    Arc::make_mut(&mut a.target)[opcode] = 0x20;
     reject(&a, "overlapping");
 }
 
