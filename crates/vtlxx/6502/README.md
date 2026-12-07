@@ -4,7 +4,7 @@
 
 ## 正式 NES cross link の構成と資源
 
-以下は main `ca33326392b5eccbdcb8e737a9c7fdec7cfe4466`、Linux x64、ca65/ld65 V2.18（Ubuntu package 2.19-1）での実 link。両端を含むアドレスで表示する。`nes_cross.cfg` は host compiler と NES runtime を一度に絶対配置し、実体ファイルは host ENTRY/CODE/RODATA と target CODE/RODATA の順で 8,369 B。host 実体 6,727 B と target 実体 1,642 B の和で、BSS、arena、header、vector、CHR は含まない。`nes.cfg` を使う独立 assembly fixture の link とは異なる。
+以下は main `ca33326392b5eccbdcb8e737a9c7fdec7cfe4466`、Linux x64、ca65/ld65 V2.18（Ubuntu package 2.19-1）での実 link。通常 raw は entropy 取得不可（`SIM65_ENTROPY_SEED` 未定義）の構成である。両端を含むアドレスで表示する。`nes_cross.cfg` は host compiler と NES runtime を一度に絶対配置し、実体ファイルは host ENTRY/CODE/RODATA と target CODE/RODATA の順で 8,369 B。host 実体 6,727 B と target 実体 1,642 B の和で、BSS、arena、header、vector、CHR は含まない。`nes.cfg` を使う独立 assembly fixture の link とは異なる。
 
 | 構成 | segment | 配置（両端を含む） | サイズ |
 | --- | --- | --- | ---: |
@@ -17,7 +17,7 @@
 | NES target | BSS | `$0300..$050e` | 527 B |
 | NES target | arena | `$9ffa..$fff9` | 24,576 B |
 
-通常 raw 実体は 8,185 B。#824 の中間報告と比べ、#825 の結果領域追加で host ENTRY が 50 B、BSS が 7 B 増え、その他の上記 segment は一致する。ZP 108 B のうち `$0000..$0063` の 100 B は compile/runtime で時間的に共有し、`$0064..$006b` の 8 B は compiler 専用。共有 `cell_add/sub/mul` は target CODE に一組だけあり、算術呼出し中に共有 ZP offset 85..90 と target BSS scratch を使用する。host は平坦 64 KiB であり `$0800` 以降は NES RAM ではない。host service `$7ff0..$7fff` は別予約。
+通常 raw の上記条件での実体は 8,185 B。明示 seed または OS entropy 取得成功時は adapter に `SIM65_ENTROPY_SEED` が渡される。命令列からの静的算出では `entropy16` が 2 B から 6 B に増え、同じ toolchain・順序では CODE 8,122 B、raw 実体 8,189 B、後続 RODATA/BSS の開始・終端は各 4 B 後ろになる。#824 の中間報告と比べ、#825 の結果領域追加で host ENTRY が 50 B、BSS が 7 B 増え、その他の上記 segment は一致する。ZP 108 B のうち `$0000..$0063` の 100 B は compile/runtime で時間的に共有し、`$0064..$006b` の 8 B は compiler 専用。共有 `cell_add/sub/mul` は target CODE に一組だけあり、算術呼出し中に共有 ZP offset 85..90 と target BSS scratch を使用する。host は平坦 64 KiB であり `$0800` 以降は NES RAM ではない。host service `$7ff0..$7fff` は別予約。
 
 NES 内部 RAM 2,048 B は ZP page `$0000..$00ff`、hardware stack `$0100..$01ff`、OAM shadow `$0200..$02ff` を予約し、runtime BSS `$0300..$050e` の後 `$050f..$07ff` に 753 B が空く。共有 ZP の実使用 100 B と page 全体の予約を区別し、未使用の 156 B を一般 RAM に解放しない。mirror は容量に加算しない。将来の属性 shadow/staging は実装済み予約ではない。
 
@@ -25,7 +25,7 @@ PRG 32,768 B は runtime 予約 `$8000..$9ff9` 8,186 B、生成 arena 24,576 B�
 
 ### 計測の再現
 
-repository root から次を実行する。`build_image` と `nes::build` の source 順、define、cfg、通常 raw の link define に対応し、同一 link の map・labels と実体長を保存する。出力先は新規一時 directory である。
+repository root から次を実行する。`build_image` と `nes::build` の source 順、define、cfg、通常 raw の link define に対応し、同一 link の map・labels と実体長を保存する。通常 raw は entropy 取得不可の場合を再現し、`SIM65_ENTROPY_SEED` を定義しない。出力先は新規一時 directory である。
 
 ```sh
 tmp=$(mktemp -d)
