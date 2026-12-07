@@ -13,3 +13,19 @@ fn nes_emulator_fixtures() {
         .expect("failed to start python3 for NES emulator checks");
     assert!(status.success(), "NES emulator checks failed: {status}");
 }
+
+#[test]
+#[ignore = "requires the pinned mesen-agent, ca65, ld65, Python 3 and ffmpeg"]
+fn nes_emulator_formal_rom() {
+    let script = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/common/nes_formal.py");
+    let status = Command::new("python3")
+        .arg(script)
+        .arg(env!("CARGO_BIN_EXE_vtlxx6502"))
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .status()
+        .expect("failed to start python3 for formal NES checks");
+    assert!(
+        status.success(),
+        "formal NES emulator checks failed: {status}"
+    );
+}
