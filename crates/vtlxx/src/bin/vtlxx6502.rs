@@ -10,6 +10,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 #[path = "vtlxx6502_nes/config.rs"]
 mod nes_config;
+#[path = "vtlxx6502_nes/io.rs"]
+mod nes_io;
 mod vtlxx6502_host;
 #[cfg(target_os = "linux")]
 mod vtlxx6502_tty;
@@ -19,13 +21,23 @@ const MAX_SOURCE_LEN: usize = u16::MAX as usize;
 static NEXT_TEMP_ID: AtomicU64 = AtomicU64::new(0);
 
 const USAGE: &str = "Usage: vtlxx6502 <source.vtl> [--runtime-input <path> | --interactive] [--cycle-limit <cycles>] [--seed <signed16>] [--raw-tty]\n\
-Compile VTLXX source with the NMOS 6502 target and run it on Linux.\n\
+       vtlxx6502 <source.vtl> --target nes-nrom --chr <path> [NES options]\n\
+Compile and run on Linux, or build an NES NROM-256 ROM without running it.\n\
+NES settings may also be supplied in source-leading ;@ comments. CLI settings override them.\n\
+Source-comment CHR paths are relative to the source directory; CLI paths and -o are relative to cwd.\n\
 Options:\n\
   --raw-tty               Enable raw terminal input (interactive only)\n\
   --runtime-input <path>  Supply raw runtime input bytes\n\
   --interactive           Read runtime input from stdin; default to unlimited cycles\n\
   --cycle-limit <cycles>  Set guest cycle limit (default: 4000000; unlimited in interactive mode)\n\
   --seed <signed16>       Set the initial PRNG seed (default: OS entropy)\n\
+  --target nes-nrom       Select NES build (runtime input, interactive, raw tty, seed unsupported)\n\
+  --prg 32                PRG size in KiB (default: 32)\n\
+  --chr <path>            Required 8192-byte raw CHR file\n\
+  --mirroring <mode>      horizontal (default) or vertical\n\
+  --nmi <name>            Register a fixed 8-bit Write (default: none)\n\
+  -o <path>               Output path (default: source with .nes extension; no overwrite)\n\
+  --cycle-limit <cycles>  For NES, limit compile-only cycles (default: 4000000)\n\
   -h, --help              Show this help\n";
 
 struct TempDir(PathBuf);
@@ -406,7 +418,13 @@ fn os_entropy16() -> io::Result<u16> {
     Ok(u16::from_le_bytes(bytes))
 }
 
-fn execute(arguments: Arguments) -> Result<Output, String> {
+#[derive(Debug)]
+enum Execution {
+    Run(Output),
+    NesBuilt(PathBuf),
+}
+
+fn execute(arguments: Arguments) -> Result<Execution, String> {
     execute_with_provider(arguments, os_entropy16)
 }
 
@@ -420,7 +438,7 @@ fn select_entropy_seed(
 fn execute_with_provider(
     arguments: Arguments,
     provider: impl FnOnce() -> io::Result<u16>,
-) -> Result<Output, String> {
+) -> Result<Execution, String> {
     let source = fs::read(&arguments.source)
         .map_err(|error| format!("read source {}: {error}", arguments.source.display()))?;
     let source_settings = nes_config::parse_source(&source)?;
@@ -430,7 +448,7 @@ fn execute_with_provider(
         &arguments.source,
         arguments.cycle_limit.unwrap_or(DEFAULT_CYCLE_LIMIT),
     )?;
-    if config.is_some() {
+    if let Some(config) = config {
         if arguments.interactive
             || arguments.raw_tty
             || arguments.runtime_input.is_some()
@@ -441,7 +459,25 @@ fn execute_with_provider(
                     .into(),
             );
         }
-        return Err("NES target is not yet integrated".into());
+        if source.len() > MAX_SOURCE_LEN {
+            return Err(format!(
+                "source is {} bytes; maximum supported length is {MAX_SOURCE_LEN} bytes",
+                source.len()
+            ));
+        }
+        let chr = nes_io::read_chr(&config.chr)?;
+        nes_io::check_output(&config.output)?;
+        let rom = vtlxx6502_host::build_rom(
+            &source,
+            &chr,
+            config.mirroring,
+            config.nmi.as_deref().map(str::as_bytes),
+            u64::from(config.compile_limit),
+        )?;
+        if let Some(warning) = nes_io::publish(&config.output, &rom)? {
+            eprintln!("vtlxx6502: warning: {warning}");
+        }
+        return Ok(Execution::NesBuilt(config.output));
     }
     // Explicit seeds bypass the host entropy provider; unavailable entropy is allowed.
     let entropy_seed = select_entropy_seed(arguments.seed, provider);
@@ -458,6 +494,7 @@ fn execute_with_provider(
         entropy_seed,
         arguments.raw_tty,
     )
+    .map(Execution::Run)
 }
 
 fn main() {
@@ -471,7 +508,8 @@ fn main() {
     match parsed {
         ParsedArguments::Help => print!("{USAGE}"),
         ParsedArguments::Run(arguments) => match execute(arguments) {
-            Ok(output) => {
+            Ok(Execution::NesBuilt(path)) => println!("{}", path.display()),
+            Ok(Execution::Run(output)) => {
                 if !output.status.success() {
                     let status = output.status.code().unwrap_or(1);
                     let detail = String::from_utf8_lossy(&output.stderr);
@@ -845,12 +883,15 @@ mod tests {
 
     #[test]
     #[cfg(target_os = "linux")]
-    fn nes_dispatch_stops_before_entropy_and_output() {
+    #[ignore = "requires Linux, ca65 and ld65"]
+    fn nes_dispatch_succeeds_without_entropy_or_runtime() {
         let temp = TempDir::new().unwrap();
+        fs::write(temp.0.join("tiles"), vec![0; 8192]).unwrap();
+        let chr = temp.0.join("tiles").to_str().unwrap().to_owned();
         for (source, options) in [
             (
                 b"?=123".as_slice(),
-                vec!["--target", "nes-nrom", "--chr", "tiles"],
+                vec!["--target", "nes-nrom", "--chr", chr.as_str()],
             ),
             (b";@target nes-nrom\n;@chr tiles\n?=123".as_slice(), vec![]),
         ] {
@@ -862,10 +903,19 @@ mod tests {
                 panic!()
             };
             let result = execute_with_provider(args, || panic!("entropy must not be requested"));
-            assert!(result.unwrap_err().contains("not yet integrated"));
-            assert!(!path.with_extension("nes").exists());
+            assert!(matches!(result.unwrap(), Execution::NesBuilt(_)));
+            assert_eq!(
+                fs::metadata(path.with_extension("nes")).unwrap().len(),
+                40976
+            );
+            fs::remove_file(path.with_extension("nes")).unwrap();
             assert_eq!(fs::read(path).unwrap(), source);
         }
+    }
+
+    #[test]
+    #[cfg(target_os = "linux")]
+    fn nes_arguments_reject_invalid_options() {
         for args in [
             vec!["missing", "--target", "nes-nrom", "--seed", "1"],
             vec!["missing", "--target", "nes-nrom", "--interactive"],
@@ -904,6 +954,10 @@ mod tests {
                 },
                 || Err(io::Error::other("injected entropy failure")),
             )
+            .map(|result| match result {
+                Execution::Run(output) => output,
+                Execution::NesBuilt(_) => panic!("unexpected NES build"),
+            })
             .unwrap()
         };
         assert!(run("unused.vtl", b"A=1").status.success());

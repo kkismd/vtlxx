@@ -707,3 +707,231 @@ fn output_with_input_and_deadline(command: &mut Command, input: Option<&[u8]>) -
         stderr: err.join().unwrap(),
     }
 }
+
+#[test]
+#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+fn nes_cli_settings_build_identical_complete_roms_without_running_guest() {
+    let temp = TestDir::new();
+    let src_dir = temp.0.join("src");
+    fs::create_dir(&src_dir).unwrap();
+    let chr: Vec<u8> = (0..8192).map(|i| (i * 37) as u8).collect();
+    fs::write(src_dir.join("tiles.chr"), &chr).unwrap();
+    fs::write(temp.0.join("tiles.chr"), vec![0x55; 8192]).unwrap();
+    let program = b"&=handler8 [ :=$2001,21 ] ?=\"guest must not run\"";
+    let source = src_dir.join("game.vtl");
+    fs::write(&source, program).unwrap();
+    let build = |args: &[&str]| {
+        let output = cli()
+            .current_dir(&temp.0)
+            .arg(&source)
+            .args(args)
+            .output()
+            .unwrap();
+        assert!(output.status.success(), "{output:?}");
+        assert!(!String::from_utf8_lossy(&output.stdout).contains("guest must not run"));
+        output
+    };
+    let first = build(&[
+        "--target",
+        "nes-nrom",
+        "--chr",
+        "src/tiles.chr",
+        "--mirroring",
+        "vertical",
+        "--nmi",
+        "handler",
+        "-o",
+        "cli.nes",
+    ]);
+    assert!(String::from_utf8_lossy(&first.stdout).contains("cli.nes"));
+    let cli_rom = fs::read(temp.0.join("cli.nes")).unwrap();
+    assert_eq!(cli_rom.len(), 40976);
+    assert_eq!(&cli_rom[..16], b"NES\x1a\x02\x01\x01\0\0\0\0\0\0\0\0\0");
+    assert_eq!(&cli_rom[16 + 32768..], chr);
+    // The NMI vector must reach a runtime wrapper which calls the compiled
+    // handler, and reset's driver call must point into the compiled arena.
+    let handler = cli_rom[16..16 + 32768]
+        .windows(6)
+        .position(|w| w == [0xa9, 21, 0x8d, 0x01, 0x20, 0x60])
+        .unwrap() as u16
+        + 0x8000;
+    let vector = u16::from_le_bytes([cli_rom[32778], cli_rom[32779]]);
+    let wrapper = 16 + usize::from(vector - 0x8000);
+    let call = [0x20, handler as u8, (handler >> 8) as u8];
+    assert!(cli_rom[wrapper..wrapper + 32].windows(3).any(|w| w == call));
+    assert!(
+        cli_rom[16..16 + 0x1ffa].windows(3).any(|w| {
+            w[0] == 0x20 && (0x9ffa..0xfffa).contains(&u16::from_le_bytes([w[1], w[2]]))
+        })
+    );
+    let configured = [
+        b";@target nes-nrom\n;@chr tiles.chr\n;@mirroring vertical\n;@nmi handler\n".as_slice(),
+        program,
+    ]
+    .concat();
+    fs::write(&source, &configured).unwrap();
+    let second = build(&[]);
+    assert!(String::from_utf8_lossy(&second.stdout).contains("game.nes"));
+    assert_eq!(fs::read(src_dir.join("game.nes")).unwrap(), cli_rom);
+    let conflicting = [
+        b";@target nes-nrom\n;@chr missing.chr\n;@mirroring horizontal\n;@nmi other\n".as_slice(),
+        program,
+    ]
+    .concat();
+    fs::write(&source, &conflicting).unwrap();
+    build(&[
+        "--chr",
+        "src/tiles.chr",
+        "--mirroring",
+        "vertical",
+        "--nmi",
+        "handler",
+        "-o",
+        "override.nes",
+    ]);
+    assert_eq!(fs::read(temp.0.join("override.nes")).unwrap(), cli_rom);
+    assert_eq!(fs::read(&source).unwrap(), conflicting);
+    assert_eq!(fs::read(src_dir.join("tiles.chr")).unwrap(), chr);
+    fs::write(&source, program).unwrap();
+    build(&[
+        "--target",
+        "nes-nrom",
+        "--chr",
+        "src/tiles.chr",
+        "-o",
+        "unregistered.nes",
+    ]);
+    let unregistered = fs::read(temp.0.join("unregistered.nes")).unwrap();
+    assert_eq!(unregistered[6], 0);
+    assert_ne!(&unregistered[32778..32780], &cli_rom[32778..32780]);
+    let empty_vector = u16::from_le_bytes([unregistered[32778], unregistered[32779]]);
+    assert_eq!(unregistered[16 + usize::from(empty_vector - 0x8000)], 0x40);
+}
+
+#[test]
+#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+fn nes_cli_rejects_invalid_inputs_without_publishing() {
+    let temp = TestDir::new();
+    let source = temp.source(b"A=1");
+    let chr = temp.0.join("tiles.chr");
+    let output = temp.0.join("out.nes");
+    let run = |extra: &[&str]| {
+        cli()
+            .arg(&source)
+            .args(["--target", "nes-nrom", "--chr"])
+            .arg(&chr)
+            .arg("-o")
+            .arg(&output)
+            .args(extra)
+            .output()
+            .unwrap()
+    };
+    fs::remove_file(&source).unwrap();
+    let missing_source = run(&[]);
+    assert!(!missing_source.status.success());
+    assert!(String::from_utf8_lossy(&missing_source.stderr).contains("source"));
+    assert!(!output.exists());
+    fs::write(&source, b";@mirroring diagonal\nA=1").unwrap();
+    let invalid = run(&[]);
+    assert!(!invalid.status.success());
+    assert!(String::from_utf8_lossy(&invalid.stderr).contains("mirroring"));
+    assert!(!output.exists());
+    fs::write(&source, b"A=1").unwrap();
+    for size in [8191, 8193] {
+        fs::write(&chr, vec![0; size]).unwrap();
+        let result = run(&[]);
+        assert!(!result.status.success(), "{result:?}");
+        assert!(
+            String::from_utf8_lossy(&result.stderr)
+                .to_ascii_lowercase()
+                .contains("chr"),
+            "{result:?}"
+        );
+        assert!(!output.exists());
+    }
+    fs::write(&chr, vec![0; 8192]).unwrap();
+    fs::remove_file(&chr).unwrap();
+    let missing = run(&[]);
+    assert!(!missing.status.success(), "{missing:?}");
+    assert!(
+        String::from_utf8_lossy(&missing.stderr)
+            .to_ascii_lowercase()
+            .contains("chr")
+    );
+    assert!(!output.exists());
+    fs::write(&chr, vec![0; 8192]).unwrap();
+    for (bytes, options, diagnostic) in [
+        (b"A=".as_slice(), vec![], "$82: syntax error"),
+        (
+            b"A=1".as_slice(),
+            vec!["--nmi", "missing"],
+            "$85: external entry",
+        ),
+        (b"A=1".as_slice(), vec!["--cycle-limit", "1"], "cycle limit"),
+    ] {
+        fs::write(&source, bytes).unwrap();
+        let result = run(&options);
+        assert!(!result.status.success(), "{result:?}");
+        assert!(
+            String::from_utf8_lossy(&result.stderr).contains(diagnostic),
+            "{result:?}"
+        );
+        assert!(!output.exists());
+    }
+    fs::write(&source, vec![b' '; 65536]).unwrap();
+    let oversized = run(&[]);
+    assert!(!oversized.status.success());
+    assert!(String::from_utf8_lossy(&oversized.stderr).contains("maximum supported length"));
+    assert!(!output.exists());
+    let arena = format!(".DATA:=[{}]", vec!["0"; 24577].join(","));
+    fs::write(&source, arena).unwrap();
+    let overflow = run(&["--cycle-limit", "100000000"]);
+    assert!(!overflow.status.success(), "{overflow:?}");
+    assert!(
+        String::from_utf8_lossy(&overflow.stderr).contains("$84: compiler resource error"),
+        "{overflow:?}"
+    );
+    assert!(!output.exists());
+}
+
+#[test]
+fn nes_cli_preserves_existing_outputs_and_links() {
+    use std::os::unix::fs::symlink;
+    let temp = TestDir::new();
+    let source = temp.source(b"A=1");
+    let chr = temp.0.join("tiles.chr");
+    fs::write(&chr, vec![42; 8192]).unwrap();
+    let existing = temp.0.join("existing.nes");
+    fs::write(&existing, b"keep").unwrap();
+    let empty = temp.0.join("empty.nes");
+    fs::write(&empty, b"").unwrap();
+    let hard = temp.0.join("hard.nes");
+    fs::hard_link(&source, &hard).unwrap();
+    let sym = temp.0.join("sym.nes");
+    symlink(&chr, &sym).unwrap();
+    let dangling = temp.0.join("dangling.nes");
+    symlink(temp.0.join("missing"), &dangling).unwrap();
+    for path in [&existing, &empty, &source, &chr, &hard, &sym, &dangling] {
+        let result = cli()
+            .arg(&source)
+            .args(["--target", "nes-nrom", "--chr"])
+            .arg(&chr)
+            .arg("-o")
+            .arg(path)
+            .output()
+            .unwrap();
+        assert!(!result.status.success(), "{path:?}: {result:?}");
+        assert!(!result.stderr.is_empty());
+    }
+    assert_eq!(fs::read(existing).unwrap(), b"keep");
+    assert_eq!(fs::read(empty).unwrap(), b"");
+    assert_eq!(fs::read(&source).unwrap(), b"A=1");
+    assert_eq!(fs::read(&chr).unwrap(), vec![42; 8192]);
+    assert!(fs::symlink_metadata(sym).unwrap().file_type().is_symlink());
+    assert!(
+        fs::symlink_metadata(dangling)
+            .unwrap()
+            .file_type()
+            .is_symlink()
+    );
+}
