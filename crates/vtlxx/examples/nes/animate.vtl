@@ -1,0 +1,77 @@
+;@target nes-nrom
+;@chr static.chr
+;@nmi animate
+; The frame color follows the registered VBlank count; main never touches PPU again.
+
+&=setaddr8 [ :=$2006,AH :=$2006,AL ]
+&=tile8 [ :=$2007,AL ]
+&=palette8 [ :=$2007,$0F :=$2007,$01 :=$2007,$30 :=$2007,$16 ]
+&=backdrop8 [ :=$2007,$0F ]
+&=waitv8 [ *=$2002,$80,1 ]
+&=idle8 [ ~=0 ]
+
+; NMI-owned count wraps naturally as an 8-bit value. Bit 5 selects the color.
+&=animate8 [
+  T=TL+1
+  ~=:($2002)
+  :=$2006,$3F :=$2006,$01
+  ~=TL&$20|$01
+  :=$2007,~
+  :=$2006,$20 :=$2006,$00
+  :=$2005,0 :=$2005,0
+]
+
+&=prepare8 [ ~=:($2002) :=$2000,0 :=$2001,0 ]
+prepare=()
+
+; The first three entries are background palette 0: backdrop, frame, checker.
+A=$3F00
+setaddr=()
+palette=()
+I=0
+*=I<28 [ backdrop=() I=I+1 ]
+
+; Clear all attribute bytes so the nametable uses background palette 0.
+A=$23C0
+setaddr=()
+I=0
+*=I<64 [ A=0 tile=() I=I+1 ]
+
+; Write the same 12-by-8 framed checker as static.vtl.
+Y=0
+*=Y<30 [
+  A=$2000+(Y*32)
+  setaddr=()
+  X=0
+  *=X<32 [
+    A=0
+    %=Y>=11 [
+      %=Y<=18 [
+        %=X>=10 [
+          %=X<=21 [
+            A=2
+            %=(Y==11)+(Y==18)+(X==10)+(X==21) [ A=1 ]
+          ]
+        ]
+      ]
+    ]
+    tile=()
+    X=X+1
+  ]
+  Y=Y+1
+]
+
+; Initialize the NMI-owned counter before enabling either source of PPU updates.
+T=0
+waitv=()
+&=enable8 [
+  *=$2002,$80,1
+  ~=:($2002)
+  :=$2005,0 :=$2005,0
+  :=$2001,$0A
+  :=$2000,$80
+]
+enable=()
+
+; Main idles without touching the PPU or NMI-owned counter.
+*=1 [ idle=() ]
