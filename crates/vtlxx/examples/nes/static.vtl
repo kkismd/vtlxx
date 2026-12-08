@@ -1,0 +1,60 @@
+;@target nes-nrom
+;@chr static.chr
+; Static background: a centered framed checkerboard on a dark field.
+; Rendering is initialized once and remains enabled while the CPU idles.
+
+&=setaddr8 [ :=$2006,AH :=$2006,AL ]
+&=tile8 [ :=$2007,AL ]
+&=palette8 [ :=$2007,$0F :=$2007,$21 :=$2007,$30 :=$2007,$16 ]
+&=waitv8 [ *=$2002,$80,1 ]
+&=idle8 [ ~=0 ]
+
+; Stop rendering and reset the PPU address latch before writing VRAM.
+&=prepare8 [ ~=:($2002) :=$2000,0 :=$2001,0 ]
+prepare=()
+
+; Background palette 0: dark backdrop, blue frame, white checker pixels.
+A=$3F00
+setaddr=()
+palette=()
+I=0
+*=I<28 [ tile=() I=I+1 ]
+
+; Clear all attribute bytes so the whole nametable uses palette 0.
+A=$23C0
+setaddr=()
+I=0
+*=I<64 [ A=0 tile=() I=I+1 ]
+
+; Write all 30 rows. The 12-by-8 framed figure sits at columns 10..21,
+; rows 11..18. Tile 2 supplies a checker pattern inside the solid frame.
+Y=0
+*=Y<30 [
+  A=$2000+(Y*32)
+  setaddr=()
+  X=0
+  *=X<32 [
+    A=0
+    %=Y>=11 [
+      %=Y<=18 [
+        %=X>=10 [
+          %=X<=21 [
+            A=2
+            %=(Y==11)+(Y==18)+(X==10)+(X==21) [ A=1 ]
+          ]
+        ]
+      ]
+    ]
+    tile=()
+    X=X+1
+  ]
+  Y=Y+1
+]
+
+; Wait for VBlank, reset scroll, and show background pixels only.
+waitv=()
+&=display8 [ :=$2005,0 :=$2005,0 :=$2000,0 :=$2001,$0A ]
+display=()
+
+; Keep the completed image on screen without touching PPU or RAM each frame.
+*=1 [ idle=() ]

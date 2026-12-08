@@ -1,0 +1,1 @@
+emu.log("VTLXX_NES_STATIC_COMPLETE")
