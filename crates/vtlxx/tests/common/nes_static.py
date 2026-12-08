@@ -28,14 +28,18 @@ def image_pixels(path):
         offset = (y * 256 + x) * 3
         return pixels[offset:offset + 3]
 
-    background = pixel(20, 20)
-    frame = pixel(82, 90)
-    checker_on = pixel(89, 96)
-    checker_off = pixel(88, 96)
-    assert background != frame, "frame is not visible against the background"
-    assert checker_on != frame and checker_on != background, "checker highlight is not visible"
-    assert checker_off == background, "checker pattern does not contain its dark pixels"
-    assert pixel(235, 200) == background, "figure unexpectedly fills the screen"
+    background = bytes.fromhex("666666")
+    frame = bytes.fromhex("64b0ff")
+    checker_highlight = bytes.fromhex("fffeff")
+    assert pixel(20, 20) == background, "background color or upper-left field is wrong"
+    assert pixel(82, 90) == frame, "top-left frame tile or frame color is wrong"
+    assert pixel(172, 90) == frame, "right edge of the frame is missing or has the wrong color"
+    assert pixel(90, 148) == frame, "bottom edge of the frame is missing or has the wrong color"
+    assert pixel(176, 90) == background, "background immediately outside the right edge is wrong"
+    assert pixel(90, 152) == background, "background immediately below the bottom edge is wrong"
+    assert pixel(89, 96) == checker_highlight, "checker highlight or its white palette color is wrong"
+    assert pixel(88, 96) == background, "checker dark pixel does not match the dark background"
+    assert pixel(235, 200) == background, "distant background field is wrong"
     return pixels
 
 

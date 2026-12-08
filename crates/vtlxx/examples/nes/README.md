@@ -19,7 +19,20 @@ MESEN_AGENT=/path/to/mesen-agent \
 
 The source header selects `nes-nrom` and the adjacent `static.chr`. The generated ROM is 40976 bytes: a 16-byte iNES header, 32 KiB PRG-ROM, and the exact 8 KiB CHR-ROM beside the source. Use a new output path because the CLI refuses to overwrite existing files.
 
-The opt-in test builds the sample with Cargo's selected `vtlxx6502` executable, checks the ROM header and embedded CHR bytes, and runs that ROM for finite 90-frame and 150-frame observations. It checks background, frame, checker highlight, and checker gap pixels against one another and requires the two complete screenshots to match. This distinguishes a missing/incorrect tile or disabled rendering from successful output and catches any image change between observations. It verifies emulator output, not physical NES hardware.
+To run that generated ROM yourself with the pinned headless Mesen agent, first follow the [fixture README instructions](../../tests/fixtures/nes/README.md) to obtain and verify v0.1.0. Set `agent_dir` to that extracted release directory, then run:
+
+```sh
+mkdir "$out_dir/mesen-home"
+"$agent_dir/mesen-agent" "$out_dir/static.nes" \
+  --home "$out_dir/mesen-home" --frames 150 --timeout 58 --lua-timeout 2 \
+  --lua crates/vtlxx/tests/fixtures/nes/static_check.lua \
+  --screenshot "$out_dir/static.png" \
+  >"$out_dir/mesen.jsonl" 2>"$out_dir/mesen.log"
+```
+
+This opens the ROM generated above, runs it for a finite 150 frames, and saves the observed screen to `$out_dir/static.png`; the JSONL and stderr logs are retained beside it. Open the PNG in an image viewer to inspect the captured display. Alternatively, open `$out_dir/static.nes` in any GUI emulator that supports NTSC NROM-256. These are manual ways to inspect the already-generated ROM. The ignored Cargo test below is a separate automated check that builds its own ROM and compares two captures.
+
+The opt-in test builds the sample with Cargo's selected `vtlxx6502` executable, checks the ROM header and embedded CHR bytes, and runs that ROM for finite 90-frame and 150-frame observations. Its fixed v0.1.0 Mesen palette expectations are background `#666666`, frame `#64b0ff`, and checker highlight `#fffeff`. It checks the frame at `(82,90)`, its right and bottom edges at `(172,90)` and `(90,148)`, the adjacent background at `(176,90)` and `(90,152)`, and both checker pixel values at `(88,96)` and `(89,96)`. Thus shortening either edge, shifting or filling the figure, disabling rendering, or swapping its color roles fails an assertion. It also requires both complete screenshots to match, verifying that the image persists for 60 frames. This checks emulator output, not physical NES hardware.
 
 ## Recreate the CHR-ROM
 
