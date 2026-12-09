@@ -53,7 +53,7 @@ pub(crate) fn compile_source(
         }
         let (target, rhs) = split_statement(text)?;
         if target == "&" {
-            let (name, byte_body) = match rhs.strip_suffix('8') {
+            let (name, byte_body) = match rhs.strip_suffix(",8") {
                 Some(name) => (name, true),
                 None => (rhs, false),
             };
@@ -1006,20 +1006,20 @@ mod tests {
             "*=0,1,0x",
         ];
         for statement in bad {
-            let source = format!(".DATA:=[1] &=p8 [ {statement} ] .LATER:=1");
+            let source = format!(".DATA:=[1] &=p,8 [ {statement} ] .LATER:=1");
             assert_eq!(
                 compile_source(&mut Machine::new(), &source),
                 Err(CompileError::Syntax),
                 "{statement}"
             );
         }
-        for source in ["&=p8 [ *=0,1,0", "&=p [ *=0,1,0 ]", "*=0,1,0"] {
+        for source in ["&=p,8 [ *=0,1,0", "&=p [ *=0,1,0 ]", "*=0,1,0"] {
             assert!(
                 compile_source(&mut Machine::new(), source).is_err(),
                 "{source}"
             );
         }
-        assert!(compile_source(&mut Machine::new(), "&=p8 [ *=0,1,1 ]").is_ok());
+        assert!(compile_source(&mut Machine::new(), "&=p,8 [ *=0,1,1 ]").is_ok());
     }
 
     #[test]

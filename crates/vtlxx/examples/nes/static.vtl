@@ -3,14 +3,14 @@
 ; Static background: a centered framed checkerboard on a dark field.
 ; Rendering is initialized once and remains enabled while the CPU idles.
 
-&=setaddr8 [ :=$2006,AH :=$2006,AL ]
-&=tile8 [ :=$2007,AL ]
-&=palette8 [ :=$2007,$0F :=$2007,$21 :=$2007,$30 :=$2007,$16 ]
-&=waitv8 [ *=$2002,$80,1 ]
-&=idle8 [ ~=0 ]
+&=setaddr,8 [ :=$2006,AH :=$2006,AL ]
+&=tile,8 [ :=$2007,AL ]
+&=palette,8 [ :=$2007,$0F :=$2007,$21 :=$2007,$30 :=$2007,$16 ]
+&=waitv,8 [ *=$2002,$80,1 ]
+&=idle,8 [ ~=0 ]
 
 ; Stop rendering and reset the PPU address latch before writing VRAM.
-&=prepare8 [ ~=:($2002) :=$2000,0 :=$2001,0 ]
+&=prepare,8 [ ~=:($2002) :=$2000,0 :=$2001,0 ]
 prepare=()
 
 ; Background palette 0: dark backdrop, blue frame, white checker pixels.
@@ -53,7 +53,7 @@ Y=0
 
 ; Wait for VBlank, reset scroll, and show background pixels only.
 waitv=()
-&=display8 [ :=$2005,0 :=$2005,0 :=$2000,0 :=$2001,$0A ]
+&=display,8 [ :=$2005,0 :=$2005,0 :=$2000,0 :=$2001,$0A ]
 display=()
 
 ; Keep the completed image on screen without touching PPU or RAM each frame.

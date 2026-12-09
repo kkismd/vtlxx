@@ -717,7 +717,7 @@ fn nes_cli_settings_build_identical_complete_roms_without_running_guest() {
     let chr: Vec<u8> = (0..8192).map(|i| (i * 37) as u8).collect();
     fs::write(src_dir.join("tiles.chr"), &chr).unwrap();
     fs::write(temp.0.join("tiles.chr"), vec![0x55; 8192]).unwrap();
-    let program = b"&=handler8 [ :=$2001,21 ] ?=\"guest must not run\"";
+    let program = b"&=handler,8 [ :=$2001,21 ] ?=\"guest must not run\"";
     let source = src_dir.join("game.vtl");
     fs::write(&source, program).unwrap();
     let build = |args: &[&str]| {
@@ -862,6 +862,16 @@ fn nes_cli_rejects_invalid_inputs_without_publishing() {
     fs::write(&chr, vec![0; 8192]).unwrap();
     for (bytes, options, diagnostic) in [
         (b"A=".as_slice(), vec![], "$82: syntax error"),
+        (
+            b"?=42 &=handler8 [ ]".as_slice(),
+            vec!["--nmi", "handler"],
+            "$82: syntax error",
+        ),
+        (
+            b"&=handler,8 [ ]".as_slice(),
+            vec!["--nmi", "handler,8"],
+            "invalid nmi value",
+        ),
         (
             b"A=1".as_slice(),
             vec!["--nmi", "missing"],
