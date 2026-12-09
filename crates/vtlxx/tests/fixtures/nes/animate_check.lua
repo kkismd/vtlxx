@@ -1,7 +1,7 @@
 -- Verify the actual registered NMI PPU update stream, independent of screenshots.
 local enabled, phase, transaction_frame = false, 0, nil
-local completed, frames, values = {}, {}, {}
-local first_frame, last_frame = nil, nil
+local completed, update_count, value_by_frame, values = {}, {}, {}, {}
+local enable_frame, first_expected_frame, last_expected_frame
 local marker = false
 local required_updates = 64 -- replaced by the private test driver for phase captures
 
@@ -22,9 +22,17 @@ emu.addMemoryCallback(function(a,v)
   assert(not enabled, 'NMI/rendering enable repeated')
   enabled=true
   local f,sl,d=time()
-  emu.log(string.format('animate enabled frame=%d scanline=%d dot=%d palette=%02x,%02x,%02x,%02x',
-                       f,sl,d,emu.read(0,emu.memType.nesPaletteRam),emu.read(1,emu.memType.nesPaletteRam),
-                       emu.read(2,emu.memType.nesPaletteRam),emu.read(3,emu.memType.nesPaletteRam)))
+  local s=emu.getState()
+  assert(not s['ppu.statusFlags.verticalBlank'], 'NMI enabled before the VBlank flag was consumed')
+  assert(emu.read(0,emu.memType.nesPaletteRam)==0x0f and emu.read(1,emu.memType.nesPaletteRam)==0x01,
+         'initial palette phase is not independently initialized to $01')
+  assert(emu.read(2,emu.memType.nesPaletteRam)==0x30 and emu.read(3,emu.memType.nesPaletteRam)==0x16,
+         'checker palette was not initialized before NMI enable')
+  enable_frame=f
+  first_expected_frame=f+1
+  last_expected_frame=first_expected_frame+required_updates-1
+  emu.log(string.format('animate enabled frame=%d scanline=%d dot=%d expected_updates=%d..%d',
+                        f,sl,d,first_expected_frame,last_expected_frame))
   return
  end
  if not enabled then return end
@@ -35,17 +43,27 @@ emu.addMemoryCallback(function(a,v)
   if phase==0 then
    assert(v==0x3f, 'NMI did not select palette address $3F01')
    transaction_frame=f
+   local ordinal=#completed+1
+   local expected_frame=first_expected_frame+ordinal-1
+   assert(f==expected_frame,
+          string.format('NMI update %d occurred on frame %d; enable frame %d requires %d',
+                        ordinal,f,enable_frame,expected_frame))
    phase=1
-   first_frame=first_frame or f
   elseif phase==1 then
    assert(v==0x01, 'NMI palette low address is not $01')
    phase=2
   elseif phase==3 then
-   assert(v==0x20, 'NMI did not leave palette address space via $2000')
+   assert(v==0x3f, 'NMI did not return to palette address $3F00 before leaving palette space')
    phase=4
   elseif phase==4 then
-   assert(v==0x00, 'NMI did not restore nametable address $2000')
+   assert(v==0x00, 'NMI did not select palette exit address $3F00')
    phase=5
+  elseif phase==5 then
+   assert(v==0x20, 'NMI did not leave palette address space via $2000')
+   phase=6
+  elseif phase==6 then
+   assert(v==0x00, 'NMI did not restore nametable address $2000')
+   phase=7
   else
    error('unexpected PPUADDR write in animation handler')
   end
@@ -63,17 +81,16 @@ emu.addMemoryCallback(function(a,v)
   local f=safe_vblank()
   assert(f==transaction_frame, 'scroll restore crossed a frame')
   assert(v==0, 'scroll value is not zero')
-  if phase==5 then
-   phase=6
-  elseif phase==6 then
+  if phase==7 then
+   phase=8
+  elseif phase==8 then
    phase=0
    local ordinal=#values
    assert(ordinal==#completed+1, 'more than one palette write in an NMI frame')
-   assert(frames[ordinal-1]==nil or f==frames[ordinal-1]+1,
-          'NMI palette update missing or duplicated a frame')
    completed[ordinal]=true
-   frames[ordinal]=f
-   last_frame=f
+   update_count[f]=(update_count[f] or 0)+1
+   assert(update_count[f]==1, 'duplicate NMI palette update in one frame')
+   value_by_frame[f]=values[ordinal]
    transaction_frame=nil
   else
    error('scroll write before palette/address restoration completed')
@@ -83,19 +100,32 @@ end,emu.callbackType.write,0x2000,0x2007,emu.memType.nesMemory)
 
 emu.addEventCallback(function()
  local f=time()
- if #completed>=required_updates and not marker then
-  assert(#completed==required_updates, 'unexpected extra NMI before phase observation')
-  if required_updates>=32 then assert(completed[32] and values[32]==0x21, '32nd NMI did not switch to $21') end
-  if required_updates>=64 then assert(completed[64] and values[64]==0x01, '64th NMI did not return to $01') end
-  for i=2,required_updates do assert(frames[i]==frames[i-1]+1, 'NMI frame sequence has a gap or duplicate') end
-  if required_updates>=64 then assert(last_frame-first_frame==63, '64 NMI updates did not span 64 consecutive frames') end
+ local observed_nmi_frame=f -- Mesen's endFrame callback reports the frame containing the VBlank update
+ if enabled and observed_nmi_frame>=first_expected_frame and observed_nmi_frame<=last_expected_frame then
+  local ordinal=observed_nmi_frame-first_expected_frame+1
+  assert(update_count[observed_nmi_frame]==1,
+         string.format('expected exactly one NMI completion on frame %d (ordinal %d)',observed_nmi_frame,ordinal))
+  local expected_value=1 | (ordinal & 0x20)
+  assert(value_by_frame[observed_nmi_frame]==expected_value,
+         string.format('palette value on expected frame %d: got $%02x expected $%02x',
+                       observed_nmi_frame,value_by_frame[observed_nmi_frame],expected_value))
+  if required_updates>=32 and ordinal==32 then
+   assert(expected_value==0x21, '32nd expected frame is not the $21 phase')
+  end
+  if required_updates>=64 and ordinal==64 then
+   assert(expected_value==0x01, '64th expected frame is not the $01 phase')
+  end
+  if observed_nmi_frame==last_expected_frame then
   for i=0,31 do
-   local expected=(i==1) and values[required_updates] or ((i==2) and 0x30 or ((i==3) and 0x16 or 0x0f))
+   local final_value=1 | (required_updates & 0x20)
+   local expected=(i==1) and final_value or ((i==2) and 0x30 or ((i==3) and 0x16 or 0x0f))
    assert(emu.read(i,emu.memType.nesPaletteRam)==expected,
           string.format('palette entry %02x changed: got $%02x expected $%02x',i,emu.read(i,emu.memType.nesPaletteRam),expected))
   end
-  marker=true
-  emu.log(string.format('animate verified count=%d first=%d last=%d',#completed,first_frame,last_frame))
-  emu.log('VTLXX_NES_ANIMATE_COMPLETE')
+   marker=true
+   emu.log(string.format('animate verified fixed window=%d..%d endFrame_callback=%d',
+                         first_expected_frame,last_expected_frame,f))
+   emu.log('VTLXX_NES_ANIMATE_COMPLETE')
+  end
  end
 end,emu.eventType.endFrame)

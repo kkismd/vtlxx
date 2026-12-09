@@ -67,10 +67,14 @@ def main():
     full = run(binary, rom, CHECK, 150, marker=MARKER, timeout=60)
     events = [json.loads(line) for line in (full / "stdout.jsonl").read_text(encoding="utf-8").splitlines()]
     log = next(event["text"] for event in events if event.get("event") == "lua_log")
-    match = re.search(r"animate verified count=64 first=(\d+) last=(\d+)", log)
-    assert match, f"missing independently observed 64-frame phase log: {log}"
-    first_frame, last_frame = map(int, match.groups())
-    assert last_frame - first_frame == 63, "64 NMI updates did not occupy 64 consecutive frames"
+    enabled = re.search(r"animate enabled frame=(\d+) scanline=(\d+) dot=(\d+) expected_updates=(\d+)\.\.(\d+)", log)
+    verified = re.search(r"animate verified fixed window=(\d+)\.\.(\d+) endFrame_callback=(\d+)", log)
+    assert enabled and verified, f"missing enable-based fixed-window evidence: {log}"
+    enable_frame, enable_scanline, enable_dot, expected_first, expected_last = map(int, enabled.groups())
+    assert enable_scanline == 241 and enable_dot > 1, "unexpected PPUCTRL enable timing"
+    assert expected_first == enable_frame + 1 and expected_last == enable_frame + 64, "NMI window is not anchored to enable"
+    assert tuple(map(int, verified.groups())) == (expected_first, expected_last, expected_last), \
+        "endFrame observation did not close at the independently scheduled window"
 
     for count, expected_color in ((1, bytes.fromhex("002a88")),
                                   (32, bytes.fromhex("64b0ff")),
@@ -78,13 +82,24 @@ def main():
         lua = root / f"animate_phase_{count}.lua"
         lua.write_text(CHECK.read_text(encoding="utf-8").replace(
             "local required_updates = 64", f"local required_updates = {count}"), encoding="utf-8")
-        # Mesen includes the final VBlank callback before returning at this limit.
-        frames = first_frame + count - 1
+        # Enable-frame plus the requested ordinal fixes the capture limit before any NMI update.
+        frames = enable_frame + count
         output = run(binary, rom, lua, frames, marker=MARKER, screenshot=True, timeout=60)
+        phase_events = [json.loads(line) for line in (output / "stdout.jsonl").read_text(encoding="utf-8").splitlines()]
+        phase_log = next(event["text"] for event in phase_events if event.get("event") == "lua_log")
+        phase_summary = next(event for event in phase_events if event.get("event") == "summary")
+        phase_enabled = re.search(r"animate enabled frame=(\d+) scanline=(\d+) dot=(\d+) expected_updates=(\d+)\.\.(\d+)", phase_log)
+        phase_verified = re.search(r"animate verified fixed window=(\d+)\.\.(\d+) endFrame_callback=(\d+)", phase_log)
+        assert phase_enabled and phase_verified, f"missing phase {count} frame-window evidence: {phase_log}"
+        assert int(phase_enabled.group(1)) == enable_frame, "NMI enable frame changed between captures"
+        assert tuple(map(int, phase_verified.groups())) == (enable_frame + 1, enable_frame + count, enable_frame + count), \
+            f"phase {count} was not observed in its enable-anchored frame window"
+        assert phase_summary["start_frame"] == 1 and phase_summary["final_frame"] == enable_frame + count + 1, \
+            f"phase {count} screenshot frame offset differs from its NMI callback"
         observed = image_pixels(output / "screen.png")
         assert observed == expected_color, f"phase {count} image has the wrong frame color: {observed.hex()}"
         print(f"animation phase {count}: verified image color {observed.hex()} at {output / 'screen.png'}", flush=True)
-    print(f"animation: exact 64-frame interval verified (NMI frames {first_frame}..{last_frame}); 32nd and 64th writes switch as specified", flush=True)
+    print(f"animation: enable frame {enable_frame}; independent NMI window {enable_frame + 1}..{enable_frame + 64}; 32nd/64th values verified", flush=True)
 
 
 if __name__ == "__main__":
