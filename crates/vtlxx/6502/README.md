@@ -243,7 +243,7 @@ cargo test -p vtlxx --test sim65_backend -- --ignored
 
 単位は byte。機能固有の差は共通改善後から CODE +720、RODATA +10、BSS +8、旧基準から CODE +681。arena は BSS の内数であり重複加算しない。600 B は評価目安であり hard gate ではない。#741 の候補 raw image は最終 PoC `8fb6cb91abf826293d46043c5f0c1f64c3ef0f0e` と byte 一致した。
 
-同じスクリプトによる正式 main の再計測で、`&=p [ A=A+1&255 ] A=250 p=() ?=A` と `&=p8 [ A=AL+1 ] A=250 p=() ?=A` は共に `251` を出力し、生成全体はそれぞれ 63 / 44 B、compile は 13702 / 12281 cycles、runtime は 1611 / 1081 cycles、compile 中の最小 S は `$E7` / `$E9`。手続き本体は RTS を含め 31 / 12 B、551 / 21 cycles。phase 計測の label だけを追加した image は raw image と byte 一致した。これらは固定入力の観測であり、全経路の上界ではない。他の fixture は #741 と [#717](https://github.com/kkismd/vtlxx/issues/717) を参照。
+次は #850 の構文移行前に行った測定記録であり、固定8bit定義例の `&=p8` は現在の source では使用できない。測定値と当時のsource表記は保存する。同じスクリプトによる正式 main の再計測で、`&=p [ A=A+1&255 ] A=250 p=() ?=A` と `&=p8 [ A=AL+1 ] A=250 p=() ?=A` は共に `251` を出力し、生成全体はそれぞれ 63 / 44 B、compile は 13702 / 12281 cycles、runtime は 1611 / 1081 cycles、compile 中の最小 S は `$E7` / `$E9`。手続き本体は RTS を含め 31 / 12 B、551 / 21 cycles。phase 計測の label だけを追加した image は raw image と byte 一致した。これらは固定入力の観測であり、全経路の上界ではない。他の fixture は #741 と [#717](https://github.com/kkismd/vtlxx/issues/717) を参照。
 
 #741 の linked listing/raw 監査では byte 経路の6 guard、K=24 / S>=25、guard 間最大17 B以下、入口外19 Bを確認している。runtime の145 Bは64段非再帰呼出し等の条件付き上界であり、新たな実測値ではない。詳細と限定条件は [stack guard監査](../../../docs/ecvtl-6502-stack-guard.md) を参照。実機 bus・IRQ/NMI は未検証。
 
