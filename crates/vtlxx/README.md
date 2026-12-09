@@ -166,7 +166,7 @@ Linux の `vtlxx6502` と `ca65` / `ld65` を使い、単一 source file から 
 
 対象は iNES mapper 0、PRG 32 KiB、CHR 8 KiB です。8192 bytes の raw CHR 素材が必須で、画像変換や空 CHR の自動生成はありません。次は repository root から、[正式検証 fixture](tests/fixtures/nes/README.md) の同じ source / CHR を使い、NMI 登録あり・なしを別々の新規ファイルへ出力します。
 
-ユーザー向けの最小サンプルは [`examples/nes/static.vtl`](examples/nes/static.vtl) です。図形、CHR の再生成、実行方法は同じ directory の [README](examples/nes/README.md) を参照してください。
+ユーザー向けの NES サンプルは [`examples/nes/`](examples/nes/) にあります。静止表示と、NMIで32フレームごとに枠色を切り替える時間変化例を独立してビルドできます。図形、CHR の再生成、実行方法は同じ directory の [README](examples/nes/README.md) を参照してください。
 
 ```sh
 out_dir=$(mktemp -d)
