@@ -61,3 +61,22 @@ fn nes_emulator_animated_example() {
         "animated NES example checks failed: {status}"
     );
 }
+
+#[test]
+#[ignore = "requires the pinned mesen-agent, ca65, ld65, Python 3 and ffmpeg"]
+fn nes_emulator_controller_example() {
+    let script = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/common/nes_controller.py"
+    );
+    let status = Command::new("python3")
+        .arg(script)
+        .arg(env!("CARGO_BIN_EXE_vtlxx6502"))
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .status()
+        .expect("failed to start python3 for NES controller example checks");
+    assert!(
+        status.success(),
+        "controller NES example checks failed: {status}"
+    );
+}

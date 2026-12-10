@@ -1,0 +1,68 @@
+;@target nes-nrom
+;@chr static.chr
+;@nmi move
+; A single sprite moves inside a fixed visible 128-by-128 region.
+
+&=setaddr,8 [ :=$2006,AH :=$2006,AL ]
+&=tile,8 [ :=$2007,AL ]
+&=waitv,8 [ *=$2002,$80,1 ]
+&=idle,8 [ ~=0 ]
+
+; Read all eight serial bits in the standard order. Only D0 is retained.
+&=move,8 [
+  :=$4016,1 :=$4016,0
+  ~=:($4016) ~=:($4016) ~=:($4016) ~=:($4016)
+  U=:($4016)&1
+  D=:($4016)&1
+  L=:($4016)&1
+  R=:($4016)&1
+  X=XL+RL-LL&127
+  Y=YL+DL-UL&127
+  :=$0200,YL+63
+  :=$0203,XL+64
+  :=$2003,0
+  :=$4014,2
+]
+
+; Stop rendering and reset the PPU address latch before initializing video.
+&=prepare,8 [ ~=:($2002) :=$2000,0 :=$2001,0 ]
+prepare=()
+
+; Tile 0 is the dark universal backdrop. Initialize the complete nametable.
+A=$2000
+setaddr=()
+I=0
+*=I<1024 [ A=0 tile=() I=I+1 ]
+
+; Background and sprite palette 0. Sprite entry 1 is a bright, solid tile.
+A=$3F00
+setaddr=()
+&=palette,8 [
+  :=$2007,$0F :=$2007,$0F :=$2007,$0F :=$2007,$0F
+  :=$2007,$0F :=$2007,$0F :=$2007,$0F :=$2007,$0F
+  :=$2007,$0F :=$2007,$0F :=$2007,$0F :=$2007,$0F
+  :=$2007,$0F :=$2007,$0F :=$2007,$0F :=$2007,$0F
+  :=$2007,$0F :=$2007,$30 :=$2007,$16 :=$2007,$0F
+  :=$2007,$0F :=$2007,$0F :=$2007,$0F :=$2007,$0F
+  :=$2007,$0F :=$2007,$0F :=$2007,$0F :=$2007,$0F
+  :=$2007,$0F :=$2007,$0F :=$2007,$0F :=$2007,$0F
+]
+palette=()
+
+; Seed the NMI-owned relative coordinates and first OAM entry.
+X=64 Y=48 R=0 D=0 L=0 U=0
+:=$0200,111 :=$0201,1 :=$0202,0 :=$0203,128
+
+; Complete the initial OAM DMA during VBlank while rendering is off.
+waitv=()
+:=$2003,0 :=$4014,2
+
+; Enable background, sprites, then NMI last. Main is idle from this point on.
+&=enable,8 [
+  ~=:($2002)
+  :=$2005,0 :=$2005,0
+  :=$2001,$1E
+  :=$2000,$80
+]
+enable=()
+*=1 [ idle=() ]
