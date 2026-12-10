@@ -8,7 +8,7 @@ fn nrom_packaging_preserves_images_and_sets_vectors() {
     let chr: Vec<u8> = (0..8192)
         .map(|i| ((i * 37 + i / 256) & 255) as u8)
         .collect();
-    let source = b"&=handler8 [ :=$2001,21 ] &=p [ C=42 ] p=() .DATA:=[11,22,33] B=.DATA(1)";
+    let source = b"&=handler,8 [ :=$2001,21 ] &=p [ C=42 ] p=() .DATA:=[11,22,33] B=.DATA(1)";
     for external in [None, Some(b"handler".as_slice())] {
         let artifact = compile_nes(&image, source, external, 10_000_000).unwrap();
         let original_target = artifact.target.as_ref().clone();
@@ -211,7 +211,7 @@ fn word(cpu: &mut CPU<Memory, Nmos6502>, addr: u16) -> u16 {
 #[test]
 #[ignore = "requires ca65 and ld65"]
 fn owned_artifact_contains_completed_code_and_selected_entry() {
-    let source = b".NN:=3*7 .MM:=.NN+5-2 A=.MM .DATA:=[11,22,33] &=a8 [ :=$2001,21 ] &=abcdefgh8 [ :=$2001,24 ]";
+    let source = b".NN:=3*7 .MM:=.NN+5-2 A=.MM .DATA:=[11,22,33] &=a,8 [ :=$2001,21 ] &=abcdefgh,8 [ :=$2001,24 ]";
     let image = build().unwrap();
     for (name, value) in [(b"a".as_slice(), 21), (b"abcdefgh".as_slice(), 24)] {
         let push = image.symbols["rt_push"] as u16;
@@ -250,11 +250,11 @@ fn owned_artifact_rejects_invalid_requests_and_compile_failures() {
         );
     }
     for source in [
-        b"&=other8 [ :=$2001,1 ]".as_slice(),
+        b"&=other,8 [ :=$2001,1 ]".as_slice(),
         b"&=target [ A=1 ]",
-        b"&=target8 [ :=$2001,1 ",
-        b"&=target8 [ :=$2001,1 ] ?=",
-        b"&=target8 [ :=$2001,1 ] &=target8 [ :=$2001,2 ]",
+        b"&=target,8 [ :=$2001,1 ",
+        b"&=target,8 [ :=$2001,1 ] ?=",
+        b"&=target,8 [ :=$2001,1 ] &=target,8 [ :=$2001,2 ]",
     ] {
         assert!(
             compile_nes(&image, source, Some(b"target"), 10_000_000).is_err(),
@@ -349,7 +349,7 @@ fn result_block_rejects_bad_markers_ranges_and_entries() {
 #[ignore = "requires ca65 and ld65"]
 fn compiled_constants_and_external_entry_have_expected_machine_code() {
     let image = build().unwrap();
-    let source = b".NN:=3*7 .MM:=.NN+5-2 A=.MM &=handler8 [ :=$2001,21 ]";
+    let source = b".NN:=3*7 .MM:=.NN+5-2 A=.MM &=handler,8 [ :=$2001,21 ]";
     let (outcome, mut cpu, driver) = run(&image, source, Some(b"handler"));
     assert!(
         matches!(outcome, HostOutcome::GuestExit { status: 0, .. }),
@@ -387,7 +387,7 @@ fn compile_only_without_request_and_failures_stop_at_host() {
     for (source, name, status) in [
         (b"A=1".as_slice(), None, 0),
         (
-            b"&=other8 [ :=$2001,1 ]".as_slice(),
+            b"&=other,8 [ :=$2001,1 ]".as_slice(),
             Some(b"target".as_slice()),
             0x85,
         ),

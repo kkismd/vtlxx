@@ -122,7 +122,7 @@ fn byte_procedure_executes_with_cells_memory_and_stack() {
     let temp = TestDir::new();
     let source = concat!(
         ".BASE:=-4096 :=.BASE,77 A=$CAFE ~=42 ",
-        "&=p8 [ A=AH+AL :=.BASE,~ :=.BASE,~ ",
+        "&=p,8 [ A=AH+AL :=.BASE,~ :=.BASE,~ ",
         "~=~+100-50&$F0|1^3 B=~ C=:(.BASE) ~=~ ] ",
         "&=q [ D=7 ] p=() q=() ",
         "?=A ?=\",\" ?=B ?=\",\" ?=C ?=\",\" ?=D ?=\",\" ",
@@ -136,8 +136,8 @@ fn byte_procedure_executes_with_cells_memory_and_stack() {
         b"200,242,200,7,200,42",
     );
     let operators = concat!(
-        "A=$1234 B=$5678 &=p8 [ C=AH+BL D=AH-BH E=AH&BH F=AH|BL G=AH^BL H=AL+BH I=AL+BL ] ",
-        "&=empty8 [ ] empty=() p=() ?=C ?=\",\" ?=D ?=\",\" ?=E ?=\",\" ?=F ?=\",\" ?=G ?=\",\" ?=H ?=\",\" ?=I"
+        "A=$1234 B=$5678 &=p,8 [ C=AH+BL D=AH-BH E=AH&BH F=AH|BL G=AH^BL H=AL+BH I=AL+BL ] ",
+        "&=empty,8 [ ] empty=() p=() ?=C ?=\",\" ?=D ?=\",\" ?=E ?=\",\" ?=F ?=\",\" ?=G ?=\",\" ?=H ?=\",\" ?=I"
     );
     assert_runtime_input_output(
         &temp,
@@ -157,7 +157,7 @@ fn byte_procedure_keeps_store_destination_during_address_operands() {
     let source = concat!(
         ".DST:=-4096 .SRC:=-4095 .OTHER:=-4094 ",
         ":=.DST,77 :=.SRC,180 :=.OTHER,100 ",
-        "&=p8 [ :=.DST,:(.SRC)+:(.OTHER) ] p=() ",
+        "&=p,8 [ :=.DST,:(.SRC)+:(.OTHER) ] p=() ",
         "?=:(.DST) ?=\",\" ?=:(.SRC) ?=\",\" ?=:(.OTHER)"
     );
     assert_runtime_input_output(
@@ -175,7 +175,7 @@ fn byte_immediates_follow_address_and_cell_operands() {
     let temp = TestDir::new();
     let source = concat!(
         ".BASE:=-4096 :=.BASE,40 A=$1234 ",
-        "&=p8 [ B=:(.BASE)+5 C=AH+7 ~=AH D=9 ] p=() ",
+        "&=p,8 [ B=:(.BASE)+5 C=AH+7 ~=AH D=9 ] p=() ",
         "?=B ?=\",\" ?=C ?=\",\" ?=D"
     );
     assert_runtime_input_output(
@@ -195,7 +195,9 @@ fn byte_procedure_reads_all_cell_selectors() {
     for register in b'A'..=b'Z' {
         let name = char::from(b'a' + register - b'A');
         let register = char::from(register);
-        source.push_str(&format!("&={name}8 [ :=.BASE,{register}H B={register}L ] "));
+        source.push_str(&format!(
+            "&={name},8 [ :=.BASE,{register}H B={register}L ] "
+        ));
     }
     let values = [0_u16, 255, 256, 0x8000, 0xffff, 0xcafe];
     let mut expected = String::new();
@@ -222,7 +224,7 @@ fn byte_procedure_reads_all_cell_selectors() {
 fn byte_procedure_preserves_existing_write_calls_and_capacity() {
     let temp = TestDir::new();
     let source = concat!(
-        "&=q [ D=~ ] &=p8 [ A=255 ] &=r [ E=3 ] ",
+        "&=q [ D=~ ] &=p,8 [ A=255 ] &=r [ E=3 ] ",
         "~=9 p=() ?=~ ?=\",\" p=23 ?=~ ?=\",\" ",
         "~=41 p=~ ?=~ ?=\",\" q=17 r=() ?=D ?=\",\" ?=E ?=\",\" ?=A"
     );
@@ -234,18 +236,17 @@ fn byte_procedure_preserves_existing_write_calls_and_capacity() {
         b"9,23,41,17,3,255",
     );
 
-    // Both forms consume the same 64-entry namespace. Names have no digits,
-    // so the final 8 is always a modifier, never part of the name.
+    // Both forms consume the same 64-entry namespace.
     let mut definitions = String::new();
     for index in 0..64_u8 {
         let first = char::from(b'a' + index / 26);
         let second = char::from(b'a' + index % 26);
-        let suffix = if index % 2 == 0 { "8" } else { "" };
-        definitions.push_str(&format!("&=p{first}{second}{suffix} [ ] "));
+        let modifier = if index % 2 == 0 { ",8" } else { "" };
+        definitions.push_str(&format!("&=p{first}{second}{modifier} [ ] "));
     }
     let valid = format!("{definitions}paa=() pcl=() ?=7");
     assert_runtime_input_output(&temp, "byte-capacity", valid.as_bytes(), b"", b"7");
-    let too_many = format!("?=42 {definitions}&=pzz8 [ ]");
+    let too_many = format!("?=42 {definitions}&=pzz,8 [ ]");
     let output = run_program_with_input(&temp, "byte-over-capacity", too_many.as_bytes(), b"");
     assert_eq!(output.status.code(), Some(132), "{output:?}");
     assert!(output.stdout.is_empty(), "{output:?}");
@@ -256,7 +257,7 @@ fn byte_procedure_preserves_existing_write_calls_and_capacity() {
 fn byte_procedure_cell_operands_and_named_integers() {
     let temp = TestDir::new();
     let operators = ['+', '-', '&', '|', '^'];
-    let mut source = String::from("A=$1234 B=$5678 &=p8 [ ");
+    let mut source = String::from("A=$1234 B=$5678 &=p,8 [ ");
     let mut expected = Vec::new();
     for (index, operator) in operators.into_iter().enumerate() {
         for (selector_index, (selector, rhs)) in
@@ -292,7 +293,7 @@ fn byte_procedure_cell_operands_and_named_integers() {
     for register in b'A'..=b'Z' {
         all_cells.push_str(&format!("{}=$FFFF ", char::from(register)));
     }
-    all_cells.push_str("&=abcdefgh8 [ ");
+    all_cells.push_str("&=abcdefgh,8 [ ");
     for register in b'A'..=b'Z' {
         all_cells.push_str(&format!("{}=255 ", char::from(register)));
     }
@@ -310,13 +311,13 @@ fn byte_procedure_cell_operands_and_named_integers() {
 
     let named = concat!(
         ".BASE:=-4096 .ZERO:=0 .MAX:=255 :=.BASE,99 ",
-        "&=p8 [ ; comment between forms\n",
+        "&=p,8 [ ; comment between forms\n",
         " ~=.ZERO+.MAX\n :=.BASE,~ ; retain result\n A=:(.BASE)\n ] ",
         "p=() ?=A ?=\",\" ?=:(.BASE)"
     );
     assert_runtime_input_output(&temp, "byte-named", named.as_bytes(), b"", b"255,255");
     for (index, declaration) in [".BIG:=256", ".BIG:=-1", ".BIG:=$FFFF"].iter().enumerate() {
-        let source = format!("?=42 {declaration} &=p8 [ ~=.BIG ]");
+        let source = format!("?=42 {declaration} &=p,8 [ ~=.BIG ]");
         let output = run_program_with_input(
             &temp,
             &format!("byte-named-range-{index}"),
@@ -333,55 +334,65 @@ fn byte_procedure_cell_operands_and_named_integers() {
 fn byte_procedure_rejects_invalid_sources_before_runtime() {
     let temp = TestDir::new();
     let syntax = [
-        "&=p8 [ ~=~ ]",
-        "?=42 &=p8 [ ~=1 ] &=q8 [ ~=~ ]",
-        "&=p8 [ A=~ ]",
-        "&=p8 [ ~=A ]",
-        "&=p8 [ ~=Ah ]",
-        "&=p8 [ ~=Al ]",
-        "&=p8 [ ~=$AH ]",
-        "&=p8 [ ~=A0 ]",
-        "&=p8 [ ~=A1 ]",
-        "&=p8 [ ~=A(1) ]",
-        "&=p8 [ ~=AX ]",
-        "&=p8 [ ~=AHH ]",
-        "&=p8 [ ~=AHBL ]",
-        "&=p8 [ ~=A H ]",
-        "&=p8 [ AH=1 ]",
-        "&=p8 [ ~=1+~ ]",
-        "&=p8 [ ~=(1) ]",
-        "&=p8 [ :=1+2,1 ]",
-        "&=p8 [ :=1,,1 ]",
-        "&=p8 [ p=() ]",
-        "&=p8 [ .N:=1 ]",
-        "&=p8 [ .DATA:=[1] ]",
-        "&=p8 [ #=() ]",
-        "&=p8 [ :=1,~ ]",
+        "&=p,8 [ ~=~ ]",
+        "?=42 &=p,8 [ ~=1 ] &=q,8 [ ~=~ ]",
+        "&=p,8 [ A=~ ]",
+        "&=p,8 [ ~=A ]",
+        "&=p,8 [ ~=Ah ]",
+        "&=p,8 [ ~=Al ]",
+        "&=p,8 [ ~=$AH ]",
+        "&=p,8 [ ~=A0 ]",
+        "&=p,8 [ ~=A1 ]",
+        "&=p,8 [ ~=A(1) ]",
+        "&=p,8 [ ~=AX ]",
+        "&=p,8 [ ~=AHH ]",
+        "&=p,8 [ ~=AHBL ]",
+        "&=p,8 [ ~=A H ]",
+        "&=p,8 [ AH=1 ]",
+        "&=p,8 [ ~=1+~ ]",
+        "&=p,8 [ ~=(1) ]",
+        "&=p,8 [ :=1+2,1 ]",
+        "&=p,8 [ :=1,,1 ]",
+        "&=p,8 [ p=() ]",
+        "&=p,8 [ .N:=1 ]",
+        "&=p,8 [ .DATA:=[1] ]",
+        "&=p,8 [ #=() ]",
+        "&=p,8 [ :=1,~ ]",
         "&=8 [ ]",
-        "&=abcdefghi8 [ ]",
+        "&=p8 [ ]",
+        "&=abcdefghi,8 [ ]",
         "&=p 8 [ ]",
-        "&=p8 [ ] p8=()",
-        "&=p8 [ ~='x' ]",
-        "&=p8 [ ^=1 ]",
-        "&=p8 [ #=1 ]",
-        "&=p8 [ %=1 [ ] ]",
-        "&=p8 [ *=1 [ ] ]",
-        "&=p8 [ &= ]",
-        "&=p8 [ [ ] ]",
-        "&=p8 [ &=q [ ] ]",
-        "&=p8 [ :=1, 2 ]",
-        "&=p8 [ :=1 ,2 ]",
-        "&=p8 [ ~=1 +2 ]",
-        "&=p8 [ ~=1+ 2 ]",
+        "&=p, [ ]",
+        "&=p,08 [ ]",
+        "&=p,$8 [ ]",
+        "&=p,16 [ ]",
+        "&=p, 8 [ ]",
+        "&=p ,8 [ ]",
+        "&=p,8x [ ]",
+        "&=p,8,8 [ ]",
+        "&=p,8 [ ] p8=()",
+        "&=p,8 [ ] p,8=()",
+        "&=p,8 [ ~='x' ]",
+        "&=p,8 [ ^=1 ]",
+        "&=p,8 [ #=1 ]",
+        "&=p,8 [ %=1 [ ] ]",
+        "&=p,8 [ *=1 [ ] ]",
+        "&=p,8 [ &= ]",
+        "&=p,8 [ [ ] ]",
+        "&=p,8 [ &=q [ ] ]",
+        "&=p,8 [ :=1, 2 ]",
+        "&=p,8 [ :=1 ,2 ]",
+        "&=p,8 [ ~=1 +2 ]",
+        "&=p,8 [ ~=1+ 2 ]",
         "&=p88 [ ]",
-        "&=p8[ ]",
-        "&=p8 [~=1 ]",
-        "&=p8 [ ~=1]",
-        "&=p8 [ ~=1",
-        "&=p8 [ ~=.MISSING ]",
-        ".DATA:=[1] &=p8 [ ~=.DATA ]",
-        "&=p8 [ ] &=p [ ]",
-        "&=p [ ] &=p8 [ ]",
+        "&=p,8[ ]",
+        "&=p,8 [~=1 ]",
+        "&=p,8 [ ~=1]",
+        "&=p,8 [ ~=1",
+        "&=p,8 [ ~=.MISSING ]",
+        ".DATA:=[1] &=p,8 [ ~=.DATA ]",
+        "&=p,8 [ ] &=p [ ]",
+        "&=p [ ] &=p,8 [ ]",
     ];
     let literal = ["-1", "256", "$FFFF", "$100", "$", "-"];
     for (index, invalid) in syntax.iter().enumerate() {
@@ -396,7 +407,7 @@ fn byte_procedure_rejects_invalid_sources_before_runtime() {
         assert!(output.stdout.is_empty(), "{source}: {output:?}");
     }
     for (index, value) in literal.iter().enumerate() {
-        let source = format!("?=42 &=p8 [ ~={value} ]");
+        let source = format!("?=42 &=p,8 [ ~={value} ]");
         let output = run_program_with_input(
             &temp,
             &format!("byte-literal-{index}"),
@@ -407,7 +418,7 @@ fn byte_procedure_rejects_invalid_sources_before_runtime() {
         assert!(output.stdout.is_empty(), "{source}: {output:?}");
     }
     // An unresolved ordinary Write call uses the existing backend status.
-    let forward = b"?=42 p=() &=p8 [ ]";
+    let forward = b"?=42 p=() &=p,8 [ ]";
     let output = run_program_with_input(&temp, "byte-forward", forward, b"");
     assert_eq!(output.status.code(), Some(132), "{output:?}");
     assert!(output.stdout.is_empty(), "{output:?}");
@@ -437,22 +448,22 @@ fn byte_procedure_sources_match_reference() {
     let cases: &[(&str, &str, &[u8])] = &[
         (
             "memory",
-            ".BASE:=$F000 .VALUE:=7 :=.BASE,10 :=$F001,20 :=-4094,30 :=$F003,40 &=p8 [ ~=:(.BASE)+.VALUE :=-4095,~ :=$F001,~ :=$F002,:($F003) A=:(-4095) ] p=() ?=A ?=\",\" ?=:(.BASE) ?=\",\" ?=:($F001) ?=\",\" ?=:($F002) ?=\",\" ?=:($F003)",
+            ".BASE:=$F000 .VALUE:=7 :=.BASE,10 :=$F001,20 :=-4094,30 :=$F003,40 &=p,8 [ ~=:(.BASE)+.VALUE :=-4095,~ :=$F001,~ :=$F002,:($F003) A=:(-4095) ] p=() ?=A ?=\",\" ?=:(.BASE) ?=\",\" ?=:($F001) ?=\",\" ?=:($F002) ?=\",\" ?=:($F003)",
             b"17,10,17,40,40",
         ),
         (
             "cells",
-            "A=$CAFE B=$FFFF &=p8 [ A=AH+AL-3&$F0|1^3 B=~ ~=~ C=~ ] p=() ?=A ?=\",\" ?=B ?=\",\" ?=C",
+            "A=$CAFE B=$FFFF &=p,8 [ A=AH+AL-3&$F0|1^3 B=~ ~=~ C=~ ] p=() ?=A ?=\",\" ?=B ?=\",\" ?=C",
             b"194,194,194",
         ),
         (
             "calls",
-            "~=42 &=abcdefgh8 [ ] &=normal [ A=7 ] abcdefgh=() abcdefgh=12 ~=13 abcdefgh=~ normal=() ?=A ?=\",\" ?=~ ?=\",\" ?=~ ?=\",\" ?=~",
+            "~=42 &=abcdefgh,8 [ ] &=normal [ A=7 ] abcdefgh=() abcdefgh=12 ~=13 abcdefgh=~ normal=() ?=A ?=\",\" ?=~ ?=\",\" ?=~ ?=\",\" ?=~",
             b"7,13,12,42",
         ),
         (
             "readme",
-            ".BASE:=$F000 :=.BASE,10 &=inc8 [ A=:(.BASE)+1 :=.BASE,~ ] inc=() ?=A ?=\",\" ?=:(.BASE)",
+            ".BASE:=$F000 :=.BASE,10 &=inc,8 [ A=:(.BASE)+1 :=.BASE,~ ] inc=() ?=A ?=\",\" ?=:(.BASE)",
             b"11,11",
         ),
     ];
@@ -473,7 +484,7 @@ fn byte_procedure_sources_match_reference() {
     let indexed_cases: &[(&str, &str, &[u8])] = &[
         (
             "indexed-readme",
-            ".BASE:=$F000 .DEST:=$F100 :=.BASE+1,23 A=$0001 B=$0002 &=copy8 [ C=:(.BASE,AL) :=(.DEST,BL),CL ] copy=() ?=C ?=\",\" ?=:($F102)",
+            ".BASE:=$F000 .DEST:=$F100 :=.BASE+1,23 A=$0001 B=$0002 &=copy,8 [ C=:(.BASE,AL) :=(.DEST,BL),CL ] copy=() ?=C ?=\",\" ?=:($F102)",
             b"23,23",
         ),
         (
@@ -483,7 +494,7 @@ fn byte_procedure_sources_match_reference() {
                 ":=.BASE,13 :=.BASE+1,41 :=.BASE+255,63 ",
                 ":=.DEST,5 :=.DEST+1,99 :=.DEST+3,7 :=.DEST+4,8 ",
                 "A=258 B=257 J=515 K=256 Z=511 ",
-                "&=p8 [ :=(.DEST,JL),:(.BASE,BL)+AL C=~ ",
+                "&=p,8 [ :=(.DEST,JL),:(.BASE,BL)+AL C=~ ",
                 "J=JL+1 :=(.DEST,JL),9 :=(.DEST,AL),ZL ",
                 "D=:(.BASE,ZL) G=:(.BASE,KL) E=:($F0FF,BL) ",
                 "~=7 :=(.DEST,KL),~ :=$F000,~ F=~ H=1+:($F001) ] ",
@@ -498,7 +509,7 @@ fn byte_procedure_sources_match_reference() {
             "indexed-updated-read-and-stack-call",
             concat!(
                 ".BASE:=$F000 :=.BASE,11 :=.BASE+1,22 A=0 ",
-                "&=p8 [ B=:(.BASE,AL) A=AL+1 C=:(.BASE,AL) ] ",
+                "&=p,8 [ B=:(.BASE,AL) A=AL+1 C=:(.BASE,AL) ] ",
                 "&=q [ p=() ] &=seed [ ] seed=123 q=() ",
                 "?=B ?=\",\" ?=C ?=\",\" ?=~"
             ),
@@ -518,34 +529,35 @@ fn byte_procedure_sources_match_reference() {
     }
 
     let invalid_sources: &[(&str, i32)] = &[
-        ("&=p8 [ ~=~ ]", 130),
-        ("&=p8 [ ~=256 ]", 131),
-        ("&=p8 [ ~=$FFFF ]", 131),
-        ("&=p8 [ ~=Ah ]", 130),
-        ("&=p8 [ :=1+2,1 ]", 130),
-        ("&=p8 [ ~=:($F000,AL)+:($F001,BL) ]", 130),
-        ("&=p8 [ :=(1,AH),1 ]", 130),
-        ("&=p8 [ ~=:($F000,al) ]", 130),
-        ("&=p8 [ ~=:(1,AH) ]", 130),
-        ("&=p8 [ ~=:(1,A) ]", 130),
-        ("&=p8 [ ~=:(1,@L) ]", 130),
-        ("&=p8 [ ~=:(1,1) ]", 130),
-        ("&=p8 [ ~=:(1,~) ]", 130),
-        ("&=p8 [ ~=:(1,Al) ]", 130),
-        ("&=p8 [ ~=:(A,AL) ]", 130),
-        (".DATA:=[1] &=p8 [ ~=:(.DATA,AL) ]", 130),
-        ("&=p8 [ ~=:(.MISSING,AL) ]", 130),
-        ("&=p8 [ ~=:(1, AL) ]", 130),
-        ("&=p8 [ ~=:(1,,AL) ]", 130),
-        ("&=p8 [ ~=:(1,AL+1) ]", 130),
-        ("&=p8 [ ~=1+:(1,AL) ]", 130),
-        ("&=p8 [ :=($F000,AL),1+:($F001,BL) ]", 130),
-        ("&=p8 [ :=($F000,AL),~ ]", 130),
+        ("&=p,8 [ ~=~ ]", 130),
+        ("&=p,8 [ ~=256 ]", 131),
+        ("&=p,8 [ ~=$FFFF ]", 131),
+        ("&=p,8 [ ~=Ah ]", 130),
+        ("&=p,8 [ :=1+2,1 ]", 130),
+        ("&=p,8 [ ~=:($F000,AL)+:($F001,BL) ]", 130),
+        ("&=p,8 [ :=(1,AH),1 ]", 130),
+        ("&=p,8 [ ~=:($F000,al) ]", 130),
+        ("&=p,8 [ ~=:(1,AH) ]", 130),
+        ("&=p,8 [ ~=:(1,A) ]", 130),
+        ("&=p,8 [ ~=:(1,@L) ]", 130),
+        ("&=p,8 [ ~=:(1,1) ]", 130),
+        ("&=p,8 [ ~=:(1,~) ]", 130),
+        ("&=p,8 [ ~=:(1,Al) ]", 130),
+        ("&=p,8 [ ~=:(A,AL) ]", 130),
+        (".DATA:=[1] &=p,8 [ ~=:(.DATA,AL) ]", 130),
+        ("&=p,8 [ ~=:(.MISSING,AL) ]", 130),
+        ("&=p,8 [ ~=:(1, AL) ]", 130),
+        ("&=p,8 [ ~=:(1,,AL) ]", 130),
+        ("&=p,8 [ ~=:(1,AL+1) ]", 130),
+        ("&=p,8 [ ~=1+:(1,AL) ]", 130),
+        ("&=p,8 [ :=($F000,AL),1+:($F001,BL) ]", 130),
+        ("&=p,8 [ :=($F000,AL),~ ]", 130),
         ("&=ordinary [ ~=:(1,AL) ]", 130),
-        ("&=p8 [ ~=:(1,AL)", 130),
-        ("&=p8 [ ] &=p [ ]", 130),
-        ("p=() &=p8 [ ]", 132),
-        ("&=p8 [ ] p8=()", 130),
+        ("&=p,8 [ ~=:(1,AL)", 130),
+        ("&=p,8 [ ] &=p [ ]", 130),
+        ("p=() &=p,8 [ ]", 132),
+        ("&=p,8 [ ] p8=()", 130),
+        ("&=p,8 [ ] p,8=()", 130),
     ];
     for (index, &(invalid, expected_status)) in invalid_sources.iter().enumerate() {
         let invalid_source = format!("?=42 {invalid}");
@@ -567,7 +579,7 @@ fn byte_procedure_sources_match_reference() {
         assert!(target.stdout.is_empty(), "{invalid_source}: {target:?}");
     }
 
-    let source = "?=42 &=good8 [ A=7 ] good=() ?=A &=bad8 [ ~=1+ ]";
+    let source = "?=42 &=good,8 [ A=7 ] good=() ?=A &=bad,8 [ ~=1+ ]";
     assert_rust_compile_error_without_output(source);
     let target = run("profile-failure", source, b"");
     assert!(!target.status.success(), "{target:?}");
@@ -607,7 +619,7 @@ fn byte_wait_sources_match_reference() {
         ".ADDR:=$F000 .MASK:=$C0 .SET:=1 .CLEAR:=0 ",
         ":=.ADDR,65 :=$F001,65 :=$F002,77 :=$F003,19 :=$F013,99 :=$F023,55 ",
         "Z=$1234 I=3 ~=1234 ",
-        "&=p8 [ *=.ADDR,.MASK,.SET A=~ :=$F004,~+1 ",
+        "&=p,8 [ *=.ADDR,.MASK,.SET A=~ :=$F004,~+1 ",
         "*=$F001,128,.CLEAR B=~ *=$F003,2,1 C=~ ",
         ":=($F010,IL),~ D=:($F020,IL) ] ",
         "p=() ?=A ?=\",\" ?=B ?=\",\" ?=C ?=\",\" ?=D ?=\",\" ?=:($F013) ?=\",\" ?=:($F004) ?=\";\" ",
@@ -623,16 +635,16 @@ fn byte_wait_sources_match_reference() {
     assert_eq!(target.stdout, expected);
 
     let invalid = [
-        "&=p8 [ *=$F000,0,1 ]",
-        "&=p8 [ *=$F000,256,1 ]",
-        "&=p8 [ *=$F000,1,257 ]",
-        "&=p8 [ *=$F000,1,2 ]",
-        "&=p8 [ *=.LATER,1,1 ] .LATER:=$F000",
-        ".DATA:=[1] &=p8 [ *=$F000,.DATA,1 ]",
-        "&=p8 [ *=$F000,1,1,1 ]",
+        "&=p,8 [ *=$F000,0,1 ]",
+        "&=p,8 [ *=$F000,256,1 ]",
+        "&=p,8 [ *=$F000,1,257 ]",
+        "&=p,8 [ *=$F000,1,2 ]",
+        "&=p,8 [ *=.LATER,1,1 ] .LATER:=$F000",
+        ".DATA:=[1] &=p,8 [ *=$F000,.DATA,1 ]",
+        "&=p,8 [ *=$F000,1,1,1 ]",
         "&=p [ *=$F000,1,1 ]",
-        "&=p8 [ *=$F000,1,1",
-        "&=p8 [ *=$F000,1,1 ] &=q8 [ ~=1+ ]",
+        "&=p,8 [ *=$F000,1,1",
+        "&=p,8 [ *=$F000,1,1 ] &=q,8 [ ~=1+ ]",
     ];
     for (index, fragment) in invalid.iter().enumerate() {
         let source = format!("?=42 {fragment}");

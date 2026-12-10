@@ -3,15 +3,15 @@
 ;@nmi animate
 ; The frame color follows the registered VBlank count; main never touches PPU again.
 
-&=setaddr8 [ :=$2006,AH :=$2006,AL ]
-&=tile8 [ :=$2007,AL ]
-&=palette8 [ :=$2007,$0F :=$2007,$01 :=$2007,$30 :=$2007,$16 ]
-&=backdrop8 [ :=$2007,$0F ]
-&=waitv8 [ *=$2002,$80,1 ]
-&=idle8 [ ~=0 ]
+&=setaddr,8 [ :=$2006,AH :=$2006,AL ]
+&=tile,8 [ :=$2007,AL ]
+&=palette,8 [ :=$2007,$0F :=$2007,$01 :=$2007,$30 :=$2007,$16 ]
+&=backdrop,8 [ :=$2007,$0F ]
+&=waitv,8 [ *=$2002,$80,1 ]
+&=idle,8 [ ~=0 ]
 
 ; NMI-owned count wraps naturally as an 8-bit value. Bit 5 selects the color.
-&=animate8 [
+&=animate,8 [
   T=TL+1
   ~=:($2002)
   :=$2006,$3F :=$2006,$01
@@ -22,7 +22,7 @@
   :=$2005,0 :=$2005,0
 ]
 
-&=prepare8 [ ~=:($2002) :=$2000,0 :=$2001,0 ]
+&=prepare,8 [ ~=:($2002) :=$2000,0 :=$2001,0 ]
 prepare=()
 
 ; The first three entries are background palette 0: backdrop, frame, checker.
@@ -65,7 +65,7 @@ Y=0
 ; Initialize the NMI-owned counter before enabling either source of PPU updates.
 T=0
 waitv=()
-&=enable8 [
+&=enable,8 [
   *=$2002,$80,1
   ~=:($2002)
   :=$2005,0 :=$2005,0

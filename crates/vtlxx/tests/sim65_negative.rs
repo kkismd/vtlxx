@@ -398,7 +398,7 @@ fn byte_procedure_arena_failure_precedes_later_syntax_and_runtime() {
     // Preserve a completed named owner and an output-producing chunk before
     // filling the arena in the next, still unpublished owner. The invalid
     // trailing syntax must not replace the first backend failure.
-    let mut source = b"?=42 &=done [ A=1 ] &=p8 [ ".to_vec();
+    let mut source = b"?=42 &=done [ A=1 ] &=p,8 [ ".to_vec();
     source.extend_from_slice(&b"~=1 ".repeat(13_000));
     source.extend_from_slice(b"~=~+? ] done=() p=()");
     let result = run_probe(&probe, &source);

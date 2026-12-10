@@ -770,7 +770,7 @@ fn integer_declaration_reports_truncated_transport() {
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn statement_and_form_boundaries_preserve_separators_and_errors() {
-    for mode in ["", "8"] {
+    for mode in ["", ",8"] {
         for separator in [" ", "\t", "\n", "\r", "; comment\n"] {
             let source = format!(
                 "&=p{mode}{separator}[{separator}A=1{separator}]{separator}p=(){separator}?=A"
@@ -819,18 +819,20 @@ fn statement_and_form_boundaries_preserve_separators_and_errors() {
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn byte_procedure_distinguishes_frame_end_from_transport_failure() {
     for (source, eof_status) in [
-        ("?=42 &=p8 [ ~=A", 2),
-        ("?=42 &=p8 [ ~=:", 2),
-        ("?=42 &=p8 [ ~=:(", 2),
-        ("?=42 &=p8 [ :=1", 2),
-        ("?=42 &=p8 [ ~=.", 2),
-        ("?=42 &=p8 [ ~=.N", 2),
-        ("?=42 &=p8 [ ~=1", 2),
-        ("?=42 &=p8 [ ~=:($F000)", 2),
-        ("?=42 &=p8 [ ~=AH", 2),
-        ("?=42 &=p8 [ ~=1+", 2),
-        ("?=42 &=p8 [ ~=-", 3),
-        ("?=42 &=p8 [ ~=$", 3),
+        ("?=42 &=p,", 2),
+        ("?=42 &=p,8", 2),
+        ("?=42 &=p,8 [ ~=A", 2),
+        ("?=42 &=p,8 [ ~=:", 2),
+        ("?=42 &=p,8 [ ~=:(", 2),
+        ("?=42 &=p,8 [ :=1", 2),
+        ("?=42 &=p,8 [ ~=.", 2),
+        ("?=42 &=p,8 [ ~=.N", 2),
+        ("?=42 &=p,8 [ ~=1", 2),
+        ("?=42 &=p,8 [ ~=:($F000)", 2),
+        ("?=42 &=p,8 [ ~=AH", 2),
+        ("?=42 &=p,8 [ ~=1+", 2),
+        ("?=42 &=p,8 [ ~=-", 3),
+        ("?=42 &=p,8 [ ~=$", 3),
     ] {
         let mut truncated = ((source.len() + 1) as u16).to_le_bytes().to_vec();
         truncated.extend_from_slice(source.as_bytes());
@@ -888,7 +890,7 @@ fn byte_immediates_after_address_and_cell_emit_expected_bytes() {
              lda #99\n\
              jmp halt\n"
     );
-    let source = b"&=p8 [ ~=:($F000)+5 ~=AH+7 ~=9 ]";
+    let source = b"&=p,8 [ ~=:($F000)+5 ~=AH+7 ~=9 ]";
     let mut input = (source.len() as u16).to_le_bytes().to_vec();
     input.extend_from_slice(source);
     let result = build_and_run_custom(
@@ -906,7 +908,7 @@ fn byte_immediates_after_address_and_cell_emit_expected_bytes() {
 fn label_and_byte_numbers_preserve_range_and_scratch_state() {
     // Hex parsing uses the same scratch byte as decimal sign parsing. A
     // subsequent named or hexadecimal label must not inherit that state.
-    expect("&=p8 [ ~=-0 ~=0 ~=255 ]", 0, b"Z");
+    expect("&=p,8 [ ~=-0 ~=0 ~=255 ]", 0, b"Z");
     expect(".END:=2 #=$7FFF ^=$7FFF #=.END ^=.END ^=0 ?=7", 0, b"7Z");
     for (source, status) in [
         ("^=-0", 3),
@@ -915,11 +917,11 @@ fn label_and_byte_numbers_preserve_range_and_scratch_state() {
         ("#=12", 4),
         ("^=.MISSING", 2),
         (".DATA:=[1] ^=.DATA", 2),
-        ("&=p8 [ ~=256 ]", 3),
-        ("&=p8 [ ~=-1 ]", 3),
-        ("&=p8 [ ~=$FFFF ]", 3),
-        ("&=p8 [ ~=.MISSING ]", 2),
-        (".DATA:=[1] &=p8 [ ~=.DATA ]", 2),
+        ("&=p,8 [ ~=256 ]", 3),
+        ("&=p,8 [ ~=-1 ]", 3),
+        ("&=p,8 [ ~=$FFFF ]", 3),
+        ("&=p,8 [ ~=.MISSING ]", 2),
+        (".DATA:=[1] &=p,8 [ ~=.DATA ]", 2),
     ] {
         let result = build_and_run(format!("?=42 {source}").as_bytes(), b"");
         assert_eq!(result.status.code(), Some(status), "{source}: {result:?}");
@@ -991,7 +993,7 @@ fn byte_procedure_emits_each_memory_access_in_source_order() {
              lda #99\n\
              jmp halt\n"
     );
-    let source = b"&=p8 [ ~=:($F000) :=$F000,~ :=$F000,~ ~=:($F001) :=$F002,~ ]";
+    let source = b"&=p,8 [ ~=:($F000) :=$F000,~ :=$F000,~ ~=:($F001) :=$F002,~ ]";
     let mut input = (source.len() as u16).to_le_bytes().to_vec();
     input.extend_from_slice(source);
     let result = build_and_run_custom(
@@ -1013,7 +1015,7 @@ fn indexed_byte_sources_execute_with_distinct_read_and_store_indices() {
         ".BASE:=-4096 .DEST:=-3840 ",
         ":=.BASE,13 :=.BASE+1,41 :=.BASE+255,63 :=.DEST,22 :=.DEST+3,7 ",
         "A=258 B=257 J=515 K=256 Z=511 ",
-        "&=p8 [ :=(.DEST,JL),:(.BASE,BL)+AL C=~ ",
+        "&=p,8 [ :=(.DEST,JL),:(.BASE,BL)+AL C=~ ",
         "J=JL+1 :=(.DEST,JL),9 :=(.DEST,AL),ZL ",
         "D=:(.BASE,ZL) G=:(.BASE,KL) E=:($F0FF,BL) ",
         ":=(.DEST,KL),~ :=$F000,~ F=~ H=1+:($F001) ] ",
@@ -1061,7 +1063,7 @@ fn indexed_byte_source_emits_exact_templates_in_order() {
              lda #99\n\
              jmp halt\n"
     );
-    let source = b"&=p8 [ ~=:($FFFF,ZL) :=($F100,AL),~ :=($F100,AL),~ ]";
+    let source = b"&=p,8 [ ~=:($FFFF,ZL) :=($F100,AL),~ :=($F100,AL),~ ]";
     let mut input = (source.len() as u16).to_le_bytes().to_vec();
     input.extend_from_slice(source);
     let result = build_and_run_custom(
@@ -1096,14 +1098,14 @@ fn indexed_byte_syntax_rejects_invalid_forms_before_runtime() {
         "~=1+:(1,AL)",
         "~=:(.MISSING,AL)",
     ] {
-        let source = format!("?=42 &=p8 [ {body} ]");
+        let source = format!("?=42 &=p,8 [ {body} ]");
         let result = build_and_run(source.as_bytes(), b"");
         assert_eq!(result.status.code(), Some(2), "{source}: {result:?}");
         assert!(result.stdout.is_empty(), "{source}: {result:?}");
     }
     for source in [
-        "?=42 .DATA:=[1] &=p8 [ ~=:(.DATA,AL) ]",
-        "?=42 &=p8 [ ~=1 ] &=q8 [ :=(1,AL),~ ]",
+        "?=42 .DATA:=[1] &=p,8 [ ~=:(.DATA,AL) ]",
+        "?=42 &=p,8 [ ~=1 ] &=q,8 [ :=(1,AL),~ ]",
         "?=42 A=:(1,AL)",
         "?=42 :=(1,AL),1",
     ] {
@@ -1117,11 +1119,11 @@ fn indexed_byte_syntax_rejects_invalid_forms_before_runtime() {
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn indexed_byte_source_frame_end_and_transport_are_distinct() {
     for source in [
-        "?=42 &=p8 [ ~=:($F000,",
-        "?=42 &=p8 [ ~=:($F000,A",
-        "?=42 &=p8 [ ~=:($F000,AL",
-        "?=42 &=p8 [ :=($F000,AL",
-        "?=42 &=p8 [ :=($F000,AL),",
+        "?=42 &=p,8 [ ~=:($F000,",
+        "?=42 &=p,8 [ ~=:($F000,A",
+        "?=42 &=p,8 [ ~=:($F000,AL",
+        "?=42 &=p,8 [ :=($F000,AL",
+        "?=42 &=p,8 [ :=($F000,AL),",
     ] {
         let mut truncated = ((source.len() + 1) as u16).to_le_bytes().to_vec();
         truncated.extend_from_slice(source.as_bytes());
@@ -1706,8 +1708,8 @@ fn stack_fixture() -> String {
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn byte_parser_stack_guard_checks_each_entry_at_boundary() {
     for source in [
-        "?=42 &=p8 [ ~=1+2 A=AL ] p=()",
-        ".BASE:=-4096 ?=42 &=p8 [ ~=:(.BASE,AL) :=(.BASE,ZL),~ ] p=()",
+        "?=42 &=p,8 [ ~=1+2 A=AL ] p=()",
+        ".BASE:=-4096 ?=42 &=p,8 [ ~=:(.BASE,AL) :=(.BASE,ZL),~ ] p=()",
     ] {
         for entry in ["byte_block", "byte_stmt", "byte_arg", "byte_number"] {
             for observed in [24, 25] {
@@ -2017,7 +2019,7 @@ fn byte_wait_source_traces_match_reference() {
         }
         trace
     }
-    let source = ".ADDR:=$F000 .MASK:=$40 .COND:=1 &=p8 [ *=.ADDR,.MASK,.COND :=$F002,~ *=$F001,$80,0 :=$F003,~ ]";
+    let source = ".ADDR:=$F000 .MASK:=$40 .COND:=1 &=p,8 [ *=.ADDR,.MASK,.COND :=$F002,~ *=$F001,$80,0 :=$F003,~ ]";
     let code = capture_wait_owner(source, 25);
     let reads = [vec![0x80, 0xc1, 0x41], vec![0x80, 0x80, 0x25, 0]];
     let expected = reference([&reads[0], &reads[1]]);
@@ -2118,16 +2120,16 @@ fn byte_wait_source_rejects_invalid_input_before_runtime() {
         ("*=.DATA,1,1", 2),
         ("*=$F000,1,", 2),
     ] {
-        let source = format!(".DATA:=[1] ?=42 &=p8 [ {fragment} ]");
+        let source = format!(".DATA:=[1] ?=42 &=p,8 [ {fragment} ]");
         let result = build_and_run(source.as_bytes(), b"");
         assert_eq!(result.status.code(), Some(status), "{source}: {result:?}");
         assert!(result.stdout.is_empty(), "{source}: {result:?}");
     }
     for source in [
         "?=42 *=$F000,1,1",
-        "?=42 &=p8 [ *=$F000,1,1 ] ?=",
-        "?=42 &=p8 [ *=$F000,1,",
-        ".BASE:=-4096 :=.BASE,64 &=p8 [ *=.BASE,64,1 ] p=() ?=99 ?=",
+        "?=42 &=p,8 [ *=$F000,1,1 ] ?=",
+        "?=42 &=p,8 [ *=$F000,1,",
+        ".BASE:=-4096 :=.BASE,64 &=p,8 [ *=.BASE,64,1 ] p=() ?=99 ?=",
     ] {
         let result = build_and_run(source.as_bytes(), b"");
         assert_eq!(result.status.code(), Some(2), "{source}: {result:?}");
@@ -2135,7 +2137,7 @@ fn byte_wait_source_rejects_invalid_input_before_runtime() {
     }
     for fragment in ["*=.LATER,1,1", "*=$F000,.LATER,1", "*=$F000,1,.LATER"] {
         for declaration in ["", " .LATER:=1"] {
-            let source = format!("?=42 &=p8 [ {fragment} ]{declaration}");
+            let source = format!("?=42 &=p,8 [ {fragment} ]{declaration}");
             let result = build_and_run(source.as_bytes(), b"");
             assert_eq!(result.status.code(), Some(2), "{source}: {result:?}");
             assert!(result.stdout.is_empty(), "{source}: {result:?}");
@@ -2174,7 +2176,7 @@ fn byte_wait_source_clear_then_set_same_address() {
             self.memory.set_byte(address, value);
         }
     }
-    let source = "&=p8 [ *=$A000,$40,0 *=$A000,$40,1 :=$A002,1 :=$A002,2 ]";
+    let source = "&=p,8 [ *=$A000,$40,0 *=$A000,$40,1 :=$A002,1 :=$A002,2 ]";
     let code = capture_wait_owner(source, 29);
     assert_eq!(
         &code[..18],
@@ -2241,7 +2243,7 @@ fn byte_wait_source_operands_and_cell_result() {
         (0xf001, 255, 1),
     ] {
         let source = format!(
-            ".ADDR:=${address:04X} .MASK:={mask} .COND:={condition} &=p8 [ ~=$77 *=.ADDR,.MASK,.COND ]"
+            ".ADDR:=${address:04X} .MASK:={mask} .COND:={condition} &=p,8 [ ~=$77 *=.ADDR,.MASK,.COND ]"
         );
         let length = if address < 256 { 11 } else { 12 };
         let code = capture_wait_owner(&source, length);
@@ -2262,12 +2264,12 @@ fn byte_wait_source_operands_and_cell_result() {
         ]);
         assert_eq!(code, expected, "{source}");
     }
-    let source = ".BASE:=-4096 :=.BASE,193 A=4660 &=p8 [ *=$F000,$40,1 A=~ :=$F001,~ ] p=() ?=A ?=:(.BASE+1)";
+    let source = ".BASE:=-4096 :=.BASE,193 A=4660 &=p,8 [ *=$F000,$40,1 A=~ :=$F001,~ ] p=() ?=A ?=:(.BASE+1)";
     let result = build_and_run(source.as_bytes(), b"Z");
     assert_eq!(result.status.code(), Some(0), "{result:?}");
     assert_eq!(result.stdout, b"193193Z");
     // The procedure must leave both existing stack values in order.
-    let source = ".BASE:=-4096 :=.BASE,193 &=p8 [ *=$F000,$40,1 ] ~=42,99 p=() ?=~ ?=~";
+    let source = ".BASE:=-4096 :=.BASE,193 &=p,8 [ *=$F000,$40,1 ] ~=42,99 p=() ?=~ ?=~";
     let result = build_and_run(source.as_bytes(), b"Z");
     assert_eq!(result.status.code(), Some(0), "{result:?}");
     assert_eq!(result.stdout, b"9942Z");
@@ -2276,7 +2278,7 @@ fn byte_wait_source_operands_and_cell_result() {
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn byte_wait_guard_threshold_and_fatal_return() {
-    let source = "?=42 &=p8 [ *=$F000,$40,1 ]";
+    let source = "?=42 &=p,8 [ *=$F000,$40,1 ]";
     for entry in ["byte_stmt", "byte_number"] {
         for observed in [24, 25] {
             let basic = stack_probe_basic();
@@ -2307,7 +2309,7 @@ fn byte_wait_guard_threshold_and_fatal_return() {
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn byte_wait_repeated_calls_preserve_each_snapshot_and_stack() {
-    let source = ".BASE:=-4096 :=.BASE,193 ~=42,99 A=7 @=3,9 &=p8 [ *=-4096,64,1 A=~ :=($F001,ZL),~ ~=:($F001,ZL) B=~+1 ] p=() ?=A ?=:(.BASE+1) ?=B :=.BASE,66 p=() ?=A ?=:(.BASE+1) ?=B ?=~ ?=~ ?=@(3)";
+    let source = ".BASE:=-4096 :=.BASE,193 ~=42,99 A=7 @=3,9 &=p,8 [ *=-4096,64,1 A=~ :=($F001,ZL),~ ~=:($F001,ZL) B=~+1 ] p=() ?=A ?=:(.BASE+1) ?=B :=.BASE,66 p=() ?=A ?=:(.BASE+1) ?=B ?=~ ?=~ ?=@(3)";
     let result = build_and_run(source.as_bytes(), b"Z");
     assert_eq!(result.status.code(), Some(0), "{result:?}");
     assert_eq!(result.stdout, b"19319319466666799429Z");
@@ -2317,11 +2319,11 @@ fn byte_wait_repeated_calls_preserve_each_snapshot_and_stack() {
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn byte_wait_frame_end_and_transport_are_distinct() {
     for source in [
-        "?=42 &=p8 [ *=$F000",
-        "?=42 &=p8 [ *=$F000,",
-        "?=42 &=p8 [ *=$F000,64",
-        "?=42 &=p8 [ *=$F000,64,",
-        "?=42 &=p8 [ *=$F000,64,1",
+        "?=42 &=p,8 [ *=$F000",
+        "?=42 &=p,8 [ *=$F000,",
+        "?=42 &=p,8 [ *=$F000,64",
+        "?=42 &=p,8 [ *=$F000,64,",
+        "?=42 &=p,8 [ *=$F000,64,1",
     ] {
         let mut truncated = ((source.len() + 1) as u16).to_le_bytes().to_vec();
         truncated.extend_from_slice(source.as_bytes());
@@ -2349,7 +2351,7 @@ fn run_external(name: &[u8], declared_len: u8, source: &[u8]) -> Output {
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn external_compile_only_selects_exact_completed_byte_entry() {
-    let source = b".BASE:=-4096 :=.BASE,11 &=a8 [ :=$F001,21 ] &=ab8 [ :=$F001,22 ] &=ac8 [ :=$F001,23 ] &=abcdefgh8 [ :=$F001,24 ] &=ordinary [ A=1 ]";
+    let source = b".BASE:=-4096 :=.BASE,11 &=a,8 [ :=$F001,21 ] &=ab,8 [ :=$F001,22 ] &=ac,8 [ :=$F001,23 ] &=abcdefgh,8 [ :=$F001,24 ] &=ordinary [ A=1 ]";
     for (name, value) in [("a", 21), ("ab", 22), ("ac", 23), ("abcdefgh", 24)] {
         let output = run_external(name.as_bytes(), name.len() as u8, source);
         assert_eq!(output.status.code(), Some(0), "{name}: {output:?}");
@@ -2360,7 +2362,7 @@ fn external_compile_only_selects_exact_completed_byte_entry() {
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn external_compile_only_rejects_bad_request_without_consuming_source() {
-    let source = b".BASE:=-4096 &=a8 [ :=$F001,1 ]";
+    let source = b".BASE:=-4096 &=a,8 [ :=$F001,1 ]";
     for (name, length) in [
         (b"a".as_slice(), 0),
         (b"abcdefghi".as_slice(), 9),
@@ -2379,7 +2381,7 @@ fn external_compile_only_rejects_bad_request_without_consuming_source() {
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn external_compile_only_reports_unresolved_and_prioritizes_source_errors() {
     for source in [
-        ".BASE:=-4096 &=other8 [ :=$F001,1 ]",
+        ".BASE:=-4096 &=other,8 [ :=$F001,1 ]",
         ".BASE:=-4096 &=target [ A=1 ]",
     ] {
         let output = run_external(b"target", 6, source.as_bytes());
@@ -2387,16 +2389,16 @@ fn external_compile_only_reports_unresolved_and_prioritizes_source_errors() {
         assert_eq!(output.stdout, b"Z", "{source}: {output:?}");
     }
     for (source, status) in [
-        (".BASE:=-4096 &=target8 [ :=$F001,1 ", 66),
-        (".BASE:=-4096 &=target8 [ :=$F001,1 ] &=target [ A=1 ]", 66),
-        (".BASE:=-4096 &=target8 [ :=$F001,1 ] ?=", 66),
-        (".BASE:=-4096 &=other8 [ :=$F001,1 ] ?=", 66),
+        (".BASE:=-4096 &=target,8 [ :=$F001,1 ", 66),
+        (".BASE:=-4096 &=target,8 [ :=$F001,1 ] &=target [ A=1 ]", 66),
+        (".BASE:=-4096 &=target,8 [ :=$F001,1 ] ?=", 66),
+        (".BASE:=-4096 &=other,8 [ :=$F001,1 ] ?=", 66),
         (
-            ".BASE:=-4096 &=target8 [ :=$F001,1 ] &=target8 [ :=$F001,2 ]",
+            ".BASE:=-4096 &=target,8 [ :=$F001,1 ] &=target,8 [ :=$F001,2 ]",
             66,
         ),
-        (".BASE:=-4096 &=target [ A=1 ] &=target8 [ :=$F001,1 ]", 66),
-        (".BASE:=-4096 target=() &=target8 [ :=$F001,1 ]", 40),
+        (".BASE:=-4096 &=target [ A=1 ] &=target,8 [ :=$F001,1 ]", 66),
+        (".BASE:=-4096 target=() &=target,8 [ :=$F001,1 ]", 40),
     ] {
         let output = run_external(b"target", 6, source.as_bytes());
         assert_eq!(output.status.code(), Some(status), "{source}: {output:?}");
@@ -2408,9 +2410,9 @@ fn external_compile_only_reports_unresolved_and_prioritizes_source_errors() {
 fn external_request_is_reset_between_successful_sessions_and_normal_entry() {
     let mut input = Vec::new();
     for source in [
-        ".BASE:=-4096 &=a8 [ :=$F001,21 ]",
+        ".BASE:=-4096 &=a,8 [ :=$F001,21 ]",
         // The old entry now executes a (99), while b has a later entry (22).
-        ".BASE:=-4096 &=a8 [ :=$F001,99 ] &=b8 [ :=$F001,22 ]",
+        ".BASE:=-4096 &=a,8 [ :=$F001,99 ] &=b,8 [ :=$F001,22 ]",
         ".BASE:=-4096 &=ordinary [ A=1 ]",
     ] {
         input.extend_from_slice(&(source.len() as u16).to_le_bytes());

@@ -909,13 +909,23 @@ statement:
     cmp #3
     jeq source_error
     cmp #1
-    bne :+
+    bne @write_suffix_done
+    lda look_byte
+    cmp #','
+    bne @write_suffix_done
+    jsr take
+    jsr peek
+    lda look_state
+    cmp #3
+    jeq source_error
+    cmp #1
+    jne @write_definition_syntax
     lda look_byte
     cmp #'8'
-    bne :+
+    jne @write_definition_syntax
     inc byte_mode
     jsr take
-:
+@write_suffix_done:
     jsr require_form_boundary
     jsr cc_is_bound
     bcs @write_definition_syntax

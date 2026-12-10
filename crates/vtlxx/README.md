@@ -186,7 +186,7 @@ cargo run -p vtlxx --bin vtlxx6502 -- \
 | `--prg 32` | PRG サイズ KiB。既定・唯一の対応値は 32 |
 | `--chr PATH` | 必須の 8192 bytes raw CHR |
 | `--mirroring horizontal\|vertical` | nametable mirroring。既定は horizontal。変更するとゲームの配置前提も変わる |
-| `--nmi NAME` | 固定 8 bit Write の名前を登録。ASCII 小文字 1〜8 文字、定義名の末尾 `8` を除く。既定は未登録 |
+| `--nmi NAME` | 固定8bit Write名を登録。ASCII 小文字1〜8文字。既定は未登録 |
 | `-o PATH` | 出力先。省略時は source の拡張子を `.nes` に置換 |
 | `--cycle-limit N` | ホストのコンパイルのみの上限。正の u32 十進数、既定 4000000 cycles |
 
@@ -740,7 +740,7 @@ procedure は caller と同じ value stack を使います。`p=10,42` は `10`,
 
 ### 固定 8 bit 手続き
 
-`&=name8 [ ... ]` は、固定アドレスの byte 操作と Cell の byte 取得に使う手続きです（採用 ADR [#729](https://github.com/kkismd/vtlxx/issues/729)、indexed read/store は [#763](https://github.com/kkismd/vtlxx/issues/763)、bit 待機は [#796](https://github.com/kkismd/vtlxx/issues/796)）。名前は ASCII 小文字 1〜8 文字で、末尾の `8` は定義時の印であり名前には含まれません。通常手続きと同じ名前空間・定義数制限を使うため、`&=p [ ... ]` と `&=p8 [ ... ]` は共存できません。呼出しは `p=()` を推奨します。`p=expr` や `p=~` も通常の呼出規則に従いますが、8 bit 手続き自体の stack effect は `( -- )` なので caller の未消費値は残ります。
+`&=name,8 [ ... ]` は、固定アドレスの byte 操作と Cell の byte 取得に使う手続きです（定義表記の現行根拠は採用 ADR [#849](https://github.com/kkismd/vtlxx/issues/849)、意味論は [#729](https://github.com/kkismd/vtlxx/issues/729)、indexed read/store は [#763](https://github.com/kkismd/vtlxx/issues/763)、bit 待機は [#796](https://github.com/kkismd/vtlxx/issues/796)）。名前は ASCII 小文字 1〜8 文字で、`,8` は連続した固定修飾子で、名前には含まれません。旧構文 `&=name8 [ ... ]` は受け付けず、構文エラーになります。通常手続きと同じ名前空間・定義数制限を使うため、`&=p [ ... ]` と `&=p,8 [ ... ]` は共存できません。呼出しは `p=()` を推奨します。`p=expr` や `p=~` も通常の呼出規則に従いますが、8 bit 手続き自体の stack effect は `( -- )` なので caller の未消費値は残ります。
 
 body は空でもよく、`[` と `]` は独立した form にします。通常の statement 区切りとコメントを使用できます。body 内では次の構文を使います。store には固定 base と indexed base の2形式があります。
 
@@ -761,7 +761,7 @@ indexed read は初期値として `~=` または `A=` の byte 式に使えま�
   .DEST:=$F100
   :=.BASE+1,23
   A=$0001 B=$0002
-  &=copy8 [
+  &=copy,8 [
     C=:(.BASE,AL)
     :=(.DEST,BL),CL
   ]
@@ -783,7 +783,7 @@ indexed read は初期値として `~=` または `A=` の byte 式に使えま�
   .PORT:=$F000
   .MASK:=$03
   :=.PORT,$82
-  &=wait8 [
+  &=wait,8 [
     *=.PORT,.MASK,1
     A=~
   ]
@@ -805,7 +805,7 @@ Rust の byte memory は静的な仮想 RAM なので、待機中に外部から
 ```vtl
   .BASE:=$F000
   :=.BASE,10
-  &=inc8 [ A=:(.BASE)+1 :=.BASE,~ ]
+  &=inc,8 [ A=:(.BASE)+1 :=.BASE,~ ]
   inc=()
   ?=A ?="," ?=:(.BASE)
 ```
