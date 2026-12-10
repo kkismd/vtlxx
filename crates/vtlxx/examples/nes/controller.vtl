@@ -7,6 +7,7 @@
 &=tile,8 [ :=$2007,AL ]
 &=waitv,8 [ *=$2002,$80,1 ]
 &=idle,8 [ ~=0 ]
+&=initdma,8 [ :=$2003,0 :=$4014,2 ]
 
 ; Read all eight serial bits in the standard order. Only D0 is retained.
 &=move,8 [
@@ -55,11 +56,13 @@ X=64 Y=48 R=0 D=0 L=0 U=0
 
 ; Complete the initial OAM DMA during VBlank while rendering is off.
 waitv=()
-:=$2003,0 :=$4014,2
+initdma=()
 
 ; Enable background, sprites, then NMI last. Main is idle from this point on.
 &=enable,8 [
   ~=:($2002)
+  ; Move v away from the palette mirror before enabling rendering.
+  :=$2006,$20 :=$2006,0
   :=$2005,0 :=$2005,0
   :=$2001,$1E
   :=$2000,$80

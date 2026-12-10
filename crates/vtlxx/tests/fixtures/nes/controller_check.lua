@@ -16,6 +16,11 @@ local current, transactions, dmas, oamaddr_writes = nil, {}, {}, {}
 local expected_x, expected_y = 64, 48
 local checked_frames = 0
 local latest_dma_end = 0
+local ppumask, ppuaddr_high = 0, nil
+local palette_started, palette_exit = false, false
+local palette_exit_frame, scroll_after_exit = nil, 0
+local initial_dma_frame, initial_dma_complete, initial_dma_rendering_off = nil, false, false
+local rendering_enabled = false
 
 local function safe_vblank(scanline, dot)
   return (scanline==241 and dot>1) or (scanline>=242 and scanline<=260)
@@ -32,7 +37,13 @@ emu.addMemoryCallback(function(a,v)
     assert(emu.read(0,emu.memType.nesSpriteRam)==111 and emu.read(1,emu.memType.nesSpriteRam)==1
        and emu.read(2,emu.memType.nesSpriteRam)==0 and emu.read(3,emu.memType.nesSpriteRam)==128,
        'initial OAM entry differs from (128,112), tile 1')
-    emu.log(string.format('controller enabled frame=%d scanline=%d dot=%d',f,sl,d))
+    assert(initial_dma_frame==f and initial_dma_complete and initial_dma_rendering_off and ppumask==0x1e,
+           string.format('initial DMA must complete in VBlank while rendering is off (dma=%s complete=%s mask=%02x enable=%d)',
+             tostring(initial_dma_frame),tostring(initial_dma_complete),ppumask,f))
+    assert(palette_exit and palette_exit_frame==f and scroll_after_exit==2 and rendering_enabled,
+           'palette address must leave $3Fxx before scroll, rendering, and NMI enable')
+    emu.log(string.format('controller enabled frame=%d scanline=%d dot=%d initial_dma=%d palette_exit=%d',
+      f,sl,d,initial_dma_frame,palette_exit_frame))
     return
   end
   if enabled then
@@ -53,11 +64,30 @@ emu.addMemoryCallback(function(a,v)
   elseif a==0x2003 then
     assert(v==0, 'OAMADDR must be reset to zero before DMA')
     oamaddr_writes[f]=(oamaddr_writes[f] or 0)+1
+  elseif a==0x2006 then
+    if v==0x3f then palette_started=true end
+    if palette_started and ppuaddr_high==0x20 and v==0 then
+      assert(not enabled and initial_dma_complete, 'palette exit must follow initial DMA and precede NMI')
+      palette_exit, palette_exit_frame, scroll_after_exit=true,f,0
+    end
+    ppuaddr_high=v
+  elseif a==0x2005 then
+    if palette_exit then scroll_after_exit=scroll_after_exit+1 end
+  elseif a==0x2001 then
+    ppumask=v
+    if (v & 0x18)~=0 then
+      assert(palette_exit and scroll_after_exit==2, 'rendering enabled before palette exit and scroll setup')
+      rendering_enabled=true
+    end
   elseif a==0x4014 then
     assert(v==2, 'OAM DMA must use page $02')
     assert(dmas[f]==nil, 'duplicate OAM DMA in one frame')
     assert(safe_vblank(sl,d), string.format('DMA started outside VBlank frame=%d scanline=%d dot=%d',f,sl,d))
-    if enabled and f>enable_frame then
+    if not enabled then
+      assert(initial_dma_frame==nil and ppumask==0, 'initial DMA must occur once with rendering off')
+      initial_dma_frame=f
+      initial_dma_rendering_off=true
+    else
       assert(current and current.frame==f and current.phase==2 and current.reads==8,
              'DMA did not follow one strobe and exactly eight controller reads')
       current.phase=3
@@ -74,6 +104,7 @@ emu.addMemoryCallback(function(a,v)
       assert(safe_vblank(sl,d), string.format('DMA did not finish in VBlank frame=%d scanline=%d dot=%d',f,sl,d))
       dma.end_scanline, dma.end_dot=sl,d
       latest_dma_end=math.max(latest_dma_end,sl)
+      if f==initial_dma_frame then initial_dma_complete=true end
     end
   end
 end,emu.callbackType.write,0x2000,0x4016,emu.memType.nesMemory)

@@ -66,6 +66,8 @@ def check_nmi_code(agent, rom, root):
     wrapper = prg[nmi - 0x8000:nmi - 0x8000 + 8]
     assert wrapper[:6] == bytes.fromhex("48 8A 48 98 48 20"), "registered NMI wrapper differs from the fixed ABI"
     body = wrapper[6] | (wrapper[7] << 8)
+    initial_dma = bytes.fromhex("A9 00 8D 03 20 A9 02 8D 14 40")
+    assert prg.count(initial_dma) >= 2, "initial and NMI DMA must use fixed absolute stores to OAMADDR and $4014"
     output, home = root / "nmi-disassembly.jsonl", root / "disassembly-home"
     home.mkdir()
     with output.open("wb") as stdout, (root / "disassembly-stderr.log").open("wb") as stderr:
@@ -113,10 +115,12 @@ def run_check(binary, agent, root, name, frames, start, end, dx, dy, buttons=Non
                     input_spec=spec, screenshot=screenshot, timeout=60)
     events = [json.loads(line) for line in (directory / "stdout.jsonl").read_text(encoding="utf-8").splitlines()]
     log = next(event["text"] for event in events if event.get("event") == "lua_log")
-    match = re.search(r"controller enabled frame=(\d+) scanline=(\d+) dot=(\d+)", log)
+    match = re.search(r"controller enabled frame=(\d+) scanline=(\d+) dot=(\d+) initial_dma=(\d+) palette_exit=(\d+)", log)
     assert match, f"missing enable-frame evidence: {log}"
-    enable, scanline, dot = map(int, match.groups())
+    enable, scanline, dot, initial_dma_frame, palette_exit_frame = map(int, match.groups())
     assert (scanline == 241 and dot > 1) or 242 <= scanline <= 260, f"unexpected NMI enable timing: {log}"
+    assert initial_dma_frame == enable and palette_exit_frame == enable, \
+        f"initial DMA and palette exit must complete in the enable frame: {log}"
     if start < 100000:
         assert start == enable + 6, f"input schedule is not anchored six frames after NMI enable: {log}"
     verified = re.search(r"controller verified enable=(\d+) input=(\d+)\.\.(\d+) final=\((\d+),(\d+)\) frames=(\d+) latest_dma_end_scanline=(\d+)", log)
