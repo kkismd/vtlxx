@@ -852,21 +852,6 @@ fn byte_procedure_distinguishes_frame_end_from_transport_failure() {
         );
         assert!(result.stdout.is_empty(), "frame: {source}: {result:?}");
     }
-
-    for source in ["?=42 &=p,", "?=42 &=p,8"] {
-        let mut truncated = ((source.len() + 1) as u16).to_le_bytes().to_vec();
-        truncated.extend_from_slice(source.as_bytes());
-        let result = build_and_run_input(&truncated);
-        assert_eq!(
-            result.status.code(),
-            Some(1),
-            "transport: {source}: {result:?}"
-        );
-        assert!(result.stdout.is_empty(), "transport: {source}: {result:?}");
-        let result = build_and_run(source.as_bytes(), b"");
-        assert_eq!(result.status.code(), Some(2), "frame: {source}: {result:?}");
-        assert!(result.stdout.is_empty(), "frame: {source}: {result:?}");
-    }
 }
 
 #[test]

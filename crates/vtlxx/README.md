@@ -740,7 +740,7 @@ procedure は caller と同じ value stack を使います。`p=10,42` は `10`,
 
 ### 固定 8 bit 手続き
 
-`&=name,8 [ ... ]` は、固定アドレスの byte 操作と Cell の byte 取得に使う手続きです（採用 ADR [#729](https://github.com/kkismd/vtlxx/issues/729)、indexed read/store は [#763](https://github.com/kkismd/vtlxx/issues/763)、bit 待機は [#796](https://github.com/kkismd/vtlxx/issues/796)）。名前は ASCII 小文字 1〜8 文字で、`,8` は連続した固定修飾子で、名前には含まれません。通常手続きと同じ名前空間・定義数制限を使うため、`&=p [ ... ]` と `&=p,8 [ ... ]` は共存できません。呼出しは `p=()` を推奨します。`p=expr` や `p=~` も通常の呼出規則に従いますが、8 bit 手続き自体の stack effect は `( -- )` なので caller の未消費値は残ります。
+`&=name,8 [ ... ]` は、固定アドレスの byte 操作と Cell の byte 取得に使う手続きです（定義表記の現行根拠は採用 ADR [#849](https://github.com/kkismd/vtlxx/issues/849)、意味論は [#729](https://github.com/kkismd/vtlxx/issues/729)、indexed read/store は [#763](https://github.com/kkismd/vtlxx/issues/763)、bit 待機は [#796](https://github.com/kkismd/vtlxx/issues/796)）。名前は ASCII 小文字 1〜8 文字で、`,8` は連続した固定修飾子で、名前には含まれません。旧構文 `&=name8 [ ... ]` は受け付けず、構文エラーになります。通常手続きと同じ名前空間・定義数制限を使うため、`&=p [ ... ]` と `&=p,8 [ ... ]` は共存できません。呼出しは `p=()` を推奨します。`p=expr` や `p=~` も通常の呼出規則に従いますが、8 bit 手続き自体の stack effect は `( -- )` なので caller の未消費値は残ります。
 
 body は空でもよく、`[` と `]` は独立した form にします。通常の statement 区切りとコメントを使用できます。body 内では次の構文を使います。store には固定 base と indexed base の2形式があります。
 
