@@ -25,6 +25,8 @@ MESEN_AGENT="$agent_dir/release/mesen-agent" cargo test -p vtlxx --test nes_emul
 
 `fixture.s` は palette、描画に用いる name table、CHR と DMA 元を初期化する。`fixture.cfg` の MAIN/NMI はこの fixture だけの配置で、正式 ROM に流用しない。Lua は frame 4〜11 の連続 NMI をそれぞれ確定し、256 byte の DMA、OAM、PPU 転送の値と順序、main 復帰および VRAM を検査する。DMA 終了と PPU 転送は同一 frame の scanline 242〜260 に限定し、DMA 開始は scanline 241 の dot 1 より後も許容する。厳密な境界 cycle や実機精度を保証しない。最終 DMA write callback の後の PPU 書込み、main 復帰と OAM 値で完了を確認する。`input.s` はコントローラを serial read し、押下・解放を検査する。画面は 256×240、左上 8×8 が黒、残りが RGB `b53120` であることを検査する。色は emulator の palette に依存する。
 
+`examples/nes/controller.vtl` の正式 ROM 検証は、独立した5件目の opt-in test から `tests/fixtures/nes/controller_check.lua` を使って実行する。assembly の `input.s` をサンプル検証の代用にせず、製品 CLI が生成したROMへの標準パッド入力、画面、OAM shadow、各 frame のDMA完了を別々に確認する。
+
 `MUTATION_NO_NMI`、`MUTATION_BAD_DMA`、`MUTATION_LATE`、`MUTATION_SKIP_PPU`、`MUTATION_BAD_IMAGE` は ca65 の `-D NAME=1` で有効化する実 ROM の異常である。中間フレームだけの PPU 欠落も各 NMI の確定時に検出する。実行時間は環境に依存するが、#817 の WSL2 実測では 9 frames 約 0.3 秒、120 frames 約 2.1 秒が目安。CI runner 上の実行は未確認。
 
 `runtime_driver.s` は production の NES RESET、adapter、runtime を実際に link する6種類の driver を提供する。正常復帰と除算ゼロ、入力2種類、出力、entropy 不可を別 ROM で実行し、halt の理由と非復帰を確認する。`runtime_check.lua` は RESET 開始時に全内部 RAM を非ゼロにし、driver 到達時の初期値、PPU と CPU の状態、2回の VBlank、停止前の描画・NMI 有効化と停止後の無効化を検査する。rt_init の作用を識別するため、RAM clear の直後に一部の状態を再び非ゼロにする。map と labels による配置・接続・JSR operand の監査も行う。
