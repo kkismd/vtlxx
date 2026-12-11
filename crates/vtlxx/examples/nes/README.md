@@ -2,6 +2,8 @@
 
 These three independent VTLXX programs target NTSC NROM-256. Each source selects the target and the shared `static.chr`; none depends on another program or on a test fixture.
 
+Each source declares only the named integers it uses, keeping the examples independent. Register names follow the [NESdev PPU register names](https://www.nesdev.org/wiki/PPU_registers); the first controller port is called JOY1 (see [standard controller](https://www.nesdev.org/wiki/Standard_controller)). CPU register addresses and PPU memory addresses have distinct names even where their numeric values coincide.
+
 ## Static display: `static.vtl`
 
 This program draws a blue, one-tile-thick frame around a white checker pattern on a dark field. The frame covers screen pixels x=80..175 and y=88..151. It has no NMI handler, input, sprites, sound, or scrolling. It initializes the palette, all 960 visible nametable tile bytes, and all 64 attribute bytes while rendering is off. It then resets scroll, enables background rendering, and waits in a CPU-only loop. It does not update PPU registers, RAM, or tile data after displaying the image. The RESET startup wait belongs to the NES driver; this source does not repeat it.
