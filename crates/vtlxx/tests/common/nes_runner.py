@@ -32,7 +32,7 @@ def execute(command, directory, timeout, env=None):
             raise RunFailure("external_timeout", f"external timeout after {timeout}s", directory) from error
 
 
-def run(binary, rom, lua, frames, *, marker, input_spec=None, screenshot=False, timeout=20):
+def run(binary, rom, lua, frames, *, marker, input_spec=None, screenshot=False, audio=None, timeout=20):
     directory = Path(tempfile.mkdtemp(prefix="vtlxx-nes-"))
     home = directory / "home"
     home.mkdir()
@@ -42,6 +42,8 @@ def run(binary, rom, lua, frames, *, marker, input_spec=None, screenshot=False, 
         command += ["--input", input_spec]
     if screenshot:
         command += ["--screenshot", str(directory / "screen.png")]
+    if audio is not None:
+        command += ["--audio", str(audio)]
     env = dict(os.environ, DISPLAY="", WAYLAND_DISPLAY="")
     status = execute(command, directory, timeout, env)
     try:
@@ -69,4 +71,10 @@ def run(binary, rom, lua, frames, *, marker, input_spec=None, screenshot=False, 
         raise RunFailure("protocol", f"exit {status}, summary {summary}", directory)
     if logs[0]["text"].splitlines().count(marker) != 1:
         raise RunFailure("protocol", f"missing or repeated completion marker {marker!r}", directory)
+    if audio is not None:
+        saved = [event for event in events if event["event"] == "audio_saved"]
+        if len(saved) != 1 or Path(saved[0].get("file", "")).resolve() != Path(audio).resolve():
+            raise RunFailure("protocol", f"missing or mismatched audio_saved event: {saved}", directory)
+        if not Path(audio).is_file():
+            raise RunFailure("protocol", f"audio artifact was not created: {audio}", directory)
     return directory

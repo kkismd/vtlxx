@@ -1,0 +1,48 @@
+;@target nes-nrom
+;@chr static.chr
+;@nmi sound
+; Pulse 1 alternates two pitches and silence; the NMI owns the APU after setup.
+
+.PPUCTRL := $2000
+.PPUSTATUS := $2002
+.APU_PULSE1_CTL := $4000
+.APU_PULSE1_SWEEP := $4001
+.APU_TIMER := $4002
+.APU_LENGTH := $4003
+.APU_STATUS := $4015
+.VBLANK_FLAG := $80
+.NMI_ENABLE := $80
+
+&=idle,8 [ ~=0 ]
+
+; T bit 4 selects the timer and bit 3 alternates volume with silence.
+&=sound,8 [
+  U=TL&$10|$EF
+  V=TL&$08^$08
+  :=.APU_TIMER,UL
+  :=.APU_PULSE1_CTL,VL|$B0
+  T=TL+1
+]
+
+; 50% duty, constant volume, length halt; sweep is disabled and not muted.
+
+&=init,8 [
+:=.APU_PULSE1_CTL,$B0
+:=.APU_PULSE1_SWEEP,$08
+:=.APU_TIMER,$EF
+:=.APU_STATUS,1
+; Reload the length counter only after enabling pulse 1.
+:=.APU_LENGTH,0
+]
+init=()
+T=0
+
+&=enable,8 [
+  *=.PPUSTATUS,.VBLANK_FLAG,1
+  ~=:(.PPUSTATUS)
+  :=.PPUCTRL,.NMI_ENABLE
+]
+enable=()
+
+; PPU rendering stays off. Main does no work while NMI owns the sound state.
+*=1 [ idle=() ]
