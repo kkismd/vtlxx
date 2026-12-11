@@ -3,30 +3,42 @@
 ;@nmi animate
 ; The frame color follows the registered VBlank count; main never touches PPU again.
 
-&=setaddr,8 [ :=$2006,AH :=$2006,AL ]
-&=tile,8 [ :=$2007,AL ]
-&=palette,8 [ :=$2007,$0F :=$2007,$01 :=$2007,$30 :=$2007,$16 ]
-&=backdrop,8 [ :=$2007,$0F ]
-&=waitv,8 [ *=$2002,$80,1 ]
+.PPUCTRL := $2000
+.PPUMASK := $2001
+.PPUSTATUS := $2002
+.PPUSCROLL := $2005
+.PPUADDR := $2006
+.PPUDATA := $2007
+.VBLANK_FLAG := $80
+.NMI_ENABLE := $80
+.PALETTE_BASE := $3F00
+.NAMETABLE0 := $2000
+.BG_MASK := $0A
+
+&=setaddr,8 [ :=.PPUADDR,AH :=.PPUADDR,AL ]
+&=tile,8 [ :=.PPUDATA,AL ]
+&=palette,8 [ :=.PPUDATA,$0F :=.PPUDATA,$01 :=.PPUDATA,$30 :=.PPUDATA,$16 ]
+&=backdrop,8 [ :=.PPUDATA,$0F ]
+&=waitv,8 [ *=.PPUSTATUS,.VBLANK_FLAG,1 ]
 &=idle,8 [ ~=0 ]
 
 ; NMI-owned count wraps naturally as an 8-bit value. Bit 5 selects the color.
 &=animate,8 [
   T=TL+1
-  ~=:($2002)
-  :=$2006,$3F :=$2006,$01
+  ~=:(.PPUSTATUS)
+  :=.PPUADDR,$3F :=.PPUADDR,$01
   ~=TL&$20|$01
-  :=$2007,~
-  :=$2006,$3F :=$2006,$00
-  :=$2006,$20 :=$2006,$00
-  :=$2005,0 :=$2005,0
+  :=.PPUDATA,~
+  :=.PPUADDR,$3F :=.PPUADDR,$00
+  :=.PPUADDR,$20 :=.PPUADDR,$00
+  :=.PPUSCROLL,0 :=.PPUSCROLL,0
 ]
 
-&=prepare,8 [ ~=:($2002) :=$2000,0 :=$2001,0 ]
+&=prepare,8 [ ~=:(.PPUSTATUS) :=.PPUCTRL,0 :=.PPUMASK,0 ]
 prepare=()
 
 ; The first three entries are background palette 0: backdrop, frame, checker.
-A=$3F00
+A=.PALETTE_BASE
 setaddr=()
 palette=()
 I=0
@@ -41,7 +53,7 @@ I=0
 ; Write the same 12-by-8 framed checker as static.vtl.
 Y=0
 *=Y<30 [
-  A=$2000+(Y*32)
+  A=.NAMETABLE0+(Y*32)
   setaddr=()
   X=0
   *=X<32 [
@@ -66,11 +78,11 @@ Y=0
 T=0
 waitv=()
 &=enable,8 [
-  *=$2002,$80,1
-  ~=:($2002)
-  :=$2005,0 :=$2005,0
-  :=$2001,$0A
-  :=$2000,$80
+  *=.PPUSTATUS,.VBLANK_FLAG,1
+  ~=:(.PPUSTATUS)
+  :=.PPUSCROLL,0 :=.PPUSCROLL,0
+  :=.PPUMASK,.BG_MASK
+  :=.PPUCTRL,.NMI_ENABLE
 ]
 enable=()
 

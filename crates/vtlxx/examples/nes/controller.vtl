@@ -3,50 +3,66 @@
 ;@nmi move
 ; A single sprite moves inside a fixed visible 128-by-128 region.
 
-&=setaddr,8 [ :=$2006,AH :=$2006,AL ]
-&=tile,8 [ :=$2007,AL ]
-&=waitv,8 [ *=$2002,$80,1 ]
+.PPUCTRL := $2000
+.PPUMASK := $2001
+.PPUSTATUS := $2002
+.OAMADDR := $2003
+.PPUSCROLL := $2005
+.PPUADDR := $2006
+.PPUDATA := $2007
+.OAMDMA := $4014
+.JOY1 := $4016
+.VBLANK_FLAG := $80
+.NMI_ENABLE := $80
+.PALETTE_BASE := $3F00
+.NAMETABLE0 := $2000
+.BG_SPRITE_MASK := $1E
+.OAM_PAGE := $02
+
+&=setaddr,8 [ :=.PPUADDR,AH :=.PPUADDR,AL ]
+&=tile,8 [ :=.PPUDATA,AL ]
+&=waitv,8 [ *=.PPUSTATUS,.VBLANK_FLAG,1 ]
 &=idle,8 [ ~=0 ]
-&=initdma,8 [ :=$2003,0 :=$4014,2 ]
+&=initdma,8 [ :=.OAMADDR,0 :=.OAMDMA,.OAM_PAGE ]
 
 ; Read all eight serial bits in the standard order. Only D0 is retained.
 &=move,8 [
-  :=$4016,1 :=$4016,0
-  ~=:($4016) ~=:($4016) ~=:($4016) ~=:($4016)
-  U=:($4016)&1
-  D=:($4016)&1
-  L=:($4016)&1
-  R=:($4016)&1
+  :=.JOY1,1 :=.JOY1,0
+  ~=:(.JOY1) ~=:(.JOY1) ~=:(.JOY1) ~=:(.JOY1)
+  U=:(.JOY1)&1
+  D=:(.JOY1)&1
+  L=:(.JOY1)&1
+  R=:(.JOY1)&1
   X=XL+RL-LL&127
   Y=YL+DL-UL&127
   :=$0200,YL+63
   :=$0203,XL+64
-  :=$2003,0
-  :=$4014,2
+  :=.OAMADDR,0
+  :=.OAMDMA,.OAM_PAGE
 ]
 
 ; Stop rendering and reset the PPU address latch before initializing video.
-&=prepare,8 [ ~=:($2002) :=$2000,0 :=$2001,0 ]
+&=prepare,8 [ ~=:(.PPUSTATUS) :=.PPUCTRL,0 :=.PPUMASK,0 ]
 prepare=()
 
 ; Tile 0 is the dark universal backdrop. Initialize the complete nametable.
-A=$2000
+A=.NAMETABLE0
 setaddr=()
 I=0
 *=I<1024 [ A=0 tile=() I=I+1 ]
 
 ; Background and sprite palette 0. Sprite entry 1 is a bright, solid tile.
-A=$3F00
+A=.PALETTE_BASE
 setaddr=()
 &=palette,8 [
-  :=$2007,$0F :=$2007,$0F :=$2007,$0F :=$2007,$0F
-  :=$2007,$0F :=$2007,$0F :=$2007,$0F :=$2007,$0F
-  :=$2007,$0F :=$2007,$0F :=$2007,$0F :=$2007,$0F
-  :=$2007,$0F :=$2007,$0F :=$2007,$0F :=$2007,$0F
-  :=$2007,$0F :=$2007,$30 :=$2007,$16 :=$2007,$0F
-  :=$2007,$0F :=$2007,$0F :=$2007,$0F :=$2007,$0F
-  :=$2007,$0F :=$2007,$0F :=$2007,$0F :=$2007,$0F
-  :=$2007,$0F :=$2007,$0F :=$2007,$0F :=$2007,$0F
+  :=.PPUDATA,$0F :=.PPUDATA,$0F :=.PPUDATA,$0F :=.PPUDATA,$0F
+  :=.PPUDATA,$0F :=.PPUDATA,$0F :=.PPUDATA,$0F :=.PPUDATA,$0F
+  :=.PPUDATA,$0F :=.PPUDATA,$0F :=.PPUDATA,$0F :=.PPUDATA,$0F
+  :=.PPUDATA,$0F :=.PPUDATA,$0F :=.PPUDATA,$0F :=.PPUDATA,$0F
+  :=.PPUDATA,$0F :=.PPUDATA,$30 :=.PPUDATA,$16 :=.PPUDATA,$0F
+  :=.PPUDATA,$0F :=.PPUDATA,$0F :=.PPUDATA,$0F :=.PPUDATA,$0F
+  :=.PPUDATA,$0F :=.PPUDATA,$0F :=.PPUDATA,$0F :=.PPUDATA,$0F
+  :=.PPUDATA,$0F :=.PPUDATA,$0F :=.PPUDATA,$0F :=.PPUDATA,$0F
 ]
 palette=()
 
@@ -60,12 +76,12 @@ initdma=()
 
 ; Enable background, sprites, then NMI last. Main is idle from this point on.
 &=enable,8 [
-  ~=:($2002)
+  ~=:(.PPUSTATUS)
   ; Move v away from the palette mirror before enabling rendering.
-  :=$2006,$20 :=$2006,0
-  :=$2005,0 :=$2005,0
-  :=$2001,$1E
-  :=$2000,$80
+  :=.PPUADDR,$20 :=.PPUADDR,0
+  :=.PPUSCROLL,0 :=.PPUSCROLL,0
+  :=.PPUMASK,.BG_SPRITE_MASK
+  :=.PPUCTRL,.NMI_ENABLE
 ]
 enable=()
 *=1 [ idle=() ]
