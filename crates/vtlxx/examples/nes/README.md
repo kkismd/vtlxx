@@ -1,6 +1,6 @@
 # NES examples
 
-These three independent VTLXX programs target NTSC NROM-256. Each source selects the target and the shared `static.chr`; none depends on another program or on a test fixture.
+These four independent VTLXX programs target NTSC NROM-256. Each source selects the target and the shared `static.chr`; none depends on another program or on a test fixture.
 
 Each source declares only the named integers it uses, keeping the examples independent. Register names follow the [NESdev PPU register names](https://www.nesdev.org/wiki/PPU_registers); the first controller port is called JOY1 (see [standard controller](https://www.nesdev.org/wiki/Standard_controller)). CPU register addresses and PPU memory addresses have distinct names even where their numeric values coincide.
 
@@ -24,6 +24,24 @@ Each NMI writes `$4016` high then low and reads the standard serial order A, B, 
 
 The fixed NMI body plus RTS is 170 cycles in the generated instruction sequence. With the existing 48-cycle registered wrapper/NMI entry and 513/514-cycle OAM DMA, the static total is 731/732 cycles, below roughly 2,273 NTSC VBlank CPU cycles. The emulator check also verifies that every DMA starts and completes during the same VBlank. These cycle values are a static estimate for the generated code, not a hardware measurement.
 
+## Sound output: `sound.vtl`
+
+This example uses pulse 1 only, with 50% duty, constant volume, length halt, and sweep disabled. After setup, its registered NMI owns the APU writes. A 32-frame cycle repeats four 8-frame phases: timer `$EF` at volume 8 (about 466.1 Hz), silence, timer `$FF` at volume 8 (about 437.0 Hz), then silence. Each phase lasts about 0.133 seconds at NTSC rate. The main program leaves PPU rendering disabled and waits; an NMI still arrives because PPUCTRL NMI enable does not require rendering.
+
+The generated fixed 8-bit NMI body is 67 CPU cycles including RTS, counted from its production instruction sequence. Adding the existing 48-cycle registered wrapper and NMI entry gives a static estimate of 115 cycles against roughly 2,273 NTSC VBlank CPU cycles. This is an instruction-count estimate, not a hardware timing guarantee.
+
+Open `sound.nes` in a GUI emulator to hear the two pitches separated by silence. For a headless WAV capture with the pinned Linux x64 Mesen agent, use a fresh output path:
+
+```sh
+out_dir=$(mktemp -d)
+cargo run -p vtlxx --bin vtlxx6502 -- \
+  crates/vtlxx/examples/nes/sound.vtl -o "$out_dir/sound.nes"
+/path/to/release/mesen-agent "$out_dir/sound.nes" \
+  --home "$out_dir/home" --frames 150 --timeout 30 --audio "$out_dir/sound.wav"
+```
+
+The agent prints an `audio_saved` JSONL event naming the WAV. The opt-in test checks the production-generated ROM, the enable-anchored APU writes for two full cycles, and the captured PCM: 48 kHz stereo/16-bit format, duration against emulated frame count, expected fundamental frequencies within 2%, nonzero AC RMS, silence below 10% of the tone RMS, and repetition of both cycles. The planned sample windows are derived from the independently observed NMI-enable frame and NTSC frame rate, with two complete frames skipped after each phase transition for filter settling; signal onset is not used to choose the windows. Run all six opt-in NES checks with the command in the [fixture README](../../tests/fixtures/nes/README.md). Generated ROM and WAV files are temporary and are not committed. This is emulator evidence; real hardware has not been tested.
+
 ## Build
 
 From the repository root on Linux, with `ca65`, `ld65`, Python 3, `ffmpeg`, and the pinned `mesen-agent` v0.1.0 available:
@@ -36,15 +54,17 @@ cargo run -p vtlxx --bin vtlxx6502 -- \
   crates/vtlxx/examples/nes/animate.vtl -o "$out_dir/animate.nes"
 cargo run -p vtlxx --bin vtlxx6502 -- \
   crates/vtlxx/examples/nes/controller.vtl -o "$out_dir/controller.nes"
+cargo run -p vtlxx --bin vtlxx6502 -- \
+  crates/vtlxx/examples/nes/sound.vtl -o "$out_dir/sound.nes"
 ```
 
-Each ROM is 40976 bytes: a 16-byte iNES header, 32 KiB PRG-ROM, and the exact 8 KiB CHR-ROM beside the source. All three use horizontal mirroring. The source header supplies the NES target and relative CHR path. Use new output paths because the CLI refuses to overwrite existing files.
+Each ROM is 40976 bytes: a 16-byte iNES header, 32 KiB PRG-ROM, and the exact 8 KiB CHR-ROM beside the source. All four use horizontal mirroring. The source header supplies the NES target and relative CHR path. Use new output paths because the CLI refuses to overwrite existing files.
 
-To run a generated ROM yourself, open `static.nes`, `animate.nes`, or `controller.nes` from the output directory in a GUI emulator supporting NTSC NROM-256. The controller ROM responds to the first player's D-pad. Alternatively, follow the [fixture README instructions](../../tests/fixtures/nes/README.md) to obtain the pinned headless Mesen agent. The generated `.nes` is not committed.
+To run a generated ROM yourself, open `static.nes`, `animate.nes`, `controller.nes`, or `sound.nes` from the output directory in a GUI emulator supporting NTSC NROM-256. The controller ROM responds to the first player's D-pad. For audio capture and automated emulator checks, follow the [fixture README instructions](../../tests/fixtures/nes/README.md) to obtain the pinned headless Mesen agent. Generated `.nes` and `.wav` files are not committed.
 
-The independent opt-in emulator checks build each source through the Cargo-selected production CLI, inspect the iNES header and embedded CHR bytes, and verify displayed pixels. The static check compares complete screenshots from 90 and 150 frames. The animation check anchors a fixed 64-frame window to the observed PPUCTRL NMI-enable frame, checks the consumed VBlank flag and initial `$01` palette phase, and verifies exactly one expected update and value on each independently scheduled frame. It also verifies palette address/value/order and all palette entries, confirms VBlank timing and scroll restoration, then captures the same ROM at the fixed NMI ordinals 1, 32, and 64. In the pinned Mesen run, the endFrame callback reports the same frame number as the VBlank update, while the agent's screenshot summary reports a final frame one greater; the test asserts this mapping for every phase and derives each capture limit from the enable frame. The test does not treat the observed absolute startup frame as a contract. Each capture uses fixed Mesen v0.1.0 RGB expectations for the frame, checker, and surrounding field; the images are not inferred by comparing them to each other.
+The independent opt-in emulator checks build each source through the Cargo-selected production CLI, inspect the iNES header and embedded CHR bytes, and verify displayed pixels. The static check compares complete screenshots from 90 and 150 frames. The animation check anchors a fixed 64-frame window to the observed PPUCTRL NMI-enable frame, checks the consumed VBlank flag and initial `$01` palette phase, and verifies exactly one expected update and value on each independently scheduled frame. It also verifies palette address/value/order and all palette entries, confirms VBlank timing and scroll restoration, then captures the same ROM at the fixed NMI ordinals 1, 32, and 64. In the pinned Mesen run, the endFrame callback reports the same frame number as the VBlank update, while the agent's screenshot summary reports a final frame one greater; the test asserts this mapping for every phase and derives each capture limit from the enable frame. The test does not treat the observed absolute startup frame as a contract. Each capture uses fixed Mesen v0.1.0 RGB expectations for the frame, checker, and surrounding field; the images are not inferred by comparing them to each other. The sound check verifies all 64 enable-anchored APU updates and analyzes fixed interior WAV windows for both expected tones and silence across two cycles.
 
-The controller check first runs without input to discover the actual NMI-enable frame, then schedules its input six frames later. It observes a continuous OAM result for each planned frame, the strobe and eight `$4016` reads, all 256 DMA writes and completion inside VBlank, and the released frames. It checks an independent expected OAM position for no input, Right long enough to wrap, Left, Up, Down, and Right+Down. Since the Mesen read callback reports open-bus bits rather than the controller's returned D0, the test also disassembles the production ROM's NMI body and verifies the eight `$4016` loads, strobe order, and four `AND #$01` masks. Initial and post-wrap screenshots are checked against fixed RGB values and positions, including the old location and pixels immediately outside the sprite. The initial controller-read frame and the completed OAM observation are one frame apart in this agent; the Lua check asserts that mapping while deriving all schedules from the independently observed enable frame. Run all five opt-in NES checks with:
+The controller check first runs without input to discover the actual NMI-enable frame, then schedules its input six frames later. It observes a continuous OAM result for each planned frame, the strobe and eight `$4016` reads, all 256 DMA writes and completion inside VBlank, and the released frames. It checks an independent expected OAM position for no input, Right long enough to wrap, Left, Up, Down, and Right+Down. Since the Mesen read callback reports open-bus bits rather than the controller's returned D0, the test also disassembles the production ROM's NMI body and verifies the eight `$4016` loads, strobe order, and four `AND #$01` masks. Initial and post-wrap screenshots are checked against fixed RGB values and positions, including the old location and pixels immediately outside the sprite. The initial controller-read frame and the completed OAM observation are one frame apart in this agent; the Lua check asserts that mapping while deriving all schedules from the independently observed enable frame. Run all six opt-in NES checks with:
 
 ```sh
 MESEN_AGENT=/path/to/release/mesen-agent \

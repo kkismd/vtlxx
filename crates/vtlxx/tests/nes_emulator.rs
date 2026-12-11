@@ -80,3 +80,19 @@ fn nes_emulator_controller_example() {
         "controller NES example checks failed: {status}"
     );
 }
+
+#[test]
+#[ignore = "requires the pinned mesen-agent, ca65, ld65 and Python 3"]
+fn nes_emulator_sound_example() {
+    let script = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/common/nes_sound.py");
+    let status = Command::new("python3")
+        .arg(script)
+        .arg(env!("CARGO_BIN_EXE_vtlxx6502"))
+        .env("PYTHONDONTWRITEBYTECODE", "1")
+        .status()
+        .expect("failed to start python3 for NES sound example checks");
+    assert!(
+        status.success(),
+        "sound NES emulator checks failed: {status}"
+    );
+}

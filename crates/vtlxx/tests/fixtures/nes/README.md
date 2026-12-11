@@ -1,6 +1,6 @@
 # NES 自動検証 fixture
 
-独立 assembly fixture と、正式 CLI が VTLXX source から生成した ROM の fixture を含む。Linux x64 用 [mesen-agent v0.1.0](https://github.com/atonamy/mesen-agent/releases/tag/v0.1.0)（GPL-3.0-or-later）を使用する。実行には ca65、ld65、Python 3、PNG デコード用の ffmpeg が必要。Linux x64 以外は未検証。バイナリはリポジトリへ収録せず、テストは自動取得しない。
+独立 assembly fixture と、正式 CLI が VTLXX source から生成した ROM の fixture を含む。Linux x64 用 [mesen-agent v0.1.0](https://github.com/atonamy/mesen-agent/releases/tag/v0.1.0)（GPL-3.0-or-later）を使用する。実行には ca65、ld65、Python 3、PNG デコード用の ffmpeg が必要。音声サンプルの opt-in 検査は固定版の `--audio FILE.wav`、`audio_saved` event、PCM WAV を確認する。Linux x64 以外は未検証。バイナリはリポジトリへ収録せず、テストは自動取得しない。
 
 別の作業領域で release を取得し、展開前に archive の digest を検証する。
 
@@ -20,6 +20,8 @@ printf 'MESEN_AGENT=%s/release/mesen-agent\n' "$agent_dir"
 ```sh
 MESEN_AGENT="$agent_dir/release/mesen-agent" cargo test -p vtlxx --test nes_emulator -- --ignored --test-threads=1
 ```
+
+この明示実行は既存5件と音声サンプル1件の計6件を実行する。音声検査は正式 `vtlxx6502` CLI が生成した `sound.vtl` の ROM を実行し、APUの初期設定と NMI enable 起点の64 frameを検証してから WAV を保存する。PCMの形式・長さと、enable frameからNTSC frame rateで事前に定めた発音・無音 window を解析する。WAV window は発音位置を探して選ばない。テストごとに WAV は `/tmp/vtlxx-nes-sound-*` に残り、`audio_saved` event と実ファイルを対応させる。代表的な誤実装の検出は、音源未enable・初期値/書込順違い・固定volume・timer不変・無音phase欠落・周期や先頭NMIのずれに対する Lua の毎frame独立期待値、およびレジスタが正しくてもPCMが無音/DC/周波数違いになるケースに対するPCM assertionで確認する。
 
 各実行は独立した `/tmp/vtlxx-nes-*` ディレクトリに home、出力、stdout JSONL と stderr を保存する。成功時も失敗時も保持するため、確認後は利用者が削除できる。失敗時には該当ディレクトリを診断に表示する。
 
