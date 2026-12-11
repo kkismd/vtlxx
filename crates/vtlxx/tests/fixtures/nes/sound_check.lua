@@ -1,6 +1,7 @@
 -- Check the generated ROM's APU writes on an enable-anchored 64-frame window.
 local enabled, writes, completed = false, {}, {}
-local first_frame, last_frame
+local enable_frame, first_frame, last_frame
+local enable_frame_checked = false
 local marker = false
 local initial = {}
 
@@ -9,6 +10,10 @@ local function frame()
 end
 
 emu.addMemoryCallback(function(a,v)
+ if a==0x2001 then
+  assert((v & 0x18)==0, string.format('PPUMASK enabled rendering: $%02x',v))
+  assert(not enabled, 'main changed PPUMASK after NMI enable')
+ end
  if a>=0x4000 and a<=0x4017 then
   if enabled then
    local f=frame()
@@ -27,9 +32,11 @@ emu.addMemoryCallback(function(a,v)
    assert(initial[i].a==addresses[i] and initial[i].v==values[i],
           string.format('setup write %d: got $%04x=$%02x',i,initial[i].a,initial[i].v))
   end
-  assert(emu.read(0x2001,emu.memType.nesMemory)==0, 'rendering is enabled; the sample should leave it off')
+  local state=emu.getState()
+  assert(not state['ppu.statusFlags.verticalBlank'], 'NMI enabled before the VBlank flag was consumed')
   enabled=true
-  first_frame=frame()+1
+  enable_frame=frame()
+  first_frame=enable_frame+1
   last_frame=first_frame+63
   emu.log(string.format('sound enabled frame=%d expected_updates=%d..%d',frame(),first_frame,last_frame))
  end
@@ -37,7 +44,14 @@ end,emu.callbackType.write,0x2000,0x4017,emu.memType.nesMemory)
 
 emu.addEventCallback(function()
  local f=frame()
- if not enabled or f<first_frame or f>last_frame then return end
+ if not enabled then return end
+ if not enable_frame_checked and f>=first_frame then
+  local enable_writes=writes[enable_frame] or {}
+  assert(#enable_writes==0,
+         string.format('APU was written %d time(s) on the NMI-enable frame %d',#enable_writes,enable_frame))
+  enable_frame_checked=true
+ end
+ if f<first_frame or f>last_frame then return end
  local ordinal=f-first_frame
  local t=ordinal & 0xff
  local expected_timer=(t & 0x10) | 0xef
