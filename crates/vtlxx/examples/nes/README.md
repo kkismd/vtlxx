@@ -1,36 +1,46 @@
-# NES examples
+# NES サンプル
 
-These four independent VTLXX programs target NTSC NROM-256. Each source selects the target and the shared `static.chr`; none depends on another program or on a test fixture.
+ここには NTSC NROM-256 を対象とした、互いに独立する4つの VTLXX プログラムがあります。各ソースはターゲットと共有 CHR 素材 `static.chr` を指定しており、他のプログラムやテスト fixture に依存しません。
 
-Each source declares only the named integers it uses, keeping the examples independent. Register names follow the [NESdev PPU register names](https://www.nesdev.org/wiki/PPU_registers); the first controller port is called JOY1 (see [standard controller](https://www.nesdev.org/wiki/Standard_controller)). CPU register addresses and PPU memory addresses have distinct names even where their numeric values coincide.
+各ソースは使用する名前付き整数だけを宣言し、サンプルの独立性を保っています。レジスタ名は [NESdev の PPU レジスタ名](https://www.nesdev.org/wiki/PPU_registers) に従い、1P コントローラのポートは JOY1 としています（[標準コントローラ](https://www.nesdev.org/wiki/Standard_controller) を参照）。CPU のレジスタアドレスと PPU のメモリアドレスは、数値が同じ場合でも異なる名前を使用します。
 
-## Static display: `static.vtl`
+## 静止表示: `static.vtl`
 
-This program draws a blue, one-tile-thick frame around a white checker pattern on a dark field. The frame covers screen pixels x=80..175 and y=88..151. It has no NMI handler, input, sprites, sound, or scrolling. It initializes the palette, all 960 visible nametable tile bytes, and all 64 attribute bytes while rendering is off. It then resets scroll, enables background rendering, and waits in a CPU-only loop. It does not update PPU registers, RAM, or tile data after displaying the image. The RESET startup wait belongs to the NES driver; this source does not repeat it.
+暗い背景の中央に、白い市松模様を1タイル幅の青い枠で囲んだ図形を描画します。枠の範囲は画面上の x=80..175、y=88..151 ピクセルです。NMI ハンドラ、入力、スプライト、音声、スクロールは使用しません。
 
-## Animated display: `animate.vtl`
+描画を停止した状態でパレット、ネームテーブルの表示用タイル960バイトすべて、属性テーブル64バイトすべてを初期化します。その後、スクロールをリセットし、背景描画を有効にして、CPU 内で完結する待機ループに入ります。表示開始後は PPU レジスタ、RAM、タイルデータを更新しません。RESET 時の起動待ちは NES ドライバの責務であり、このソースでは繰り返しません。
 
-This program uses the same centered checker and the same `static.chr`. Its frame is initially NES palette index `$01` (dark blue). The registered VBlank NMI increments its private 8-bit Cell once per frame and writes only background palette entry `$3F01`. It derives the value as `(counter & $20) | $01`: the 32nd handler writes `$21` (bright blue), and the 64th writes `$01` again. The 8-bit Cell wraps at 256; the frame color continues alternating every 32 frames. A change takes about 0.53 seconds at NTSC rate, with a 64-frame cycle of about 1.07 seconds. Initialization time is outside the cycle.
+## 時間変化: `animate.vtl`
 
-The main source initializes the complete nametable, all 32 palette bytes, scroll, and the counter while rendering and NMI are disabled. It waits for VBlank, clears the PPU status/address latch, enables rendering, and enables NMI last. After that, main only idles. The handler owns the counter and the PPU for each VBlank update; main never reads that Cell or touches PPU state again. Each handler reads PPUSTATUS, writes `$3F01`, moves PPUADDR back to `$3F00` before leaving palette memory for `$2000`, and restores both scroll values to zero. This palette exit sequence follows the [NESdev PPU palette corruption workaround](https://www.nesdev.org/wiki/PPU_registers#Palette_corruption). A static instruction-cycle count is 84 cycles for the body including RTS; adding the existing 48-cycle registered wrapper/NMI entry gives about 132 cycles against roughly 2,273 NTSC VBlank cycles. The body uses fixed 8-bit Cell/bit operations and has no branch, call, wait loop, or shared scratch state.
+静止表示と同じ中央の市松模様と `static.chr` を使用します。枠の初期色は NES パレットインデックス `$01`（暗い青）です。登録された VBlank NMI ハンドラは、専用の8ビット Cell を毎フレーム1回加算し、背景パレットの `$3F01` だけを書き換えます。値は `(counter & $20) | $01` で求めます。32回目のハンドラ実行で `$21`（明るい青）、64回目で再び `$01` を書き込みます。8ビット Cell は256で折り返すため、枠の色は32フレームごとに切り替わり続けます。NTSC では切り替え間隔が約0.53秒、64フレームの周期が約1.07秒です。初期化時間は周期に含みません。
 
-## Controller movement: `controller.vtl`
+メイン処理は描画と NMI を無効にした状態で、ネームテーブル全体、パレット32バイトすべて、スクロール、カウンタを初期化します。VBlank を待ち、PPU のステータスフラグとアドレス書き込みラッチを整理してから描画を有効にし、最後に NMI を有効にします。その後、メイン処理は待機するだけです。各 VBlank の更新ではハンドラがカウンタと PPU を所有し、メイン処理はその Cell を読み取ったり PPU の状態に触れたりしません。
 
-The standard first-player D-pad moves one bright 8×8 sprite over a dark, single-color background. The sprite starts at screen coordinate `(128,112)`. Holding a direction moves it one pixel on each NMI frame; releasing all buttons stops it. Diagonal input changes both axes on each frame. Opposing directions on the same axis cancel in the coordinate expression.
+ハンドラは毎回 PPUSTATUS を読み取り、`$3F01` に書き込み、PPUADDR を `$3F00` に戻してからパレット領域を離れて `$2000` へ移動し、両方のスクロール値をゼロに戻します。このパレット領域からの離脱手順は [NESdev のパレット破損回避策](https://www.nesdev.org/wiki/PPU_registers#Palette_corruption) に従っています。
 
-The source keeps relative X and Y coordinates in the range `0..127`, initially `(64,48)`. For 0/1 direction values, it applies `X=(X+Right-Left)&127` and `Y=(Y+Down-Up)&127` once per frame. The displayed top-left coordinate is `(64+X,64+Y)`, so every position stays visible and the whole sprite remains on screen. Reaching either end wraps to the other end; the visible top-left range on both axes is `64..191`. This deliberately uses a fixed visible region instead of a screen-edge clamp.
+命令列に基づく静的な見積りでは、ハンドラ本体は RTS を含め84サイクルです。既存の登録 NMI ラッパーと割り込み開始処理の48サイクルを加えると約132サイクルとなり、NTSC の VBlank 時間予算である約2,273 CPU サイクルに収まります。本体は固定8ビットの Cell 操作とビット演算を使用し、分岐、手続き呼び出し、待機ループ、共有作業領域を使用しません。
 
-Each NMI writes `$4016` high then low and reads the standard serial order A, B, Select, Start, Up, Down, Left, Right. The first four reads are consumed; each direction read is masked to D0 before it is stored. The handler updates the relative coordinates, changes only sprite 0's Y/X bytes in the reserved OAM shadow, resets OAMADDR, then transfers the complete 256-byte shadow with DMA from page `$02`. The OAM Y byte is one less than the displayed Y coordinate. Main initializes all name-table and palette bytes, sprite 0 and its initial DMA while rendering is off. After writing the 32 palette bytes, it sets PPUADDR to `$2000` to leave the palette mirror before setting scroll or enabling rendering. The initial DMA and the per-frame DMA use fixed absolute 8-bit MMIO stores. Main enables rendering and then NMI last. Once NMI is enabled, it alone owns the coordinate Cells, OAM shadow, controller, and PPU; main only waits. The existing `static.chr` is reused unchanged: tile 1 supplies the solid sprite, while tile 0 leaves the dark universal backdrop visible. No second player, buttons outside the D-pad, sound, collisions, scrolling, acceleration, or real-hardware guarantee is included.
+## コントローラ操作: `controller.vtl`
 
-The fixed NMI body plus RTS is 170 cycles in the generated instruction sequence. With the existing 48-cycle registered wrapper/NMI entry and 513/514-cycle OAM DMA, the static total is 731/732 cycles, below roughly 2,273 NTSC VBlank CPU cycles. The emulator check also verifies that every DMA starts and completes during the same VBlank. These cycle values are a static estimate for the generated code, not a hardware measurement.
+標準1P コントローラの十字キーで、暗い単色背景上の明るい8×8ピクセルのスプライトを1個移動させます。スプライトの初期画面座標は `(128,112)` です。方向キーを押し続けると NMI フレームごとに1ピクセル移動し、すべてのボタンを離すと停止します。斜め入力では毎フレーム両軸を更新します。同じ軸の反対方向の入力は座標計算で相殺されます。
 
-## Sound output: `sound.vtl`
+ソースでは相対座標 X、Y を `0..127` の範囲で保持し、初期値を `(64,48)` とします。各方向の入力値を0または1として、毎フレーム `X=(X+Right-Left)&127` と `Y=(Y+Down-Up)&127` を計算します。画面上の左上座標は `(64+X,64+Y)` となるため、どの位置でもスプライト全体が画面内に収まります。範囲の端に達すると反対側へ折り返し、画面上の左上座標は両軸とも `64..191` です。画面端で座標を制限する方式ではなく、意図的に固定の可視領域を使用しています。
 
-This example uses pulse 1 only, with 50% duty, constant volume, length halt, and sweep disabled. After setup, its registered NMI owns the APU writes. A 32-frame cycle repeats four 8-frame phases: timer `$EF` at volume 8 (about 466.1 Hz), silence, timer `$FF` at volume 8 (about 437.0 Hz), then silence. Each phase lasts about 0.133 seconds at NTSC rate. The main program leaves PPU rendering disabled and waits; an NMI still arrives because PPUCTRL NMI enable does not require rendering.
+各 NMI では `$4016` に1、0の順に書き込み、標準のシリアル読み取り順である A、B、Select、Start、上、下、左、右の順に読み取ります。最初の4回の読み取り結果は捨て、各方向の読み取り結果は D0 だけを取り出して保存します。ハンドラは相対座標を更新し、予約済み OAM シャドウ内のスプライト0の Y/X バイトだけを書き換え、OAMADDR をリセットしてからページ `$02` のシャドウ全256バイトを DMA で転送します。OAM の Y 値は画面上の Y 座標より1小さい値です。
 
-The generated fixed 8-bit NMI body is 67 CPU cycles including RTS, counted from its production instruction sequence. Adding the existing 48-cycle registered wrapper and NMI entry gives a static estimate of 115 cycles against roughly 2,273 NTSC VBlank CPU cycles. This is an instruction-count estimate, not a hardware timing guarantee.
+メイン処理は描画停止中にネームテーブルとパレットの全バイト、スプライト0を初期化し、初回 DMA を行います。パレット32バイトを書いた後、スクロール設定や描画有効化に先立って PPUADDR を `$2000` に設定し、パレットのミラー領域から離脱します。初回と毎フレームの DMA は、固定アドレスへの8ビット MMIO 書き込みを使用します。メイン処理は描画を有効にし、最後に NMI を有効にします。NMI 有効化後はハンドラだけが座標 Cell、OAM シャドウ、コントローラ、PPU を所有し、メイン処理は待機するだけです。
 
-Open `sound.nes` in a GUI emulator to hear the two pitches separated by silence. For a headless WAV capture with the pinned Linux x64 Mesen agent, use a fresh output path:
+既存の `static.chr` を変更せずに再利用し、タイル1で単色のスプライトを表示し、タイル0で暗い共通背景色を表示します。2P、十字キー以外のボタンへの反応、音声、衝突判定、スクロール、加速、実機での動作保証は対象外です。
+
+生成された命令列では、固定8ビット NMI 本体は RTS を含め170サイクルです。既存の登録 NMI ラッパーと割り込み開始処理の48サイクル、OAM DMA の513/514サイクルを加えた静的な合計は731/732サイクルとなり、NTSC の VBlank 時間予算である約2,273 CPU サイクルを下回ります。エミュレータテストでは、各 DMA の開始と完了が同一の VBlank 内に収まることも確認します。これらのサイクル数は生成コードの静的見積りであり、実機での計測値ではありません。
+
+## 音声出力: `sound.vtl`
+
+パルス波音源1だけを使用し、デューティ比50%、固定音量、長さカウンタの減算停止、スイープ無効に設定します。初期化後は登録された NMI ハンドラが APU への書き込みを所有します。32フレームの周期を8フレームずつの4区間に分け、タイマ値 `$EF`・音量8（約466.1 Hz）、無音、タイマ値 `$FF`・音量8（約437.0 Hz）、無音の順に繰り返します。NTSC では各区間が約0.133秒です。メイン処理は PPU の描画を停止したまま待機します。PPUCTRL による NMI 有効化は描画の有効化を必要としないため、この状態でも NMI は発生します。
+
+正式な生成命令列から数えた固定8ビット NMI 本体の実行時間は、RTS を含め67 CPU サイクルです。既存の登録 NMI ラッパーと割り込み開始処理の48サイクルを加えると、静的な見積りは115サイクルとなり、NTSC の VBlank 時間予算である約2,273 CPU サイクルに収まります。命令列から求めた見積りであり、実機での処理時間を保証するものではありません。
+
+GUI エミュレータで `sound.nes` を開くと、無音を挟んで2種類の音程が聞こえます。固定版の Linux x64 用 Mesen agent で画面を使わずに WAV を取得するには、新規出力先を使用して次のように実行します。
 
 ```sh
 out_dir=$(mktemp -d)
@@ -40,11 +50,13 @@ cargo run -p vtlxx --bin vtlxx6502 -- \
   --home "$out_dir/home" --frames 150 --timeout 30 --audio "$out_dir/sound.wav"
 ```
 
-The agent prints an `audio_saved` JSONL event naming the WAV. The opt-in test checks the production-generated ROM, the enable-anchored APU writes for two full cycles, and the captured PCM: 48 kHz stereo/16-bit format, duration against emulated frame count, expected fundamental frequencies within 2%, nonzero AC RMS, silence below 10% of the tone RMS, and repetition of both cycles. The planned sample windows are derived from the independently observed NMI-enable frame and NTSC frame rate, with two complete frames skipped after each phase transition for filter settling; signal onset is not used to choose the windows. Run all six opt-in NES checks with the command in the [fixture README](../../tests/fixtures/nes/README.md). Generated ROM and WAV files are temporary and are not committed. This is emulator evidence; real hardware has not been tested.
+agent は WAV のファイル名を示す `audio_saved` JSONL イベントを出力します。opt-in テストでは、正式に生成した ROM、NMI 有効化を起点とする2周期分の APU 書き込み、および取得した PCM を検証します。PCM は48 kHz・ステレオ・16ビットの形式、エミュレーションしたフレーム数に対応する長さ、期待基本周波数との差が2%以内であること、AC RMS が非ゼロであること、無音区間の RMS が発音区間の10%未満であること、2周期の反復を確認します。
 
-## Build
+音声の検査区間は独立に観測した NMI 有効化フレームと NTSC のフレームレートから算出し、各区間の切り替え後、フィルタが安定するまでの2フレーム分を除外します。信号の立ち上がりを探索して検査区間を選ぶことはしません。[fixture README](../../tests/fixtures/nes/README.md) のコマンドで、NES の opt-in テスト全6件を実行できます。生成した ROM と WAV は一時ファイルであり、コミットしません。検証はエミュレータによるものであり、実機では未検証です。
 
-From the repository root on Linux, with Rust/Cargo and `ca65` / `ld65` available (Python 3 is needed to regenerate CHR; the opt-in emulator checks additionally require the pinned `mesen-agent` v0.1.0 and `ffmpeg` for image decoding):
+## ビルド
+
+Linux のリポジトリルートで、Rust/Cargo と `ca65` / `ld65` が利用できる状態で実行します（CHR の再生成には Python 3 が必要です。opt-in エミュレータテストには Python 3 と固定版 `mesen-agent` v0.1.0、および画像デコード用の `ffmpeg` も必要です）。
 
 ```sh
 out_dir=$(mktemp -d)
@@ -58,31 +70,43 @@ cargo run -p vtlxx --bin vtlxx6502 -- \
   crates/vtlxx/examples/nes/sound.vtl -o "$out_dir/sound.nes"
 ```
 
-Each ROM is 40976 bytes: a 16-byte iNES header, 32 KiB PRG-ROM, and the exact 8 KiB CHR-ROM beside the source. All four use horizontal mirroring. The source header supplies the NES target and relative CHR path. Use new output paths because the CLI refuses to overwrite existing files.
+各 ROM は40976バイトで、16バイトの iNES ヘッダ、32 KiB の PRG-ROM、ソースと同じディレクトリに置いた8 KiB の CHR-ROM をそのまま収録しています。4例とも水平ミラーリングを使用します。ソース冒頭の設定が NES ターゲットと CHR の相対パスを指定します。CLI は既存ファイルへの上書きを拒否するため、新規出力先を使用してください。
 
-To run a generated ROM yourself, open `static.nes`, `animate.nes`, `controller.nes`, or `sound.nes` from the output directory in a GUI emulator supporting NTSC NROM-256. The controller ROM responds to the first player's D-pad. For audio capture and automated emulator checks, follow the [fixture README instructions](../../tests/fixtures/nes/README.md) to obtain the pinned headless Mesen agent. Generated `.nes` and `.wav` files are not committed.
+生成した ROM を実行するには、出力ディレクトリにある `static.nes`、`animate.nes`、`controller.nes`、`sound.nes` のいずれかを、NTSC NROM-256 に対応する GUI エミュレータで開きます。コントローラ操作の ROM は1P の十字キーに反応します。音声取得や自動エミュレータテストには [fixture README の手順](../../tests/fixtures/nes/README.md) に従って固定版のヘッドレス Mesen agent を取得してください。生成した `.nes` と `.wav` はコミットしません。
 
-The independent opt-in emulator checks build each source through the Cargo-selected production CLI, inspect the iNES header and embedded CHR bytes, and verify the displayed pixels of the three visual examples or the PCM output of the sound example. The static check compares complete screenshots from 90 and 150 frames. The animation check anchors a fixed 64-frame window to the observed PPUCTRL NMI-enable frame, checks the consumed VBlank flag and initial `$01` palette phase, and verifies exactly one expected update and value on each independently scheduled frame. It also verifies palette address/value/order and all palette entries, confirms VBlank timing and scroll restoration, then captures the same ROM at the fixed NMI ordinals 1, 32, and 64. In the pinned Mesen run, the endFrame callback reports the same frame number as the VBlank update, while the agent's screenshot summary reports a final frame one greater; the test asserts this mapping for every phase and derives each capture limit from the enable frame. The test does not treat the observed absolute startup frame as a contract. Each capture uses fixed Mesen v0.1.0 RGB expectations for the frame, checker, and surrounding field; the images are not inferred by comparing them to each other. The sound check verifies all 64 enable-anchored APU updates and analyzes fixed interior WAV windows for both expected tones and silence across two cycles.
+独立した opt-in エミュレータテストでは、Cargo が選択した正式 CLI で各ソースをビルドし、iNES ヘッダと埋め込まれた CHR バイト列を検査します。さらに、表示を行う3例は実際の画素、音声例は PCM 出力を検証します。
 
-The controller check first runs without input to discover the actual NMI-enable frame, then schedules its input six frames later. It observes a continuous OAM result for each planned frame, the strobe and eight `$4016` reads, all 256 DMA writes and completion inside VBlank, and the released frames. It checks an independent expected OAM position for no input, Right long enough to wrap, Left, Up, Down, and Right+Down. Since the Mesen read callback reports open-bus bits rather than the controller's returned D0, the test also disassembles the production ROM's NMI body and verifies the eight `$4016` loads, strobe order, and four `AND #$01` masks. Initial and post-wrap screenshots are checked against fixed RGB values and positions, including the old location and pixels immediately outside the sprite. The initial controller-read frame and the completed OAM observation are one frame apart in this agent; the Lua check asserts that mapping while deriving all schedules from the independently observed enable frame. Run all six opt-in NES checks with:
+静止表示のテストでは90フレームと150フレームのスクリーンショット全体を比較します。
+
+時間変化のテストでは、観測した PPUCTRL の NMI 有効化フレームを起点として固定の64フレーム検査区間を設定し、VBlank フラグが消費済みであることと初期パレット値 `$01` を確認します。独立に予定した各フレームで、期待する値の更新がちょうど1回行われることを検査します。さらにパレット書き込みのアドレス、値、順序と全パレットエントリを検査し、VBlank 内での処理とスクロール復元を確認した後、同じ ROM について NMI の1、32、64回目を固定の観測点として画面を取得します。
+
+固定版 Mesen では endFrame コールバックが VBlank 更新と同じフレーム番号を報告する一方、agent のスクリーンショット取得時の summary は1つ大きい最終フレーム番号を報告します。テストは各段階でこの対応関係を検査し、有効化フレームから画面取得までの実行フレーム数を決定します。観測された起動時の絶対フレーム番号は契約としません。各画像は固定版 Mesen v0.1.0 の枠、市松模様、周囲の背景に対する独立した RGB 期待値で検査し、画像同士の比較だけで正しさを推定しません。
+
+音声テストでは、NMI 有効化を起点とする64フレームすべての APU 更新を確認し、WAV のあらかじめ定めた各区間の内部を解析して2周期分の期待音程と無音を検証します。
+
+コントローラ操作のテストは、まず入力なしで実行し、実際の NMI 有効化フレームを特定します。その6フレーム後から入力を予定します。予定した各フレームについて連続した OAM の結果、ストローブと8回の `$4016` 読み取り、DMA による全256バイトの書き込みと VBlank 内での完了、およびボタンを離したフレームを観測します。無入力、折り返すまで右を押し続ける操作、左、上、下、右と下の同時入力について、独立した期待 OAM 座標と照合します。
+
+Mesen の読み取りコールバックはコントローラが返す D0 ではなくオープンバスのビットを報告するため、正式 ROM の NMI 本体も逆アセンブルし、8回の `$4016` 読み取り、ストローブの順序、4回の `AND #$01` によるマスクを確認します。初期位置と折り返し後のスクリーンショットは、移動前の位置やスプライトの直外側も含め、固定 RGB 値と期待座標で検査します。この agent では最初のコントローラ読み取りフレームと DMA 完了後の OAM 観測フレームは1フレームずれています。Lua テストは独立して観測した NMI 有効化フレームから全予定を算出し、この対応関係も検査します。
+
+NES の opt-in テスト全6件は次のコマンドで実行できます。
 
 ```sh
 MESEN_AGENT=/path/to/release/mesen-agent \
   cargo test -p vtlxx --test nes_emulator -- --ignored --test-threads=1
 ```
 
-This observes emulator behavior, not physical NES hardware.
+この検証はエミュレータの動作を観測するもので、実機 NES の動作を確認するものではありません。
 
-## Recreate the shared CHR-ROM
+## 共有 CHR-ROM の再生成
 
-The tiles are original and generated locally; no image download or external graphics source is used. Tile 0 is transparent to the universal backdrop, tile 1 fills the frame, tile 2 alternates palette color 2 with transparent pixels, and the other 509 tiles are zero-filled. All four examples use this unchanged asset, including the sound example (which does not enable rendering). The locally generated CHR and its generator are part of this repository; see the repository's [Apache-2.0 license](../../../../LICENSE).
+タイルは独自に作成し、ローカルで生成します。画像のダウンロードや外部の画像素材は使用しません。タイル0は透過して共通背景色を表示し、タイル1は枠を単色で塗りつぶし、タイル2はパレット色2と透過ピクセルを交互に配置します。他の509タイルはゼロで埋めています。描画を有効にしない音声例も含め、4例すべてでこの素材を変更せずに使用します。ローカルで生成した CHR と生成スクリプトは本リポジトリの一部です。[リポジトリの Apache-2.0 ライセンス](../../../../LICENSE) を参照してください。
 
 ```sh
 python3 crates/vtlxx/examples/nes/generate_static_chr.py
 ```
 
-The script writes exactly 8192 bytes to `static.chr`.
+スクリプトは `static.chr` に正確に8192バイトを書き込みます。
 
-## Constraints
+## 制限事項
 
-All four examples target NTSC NROM-256 with horizontal nametable mirroring and CHR-ROM. They are NES-only, not portable Rust or ordinary 6502 compile-run examples. The animation is a palette demonstration only: it has no controller input, audio, sprites, scrolling, or real-hardware guarantee. It uses a single fixed 8-bit update each VBlank rather than a general renderer or scheduler.
+4例とも NTSC NROM-256、ネームテーブルの水平ミラーリング、CHR-ROM を対象とします。NES 専用であり、可搬な Rust 版や通常の6502版でコンパイル・実行するサンプルではありません。時間変化の例はパレット操作の実演に限定され、コントローラ入力、音声、スプライト、スクロール、実機での動作保証は含みません。汎用レンダラやスケジューラではなく、毎 VBlank に1回の固定8ビット更新を行います。
