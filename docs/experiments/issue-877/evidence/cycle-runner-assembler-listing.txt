@@ -1,0 +1,133 @@
+ca65 V2.18 - Ubuntu 2.19-1
+Main file   : docs/experiments/issue-877/cycle_runner.s
+Current file: docs/experiments/issue-877/cycle_runner.s
+
+000000r 1               ; Compile source once per run, then either skip or execute its completed driver.
+000000r 1               ; The source frame is followed by case_id and run_flag runtime bytes.
+000000r 1               .setcpu "6502"
+000000r 1               .export _main
+000000r 1               .import fe_compile_only, rt_init, serial_in, serial_out, halt
+000000r 1               .import cc_arena
+000000r 1               .importzp rt_regs
+000000r 1               
+000000r 1               .segment "BSS"
+000000r 1  xx xx        driver:     .res 2
+000002r 1  xx           cycle_case: .res 1
+000003r 1  xx xx        dump_left:  .res 2
+000005r 1               
+000005r 1               .segment "ZEROPAGE"
+000000r 1  xx xx        dump_ptr:   .res 2
+000002r 1               
+000002r 1               .segment "CODE"
+000000r 1               _main:
+000000r 1  20 rr rr         jsr fe_compile_only
+000003r 1  B0 24            bcs @compile_failed
+000005r 1  8D rr rr         sta driver
+000008r 1  8E rr rr         stx driver+1
+00000Br 1  20 rr rr         jsr dump_chunk
+00000Er 1  20 rr rr         jsr rt_init
+000011r 1  20 rr rr         jsr serial_in
+000014r 1  8D rr rr         sta cycle_case
+000017r 1  20 rr rr         jsr init_case
+00001Ar 1  20 rr rr         jsr serial_in
+00001Dr 1  C9 00            cmp #0
+00001Fr 1  F0 03            beq @done
+000021r 1  20 rr rr         jsr call_driver
+000024r 1               @done:
+000024r 1  A9 00            lda #0
+000026r 1  4C rr rr         jmp halt
+000029r 1               @compile_failed:
+000029r 1  A9 5A            lda #90
+00002Br 1  4C rr rr         jmp halt
+00002Er 1               
+00002Er 1               call_driver:
+00002Er 1  6C rr rr         jmp (driver)
+000031r 1               
+000031r 1               ; Emit the actual generated top-level chunk (including its RTS) before the
+000031r 1               ; cycle window. This identical observation work is present in both modes.
+000031r 1               dump_chunk:
+000031r 1  A9 rr            lda #<cc_arena
+000033r 1  85 rr            sta dump_ptr
+000035r 1  A9 rr            lda #>cc_arena
+000037r 1  85 rr            sta dump_ptr+1
+000039r 1  38               sec
+00003Ar 1  AD rr rr         lda driver
+00003Dr 1  E9 rr            sbc #<cc_arena
+00003Fr 1  8D rr rr         sta dump_left
+000042r 1  AD rr rr         lda driver+1
+000045r 1  E9 rr            sbc #>cc_arena
+000047r 1  8D rr rr         sta dump_left+1
+00004Ar 1               @next:
+00004Ar 1  AD rr rr         lda dump_left
+00004Dr 1  0D rr rr         ora dump_left+1
+000050r 1  F0 1B            beq @done
+000052r 1  A0 00            ldy #0
+000054r 1  B1 rr            lda (dump_ptr),y
+000056r 1  20 rr rr         jsr serial_out
+000059r 1  E6 rr            inc dump_ptr
+00005Br 1  D0 02            bne :+
+00005Dr 1  E6 rr            inc dump_ptr+1
+00005Fr 1               :
+00005Fr 1  AD rr rr         lda dump_left
+000062r 1  D0 03            bne @dec_low
+000064r 1  CE rr rr         dec dump_left+1
+000067r 1               @dec_low:
+000067r 1  CE rr rr         dec dump_left
+00006Ar 1  4C rr rr         jmp @next
+00006Dr 1               @done:
+00006Dr 1  60               rts
+00006Er 1               
+00006Er 1               init_case:
+00006Er 1  AD rr rr         lda cycle_case
+000071r 1  F0 1D            beq @low_read
+000073r 1  C9 01            cmp #1
+000075r 1  F0 22            beq @high_read
+000077r 1  C9 02            cmp #2
+000079r 1  F0 27            beq @low_const
+00007Br 1  C9 03            cmp #3
+00007Dr 1  F0 23            beq @high_const
+00007Fr 1  C9 04            cmp #4
+000081r 1  F0 28            beq @copy
+000083r 1  C9 05            cmp #5
+000085r 1  F0 1B            beq @same_copy
+000087r 1  C9 06            cmp #6
+000089r 1  F0 31            beq @increment
+00008Br 1  A9 5B            lda #91
+00008Dr 1  4C rr rr         jmp halt
+000090r 1               @low_read:
+000090r 1  A9 34            lda #$34
+000092r 1  85 rr            sta rt_regs
+000094r 1  A9 12            lda #$12
+000096r 1  85 rr            sta rt_regs+1
+000098r 1  60               rts
+000099r 1               @high_read:
+000099r 1  A9 CD            lda #$cd
+00009Br 1  85 rr            sta rt_regs
+00009Dr 1  A9 AB            lda #$ab
+00009Fr 1  85 rr            sta rt_regs+1
+0000A1r 1  60               rts
+0000A2r 1               @low_const:
+0000A2r 1               @high_const:
+0000A2r 1               @same_copy:
+0000A2r 1  A9 34            lda #$34
+0000A4r 1  85 rr            sta rt_regs
+0000A6r 1  A9 12            lda #$12
+0000A8r 1  85 rr            sta rt_regs+1
+0000AAr 1  60               rts
+0000ABr 1               @copy:
+0000ABr 1  A9 34            lda #$34
+0000ADr 1  85 rr            sta rt_regs
+0000AFr 1  A9 12            lda #$12
+0000B1r 1  85 rr            sta rt_regs+1
+0000B3r 1  A9 CD            lda #$cd
+0000B5r 1  85 rr            sta rt_regs+2
+0000B7r 1  A9 AB            lda #$ab
+0000B9r 1  85 rr            sta rt_regs+3
+0000BBr 1  60               rts
+0000BCr 1               @increment:
+0000BCr 1  A9 FF            lda #$ff
+0000BEr 1  85 rr            sta rt_regs
+0000C0r 1  A9 12            lda #$12
+0000C2r 1  85 rr            sta rt_regs+1
+0000C4r 1  60               rts
+0000C4r 1               
