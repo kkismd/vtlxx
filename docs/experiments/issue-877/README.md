@@ -11,22 +11,24 @@ Run from the repository root on Linux with `ca65`, `ld65`, and the
 
 ```sh
 cargo build -p vtlxx --bin vtlxx6502
-python3 docs/experiments/issue-877/verify.py
+python3 docs/experiments/issue-877/verify.py --keep /tmp/issue-877-followup
 ```
 
-The script executes each ordinary-expression case through the formal
-`vtlxx6502` compiler/runtime and compares stdout with an independent expected
-decimal value. It keeps each fixture source and raw stdout/stderr/status in a
-temporary directory printed at the end; pass `--keep DIR` to retain evidence.
+The script executes ordinary-expression cases through the formal
+`vtlxx6502` compiler/runtime, checks independent expected values, builds an
+instrumented differential cycle runner, and executes direct and stack-aware
+6502 fixtures. It saves generated code bytes, cycle totals, assembler
+listings, stdout/stderr/status, and tool versions in the requested directory.
+See [`FOLLOWUP.md`](FOLLOWUP.md) for the corrected comparison and measurement
+conditions.
 
 ## Cost model
 
-The source-side generated instruction costs are counted from the actual
-emitter templates. `cc_push_const` emits `LDA #lo; LDX #hi; JSR rt_push` (7 B),
-register load/store emits `LDX #index; JSR rt_load_reg/rt_store_reg` (5 B),
-and each binary operation emits `JSR rt_add/sub/...` (3 B). Runtime helpers
-check/update the shared 16-cell value stack. These costs exclude source
-compile time, top-level driver calls, initialization, and output.
+The source-side generated instruction bytes are dumped from the actual runtime
+compile into the measurement fixture. The emitter templates account for those
+bytes: `cc_push_const` emits `LDA #lo; LDX #hi; JSR rt_push` (7 B), register
+load/store emits `LDX #index; JSR rt_load_reg/rt_store_reg` (5 B), and each
+binary operation emits `JSR rt_add/sub/...` (3 B).
 
 Direct examples use `rt_regs = zp_phase+33`, with each Cell in little-endian
 order and a two-byte stride. For A (register 0), the current addresses are
@@ -38,9 +40,8 @@ the comparison table and the additional value-stack contract cost.
 
 ## Scope limits
 
-The measured CLI executions establish semantic results, not per-operation
-cycle counts. The cycle values reported in the issue are static instruction
-costs, with helper paths identified separately; no emulator-specific cycle
-total is presented as an isolated operation measurement. A follow-up timed
-benchmark would need an instrumented runner that isolates the runtime window
-after compile and before observation.
+`sim65 -c` reports whole guest totals. The follow-up runner uses the same image
+and source frame in skip/run modes, dumps the generated chunk before the
+measurement window, and subtracts a same-image empty-chunk run to remove the
+compile, initialization, setup, output-observation, entry, and return costs.
+The correction and its scope are recorded in `FOLLOWUP.md`.
