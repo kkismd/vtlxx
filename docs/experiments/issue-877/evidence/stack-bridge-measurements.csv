@@ -1,0 +1,6 @@
+operation,helper_call_cycles,skip_total,run_total
+read-low-depth-0,65,11301,11367
+read-high-depth-0,65,11289,11355
+read-low-depth-15,65,12345,12411
+store-low-depth-2,53,11428,11482
+store-high-depth-2,53,11440,11494
