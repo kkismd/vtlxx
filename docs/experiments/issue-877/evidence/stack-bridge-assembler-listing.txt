@@ -1,0 +1,472 @@
+ca65 V2.18 - Ubuntu 2.19-1
+Main file   : docs/experiments/issue-877/stack_bridge.s
+Current file: docs/experiments/issue-877/stack_bridge.s
+
+000000r 1               ; Experimental stack-aware byte primitives. No frontend/emitter integration.
+000000r 1               .setcpu "6502"
+000000r 1               .export _main, exp_load_a_low, exp_load_a_high
+000000r 1               .export exp_store_a_low, exp_store_a_high, halt, rt_test_probe
+000000r 1               .import rt_init, rt_push, rt_need_one, serial_in
+000000r 1               .importzp rt_depth, rt_stack, rt_regs
+000000r 1               .import exit
+000000r 1               
+000000r 1               .segment "BSS"
+000000r 1  xx           test_case:    .res 1
+000001r 1  xx           run_mode:     .res 1
+000002r 1  xx           probe_failed: .res 1
+000003r 1  xx           saved_status: .res 1
+000004r 1  xx           loop_count:   .res 1
+000005r 1               
+000005r 1               .segment "CODE"
+000000r 1               _main:
+000000r 1  20 rr rr         jsr rt_init
+000003r 1  A9 00            lda #0
+000005r 1  8D rr rr         sta probe_failed
+000008r 1  A9 34            lda #$34
+00000Ar 1  85 rr            sta rt_regs
+00000Cr 1  A9 12            lda #$12
+00000Er 1  85 rr            sta rt_regs+1
+000010r 1  20 rr rr         jsr serial_in
+000013r 1  8D rr rr         sta test_case
+000016r 1  20 rr rr         jsr setup_stack
+000019r 1  20 rr rr         jsr serial_in
+00001Cr 1  8D rr rr         sta run_mode
+00001Fr 1  20 rr rr         jsr select_operation
+000022r 1  AD rr rr         lda run_mode
+000025r 1  C9 02            cmp #2
+000027r 1  D0 03            bne @no_check
+000029r 1  4C rr rr         jmp check_success
+00002Cr 1               @no_check:
+00002Cr 1  A9 00            lda #0
+00002Er 1  4C rr rr         jmp halt
+000031r 1               
+000031r 1               select_operation:
+000031r 1  AD rr rr         lda test_case
+000034r 1  F0 29            beq @read_low
+000036r 1  C9 01            cmp #1
+000038r 1  F0 2F            beq @read_high
+00003Ar 1  C9 02            cmp #2
+00003Cr 1  F0 21            beq @read_low
+00003Er 1  C9 03            cmp #3
+000040r 1  F0 1D            beq @read_low
+000042r 1  C9 04            cmp #4
+000044r 1  F0 2D            beq @store_low
+000046r 1  C9 05            cmp #5
+000048r 1  F0 29            beq @store_low
+00004Ar 1  C9 06            cmp #6
+00004Cr 1  F0 2F            beq @store_high
+00004Er 1  C9 07            cmp #7
+000050r 1  F0 21            beq @store_low
+000052r 1  C9 08            cmp #8
+000054r 1  F0 1D            beq @store_low
+000056r 1  C9 09            cmp #9
+000058r 1  F0 19            beq @store_low
+00005Ar 1  A9 5B            lda #91
+00005Cr 1  4C rr rr         jmp halt
+00005Fr 1               @read_low:
+00005Fr 1  AD rr rr         lda run_mode
+000062r 1  D0 01            bne @run_low
+000064r 1  60               rts
+000065r 1               @run_low:
+000065r 1  20 rr rr         jsr exp_load_a_low
+000068r 1  60               rts
+000069r 1               @read_high:
+000069r 1  AD rr rr         lda run_mode
+00006Cr 1  D0 01            bne @run_high
+00006Er 1  60               rts
+00006Fr 1               @run_high:
+00006Fr 1  20 rr rr         jsr exp_load_a_high
+000072r 1  60               rts
+000073r 1               @store_low:
+000073r 1  AD rr rr         lda run_mode
+000076r 1  D0 01            bne @run_store_low
+000078r 1  60               rts
+000079r 1               @run_store_low:
+000079r 1  20 rr rr         jsr exp_store_a_low
+00007Cr 1  60               rts
+00007Dr 1               @store_high:
+00007Dr 1  AD rr rr         lda run_mode
+000080r 1  D0 01            bne @run_store_high
+000082r 1  60               rts
+000083r 1               @run_store_high:
+000083r 1  20 rr rr         jsr exp_store_a_high
+000086r 1  60               rts
+000087r 1               
+000087r 1               ; ( -- zero_extend(A.low) ), on the shared runtime value stack.
+000087r 1               ; LDA zp / LDX #0 / JMP rt_push; rt_push owns overflow and stack update.
+000087r 1               exp_load_a_low:
+000087r 1  A5 rr            lda rt_regs
+000089r 1  A2 00            ldx #0
+00008Br 1  4C rr rr         jmp rt_push
+00008Er 1               
+00008Er 1               ; ( -- zero_extend(A.high) )
+00008Er 1               exp_load_a_high:
+00008Er 1  A5 rr            lda rt_regs+1
+000090r 1  A2 00            ldx #0
+000092r 1  4C rr rr         jmp rt_push
+000095r 1               
+000095r 1               ; ( value -- ), writes only A.low after the existing underflow check.
+000095r 1               exp_store_a_low:
+000095r 1  20 rr rr         jsr rt_need_one
+000098r 1  A5 rr            lda rt_depth
+00009Ar 1  38               sec
+00009Br 1  E9 01            sbc #1
+00009Dr 1  0A               asl a
+00009Er 1  A8               tay
+00009Fr 1  B9 rr rr         lda rt_stack,y
+0000A2r 1  85 rr            sta rt_regs
+0000A4r 1  C6 rr            dec rt_depth
+0000A6r 1  60               rts
+0000A7r 1               
+0000A7r 1               ; ( value -- ), writes only A.high after the existing underflow check.
+0000A7r 1               exp_store_a_high:
+0000A7r 1  20 rr rr         jsr rt_need_one
+0000AAr 1  A5 rr            lda rt_depth
+0000ACr 1  38               sec
+0000ADr 1  E9 01            sbc #1
+0000AFr 1  0A               asl a
+0000B0r 1  A8               tay
+0000B1r 1  B9 rr rr         lda rt_stack,y
+0000B4r 1  85 rr            sta rt_regs+1
+0000B6r 1  C6 rr            dec rt_depth
+0000B8r 1  60               rts
+0000B9r 1               
+0000B9r 1               setup_stack:
+0000B9r 1  AD rr rr         lda test_case
+0000BCr 1  C9 01            cmp #1
+0000BEr 1  F0 1D            beq @high_cell
+0000C0r 1  C9 02            cmp #2
+0000C2r 1  F0 22            beq @depth15
+0000C4r 1  C9 03            cmp #3
+0000C6r 1  F0 26            beq @depth16
+0000C8r 1  C9 04            cmp #4
+0000CAr 1  F0 34            beq @two_values
+0000CCr 1  C9 06            cmp #6
+0000CEr 1  F0 30            beq @two_values
+0000D0r 1  C9 07            cmp #7
+0000D2r 1  F0 2C            beq @two_values
+0000D4r 1  C9 08            cmp #8
+0000D6r 1  F0 28            beq @two_values
+0000D8r 1  C9 09            cmp #9
+0000DAr 1  F0 12            beq @depth16
+0000DCr 1  60               rts
+0000DDr 1               @high_cell:
+0000DDr 1  A9 CD            lda #$cd
+0000DFr 1  85 rr            sta rt_regs
+0000E1r 1  A9 AB            lda #$ab
+0000E3r 1  85 rr            sta rt_regs+1
+0000E5r 1  60               rts
+0000E6r 1               @depth15:
+0000E6r 1  A9 0F            lda #15
+0000E8r 1  8D rr rr         sta loop_count
+0000EBr 1  4C rr rr         jmp @push_sentinels
+0000EEr 1               @depth16:
+0000EEr 1  A9 10            lda #16
+0000F0r 1  8D rr rr         sta loop_count
+0000F3r 1               @push_sentinels:
+0000F3r 1  A9 78            lda #$78
+0000F5r 1  A2 56            ldx #$56
+0000F7r 1  20 rr rr         jsr rt_push
+0000FAr 1  CE rr rr         dec loop_count
+0000FDr 1  D0 F4            bne @push_sentinels
+0000FFr 1  60               rts
+000100r 1               @two_values:
+000100r 1  A9 78            lda #$78
+000102r 1  A2 56            ldx #$56
+000104r 1  20 rr rr         jsr rt_push
+000107r 1  AD rr rr         lda test_case
+00010Ar 1  C9 07            cmp #7
+00010Cr 1  F0 0B            beq @rhs_256
+00010Er 1  C9 08            cmp #8
+000110r 1  F0 0E            beq @rhs_minus_one
+000112r 1  A9 CD            lda #$cd
+000114r 1  A2 AB            ldx #$ab
+000116r 1  4C rr rr         jmp rt_push
+000119r 1               @rhs_256:
+000119r 1  A9 00            lda #0
+00011Br 1  A2 01            ldx #1
+00011Dr 1  4C rr rr         jmp rt_push
+000120r 1               @rhs_minus_one:
+000120r 1  A9 FF            lda #$ff
+000122r 1  A2 FF            ldx #$ff
+000124r 1  4C rr rr         jmp rt_push
+000127r 1               
+000127r 1               check_success:
+000127r 1  AD rr rr         lda test_case
+00012Ar 1  C9 00            cmp #0
+00012Cr 1  F0 30            beq @read_low
+00012Er 1  C9 01            cmp #1
+000130r 1  F0 4A            beq @read_high
+000132r 1  C9 02            cmp #2
+000134r 1  F0 64            beq @read_at_15
+000136r 1  C9 04            cmp #4
+000138r 1  D0 03            bne :+
+00013Ar 1  4C rr rr         jmp @stored_low
+00013Dr 1               :
+00013Dr 1  C9 06            cmp #6
+00013Fr 1  D0 03            bne :+
+000141r 1  4C rr rr         jmp @stored_high
+000144r 1               :
+000144r 1  C9 07            cmp #7
+000146r 1  D0 03            bne :+
+000148r 1  4C rr rr         jmp @stored_256
+00014Br 1               :
+00014Br 1  C9 08            cmp #8
+00014Dr 1  D0 03            bne :+
+00014Fr 1  4C rr rr         jmp @stored_minus_one
+000152r 1               :
+000152r 1  C9 09            cmp #9
+000154r 1  D0 03            bne :+
+000156r 1  4C rr rr         jmp @stored_depth16
+000159r 1               :
+000159r 1  A9 5C            lda #92
+00015Br 1  4C rr rr         jmp halt
+00015Er 1               @read_low:
+00015Er 1  A5 rr            lda rt_depth
+000160r 1  C9 01            cmp #1
+000162r 1  F0 03            beq :+
+000164r 1  4C rr rr         jmp check_bad
+000167r 1               :
+000167r 1  A5 rr            lda rt_stack
+000169r 1  C9 34            cmp #$34
+00016Br 1  F0 03            beq :+
+00016Dr 1  4C rr rr         jmp check_bad
+000170r 1               :
+000170r 1  A5 rr            lda rt_stack+1
+000172r 1  F0 03            beq :+
+000174r 1  4C rr rr         jmp check_bad
+000177r 1               :
+000177r 1  A9 00            lda #0
+000179r 1  4C rr rr         jmp halt
+00017Cr 1               @read_high:
+00017Cr 1  A5 rr            lda rt_depth
+00017Er 1  C9 01            cmp #1
+000180r 1  F0 03            beq :+
+000182r 1  4C rr rr         jmp check_bad
+000185r 1               :
+000185r 1  A5 rr            lda rt_stack
+000187r 1  C9 AB            cmp #$ab
+000189r 1  F0 03            beq :+
+00018Br 1  4C rr rr         jmp check_bad
+00018Er 1               :
+00018Er 1  A5 rr            lda rt_stack+1
+000190r 1  F0 03            beq :+
+000192r 1  4C rr rr         jmp check_bad
+000195r 1               :
+000195r 1  A9 00            lda #0
+000197r 1  4C rr rr         jmp halt
+00019Ar 1               @read_at_15:
+00019Ar 1  A5 rr            lda rt_depth
+00019Cr 1  C9 10            cmp #16
+00019Er 1  F0 03            beq :+
+0001A0r 1  4C rr rr         jmp check_bad
+0001A3r 1               :
+0001A3r 1  A5 rr            lda rt_stack
+0001A5r 1  C9 78            cmp #$78
+0001A7r 1  F0 03            beq :+
+0001A9r 1  4C rr rr         jmp check_bad
+0001ACr 1               :
+0001ACr 1  A5 rr            lda rt_stack+1
+0001AEr 1  C9 56            cmp #$56
+0001B0r 1  F0 03            beq :+
+0001B2r 1  4C rr rr         jmp check_bad
+0001B5r 1               :
+0001B5r 1  A5 rr            lda rt_stack+30
+0001B7r 1  C9 34            cmp #$34
+0001B9r 1  F0 03            beq :+
+0001BBr 1  4C rr rr         jmp check_bad
+0001BEr 1               :
+0001BEr 1  A5 rr            lda rt_stack+31
+0001C0r 1  F0 03            beq :+
+0001C2r 1  4C rr rr         jmp check_bad
+0001C5r 1               :
+0001C5r 1  A9 00            lda #0
+0001C7r 1  4C rr rr         jmp halt
+0001CAr 1               @stored_low:
+0001CAr 1  A5 rr            lda rt_depth
+0001CCr 1  C9 01            cmp #1
+0001CEr 1  F0 03            beq :+
+0001D0r 1  4C rr rr         jmp check_bad
+0001D3r 1               :
+0001D3r 1  A5 rr            lda rt_stack
+0001D5r 1  C9 78            cmp #$78
+0001D7r 1  F0 03            beq :+
+0001D9r 1  4C rr rr         jmp check_bad
+0001DCr 1               :
+0001DCr 1  A5 rr            lda rt_stack+1
+0001DEr 1  C9 56            cmp #$56
+0001E0r 1  F0 03            beq :+
+0001E2r 1  4C rr rr         jmp check_bad
+0001E5r 1               :
+0001E5r 1  A5 rr            lda rt_regs
+0001E7r 1  C9 CD            cmp #$cd
+0001E9r 1  F0 03            beq :+
+0001EBr 1  4C rr rr         jmp check_bad
+0001EEr 1               :
+0001EEr 1  A5 rr            lda rt_regs+1
+0001F0r 1  C9 12            cmp #$12
+0001F2r 1  F0 03            beq :+
+0001F4r 1  4C rr rr         jmp check_bad
+0001F7r 1               :
+0001F7r 1  A9 00            lda #0
+0001F9r 1  4C rr rr         jmp halt
+0001FCr 1               @stored_high:
+0001FCr 1  A5 rr            lda rt_depth
+0001FEr 1  C9 01            cmp #1
+000200r 1  F0 03            beq :+
+000202r 1  4C rr rr         jmp check_bad
+000205r 1               :
+000205r 1  A5 rr            lda rt_stack
+000207r 1  C9 78            cmp #$78
+000209r 1  F0 03            beq :+
+00020Br 1  4C rr rr         jmp check_bad
+00020Er 1               :
+00020Er 1  A5 rr            lda rt_stack+1
+000210r 1  C9 56            cmp #$56
+000212r 1  F0 03            beq :+
+000214r 1  4C rr rr         jmp check_bad
+000217r 1               :
+000217r 1  A5 rr            lda rt_regs
+000219r 1  C9 34            cmp #$34
+00021Br 1  F0 03            beq :+
+00021Dr 1  4C rr rr         jmp check_bad
+000220r 1               :
+000220r 1  A5 rr            lda rt_regs+1
+000222r 1  C9 CD            cmp #$cd
+000224r 1  F0 03            beq :+
+000226r 1  4C rr rr         jmp check_bad
+000229r 1               :
+000229r 1  A9 00            lda #0
+00022Br 1  4C rr rr         jmp halt
+00022Er 1               @stored_256:
+00022Er 1  A5 rr            lda rt_depth
+000230r 1  C9 01            cmp #1
+000232r 1  F0 03            beq :+
+000234r 1  4C rr rr         jmp check_bad
+000237r 1               :
+000237r 1  A5 rr            lda rt_stack
+000239r 1  C9 78            cmp #$78
+00023Br 1  F0 03            beq :+
+00023Dr 1  4C rr rr         jmp check_bad
+000240r 1               :
+000240r 1  A5 rr            lda rt_stack+1
+000242r 1  C9 56            cmp #$56
+000244r 1  F0 03            beq :+
+000246r 1  4C rr rr         jmp check_bad
+000249r 1               :
+000249r 1  A5 rr            lda rt_regs
+00024Br 1  F0 03            beq :+
+00024Dr 1  4C rr rr         jmp check_bad
+000250r 1               :
+000250r 1  A5 rr            lda rt_regs+1
+000252r 1  C9 12            cmp #$12
+000254r 1  F0 03            beq :+
+000256r 1  4C rr rr         jmp check_bad
+000259r 1               :
+000259r 1  A9 00            lda #0
+00025Br 1  4C rr rr         jmp halt
+00025Er 1               @stored_minus_one:
+00025Er 1  A5 rr            lda rt_depth
+000260r 1  C9 01            cmp #1
+000262r 1  F0 03            beq :+
+000264r 1  4C rr rr         jmp check_bad
+000267r 1               :
+000267r 1  A5 rr            lda rt_stack
+000269r 1  C9 78            cmp #$78
+00026Br 1  F0 03            beq :+
+00026Dr 1  4C rr rr         jmp check_bad
+000270r 1               :
+000270r 1  A5 rr            lda rt_stack+1
+000272r 1  C9 56            cmp #$56
+000274r 1  F0 03            beq :+
+000276r 1  4C rr rr         jmp check_bad
+000279r 1               :
+000279r 1  A5 rr            lda rt_regs
+00027Br 1  C9 FF            cmp #$ff
+00027Dr 1  F0 03            beq :+
+00027Fr 1  4C rr rr         jmp check_bad
+000282r 1               :
+000282r 1  A5 rr            lda rt_regs+1
+000284r 1  C9 12            cmp #$12
+000286r 1  F0 03            beq :+
+000288r 1  4C rr rr         jmp check_bad
+00028Br 1               :
+00028Br 1  A9 00            lda #0
+00028Dr 1  4C rr rr         jmp halt
+000290r 1               @stored_depth16:
+000290r 1  A5 rr            lda rt_depth
+000292r 1  C9 0F            cmp #15
+000294r 1  F0 03            beq :+
+000296r 1  4C rr rr         jmp check_bad
+000299r 1               :
+000299r 1  A5 rr            lda rt_stack
+00029Br 1  C9 78            cmp #$78
+00029Dr 1  F0 03            beq :+
+00029Fr 1  4C rr rr         jmp check_bad
+0002A2r 1               :
+0002A2r 1  A5 rr            lda rt_stack+1
+0002A4r 1  C9 56            cmp #$56
+0002A6r 1  F0 03            beq :+
+0002A8r 1  4C rr rr         jmp check_bad
+0002ABr 1               :
+0002ABr 1  A5 rr            lda rt_regs
+0002ADr 1  C9 78            cmp #$78
+0002AFr 1  F0 03            beq :+
+0002B1r 1  4C rr rr         jmp check_bad
+0002B4r 1               :
+0002B4r 1  A5 rr            lda rt_regs+1
+0002B6r 1  C9 12            cmp #$12
+0002B8r 1  F0 03            beq :+
+0002BAr 1  4C rr rr         jmp check_bad
+0002BDr 1               :
+0002BDr 1  A9 00            lda #0
+0002BFr 1  4C rr rr         jmp halt
+0002C2r 1               check_bad:
+0002C2r 1  A9 5D            lda #93
+0002C4r 1  4C rr rr         jmp halt
+0002C7r 1               
+0002C7r 1               ; Called immediately before runtime fatal dispatch. Verify failure did not
+0002C7r 1               ; mutate the target or the committed stack.
+0002C7r 1               rt_test_probe:
+0002C7r 1  A5 rr            lda rt_regs
+0002C9r 1  C9 34            cmp #$34
+0002CBr 1  D0 2C            bne @probe_bad
+0002CDr 1  A5 rr            lda rt_regs+1
+0002CFr 1  C9 12            cmp #$12
+0002D1r 1  D0 26            bne @probe_bad
+0002D3r 1  AD rr rr         lda test_case
+0002D6r 1  C9 03            cmp #3
+0002D8r 1  F0 07            beq @check_full
+0002DAr 1  C9 05            cmp #5
+0002DCr 1  F0 16            beq @check_empty
+0002DEr 1  4C rr rr         jmp @probe_bad
+0002E1r 1               @check_full:
+0002E1r 1  A5 rr            lda rt_depth
+0002E3r 1  C9 10            cmp #16
+0002E5r 1  D0 12            bne @probe_bad
+0002E7r 1  A5 rr            lda rt_stack
+0002E9r 1  C9 78            cmp #$78
+0002EBr 1  D0 0C            bne @probe_bad
+0002EDr 1  A5 rr            lda rt_stack+1
+0002EFr 1  C9 56            cmp #$56
+0002F1r 1  D0 06            bne @probe_bad
+0002F3r 1  60               rts
+0002F4r 1               @check_empty:
+0002F4r 1  A5 rr            lda rt_depth
+0002F6r 1  D0 01            bne @probe_bad
+0002F8r 1  60               rts
+0002F9r 1               @probe_bad:
+0002F9r 1  A9 01            lda #1
+0002FBr 1  8D rr rr         sta probe_failed
+0002FEr 1  60               rts
+0002FFr 1               
+0002FFr 1               halt:
+0002FFr 1  8D rr rr         sta saved_status
+000302r 1  AD rr rr         lda probe_failed
+000305r 1  F0 05            beq @status
+000307r 1  A9 63            lda #99
+000309r 1  4C rr rr         jmp exit
+00030Cr 1               @status:
+00030Cr 1  AD rr rr         lda saved_status
+00030Fr 1  4C rr rr         jmp exit
+00030Fr 1               
