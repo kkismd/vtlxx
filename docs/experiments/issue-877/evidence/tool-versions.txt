@@ -1,0 +1,5 @@
+ca65 V2.18 - Ubuntu 2.19-1
+ld65 V2.18 - Ubuntu 2.19-1
+sim65 V2.18 - Ubuntu 2.19-1
+cargo 1.99.1 (5f94df478 2026-08-27)
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
