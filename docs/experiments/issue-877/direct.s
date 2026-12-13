@@ -36,6 +36,8 @@ _main:
 :
 
     ; AH read: $abcd.high -> zero-extended $00ab in B.
+    lda #$cd
+    sta rt_regs
     lda #$ab
     sta rt_regs+1
     lda #0
