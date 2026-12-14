@@ -578,15 +578,14 @@ fn byte_procedure_sources_match_reference() {
         assert!(target.stdout.is_empty(), "{invalid_source}: {target:?}");
     }
 
-    // Ordinary byte selectors are now accepted by Rust; the 6502 frontend
-    // remains unchanged until its separate implementation issue.
+    // Ordinary AppliedRead accepts a selector after the comma.
     let target = run(
-        "ordinary-selector-unsupported",
-        "?=42 &=ordinary [ ~=:(1,AL) ]",
+        "ordinary-selector",
+        ".BASE:=$F000 AL=0 :=.BASE,37 A=:(AL,.BASE) ?=A",
         b"",
     );
-    assert_eq!(target.status.code(), Some(130));
-    assert!(target.stdout.is_empty());
+    assert!(target.status.success(), "{target:?}");
+    assert_eq!(target.stdout, b"37");
 
     let source = "?=42 &=good,8 [ A=7 ] good=() ?=A &=bad,8 [ ~=1+ ]";
     assert_rust_compile_error_without_output(source);
