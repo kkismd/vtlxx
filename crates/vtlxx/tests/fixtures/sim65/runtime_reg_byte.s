@@ -36,6 +36,12 @@ _main:
     jne bad
     lda rt_stack+3
     jne bad
+    ; Observe the selected byte before the following store can mask damage.
+    ldx index
+    txa
+    eor #$a5
+    cmp rt_regs,x
+    jne bad
     ; Write a different low byte with a nonzero high byte.
     lda index
     eor #$5a
