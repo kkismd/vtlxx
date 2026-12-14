@@ -4,6 +4,9 @@
 
 ## 正式 NES cross link の構成と資源
 
+この節の配置・資源表は記載された SHA における歴史的測定であり、現行値ではない。
+通常 Cell byte selector を含む現行 main の実リンク、生成量、実行 cycle と再現手順は [#883 測定資料](../../../docs/experiments/issue-883/README.md) を参照。共通 helper は runtime に常駐し、各 read/write の呼出しは5 Bである。compile 単独 cycle は未測定。
+
 以下は main `ca33326392b5eccbdcb8e737a9c7fdec7cfe4466`、Linux x64、ca65/ld65 V2.18（Ubuntu package 2.19-1）での実 link。通常 raw は entropy 取得不可（`SIM65_ENTROPY_SEED` 未定義）の構成である。両端を含むアドレスで表示する。`nes_cross.cfg` は host compiler と NES runtime を一度に絶対配置し、実体ファイルは host ENTRY/CODE/RODATA と target CODE/RODATA の順で 8,369 B。host 実体 6,727 B と target 実体 1,642 B の和で、BSS、arena、header、vector、CHR は含まない。`nes.cfg` を使う独立 assembly fixture の link とは異なる。
 
 | 構成 | segment | 配置（両端を含む） | サイズ |
@@ -210,6 +213,7 @@ target-private な `fe_compile_only_external` は、`fe_external_name_len` と `
 | `cc_mark`、`cc_emit_byte`、`cc_patch` | append と既存 operand の little-endian patch |
 | `cc_push_const`、`cc_call`、`cc_return`、`cc_jump`、`cc_jz` | 固定のnative命令列を生成（廃止された手続テンプレートとは別） |
 | `cc_load_reg`、`cc_store_reg` | X = register index 0..25 を受け取り、index setup と register helper call を backend で emit |
+| `cc_load_reg_byte`、`cc_store_reg_byte` | X = byte offset 0..51 を受け取り、共通 helper 呼出しを emit |
 | `cc_jump_placeholder`、`cc_jz_placeholder`、`cc_patch_here`、`cc_jump_to` | absolute target の後方 patch と直接 jump |
 | `cc_begin_owner`、`cc_complete_owner` | owner の開始、未解決参照の検証、final RTS、completed target |
 | `cc_define_label`、`cc_label_jump` | owner-local の numeric label と forward fixup |
