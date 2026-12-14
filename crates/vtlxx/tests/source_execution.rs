@@ -2347,10 +2347,13 @@ fn indexed_byte_source_rejects_invalid_syntax() {
             "{source}"
         );
     }
-    assert!(matches!(
-        Machine::new().execute_source("&=p [ A=:(1,AL) ]"),
-        Err(SourceError::Compile(_))
-    ));
+    // In a normal body this is an ordinary AppliedRead with two operands,
+    // not the fixed-byte indexed form: AL supplies the address and 1 remains.
+    let machine = Machine::new()
+        .execute_source("AL=2 :=2,77 &=p [ B=:(1,AL) ] p=()")
+        .unwrap();
+    assert_eq!(machine.register(1), Some(77));
+    assert_eq!(machine.stack(), &[1]);
     for source in ["&=p,8 [ A=:(1,AL)", "&=p,8 [ A=:(1,AL) ] &=q,8 [ A=~ ]"] {
         assert_eq!(
             Machine::new().execute_source(source).map(|_| ()),
@@ -2387,4 +2390,167 @@ fn invalid_indexed_body_prevents_prior_runtime_output() {
         Err(SourceError::Compile(CompileError::Syntax))
     );
     assert!(output.borrow().is_empty());
+}
+
+#[test]
+fn register_byte_views_cover_every_cell_and_preserve_neighbors() {
+    for index in 0..26 {
+        let name = (b'A' + index as u8) as char;
+        for selector in ['H', 'L'] {
+            let mut machine = Machine::new();
+            let setup: String = (0..26)
+                .map(|i| format!("{}={} ", (b'A' + i as u8) as char, 0x1200 + i * 257))
+                .collect();
+            machine = machine.execute_source(&setup).unwrap();
+            let initial = 0x1200 + index * 257;
+            machine = machine
+                .execute_source(&format!("~={name}{selector}"))
+                .unwrap();
+            let expected_read = if selector == 'H' {
+                initial >> 8
+            } else {
+                initial & 255
+            };
+            assert_eq!(machine.stack(), &[expected_read as i16], "{name}{selector}");
+            machine.pop();
+            machine = machine
+                .execute_source(&format!("{name}{selector}=165"))
+                .unwrap();
+            for i in 0..26 {
+                let old = 0x1200 + i * 257;
+                let expected = if i != index {
+                    old
+                } else if selector == 'H' {
+                    (old & 255) | 0xA500
+                } else {
+                    (old & 0xFF00) | 165
+                };
+                assert_eq!(
+                    machine.register(i),
+                    Some(expected as u16 as i16),
+                    "{name}{selector} register {i}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn register_byte_views_share_cells_and_use_16_bit_expressions() {
+    let machine = Machine::new()
+        .execute_source(concat!(
+            "B=AH C=AL A=$1234 AL=$56 AH=$AB D=AH E=AL ",
+            "Z=-1 F=ZH G=ZL ZH=0 ZL=256 H=Z ",
+            "A=$1234 AH=AL I=A A=$1234 AL=AH J=A ",
+            "A=255 AL=(AL+1)/2 K=A A=$12FF AL=AL+1 L=A ",
+            "A=$8001 M=AH<0 N=AH==128 O=AH+1*2 P=AH+(1*2) ",
+            "Q=$1234 RH=QH RL=QL R=R ",
+            "A=0 *=AL<3 [ AL=AL+1 ] %=AL==3 [ S=7 ] ",
+            "&=p [ AH=255 ] p=() @=3,91 T=@(AL) U=AH V=AL"
+        ))
+        .unwrap();
+    for (index, expected) in [
+        (1, 0),
+        (2, 0),
+        (3, 171),
+        (4, 86),
+        (5, 255),
+        (6, 255),
+        (7, 0),
+        (8, 0x3434),
+        (9, 0x1212),
+        (10, 128),
+        (11, 0x1200),
+        (12, 0),
+        (13, 1),
+        (14, 258),
+        (15, 130),
+        (17, 0x1234),
+        (18, 7),
+        (19, 91),
+        (20, 255),
+        (21, 3),
+        (25, 0),
+    ] {
+        assert_eq!(machine.register(index), Some(expected), "register {index}");
+    }
+    let machine = machine.execute_source("A=-1 AH=0 AL=-1 B=AH C=AL").unwrap();
+    assert_eq!(
+        (
+            machine.register(0),
+            machine.register(1),
+            machine.register(2)
+        ),
+        (Some(255), Some(0), Some(255))
+    );
+}
+
+#[test]
+fn register_byte_writes_use_existing_stack_and_evaluate_rhs_once() {
+    let mut machine = Machine::new();
+    machine.set_input(std::io::Cursor::new(vec![7, 8]));
+    machine = machine
+        .execute_source("A=$1234 ~=77 AL=1,2 B=~ AL=~ C=A ~=9 AL=() D=A ~=10 AL=~+1 E=A AL=$ F=$")
+        .unwrap();
+    assert_eq!(
+        (
+            machine.register(1),
+            machine.register(2),
+            machine.register(3),
+            machine.register(4),
+            machine.register(5)
+        ),
+        (Some(1), Some(0x124D), Some(0x1209), Some(0x120B), Some(8))
+    );
+    assert!(machine.stack().is_empty());
+    for source in ["AL=()", "AL=~", "AL=~+1"] {
+        assert_eq!(
+            Machine::new().execute_source(source).map(|_| ()),
+            Err(SourceError::Runtime(RuntimeError::StackUnderflow)),
+            "{source}"
+        );
+    }
+}
+
+#[test]
+fn register_byte_views_reject_invalid_forms_before_execution() {
+    use std::{cell::RefCell, io, rc::Rc};
+    struct Output(Rc<RefCell<Vec<u8>>>);
+    impl io::Write for Output {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            self.0.borrow_mut().extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+    for bad in [
+        "AHH=1",
+        "Ah=1",
+        "A H=1",
+        "B=AHH",
+        "B=Ah",
+        "B=A H",
+        "B=AL(1)",
+        "AL=",
+        ".X:=AH",
+        "^=AH",
+        "#=AL",
+        "&=p,8 [ AH=1 ]",
+        "&=p,8 [ AL=1 ]",
+    ] {
+        let output = Rc::new(RefCell::new(Vec::new()));
+        let mut machine = Machine::new();
+        machine.set_output(Output(output.clone()));
+        let source = format!("?=\"before\" &=q [ ?=\"inside\" ] q=() {bad}");
+        assert!(
+            matches!(
+                machine.execute_source(&source),
+                Err(SourceError::Compile(_))
+            ),
+            "{source}"
+        );
+        assert!(output.borrow().is_empty(), "{source}");
+    }
 }

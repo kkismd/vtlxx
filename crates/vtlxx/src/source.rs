@@ -4,7 +4,7 @@ use crate::{
     cell,
     executable::{
         ByteAlu, ByteOperand, ByteSelector, ByteWaitCondition, ExecutableId, Instruction,
-        RuntimeError, StaticDataId,
+        RuntimeError, StaticDataId, register_byte,
     },
     expression::compile_rhs,
     machine::Machine,
@@ -827,10 +827,21 @@ fn valid_write_name(name: &str) -> bool {
 
 fn split_statement(statement: &str) -> Result<(&str, &str), CompileError> {
     let (target, rhs) = statement.split_once('=').ok_or(CompileError::Syntax)?;
-    if target.chars().count() != 1 && !valid_write_name(target) {
+    if target.chars().count() != 1 && !valid_write_name(target) && selector_target(target).is_none()
+    {
         return Err(CompileError::Syntax);
     }
     Ok((target, rhs))
+}
+
+fn selector_target(target: &str) -> Option<(usize, ByteSelector)> {
+    let mut chars = target.chars();
+    let result = register_byte(chars.next()?, chars.next()?)?;
+    if chars.next().is_some() {
+        None
+    } else {
+        Some(result)
+    }
 }
 
 fn next_statement<'a>(line: &'a str, offset: &mut usize) -> Result<Option<&'a str>, CompileError> {
@@ -953,6 +964,12 @@ fn compile_statement(
         _ => {
             if rhs != "()" {
                 compile_rhs(rhs, machine, names, builder)?;
+            }
+            if let Some((index, selector)) = selector_target(target) {
+                builder
+                    .emit(Instruction::WriteRegisterByte(index, selector))
+                    .map_err(|_| CompileError::Builder)?;
+                return Ok(());
             }
             let id = machine
                 .resolve_write(target)

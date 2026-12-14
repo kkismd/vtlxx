@@ -510,6 +510,30 @@ impl Machine {
                             self.value_stack.push(value);
                             instruction += 1;
                         }
+                        Instruction::ReadRegisterByte(index, selector) => {
+                            let raw = self.read_register(index)? as u16;
+                            let byte = match selector {
+                                ByteSelector::High => (raw >> 8) as u8,
+                                ByteSelector::Low => raw as u8,
+                            };
+                            self.value_stack.push(Cell::from(byte));
+                            instruction += 1;
+                        }
+                        Instruction::WriteRegisterByte(index, selector) => {
+                            let raw = self.read_register(index)? as u16;
+                            let value = *self
+                                .value_stack
+                                .last()
+                                .ok_or(RuntimeError::StackUnderflow)?
+                                as u16
+                                & 0xff;
+                            self.registers[index] = match selector {
+                                ByteSelector::High => (raw & 0x00ff) | (value << 8),
+                                ByteSelector::Low => (raw & 0xff00) | value,
+                            } as Cell;
+                            self.value_stack.pop();
+                            instruction += 1;
+                        }
                         Instruction::ReadStaticByte(id) => {
                             self.read_static_data(id)?;
                             instruction += 1;
@@ -606,6 +630,54 @@ fn wait_for_byte(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn register_byte_instructions_validate_and_preserve_stack_on_failure() {
+        use super::*;
+        let mut machine = Machine::new();
+        machine.registers[0] = 0x1234;
+        for (operation, expected) in [
+            (
+                Instruction::ReadRegisterByte(26, ByteSelector::High),
+                RuntimeError::InvalidRegister,
+            ),
+            (
+                Instruction::WriteRegisterByte(26, ByteSelector::Low),
+                RuntimeError::InvalidRegister,
+            ),
+            (
+                Instruction::WriteRegisterByte(0, ByteSelector::High),
+                RuntimeError::StackUnderflow,
+            ),
+        ] {
+            let mut builder = CodeBuilder::new();
+            builder.emit(operation).unwrap();
+            let id = machine.install_completed(builder.finish().unwrap());
+            assert_eq!(machine.execute(id), Err(expected));
+            assert_eq!(machine.registers[0], 0x1234);
+            assert!(machine.stack().is_empty());
+        }
+        machine.value_stack.push(42);
+        let mut builder = CodeBuilder::new();
+        builder
+            .emit(Instruction::WriteRegisterByte(26, ByteSelector::Low))
+            .unwrap();
+        let id = machine.install_completed(builder.finish().unwrap());
+        assert_eq!(machine.execute(id), Err(RuntimeError::InvalidRegister));
+        assert_eq!(machine.stack(), &[42]);
+        machine.value_stack.clear();
+        let mut builder = CodeBuilder::new();
+        builder.emit(Instruction::PushConst(77)).unwrap();
+        builder
+            .emit(Instruction::ReadRegisterByte(0, ByteSelector::High))
+            .unwrap();
+        builder
+            .emit(Instruction::WriteRegisterByte(0, ByteSelector::Low))
+            .unwrap();
+        let id = machine.install_completed(builder.finish().unwrap());
+        machine.execute(id).unwrap();
+        assert_eq!(machine.registers[0], 0x1212);
+        assert_eq!(machine.stack(), &[77]);
+    }
     #[test]
     fn wait_reads_until_first_match_and_retains_raw_byte() {
         use super::{ByteWaitCondition, wait_for_byte};
