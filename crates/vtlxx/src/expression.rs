@@ -3,7 +3,7 @@ use crate::{
     binding::SourceRole,
     builder::CodeBuilder,
     cell,
-    executable::Instruction,
+    executable::{Instruction, register_byte},
     machine::Machine,
     primitive::Primitive,
     source::{CompileError, NameTable, NamedValue},
@@ -123,6 +123,17 @@ impl Parser<'_> {
         }
         if matches!(current, '[' | '~' | ')' | ',' | '=' | '"') {
             return Err(CompileError::Syntax);
+        }
+        if let Some((index, selector)) = self
+            .chars
+            .get(self.position + 1)
+            .and_then(|&next| register_byte(current, next))
+        {
+            self.position += 2;
+            self.builder
+                .emit(Instruction::ReadRegisterByte(index, selector))
+                .map_err(|_| CompileError::Builder)?;
+            return Ok(());
         }
         self.position += 1;
         let role = if self.consume('(') {

@@ -28,6 +28,18 @@ pub(crate) enum ByteSelector {
     Low,
 }
 
+pub(crate) fn register_byte(register: char, selector: char) -> Option<(usize, ByteSelector)> {
+    if !register.is_ascii_uppercase() {
+        return None;
+    }
+    let selector = match selector {
+        'H' => ByteSelector::High,
+        'L' => ByteSelector::Low,
+        _ => return None,
+    };
+    Some(((register as u8 - b'A') as usize, selector))
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum ByteOperand {
     Immediate(u8),
@@ -64,6 +76,8 @@ pub(crate) enum ByteInstruction {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Instruction {
     PushConst(Cell),
+    ReadRegisterByte(usize, ByteSelector),
+    WriteRegisterByte(usize, ByteSelector),
     Call(ExecutableId),
     Jump(usize),
     JumpIfZero(usize),
