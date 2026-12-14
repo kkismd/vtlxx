@@ -2,6 +2,7 @@
 .setcpu "6502"
 
 .export rt_init, rt_push, rt_pop_condition, rt_load_reg, rt_store_reg
+.export rt_load_reg_byte, rt_store_reg_byte
 .export rt_load_storage, rt_store_storage
 .export rt_peek, rt_poke
 .export rt_read_static
@@ -178,6 +179,25 @@ rt_store_reg:
     sta rt_regs,x
     lda rt_stack+1,y
     sta rt_regs+1,x
+    dec rt_depth
+    rts
+
+; X is a backend-resolved byte offset in 0..51. These helpers clobber
+; A, X, Y and flags; rt_need_one preserves X. No source selector is decoded.
+rt_load_reg_byte:
+    lda rt_regs,x
+    ldx #0
+    jmp rt_push
+
+rt_store_reg_byte:
+    jsr rt_need_one
+    lda rt_depth
+    sec
+    sbc #1
+    asl a
+    tay
+    lda rt_stack,y
+    sta rt_regs,x
     dec rt_depth
     rts
 

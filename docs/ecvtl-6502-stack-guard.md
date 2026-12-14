@@ -1,5 +1,27 @@
 # EC07 コンパイル時 CPU stack guard の監査（#424）
 
+## 通常 Cell の byte 読書 helper（#881）
+
+今回の入口は通常 frontend からまだ呼ばれないため、既存 guard 間経路と
+入口外の上界は変わらない。新しい emitter 入口単体では、呼出元の JSR を
+除き、検査 helper と `owner_require_active` の同時 JSR が最大 4 B。
+その復帰後の reserve/write はそれぞれ JSR 2 B で、PHA はない。fatal は
+既存 session 中止で保存済み S に復帰する。frontend 接続時は #882 で
+呼出元を含めて再監査する。
+
+生成コードの `LDX #offset; JSR helper` は 5 B。runtime helper は呼出元の
+JSR を除き、read が `rt_push` 内の PHA 2 B、store が `rt_need_one` の
+JSR 2 B を最大で使う。値 stack は read が 1 Cell を追加、store が 1 Cell
+を消費する。通常手続きの再入性や NMI との共有は保証しない。
+compile の `em_index` は呼出中のみ有効で、runtime の `rt_regs` と同じ
+phase scratch を異なる phase で使用する。
+
+ca65 V2.18 の通常 object 比較では emitter CODE 980→1017 B、runtime
+CODE は +25 B、合計 +62 B。RODATA、ZEROPAGE、BSS は増減なし。
+成功時の命令静的見積りは helper 入口から RTS まで read 60、store 48
+cycles、呼出側の LDX/JSR は別に 8 cycles。probe、初期化、観測は含まない。
+これらは精密 cycle の保証ではなく、割込みなしの既存条件による見積り。
+
 ## 外部固定8bit entry（#812）
 
 外部入口の入力検証と名前照合は leaf で、JSR や push を追加しない。
