@@ -578,15 +578,14 @@ fn byte_procedure_sources_match_reference() {
         assert!(target.stdout.is_empty(), "{invalid_source}: {target:?}");
     }
 
-    // Ordinary byte selectors are now accepted by Rust; the 6502 frontend
-    // remains unchanged until its separate implementation issue.
+    // The second operand supplies the storage index; the first remains on stack.
     let target = run(
-        "ordinary-selector-unsupported",
-        "?=42 &=ordinary [ ~=:(1,AL) ]",
+        "ordinary-selector",
+        ".BASE:=$F000 BL=7 @=7,37 A=@(0,BL) ?=A ?=\",\" ?=~ :=BL,.BASE,1 ?=~ ?=\",\" ?=:(.BASE)",
         b"",
     );
-    assert_eq!(target.status.code(), Some(130));
-    assert!(target.stdout.is_empty());
+    assert!(target.status.success(), "{target:?}");
+    assert_eq!(target.stdout, b"37,07,1");
 
     let source = "?=42 &=good,8 [ A=7 ] good=() ?=A &=bad,8 [ ~=1+ ]";
     assert_rust_compile_error_without_output(source);

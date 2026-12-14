@@ -1,5 +1,21 @@
 # EC07 コンパイル時 CPU stack guard の監査（#424）
 
+## 通常 frontend の byte selector（#882）
+
+statement guard 後の selector 読取りは `peek` の JSR 2 B とその内側の
+最大 9 B で、番号は phase scratch に保持する。group 分岐の operand は
+JSR 2 Bで次の guard に到達し、空 group の store は tail JMP する。
+value guard 後は番号の PHA 1 B、`peek` の JSR 2 B、内部最大 9 B が
+同時に生存し計12 B。PHA を回収してから emitter に tail JMP し、
+emitter 内の最大4 Bとは重ならない。通常終了では push は釣り合い、
+fatal は既存 session_abort で保存 S に復帰する。guard NG は push なし。
+入口外の定数・source 経路に新しい呼出しはない。従来の K=24、S>=25、
+入口外19 Bを維持する（同一 adapter/library、割込みなし）。
+
+ca65 sim6502 object の比較で frontend CODE は 4749→4906 B（+157 B）、
+RODATA 30 B、ZEROPAGE 3 B、BSS 3103 B は不変。既存 phase scratch の
+未使用1 Bを部分 Write の statement 全体で使う。read/write の生成は各5 B。
+
 ## 通常 Cell の byte 読書 helper（#881）
 
 今回の入口は通常 frontend からまだ呼ばれないため、既存 guard 間経路と

@@ -15,6 +15,7 @@
 .import cc_is_bound, cc_publish, cc_resolve
 .import cc_name, cc_name_len
 .import cc_push_const, cc_call, cc_load_reg, cc_store_reg
+.import cc_load_reg_byte, cc_store_reg_byte
 .import cc_byte_op, cc_byte_store_cell, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .import cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
 .import cc_static_start, cc_static_length
@@ -49,6 +50,7 @@
 
 look_state = zp_phase + 0        ; 0 empty, 1 byte, 2 frame end, 3 transport error
 look_byte = zp_phase + 1
+byte_write = zp_phase + 2       ; 0 ordinary target, otherwise byte offset + 1
 target_index = zp_phase + 11
 nesting = zp_phase + 12
 structured_depth = zp_phase + 13
@@ -461,6 +463,8 @@ scan_write_name_tail:
 
 statement:
     compile_stack_guard
+    lda #0
+    sta byte_write
     lda look_byte
     sta target_index
     jsr take
@@ -468,6 +472,38 @@ statement:
     lda look_state
     cmp #1
     jne syntax_error
+    lda target_index
+    cmp #'A'
+    bcc @selector_done
+    cmp #'Z'+1
+    bcs @selector_done
+    lda look_byte
+    cmp #'H'
+    beq @byte_target
+    cmp #'L'
+    bne @selector_done
+@byte_target:
+    lda target_index
+    sec
+    sbc #'A'
+    asl a
+    ldx look_byte
+    cpx #'H'
+    bne @selector_low
+    clc
+    adc #1
+@selector_low:
+    clc
+    adc #1
+    sta byte_write
+    jsr take
+    jsr peek
+    lda look_state
+    cmp #3
+    jeq source_error
+    cmp #1
+    jne syntax_error
+@selector_done:
     lda target_index
     cmp #'a'
     jcc @require_equals
@@ -542,6 +578,8 @@ statement:
     cmp #'$'
     jne syntax_error
 @target_ok:
+    lda byte_write
+    jne @call_operands
     lda target_index
     cmp #'?'
     jeq @question_output
@@ -562,6 +600,8 @@ statement:
     lda look_state
     cmp #3
     bne :+
+    lda byte_write
+    jne source_error
     lda target_index
     cmp #':'
     jeq source_error
@@ -585,6 +625,8 @@ statement:
     jsr take
     jsr peek
     jsr statement_end
+    lda byte_write
+    jne @byte_store
     lda target_index
     cmp #':'
     jeq @poke
@@ -647,6 +689,12 @@ statement:
 @compile_operand:
     jsr peek
     lda look_state
+    cmp #3
+    bne :+
+    lda byte_write
+    jne source_error
+    lda look_state
+:
     cmp #1
     jne syntax_error
     lda look_byte
@@ -675,6 +723,8 @@ statement:
 
 @end:
     jsr statement_end
+    lda byte_write
+    bne @byte_store
     lda target_index
     cmp #'~'
     jeq @done
@@ -691,6 +741,11 @@ statement:
     sbc #'A'
     tax
     jmp cc_store_reg
+@byte_store:
+    sec
+    sbc #1
+    tax
+    jmp cc_store_reg_byte
 @write_special:
     cmp #'@'
     bne @check_poke
@@ -2004,6 +2059,30 @@ value:
     sbc #'A'
     pha
     jsr take
+    jsr peek
+    lda look_state
+    cmp #3
+    jeq source_error
+    cmp #1
+    bne @whole_reg
+    lda look_byte
+    cmp #'H'
+    beq @high_reg
+    cmp #'L'
+    bne @whole_reg
+    jsr take
+    pla
+    asl a
+    tax
+    jmp cc_load_reg_byte
+@high_reg:
+    jsr take
+    pla
+    asl a
+    ora #1
+    tax
+    jmp cc_load_reg_byte
+@whole_reg:
     pla
     tax
     jmp cc_load_reg
