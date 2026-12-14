@@ -1150,6 +1150,12 @@ fn ordinary_byte_selector_errors_and_frame_boundaries() {
         "AL=(1",
         "AL=()+1",
         "AL=(),1",
+        "B=AHH",
+        "B=Ah",
+        "B=A H",
+        "B=AL(1)",
+        "^=AH",
+        "#=AL",
         ".X:=AL",
         "&=p,8 [ AL=1 ]",
     ] {
@@ -1173,7 +1179,85 @@ fn ordinary_byte_selector_errors_and_frame_boundaries() {
             2
         };
         assert_eq!(result.status.code(), Some(expected), "{source}: {result:?}");
+        if source.starts_with('?') {
+            assert_eq!(result.stdout, b"0", "{source}: {result:?}");
+        }
     }
+    for source in ["?=42 A", "?=42 p"] {
+        let mut truncated = ((source.len() + 1) as u16).to_le_bytes().to_vec();
+        truncated.extend_from_slice(source.as_bytes());
+        for result in [
+            build_and_run_input(&truncated),
+            build_and_run(source.as_bytes(), b""),
+        ] {
+            assert_eq!(result.status.code(), Some(2), "{source}: {result:?}");
+            assert!(result.stdout.is_empty(), "{source}: {result:?}");
+        }
+    }
+    for suffix in ["AH", "AH=", "AH=("] {
+        let source = format!("?=42 {suffix}");
+        let mut truncated = ((source.len() + 1) as u16).to_le_bytes().to_vec();
+        truncated.extend_from_slice(source.as_bytes());
+        for (result, expected) in [
+            (build_and_run_input(&truncated), 1),
+            (build_and_run(source.as_bytes(), b""), 2),
+        ] {
+            assert_eq!(result.status.code(), Some(expected), "{source}: {result:?}");
+            assert!(result.stdout.is_empty(), "{source}: {result:?}");
+        }
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn ordinary_selector_writes_preserve_every_other_cell() {
+    for target in 0..26 {
+        for high in [false, true] {
+            let mut cells: Vec<u16> = (0..26).map(|i| 0x1000 + i * 0x101).collect();
+            let mut source = String::new();
+            for (i, value) in cells.iter().enumerate() {
+                source.push_str(&format!("{}=${value:04X} ", char::from(b'A' + i as u8)));
+            }
+            let byte = 0x80 + target as u16;
+            let letter = char::from(b'A' + target as u8);
+            source.push_str(&format!("{letter}{}={byte} ", if high { 'H' } else { 'L' }));
+            cells[target] = if high {
+                (cells[target] & 0xff) | (byte << 8)
+            } else {
+                (cells[target] & 0xff00) | byte
+            };
+            let mut expected = String::new();
+            for (i, value) in cells.iter().enumerate() {
+                source.push_str(&format!("?={} ?=\",\" ", char::from(b'A' + i as u8)));
+                expected.push_str(&format!("{},", *value as i16));
+            }
+            let result = build_and_run(source.as_bytes(), b"");
+            assert_eq!(result.status.code(), Some(0), "{letter} {high}: {result:?}");
+            assert_eq!(
+                String::from_utf8_lossy(&result.stdout),
+                expected,
+                "{letter} {high}"
+            );
+        }
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn ordinary_selector_read_checks_value_stack_capacity() {
+    let source = format!("A=$1200 {} ?=AH ?=\",\" ?=~", "~=7 ".repeat(15));
+    let result = build_and_run(source.as_bytes(), b"");
+    assert_eq!(result.status.code(), Some(0), "{result:?}");
+    assert_eq!(result.stdout, b"18,7");
+
+    let source = format!("?=42 {} ?=AH", "~=7 ".repeat(16));
+    let result = build_and_run(source.as_bytes(), b"");
+    assert_eq!(result.status.code(), Some(2), "{result:?}");
+    assert_eq!(result.stdout, b"42");
+    let source = format!("?=42 {} ?=~", "~=7 ".repeat(16));
+    let control = build_and_run(source.as_bytes(), b"");
+    assert_eq!(control.status.code(), Some(0), "{control:?}");
+    assert_eq!(control.stdout, b"427");
 }
 
 #[test]
@@ -2016,6 +2100,26 @@ fn compile_stack_guard_halts_deep_sources_before_runtime_or_wrap() {
         assert_eq!(result.status.code(), Some(132), "{entry}: {result:?}");
         assert!(result.stdout.is_empty(), "{result:?}");
     }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn compile_stack_guard_halts_deep_selector_before_runtime() {
+    let source = format!("?=9 AL={}AH{}", "0+(".repeat(15), ")".repeat(15));
+    let mut basic = stack_probe_basic();
+    let baseline = run_stack_probe(&source, &basic);
+    assert_eq!(baseline.status.code(), Some(0), "{baseline:?}");
+    assert_eq!(baseline.stdout, b"9");
+    let marker = "value:\n    compile_stack_guard\n";
+    assert_eq!(basic.matches(marker).count(), 1);
+    basic = basic.replace(
+        marker,
+        &format!("{marker}    tsx\n    cpx #200\n    bcs :+\n    jmp compile_stack_exhausted\n:\n"),
+    );
+    basic = basic.replace("    jsr rt_init", "    jmp audit_failed");
+    let result = run_stack_probe(&source, &basic);
+    assert_eq!(result.status.code(), Some(132), "{result:?}");
+    assert!(result.stdout.is_empty(), "{result:?}");
 }
 
 #[test]

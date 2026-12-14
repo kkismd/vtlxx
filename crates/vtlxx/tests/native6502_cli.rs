@@ -578,14 +578,14 @@ fn byte_procedure_sources_match_reference() {
         assert!(target.stdout.is_empty(), "{invalid_source}: {target:?}");
     }
 
-    // Ordinary AppliedRead accepts a selector after the comma.
+    // The second operand supplies the storage index; the first remains on stack.
     let target = run(
         "ordinary-selector",
-        ".BASE:=$F000 AL=0 :=.BASE,37 A=:(AL,.BASE) ?=A",
+        ".BASE:=$F000 BL=7 @=7,37 A=@(0,BL) ?=A ?=\",\" ?=~ :=BL,.BASE,1 ?=~ ?=\",\" ?=:(.BASE)",
         b"",
     );
     assert!(target.status.success(), "{target:?}");
-    assert_eq!(target.stdout, b"37");
+    assert_eq!(target.stdout, b"37,07,1");
 
     let source = "?=42 &=good,8 [ A=7 ] good=() ?=A &=bad,8 [ ~=1+ ]";
     assert_rust_compile_error_without_output(source);

@@ -470,8 +470,6 @@ statement:
     jsr take
     jsr peek
     lda look_state
-    cmp #3
-    jeq source_error
     cmp #1
     jne syntax_error
     lda target_index

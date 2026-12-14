@@ -12,7 +12,7 @@ fatal は既存 session_abort で保存 S に復帰する。guard NG は push �
 入口外の定数・source 経路に新しい呼出しはない。従来の K=24、S>=25、
 入口外19 Bを維持する（同一 adapter/library、割込みなし）。
 
-ca65 sim6502 object の比較で frontend CODE は 4749→4913 B（+164 B）、
+ca65 sim6502 object の比較で frontend CODE は 4749→4906 B（+157 B）、
 RODATA 30 B、ZEROPAGE 3 B、BSS 3103 B は不変。既存 phase scratch の
 未使用1 Bを部分 Write の statement 全体で使う。read/write の生成は各5 B。
 
