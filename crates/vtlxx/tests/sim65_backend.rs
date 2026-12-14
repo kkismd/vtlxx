@@ -430,3 +430,11 @@ fn byte_wait_address_boundaries() {
         ]
     );
 }
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn register_byte_templates_and_owner_contract() {
+    for case in 92..=102 {
+        expect(case, b"K");
+    }
+}

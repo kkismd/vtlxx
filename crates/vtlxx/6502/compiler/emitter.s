@@ -4,6 +4,7 @@
 
 .export cc_push_const, cc_call, cc_return, cc_jump, cc_jz
 .export cc_load_reg, cc_store_reg
+.export cc_load_reg_byte, cc_store_reg_byte
 .export cc_jump_placeholder, cc_jz_placeholder, cc_patch_here, cc_jump_to
 .export cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
 .export cc_static_reset, cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
@@ -11,6 +12,7 @@
 .export cc_byte_op, cc_byte_store_cell, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .import cc_reserve, cc_write_byte_raw, cc_emit_byte, cc_mark, cc_patch, cc_track_patch
 .import rt_push, rt_pop_condition, rt_load_reg, rt_store_reg, rt_print_bytes
+.import rt_load_reg_byte, rt_store_reg_byte
 .import rt_read_static
 .importzp rt_lhs, rt_rhs
 .importzp rt_regs
@@ -521,6 +523,32 @@ cc_store_reg:
     lda #<rt_store_reg
     ldy #>rt_store_reg
     jmp cc_indexed_call
+
+; X=resolved byte offset 0..51. Clobbers A/X/Y, flags and emitter
+; scratch. Save X before owner validation (which clobbers A), then select
+; the helper after validation; cc_indexed_call reserves the entire template.
+cc_load_reg_byte:
+    jsr cc_check_reg_byte
+    lda #<rt_load_reg_byte
+    ldy #>rt_load_reg_byte
+    jmp cc_indexed_call
+
+cc_store_reg_byte:
+    jsr cc_check_reg_byte
+    lda #<rt_store_reg_byte
+    ldy #>rt_store_reg_byte
+    jmp cc_indexed_call
+
+cc_check_reg_byte:
+    stx em_index
+    jsr owner_require_active
+    lda em_index
+    cmp #52
+    bcc :+
+    jmp byte_bad
+:
+    ldx em_index
+    rts
 
 cc_indexed_call:
     stx em_index
