@@ -1,0 +1,474 @@
+Modules list:
+-------------
+cross0.o:
+    ZEROPAGE          Offs=000000  Size=000064  Align=00001  Fill=0000
+cross1.o:
+    HOST_ENTRY        Offs=000000  Size=00004E  Align=00001  Fill=0000
+    HOST_BSS          Offs=000000  Size=000007  Align=00001  Fill=0000
+    HOST_CODE         Offs=000000  Size=000017  Align=00001  Fill=0000
+cross2.o:
+    ZEROPAGE          Offs=000064  Size=000003  Align=00001  Fill=0000
+    HOST_RODATA       Offs=000000  Size=00001E  Align=00001  Fill=0000
+    HOST_BSS          Offs=000007  Size=000C1F  Align=00001  Fill=0000
+    HOST_CODE         Offs=000017  Size=00126E  Align=00001  Fill=0000
+cross3.o:
+    HOST_CODE         Offs=001285  Size=00003D  Align=00001  Fill=0000
+cross4.o:
+    ZEROPAGE          Offs=000067  Size=000002  Align=00001  Fill=0000
+    HOST_CODE         Offs=0012C2  Size=00000B  Align=00001  Fill=0000
+cross5.o:
+    ZEROPAGE          Offs=000069  Size=000001  Align=00001  Fill=0000
+    HOST_BSS          Offs=000C26  Size=000062  Align=00001  Fill=0000
+    ARENA             Offs=000000  Size=006000  Align=00001  Fill=0000
+    HOST_CODE         Offs=0012CD  Size=0000F5  Align=00001  Fill=0000
+cross6.o:
+    HOST_BSS          Offs=000C88  Size=000010  Align=00001  Fill=0000
+    HOST_RODATA       Offs=00001E  Size=00000A  Align=00001  Fill=0000
+    HOST_CODE         Offs=0013C2  Size=0003D4  Align=00001  Fill=0000
+cross7.o:
+    HOST_BSS          Offs=000C98  Size=000120  Align=00001  Fill=0000
+    HOST_CODE         Offs=001796  Size=00017B  Align=00001  Fill=0000
+cross8.o:
+    ZEROPAGE          Offs=00006A  Size=000002  Align=00001  Fill=0000
+    HOST_BSS          Offs=000DB8  Size=0002CB  Align=00001  Fill=0000
+    HOST_CODE         Offs=001911  Size=0000C0  Align=00001  Fill=0000
+cross9.o:
+    TARGET_BSS        Offs=000000  Size=000202  Align=00001  Fill=0000
+    TARGET_CODE       Offs=000000  Size=0001A5  Align=00001  Fill=0000
+cross10.o:
+    TARGET_BSS        Offs=000202  Size=000003  Align=00001  Fill=0000
+    TARGET_RODATA     Offs=000000  Size=00000A  Align=00001  Fill=0000
+    TARGET_CODE       Offs=0001A5  Size=00022C  Align=00001  Fill=0000
+cross11.o:
+    TARGET_BSS        Offs=000205  Size=00000A  Align=00001  Fill=0000
+    TARGET_CODE       Offs=0003D1  Size=00020C  Align=00001  Fill=0000
+cross12.o:
+    TARGET_CODE       Offs=0005DD  Size=000019  Align=00001  Fill=0000
+cross13.o:
+    TARGET_CODE       Offs=0005F6  Size=000055  Align=00001  Fill=0000
+cross14.o:
+    TARGET_CODE       Offs=00064B  Size=000014  Align=00001  Fill=0000
+cross15.o:
+    TARGET_CODE       Offs=00065F  Size=000001  Align=00001  Fill=0000
+
+
+Segment list:
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+ZEROPAGE              000000  00006B  00006C  00001
+TARGET_BSS            000300  00050E  00020F  00001
+HOST_ENTRY            000800  00084D  00004E  00001
+HOST_CODE             00084E  00221E  0019D1  00001
+HOST_RODATA           00221F  002246  000028  00001
+HOST_BSS              002247  0032C9  001083  00001
+TARGET_CODE           008000  00865F  000660  00001
+TARGET_RODATA         008660  008669  00000A  00001
+ARENA                 009FFA  00FFF9  006000  00001
+
+
+Exports list by name:
+---------------------
+cc_arena_reset            001B1B RLA    cc_arg                    00002B REZ
+cc_begin_owner            001FFB RLA    cc_binding_reset          00215F RLA
+cc_byte_indexed           001D28 RLA    cc_byte_op                001C7A RLA
+cc_byte_operand           002EDD RLA    cc_byte_store_cell        001D6F RLA
+cc_byte_wait              001C10 RLA    cc_call                   001EF2 RLA
+cc_complete_owner         002024 RLA    cc_completed_entry        00204B RLA
+cc_consume_completed      00205B RLA    cc_cursor                 00002D REZ
+cc_define_label           002060 RLA    cc_emit_byte              001B6B RLA
+cc_freeze                 001B28 RLA    cc_init                   001FE4 RLA
+cc_is_bound               002165 RLA    cc_jump                   001F49 RLA
+cc_jump_placeholder       001F94 RLA    cc_jump_to                001F49 RLA
+cc_jz_placeholder         001FB3 RLA    cc_label_jump             0020DC RLA
+cc_literal_output_begin   001E48 RLA    cc_literal_output_byte    001E4E RLA
+cc_literal_output_finish  001E7C RLA    cc_load_reg               001F0B RLA
+cc_mark                   001B36 RLA    cc_name                   003000 RLA
+cc_name_len               002FFF RLA    cc_patch                  001B78 RLA
+cc_patch_here             001FD2 RLA    cc_patch_reset            001B31 RLA
+cc_pending_count          000037 REZ    cc_publish                002169 RLA
+cc_push_const             001EC5 RLA    cc_reserve                001B3B RLA
+cc_resolve                0021B1 RLA    cc_return                 001F3E RLA
+cc_static_begin           001DAC RLA    cc_static_byte            001DD9 RLA
+cc_static_finish          001DFC RLA    cc_static_length          002ED7 RLA
+cc_static_read            001E15 RLA    cc_static_reset           001DA6 RLA
+cc_static_start           002ED5 RLA    cc_status                 000069 RLZ
+cc_store_reg              001F12 RLA    cc_track_patch            001BF2 RLA
+cc_write_byte_raw         001B60 RLA    cell_add                  008422 RLA
+cell_mul                  00843E RLA    cell_sub                  008430 RLA
+compile_halt              000862 RLA    entropy16                 0085E8 RLA
+fe_compile_only           00087C RLA    fe_compile_only_external  000884 RLA
+fe_compile_status         000067 RLZ    fe_external_entry         002E61 RLA
+fe_external_name_len      002E58 RLA    fe_init                   001AD3 RLA
+fe_next                   001AED RLA    fe_status                 00002A REZ
+halt                      0085EA RLA    nes_driver                00865F RLA
+nes_nmi_body              00865F RLA    owner_require_active      002135 RLA
+rt_add                    0083D1 RLA    rt_and                    0083EC RLA
+rt_commit_binary          008078 RLA    rt_depth                  000000 REZ
+rt_div                    008480 RLA    rt_div_zero               00818C RLA
+rt_entropy_unavailable    008196 RLA    rt_eq                     008599 RLA
+rt_ge                     0085C0 RLA    rt_gt                     0085B7 RLA
+rt_init                   008000 RLA    rt_input_eof              00005C REZ
+rt_input_failure          00819B RLA    rt_le                     0085AE RLA
+rt_lhs                    000055 REZ    rt_load_reg               00808C RLA
+rt_load_storage           0080B6 RLA    rt_lt                     0085A7 RLA
+rt_mul                    0083E3 RLA    rt_ne                     0085A0 RLA
+rt_need_one               00804B RLA    rt_need_two               008053 RLA
+rt_or                     0083FE RLA    rt_overflow               008187 RLA
+rt_peek                   008106 RLA    rt_poke                   008130 RLA
+rt_pop_condition          008038 RLA    rt_print_bytes            00833C RLA
+rt_print_char             00832A RLA    rt_print_number           008356 RLA
+rt_push                   00801E RLA    rt_read_char              0081A5 RLA
+rt_read_entropy           008200 RLA    rt_read_static            00813E RLA
+rt_regs                   000021 REZ    rt_rem                    0084A4 RLA
+rt_rem_zero               008191 RLA    rt_result                 000059 REZ
+rt_rhs                    000057 REZ    rt_rng_state              000500 RLA
+rt_stack                  000001 REZ    rt_store_reg              008099 RLA
+rt_store_storage          0080E1 RLA    rt_sub                    0083DA RLA
+rt_try_read_char          0081CB RLA    rt_xor                    008410 RLA
+serial_in                 0085DD RLA    serial_out                0085E3 RLA
+serial_try_in             0085E0 RLA    session_abort             001B16 RLA
+session_backend_error     001B10 RLA    session_entry_sp          000068 RLZ
+source_in                 00084E RLA    zp_phase                  000000 RLZ
+
+
+
+Exports list by value:
+----------------------
+rt_depth                  000000 REZ    zp_phase                  000000 RLZ
+rt_stack                  000001 REZ    rt_regs                   000021 REZ
+fe_status                 00002A REZ    cc_arg                    00002B REZ
+cc_cursor                 00002D REZ    cc_pending_count          000037 REZ
+rt_lhs                    000055 REZ    rt_rhs                    000057 REZ
+rt_result                 000059 REZ    rt_input_eof              00005C REZ
+fe_compile_status         000067 RLZ    session_entry_sp          000068 RLZ
+cc_status                 000069 RLZ    rt_rng_state              000500 RLA
+source_in                 00084E RLA    compile_halt              000862 RLA
+fe_compile_only           00087C RLA    fe_compile_only_external  000884 RLA
+fe_init                   001AD3 RLA    fe_next                   001AED RLA
+session_backend_error     001B10 RLA    session_abort             001B16 RLA
+cc_arena_reset            001B1B RLA    cc_freeze                 001B28 RLA
+cc_patch_reset            001B31 RLA    cc_mark                   001B36 RLA
+cc_reserve                001B3B RLA    cc_write_byte_raw         001B60 RLA
+cc_emit_byte              001B6B RLA    cc_patch                  001B78 RLA
+cc_track_patch            001BF2 RLA    cc_byte_wait              001C10 RLA
+cc_byte_op                001C7A RLA    cc_byte_indexed           001D28 RLA
+cc_byte_store_cell        001D6F RLA    cc_static_reset           001DA6 RLA
+cc_static_begin           001DAC RLA    cc_static_byte            001DD9 RLA
+cc_static_finish          001DFC RLA    cc_static_read            001E15 RLA
+cc_literal_output_begin   001E48 RLA    cc_literal_output_byte    001E4E RLA
+cc_literal_output_finish  001E7C RLA    cc_push_const             001EC5 RLA
+cc_call                   001EF2 RLA    cc_load_reg               001F0B RLA
+cc_store_reg              001F12 RLA    cc_return                 001F3E RLA
+cc_jump                   001F49 RLA    cc_jump_to                001F49 RLA
+cc_jump_placeholder       001F94 RLA    cc_jz_placeholder         001FB3 RLA
+cc_patch_here             001FD2 RLA    cc_init                   001FE4 RLA
+cc_begin_owner            001FFB RLA    cc_complete_owner         002024 RLA
+cc_completed_entry        00204B RLA    cc_consume_completed      00205B RLA
+cc_define_label           002060 RLA    cc_label_jump             0020DC RLA
+owner_require_active      002135 RLA    cc_binding_reset          00215F RLA
+cc_is_bound               002165 RLA    cc_publish                002169 RLA
+cc_resolve                0021B1 RLA    fe_external_name_len      002E58 RLA
+fe_external_entry         002E61 RLA    cc_static_start           002ED5 RLA
+cc_static_length          002ED7 RLA    cc_byte_operand           002EDD RLA
+cc_name_len               002FFF RLA    cc_name                   003000 RLA
+rt_init                   008000 RLA    rt_push                   00801E RLA
+rt_pop_condition          008038 RLA    rt_need_one               00804B RLA
+rt_need_two               008053 RLA    rt_commit_binary          008078 RLA
+rt_load_reg               00808C RLA    rt_store_reg              008099 RLA
+rt_load_storage           0080B6 RLA    rt_store_storage          0080E1 RLA
+rt_peek                   008106 RLA    rt_poke                   008130 RLA
+rt_read_static            00813E RLA    rt_overflow               008187 RLA
+rt_div_zero               00818C RLA    rt_rem_zero               008191 RLA
+rt_entropy_unavailable    008196 RLA    rt_input_failure          00819B RLA
+rt_read_char              0081A5 RLA    rt_try_read_char          0081CB RLA
+rt_read_entropy           008200 RLA    rt_print_char             00832A RLA
+rt_print_bytes            00833C RLA    rt_print_number           008356 RLA
+rt_add                    0083D1 RLA    rt_sub                    0083DA RLA
+rt_mul                    0083E3 RLA    rt_and                    0083EC RLA
+rt_or                     0083FE RLA    rt_xor                    008410 RLA
+cell_add                  008422 RLA    cell_sub                  008430 RLA
+cell_mul                  00843E RLA    rt_div                    008480 RLA
+rt_rem                    0084A4 RLA    rt_eq                     008599 RLA
+rt_ne                     0085A0 RLA    rt_lt                     0085A7 RLA
+rt_le                     0085AE RLA    rt_gt                     0085B7 RLA
+rt_ge                     0085C0 RLA    serial_in                 0085DD RLA
+serial_try_in             0085E0 RLA    serial_out                0085E3 RLA
+entropy16                 0085E8 RLA    halt                      0085EA RLA
+nes_driver                00865F RLA    nes_nmi_body              00865F RLA
+
+
+
+Imports list:
+-------------
+cc_arena_reset (cross5.o):
+    cross7.o                  crates/vtlxx/6502/compiler/owner.s(7)
+cc_arg (cross5.o):
+    cross7.o                  crates/vtlxx/6502/compiler/owner.s(9)
+    cross6.o                  crates/vtlxx/6502/compiler/emitter.s(18)
+cc_begin_owner (cross7.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(11)
+cc_binding_reset (cross8.o):
+    cross7.o                  crates/vtlxx/6502/compiler/owner.s(8)
+cc_byte_indexed (cross6.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(18)
+cc_byte_op (cross6.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(18)
+cc_byte_operand (cross6.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(18)
+cc_byte_store_cell (cross6.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(18)
+cc_byte_wait (cross6.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(18)
+cc_call (cross6.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(17)
+cc_complete_owner (cross7.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(11)
+cc_completed_entry (cross7.o):
+    cross8.o                  crates/vtlxx/6502/compiler/binding.s(7)
+cc_consume_completed (cross7.o):
+    cross8.o                  crates/vtlxx/6502/compiler/binding.s(7)
+cc_cursor (cross5.o):
+    cross6.o                  crates/vtlxx/6502/compiler/emitter.s(18)
+cc_define_label (cross7.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(12)
+cc_emit_byte (cross5.o):
+    cross6.o                  crates/vtlxx/6502/compiler/emitter.s(12)
+cc_freeze (cross5.o):
+    cross7.o                  crates/vtlxx/6502/compiler/owner.s(7)
+cc_init (cross7.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(11)
+cc_is_bound (cross8.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(15)
+cc_jump (cross6.o):
+    cross7.o                  crates/vtlxx/6502/compiler/owner.s(7)
+cc_jump_placeholder (cross6.o):
+    cross7.o                  crates/vtlxx/6502/compiler/owner.s(7)
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(13)
+cc_jump_to (cross6.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(14)
+cc_jz_placeholder (cross6.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(13)
+cc_label_jump (cross7.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(12)
+cc_literal_output_begin (cross6.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(21)
+cc_literal_output_byte (cross6.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(21)
+cc_literal_output_finish (cross6.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(21)
+cc_load_reg (cross6.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(17)
+cc_mark (cross5.o):
+    cross7.o                  crates/vtlxx/6502/compiler/owner.s(7)
+    cross6.o                  crates/vtlxx/6502/compiler/emitter.s(12)
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(13)
+    cross1.o                  crates/vtlxx/6502/target/nes_cross_host.s(7)
+cc_name (cross8.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(16)
+cc_name_len (cross8.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(16)
+cc_patch (cross5.o):
+    cross7.o                  crates/vtlxx/6502/compiler/owner.s(7)
+    cross6.o                  crates/vtlxx/6502/compiler/emitter.s(12)
+cc_patch_here (cross6.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(13)
+cc_patch_reset (cross5.o):
+    cross7.o                  crates/vtlxx/6502/compiler/owner.s(7)
+cc_pending_count (cross5.o):
+    cross7.o                  crates/vtlxx/6502/compiler/owner.s(9)
+cc_publish (cross8.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(15)
+cc_push_const (cross6.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(17)
+cc_reserve (cross5.o):
+    cross6.o                  crates/vtlxx/6502/compiler/emitter.s(12)
+cc_resolve (cross8.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(15)
+cc_return (cross6.o):
+    cross7.o                  crates/vtlxx/6502/compiler/owner.s(7)
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(12)
+cc_static_begin (cross6.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(19)
+cc_static_byte (cross6.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(19)
+cc_static_finish (cross6.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(19)
+cc_static_length (cross6.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(20)
+cc_static_read (cross6.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(19)
+cc_static_reset (cross6.o):
+    cross7.o                  crates/vtlxx/6502/compiler/owner.s(8)
+cc_static_start (cross6.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(20)
+cc_status (cross5.o):
+    cross7.o                  crates/vtlxx/6502/compiler/owner.s(9)
+    cross4.o                  crates/vtlxx/6502/compiler/session.s(5)
+cc_store_reg (cross6.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(17)
+cc_track_patch (cross5.o):
+    cross6.o                  crates/vtlxx/6502/compiler/emitter.s(12)
+cc_write_byte_raw (cross5.o):
+    cross6.o                  crates/vtlxx/6502/compiler/emitter.s(12)
+cell_add (cross11.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(26)
+cell_mul (cross11.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(26)
+cell_sub (cross11.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(26)
+compile_halt (cross1.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(31)
+entropy16 (cross12.o):
+    cross10.o                 crates/vtlxx/6502/runtime/primitives.s(6)
+fe_compile_only (cross2.o):
+    cross1.o                  crates/vtlxx/6502/target/nes_cross_host.s(6)
+fe_compile_only_external (cross2.o):
+    cross1.o                  crates/vtlxx/6502/target/nes_cross_host.s(6)
+fe_compile_status (cross4.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(6)
+    cross1.o                  crates/vtlxx/6502/target/nes_cross_host.s(8)
+fe_external_entry (cross2.o):
+    cross1.o                  crates/vtlxx/6502/target/nes_cross_host.s(7)
+fe_external_name_len (cross2.o):
+    cross1.o                  crates/vtlxx/6502/target/nes_cross_host.s(6)
+fe_init (cross3.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(11)
+fe_next (cross3.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(11)
+fe_status (cross3.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(30)
+halt (cross12.o):
+    cross14.o                 crates/vtlxx/6502/target/nes_interrupt.s(4)
+    cross13.o                 crates/vtlxx/6502/target/nes_startup.s(4)
+    cross9.o                  crates/vtlxx/6502/runtime/state.s(13)
+nes_driver (cross15.o):
+    cross13.o                 crates/vtlxx/6502/target/nes_startup.s(4)
+nes_nmi_body (cross15.o):
+    cross14.o                 crates/vtlxx/6502/target/nes_interrupt.s(4)
+owner_require_active (cross7.o):
+    cross6.o                  crates/vtlxx/6502/compiler/emitter.s(17)
+rt_add (cross11.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(24)
+rt_and (cross11.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(25)
+rt_commit_binary (cross9.o):
+    cross11.o                 crates/vtlxx/6502/runtime/arithmetic.s(12)
+rt_depth (cross9.o):
+    cross10.o                 crates/vtlxx/6502/runtime/primitives.s(7)
+rt_div (cross11.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(24)
+rt_div_zero (cross9.o):
+    cross11.o                 crates/vtlxx/6502/runtime/arithmetic.s(12)
+rt_entropy_unavailable (cross9.o):
+    cross10.o                 crates/vtlxx/6502/runtime/primitives.s(5)
+rt_eq (cross11.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(28)
+rt_ge (cross11.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(28)
+rt_gt (cross11.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(28)
+rt_init (cross9.o):
+    cross13.o                 crates/vtlxx/6502/target/nes_startup.s(4)
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(22)
+rt_input_eof (cross9.o):
+    cross10.o                 crates/vtlxx/6502/runtime/primitives.s(7)
+rt_input_failure (cross9.o):
+    cross12.o                 crates/vtlxx/6502/target/nes_adapter.s(4)
+    cross10.o                 crates/vtlxx/6502/runtime/primitives.s(5)
+rt_le (cross11.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(28)
+rt_lhs (cross9.o):
+    cross11.o                 crates/vtlxx/6502/runtime/arithmetic.s(11)
+    cross6.o                  crates/vtlxx/6502/compiler/emitter.s(15)
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(27)
+rt_load_reg (cross9.o):
+    cross6.o                  crates/vtlxx/6502/compiler/emitter.s(13)
+rt_load_storage (cross9.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(22)
+rt_lt (cross11.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(28)
+rt_mul (cross11.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(24)
+rt_ne (cross11.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(28)
+rt_need_one (cross9.o):
+    cross10.o                 crates/vtlxx/6502/runtime/primitives.s(5)
+rt_need_two (cross9.o):
+    cross11.o                 crates/vtlxx/6502/runtime/arithmetic.s(12)
+rt_or (cross11.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(25)
+rt_overflow (cross9.o):
+    cross10.o                 crates/vtlxx/6502/runtime/primitives.s(5)
+rt_peek (cross9.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(23)
+rt_poke (cross9.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(23)
+rt_pop_condition (cross9.o):
+    cross6.o                  crates/vtlxx/6502/compiler/emitter.s(13)
+rt_print_bytes (cross10.o):
+    cross6.o                  crates/vtlxx/6502/compiler/emitter.s(13)
+rt_print_char (cross10.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(29)
+rt_print_number (cross10.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(29)
+rt_push (cross9.o):
+    cross10.o                 crates/vtlxx/6502/runtime/primitives.s(5)
+    cross6.o                  crates/vtlxx/6502/compiler/emitter.s(13)
+rt_read_char (cross10.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(29)
+rt_read_entropy (cross10.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(29)
+rt_read_static (cross9.o):
+    cross6.o                  crates/vtlxx/6502/compiler/emitter.s(14)
+rt_regs (cross9.o):
+    cross6.o                  crates/vtlxx/6502/compiler/emitter.s(16)
+rt_rem (cross11.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(24)
+rt_rem_zero (cross9.o):
+    cross11.o                 crates/vtlxx/6502/runtime/arithmetic.s(12)
+rt_result (cross9.o):
+    cross11.o                 crates/vtlxx/6502/runtime/arithmetic.s(11)
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(27)
+rt_rhs (cross9.o):
+    cross11.o                 crates/vtlxx/6502/runtime/arithmetic.s(11)
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(27)
+rt_rng_state (cross9.o):
+    cross10.o                 crates/vtlxx/6502/runtime/primitives.s(8)
+rt_stack (cross9.o):
+    cross10.o                 crates/vtlxx/6502/runtime/primitives.s(7)
+rt_store_reg (cross9.o):
+    cross6.o                  crates/vtlxx/6502/compiler/emitter.s(13)
+rt_store_storage (cross9.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(22)
+rt_sub (cross11.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(24)
+rt_try_read_char (cross10.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(29)
+rt_xor (cross11.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(25)
+serial_in (cross12.o):
+    cross10.o                 crates/vtlxx/6502/runtime/primitives.s(6)
+serial_out (cross12.o):
+    cross10.o                 crates/vtlxx/6502/runtime/primitives.s(6)
+serial_try_in (cross12.o):
+    cross10.o                 crates/vtlxx/6502/runtime/primitives.s(6)
+session_abort (cross4.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(7)
+session_backend_error (cross4.o):
+    cross8.o                  crates/vtlxx/6502/compiler/binding.s(3)
+    cross7.o                  crates/vtlxx/6502/compiler/owner.s(3)
+    cross6.o                  crates/vtlxx/6502/compiler/emitter.s(3)
+    cross5.o                  crates/vtlxx/6502/compiler/arena.s(3)
+session_entry_sp (cross4.o):
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(6)
+source_in (cross1.o):
+    cross3.o                  crates/vtlxx/6502/frontend/source.s(8)
+zp_phase (cross0.o):
+    cross10.o                 crates/vtlxx/6502/runtime/primitives.s(10)
+    cross9.o                  crates/vtlxx/6502/runtime/state.s(21)
+    cross7.o                  crates/vtlxx/6502/compiler/owner.s(11)
+    cross6.o                  crates/vtlxx/6502/compiler/emitter.s(20)
+    cross5.o                  crates/vtlxx/6502/compiler/arena.s(11)
+    cross3.o                  crates/vtlxx/6502/frontend/source.s(10)
+    cross2.o                  crates/vtlxx/6502/frontend/basic.s(47)

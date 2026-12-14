@@ -18,12 +18,12 @@ RODATA 30 B、ZEROPAGE 3 B、BSS 3103 B は不変。既存 phase scratch の
 
 ## 通常 Cell の byte 読書 helper（#881）
 
-今回の入口は通常 frontend からまだ呼ばれないため、既存 guard 間経路と
+以下は #881 時点の監査記録である。当時の入口は通常 frontend からまだ呼ばれなかったため、既存 guard 間経路と
 入口外の上界は変わらない。新しい emitter 入口単体では、呼出元の JSR を
 除き、検査 helper と `owner_require_active` の同時 JSR が最大 4 B。
 その復帰後の reserve/write はそれぞれ JSR 2 B で、PHA はない。fatal は
-既存 session 中止で保存済み S に復帰する。frontend 接続時は #882 で
-呼出元を含めて再監査する。
+既存 session 中止で保存済み S に復帰する。その後 #882 で frontend に接続し、
+呼出元を含む再監査を上節に記録した。
 
 生成コードの `LDX #offset; JSR helper` は 5 B。runtime helper は呼出元の
 JSR を除き、read が `rt_push` 内の PHA 2 B、store が `rt_need_one` の

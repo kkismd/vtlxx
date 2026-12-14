@@ -100,6 +100,7 @@ emu.addEventCallback(function()
  if f==108 then
   assert(reset_seen and enabled,'RESET or NMI enable missing')
   assert(read(0x600)==21 and read(0x601)==35 and read(0x602)==73 and read(0x603)==89,'workload result')
+  assert(read(0x606)==0 and read(0x607)==0x12 and read(0x608)==0x34 and read(0x609)==0x34,'ordinary byte selector result')
   if registered then assert(read(0x605)>0,'body side effect missing') end
   if not registered then assert(read(0x605)==0,'unregistered body ran') end
   emu.log('formal frames 100-107 verified')

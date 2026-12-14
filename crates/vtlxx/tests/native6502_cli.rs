@@ -596,6 +596,103 @@ fn byte_procedure_sources_match_reference() {
 
 #[test]
 #[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+fn ordinary_byte_selectors_match_reference() {
+    use std::{cell::RefCell, rc::Rc};
+    use vtlxx::{Machine, RuntimeError, SourceError};
+
+    let temp = TestDir::new();
+    let cases: &[(&str, &str, &[u8])] = &[
+        (
+            "alias",
+            concat!(
+                "A=$1234 B=$ABCD ?=AH ?=\",\" ?=AL ?=\",\" ?=BH ?=\",\" ?=BL ?=\";\" ",
+                "AL=BL ?=A ?=\",\" ?=B ?=\";\" AH=AL ?=A ?=\",\" ?=AH ?=\",\" ?=AL ?=\";\" ",
+                "A=$12FF AL=AL+1 ?=A ?=\",\" AL=255 AL=(AL+1)/2 ?=A ?=\",\" ",
+                "AL=256 ?=A ?=\",\" AL=-1 ?=A ?=\",\" AH=0 ?=A"
+            ),
+            b"18,52,171,205;4813,-21555;-12851,205,205;4608,4736,4608,4863,255",
+        ),
+        (
+            "stack-control-memory",
+            concat!(
+                ".DATA:=[11,22,33] .BASE:=$F000 A=$1200 ~=77 ~=88 ",
+                "&=step [ AL=AL+1 ] *=AL<2 [ step=() ] %=AH==18 [ @=AL,.DATA(AL) ] ",
+                ":=.BASE,@(AL) ?=:(.BASE) ?=\",\" ?=A ?=\",\" ",
+                "AL=1,255 ?=A ?=\",\" AH=~ ?=A ?=\",\" AL=() ?=A ?=\",\" ?=~"
+            ),
+            b"33,4610,4863,511,344,77",
+        ),
+        (
+            "fixed-body",
+            concat!(
+                "A=$ABCD B=$1234 &=fixed,8 [ C=AH D=AL A=BL B=BH ] ",
+                "fixed=() ?=C ?=\",\" ?=D ?=\",\" ?=A ?=\",\" ?=AH ?=\",\" ?=AL ?=\",\" ?=B ?=\";\" ",
+                "AH=255 AL=128 BH=171 BL=205 fixed=() ?=C ?=\",\" ?=D ?=\",\" ?=A ?=\",\" ?=B"
+            ),
+            b"171,205,52,0,52,18;255,128,205,171",
+        ),
+    ];
+    for &(name, source, expected) in cases {
+        let machine = Machine::new()
+            .execute_source(source)
+            .unwrap_or_else(|e| panic!("{name}: {e:?}"));
+        let target = run_program_with_input(&temp, name, source.as_bytes(), b"");
+        assert!(target.status.success(), "{name}: {target:?}");
+        assert_eq!(machine.output(), expected, "{name}");
+        assert_eq!(target.stdout, expected, "{name}");
+    }
+
+    for (index, invalid) in ["AHH=1", "A H=1", "Ah=1", "AL(1)", "AL=", "&=p,8 [ AH=1 ]"]
+        .iter()
+        .enumerate()
+    {
+        let source = format!("?=42 {invalid}");
+        assert_rust_compile_error_without_output(&source);
+        let target = run_program_with_input(
+            &temp,
+            &format!("selector-invalid-{index}"),
+            source.as_bytes(),
+            b"",
+        );
+        assert!(!target.status.success(), "{source}: {target:?}");
+        assert!(target.stdout.is_empty(), "{source}: {target:?}");
+    }
+
+    struct Sink(Rc<RefCell<Vec<u8>>>);
+    impl Write for Sink {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            self.0.borrow_mut().extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    for (index, source) in ["?=42 AL=()", "?=42 AL=~"].iter().enumerate() {
+        let output = Rc::new(RefCell::new(Vec::new()));
+        let mut machine = Machine::new();
+        machine.set_output(Sink(output.clone()));
+        assert!(
+            matches!(
+                machine.execute_source(source),
+                Err(SourceError::Runtime(RuntimeError::StackUnderflow))
+            ),
+            "{source}"
+        );
+        assert_eq!(&*output.borrow(), b"42", "{source}");
+        let target = run_program_with_input(
+            &temp,
+            &format!("selector-underflow-{index}"),
+            source.as_bytes(),
+            b"",
+        );
+        assert_eq!(target.status.code(), Some(1), "{source}: {target:?}");
+        assert_eq!(target.stdout, b"42", "{source}");
+    }
+}
+
+#[test]
+#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
 fn byte_wait_sources_match_reference() {
     // A reversed condition or erroneously accepted invalid source can wait
     // forever in static Rust RAM. Bound the whole test in a child process.

@@ -357,6 +357,7 @@ VTLXX の expression は、小さい parser と source role binding で構成さ
 | `123`, `-7`, `$ACE1` | 十進または16進 integer literal |
 | `$` | 待機文字入力 |
 | `A` .. `Z` | register read |
+| `AH`, `AL` .. `ZH`, `ZL` | register の上位・下位 byte の read |
 | `!` | PRNG PrimaryRead（xorshift16 から次の値を読む） |
 | `'c'` | ASCII文字リテラル（文字 `c` の byte 値） |
 | `@(expr)` | storage read |
@@ -372,6 +373,21 @@ VTLXX の expression は、小さい parser と source role binding で構成さ
 ```
 
 文字列とコメント内の `$` はリテラルや入力として解釈しません。
+
+### Cell の byte 読み書き
+
+通常式では A〜Z の各 Cell に隣接する大文字 `H` / `L` で上位 / 下位 byte を読めます。読み値は 0..255 です。同じ表記を代入先にすると RHS を通常の16 bit Cellとして最後まで評価し、その下位8 bitだけを格納します。他方の byte は保持され、通常の Cell 読み書きと同じ値を共有します（[ADR #879](https://github.com/kkismd/vtlxx/issues/879)）。
+
+```vtl
+  A=$12FF
+  AL=AL+1       ; A=$1200: carry は上位 byte に伝わらない
+  AL=255
+  AL=(AL+1)/2   ; A=$1280: 中間計算は16 bit
+  B=AH          ; B=18
+  AH=AL         ; A=$8080
+```
+
+部分代入も通常 Write の stack 規則に従います。`AL=1,2` は 1 を残して 2 を格納し、`AL=~` と `AL=()` は既存の top を消費します。空 stack での消費は underflow です。read の容量制限とエラーは通常の対象 profile に従います。固定8bit手続き内では従来どおり byte read は可能ですが、Cell への代入は結果をゼロ拡張して Cell 全体を更新し、部分代入はできません。
 
 主な binary operator:
 
@@ -773,7 +789,7 @@ indexed read は初期値として `~=` または `A=` の byte 式に使えま�
 
 `~` はこの body 内だけの単一の 8 bit 作業値です。入口では未初期化で、初期化前の `~` の使用はコンパイルエラーです。即値・固定 / indexed 読取・Cell byte の評価または bit 待機の成立で初期化されます。式の評価後も、固定 / indexed 書込みや Cell への代入後も保持され、初期化後の `~=~` は何もしません。手続き終了時には破棄されます。これは通常の 16 bit 式の stack 接続 `~` とは異なります。
 
-二項演算子の右 operand は即値・固定読取・Cell byte に限ります。indexed read は seed としてのみ使えます。アドレスを計算する式（固定整数以外）、式中の空白、一般の括弧による grouping、文字リテラル、裸の register、部分代入、小文字 selector、二項演算子の右側の `~`、定数宣言、label、RETURN、手続き呼出し・汎用制御構文・入れ子の block は使えません。通常の式にこれらの byte selector や作業値の意味が追加されるわけではありません。
+二項演算子の右 operand は即値・固定読取・Cell byte に限ります。indexed read は seed としてのみ使えます。アドレスを計算する式（固定整数以外）、式中の空白、一般の括弧による grouping、文字リテラル、裸の register、部分代入、小文字 selector、二項演算子の右側の `~`、定数宣言、label、RETURN、手続き呼出し・汎用制御構文・入れ子の block は使えません。通常式の byte selector は同じ Cell を参照しますが、固定8bit手続きの作業値や演算規則は通常式には適用されません。
 
 `*=address,mask,condition` は固定アドレスを繰り返し読み、指定 bit の状態を待ちます。各 operand は整数リテラルまたは事前定義済みの名前付き整数で、raw 16 bit 値として address は `0..65535`、mask は `1..255`、condition は `0` または `1` です。一般式、動的・indexed address、静的 byte 列は指定できません。condition が `0` なら mask 対象の全 bit が 0、`1` なら対象のいずれかの bit が 1 で成立します。成立した read の **mask 前の byte 全体**を `~` に設定し、再読せず次へ進みます。入口で `~` が未初期化でも使え、既存の作業値は置き換わります。条件が成立しなければ無期限に待機し、timeout や yield はありません。通常手続きの `*=condition [ ... ]` とは異なる構文です。
 
