@@ -38,6 +38,7 @@ rt_input_eof = zp_phase + 92
 .else
   .segment "BSS"
 .endif
+; 256 low bytes followed by 256 high bytes, indexed by the Cell's low byte.
 rt_storage: .res 512
 rt_rng_state: .res 2
 .ifdef RT_TEST_PROBE
@@ -210,38 +211,21 @@ rt_load_storage:
     asl a
     tay
     lda rt_stack,y
-    asl a
     tax
-    bcs @load_upper
     lda rt_storage,x
     sta rt_stack,y
-    lda rt_storage+1,x
-    sta rt_stack+1,y
-    rts
-@load_upper:
     lda rt_storage+256,x
-    sta rt_stack,y
-    lda rt_storage+257,x
     sta rt_stack+1,y
     rts
 
 rt_store_storage:
     jsr rt_need_two
     lda rt_lhs
-    asl a
     tax
-    bcs @store_upper
     lda rt_rhs
     sta rt_storage,x
     lda rt_rhs+1
-    sta rt_storage+1,x
-    jmp @stored
-@store_upper:
-    lda rt_rhs
     sta rt_storage+256,x
-    lda rt_rhs+1
-    sta rt_storage+257,x
-@stored:
     dec rt_depth
     dec rt_depth
     rts

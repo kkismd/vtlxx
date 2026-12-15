@@ -170,6 +170,10 @@ sim65 では、全 source の compile と driver 完成の後に `rt_init` へ�
 
 helper は A/X/Y と processor flags を保存しない。`rt_push` の引数と register helper の X 以外に CPU register の入力契約はない。Cell は little-endian の signed 16-bit、stack は 16 Cell、A-Z は 26 Cell、storage は下位8 bitで選ぶ256 Cellの ring。A-Z と stack は zero page、storage は通常 RAM に置く。`rt_init` は register、storage、stack depth を初期化する。
 
+storage の private 512 B は下位 byte 256 B、上位 byte 256 B の順に配置する。両ページを同じ下位8 bit添字でアクセスし、初期化時に両方を消去する。これは raw address の公開や NMI との共有保証ではない。[#878 の実験](https://github.com/kkismd/vtlxx/tree/73b0921b35faaf1d318936980206ec97c74dbd34/docs/experiments/issue-878) と同じ helper 命令により、添字倍化と窓分岐・重複経路を除去する。実験の通常文実測は 4〜13 cycles 削減、生成文は 13/13/26 B で不変（JSR operand は再配置される）。値は実験条件での観測であり正式版の再測定値ではない。
+
+issue #888 の正式 link（基準 main `22ebed3b926cb910323fea31e96e822c3b404246`、ca65/ld65 V2.18、上記 link 手順）では raw CODE 8368→8336 B、NES TARGET_CODE 1657→1625 B。raw RODATA 50 B、ZP 108 B、BSS 29323 B、NES TARGET_RODATA 10 B、TARGET_BSS 527 B、HOST_CODE 6834 B、HOST_RODATA 40 B、HOST_BSS 4227 B、arena 24576 B は不変。NES storage は `$0300..$04ff`、target BSS は `$0300..$050e`、stack `$0100..$01ff`、OAM `$0200..$02ff`、arena `$9ffa..$fff9` で重ならない。helper 呼出先は同一 link の symbol を使用し、追加 RAM、padding、hardware stack はない。実機は未検証。
+
 `rt_and` / `rt_or` / `rt_xor` は raw 16 bit の上下 byte を独立に演算する。演算本体は decimal flag と carry flag に依存しないが、operand 検査と結果格納に使う既存 stack helper は D=0 を前提とする。
 
 `rt_peek` は address の1 byteを読み `0..255` の Cell にゼロ拡張し、`rt_poke` は value の下位8 bitを書き込む。アドレスは保護されず、RAM / ROM / MMIOへの応答は実際のターゲットに依存する。処理系の stack、scratch、code、storage 等を破壊した後の正常実行は保証しない。両 helper は `Y=0` の `LDA (zp),Y` / `STA (zp),Y` を使う。NMOS 6502 の `STA (zp),Y` はダミー read を伴うため、言語上の各呼出し1回の論理 read / write と CPU バス上のアクセス回数は異なる。read に副作用のある MMIO の適合や IRQ/NMI を含む実機動作は未検証である。

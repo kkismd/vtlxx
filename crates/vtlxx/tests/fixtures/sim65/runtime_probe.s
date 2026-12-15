@@ -61,12 +61,12 @@ _main:
     sta rt_regs
     sta rt_regs+2
     sta rt_storage
-    sta rt_storage+2
+    sta rt_storage+1
     lda #$5a
     sta rt_regs+1
     sta rt_regs+3
-    sta rt_storage+1
-    sta rt_storage+3
+    sta rt_storage+256
+    sta rt_storage+257
     lda #0
     sta entropy_test_calls
     jsr rt_read_entropy
@@ -76,12 +76,12 @@ _main:
     sta rt_regs
     sta rt_regs+2
     sta rt_storage
-    sta rt_storage+2
+    sta rt_storage+1
     lda #$5a
     sta rt_regs+1
     sta rt_regs+3
-    sta rt_storage+1
-    sta rt_storage+3
+    sta rt_storage+256
+    sta rt_storage+257
     lda #0
     sta entropy_test_calls
     jsr rt_read_entropy
@@ -208,7 +208,7 @@ rt_test_probe:
     lda rt_regs+2
     cmp #$a5
     bne @bad
-    lda rt_storage+2
+    lda rt_storage+1
     cmp #$a5
     bne @bad
     lda rt_regs+1
@@ -217,10 +217,10 @@ rt_test_probe:
     lda rt_regs+3
     cmp #$5a
     bne @bad
-    lda rt_storage+1
+    lda rt_storage+256
     cmp #$5a
     bne @bad
-    lda rt_storage+3
+    lda rt_storage+257
     cmp #$5a
     bne @bad
     ldx #0
@@ -260,7 +260,7 @@ rt_test_probe:
     lda rt_regs+2
     cmp #$a5
     bne @bad
-    lda rt_storage+2
+    lda rt_storage+1
     cmp #$a5
     bne @bad
     lda rt_regs+1
@@ -269,10 +269,10 @@ rt_test_probe:
     lda rt_regs+3
     cmp #$5a
     bne @bad
-    lda rt_storage+1
+    lda rt_storage+256
     cmp #$5a
     bne @bad
-    lda rt_storage+3
+    lda rt_storage+257
     cmp #$5a
     bne @bad
 .elseif TEST_CASE = 10
