@@ -1,0 +1,9 @@
+base 22ebed3b926cb910323fea31e96e822c3b404246
+cargo test -p vtlxx --test sim65_runtime -- --ignored: 21 passed, 0 failed (base and split)
+cargo test -p vtlxx --test sim65_frontend -- --ignored: 66 passed, 0 failed (split)
+cargo test -p vtlxx --test native6502_cli -- --ignored: 44 passed, 0 failed (split)
+MESEN_AGENT=/tmp/mesen-878/mesen-agent cargo test -p vtlxx --test nes_emulator nes_emulator_formal_rom -- --ignored --test-threads=1: 1 passed, 0 failed (split)
+registered ROM sha256=1111a715491b63c90935d69eefa4c5360524262236b1cd6868e1d14566850e21
+unregistered ROM sha256=3ee3fc1a183771a5303af9793d36a4792fba848df19431e3ca2c933f91cd3f86
+NES expected mutations: no-nmi, bad-dma, missing-ppu, one-frame-missing-ppu, late, bad-image detected.
+measure.py: 30 separate correct-result runs passed; run/skip/verify chunk equality passed; results.csv records totals.

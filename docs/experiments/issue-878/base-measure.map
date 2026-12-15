@@ -1,0 +1,639 @@
+Modules list:
+-------------
+base0.o:
+    CODE              Offs=000000  Size=00010A  Align=00001  Fill=0000
+    BSS               Offs=000000  Size=000006  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000000  Size=000002  Align=00001  Fill=0000
+base1.o:
+    ZEROPAGE          Offs=000002  Size=000064  Align=00001  Fill=0000
+base2.o:
+    CODE              Offs=00010A  Size=00132A  Align=00001  Fill=0000
+    RODATA            Offs=000000  Size=00001E  Align=00001  Fill=0000
+    BSS               Offs=000006  Size=000C1F  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000066  Size=000003  Align=00001  Fill=0000
+base3.o:
+    CODE              Offs=001434  Size=00003D  Align=00001  Fill=0000
+base4.o:
+    CODE              Offs=001471  Size=00000B  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000069  Size=000002  Align=00001  Fill=0000
+base5.o:
+    CODE              Offs=00147C  Size=0000F5  Align=00001  Fill=0000
+    BSS               Offs=000C25  Size=006062  Align=00001  Fill=0000
+    ZEROPAGE          Offs=00006B  Size=000001  Align=00001  Fill=0000
+base6.o:
+    CODE              Offs=001571  Size=0003F9  Align=00001  Fill=0000
+    RODATA            Offs=00001E  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=006C87  Size=000010  Align=00001  Fill=0000
+base7.o:
+    CODE              Offs=00196A  Size=00017B  Align=00001  Fill=0000
+    BSS               Offs=006C97  Size=000120  Align=00001  Fill=0000
+base8.o:
+    CODE              Offs=001AE5  Size=0000C0  Align=00001  Fill=0000
+    BSS               Offs=006DB7  Size=0002CB  Align=00001  Fill=0000
+    ZEROPAGE          Offs=00006C  Size=000002  Align=00001  Fill=0000
+base9.o:
+    CODE              Offs=001BA5  Size=0001BE  Align=00001  Fill=0000
+    BSS               Offs=007082  Size=000202  Align=00001  Fill=0000
+base10.o:
+    CODE              Offs=001D63  Size=00022C  Align=00001  Fill=0000
+    RODATA            Offs=000028  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=007284  Size=000003  Align=00001  Fill=0000
+base11.o:
+    CODE              Offs=001F8F  Size=00020C  Align=00001  Fill=0000
+    BSS               Offs=007287  Size=00000A  Align=00001  Fill=0000
+base12.o:
+    CODE              Offs=00219B  Size=000018  Align=00001  Fill=0000
+/usr/share/cc65/lib/sim6502.lib(_file.o):
+    DATA              Offs=000000  Size=00001E  Align=00001  Fill=0000
+/usr/share/cc65/lib/sim6502.lib(addysp.o):
+    CODE              Offs=0021B3  Size=00000E  Align=00001  Fill=0000
+/usr/share/cc65/lib/sim6502.lib(callmain.o):
+    CODE              Offs=0021C1  Size=000017  Align=00001  Fill=0000
+    DATA              Offs=00001E  Size=000004  Align=00001  Fill=0000
+/usr/share/cc65/lib/sim6502.lib(condes.o):
+    CODE              Offs=0021D8  Size=00000C  Align=00001  Fill=0000
+    DATA              Offs=000022  Size=000025  Align=00001  Fill=0000
+    ONCE              Offs=000000  Size=00000C  Align=00001  Fill=0000
+/usr/share/cc65/lib/sim6502.lib(crt0.o):
+    STARTUP           Offs=000000  Size=00001D  Align=00001  Fill=0000
+/usr/share/cc65/lib/sim6502.lib(decsp1.o):
+    CODE              Offs=0021E4  Size=000009  Align=00001  Fill=0000
+/usr/share/cc65/lib/sim6502.lib(exehdr.o):
+    EXEHDR            Offs=000000  Size=00000C  Align=00001  Fill=0000
+/usr/share/cc65/lib/sim6502.lib(fgetc.o):
+    CODE              Offs=0021ED  Size=00008C  Align=00001  Fill=0000
+/usr/share/cc65/lib/sim6502.lib(fputc.o):
+    CODE              Offs=002279  Size=000057  Align=00001  Fill=0000
+    RODATA            Offs=000032  Size=000002  Align=00001  Fill=0000
+/usr/share/cc65/lib/sim6502.lib(getchar.o):
+    CODE              Offs=0022D0  Size=000009  Align=00001  Fill=0000
+/usr/share/cc65/lib/sim6502.lib(incsp3.o):
+    CODE              Offs=0022D9  Size=000005  Align=00001  Fill=0000
+/usr/share/cc65/lib/sim6502.lib(incsp4.o):
+    CODE              Offs=0022DE  Size=000005  Align=00001  Fill=0000
+/usr/share/cc65/lib/sim6502.lib(leaaxsp.o):
+    CODE              Offs=0022E3  Size=00000C  Align=00001  Fill=0000
+/usr/share/cc65/lib/sim6502.lib(paravirt.o):
+/usr/share/cc65/lib/sim6502.lib(pushax.o):
+    CODE              Offs=0022EF  Size=00001A  Align=00001  Fill=0000
+/usr/share/cc65/lib/sim6502.lib(putchar.o):
+    CODE              Offs=002309  Size=00000C  Align=00001  Fill=0000
+/usr/share/cc65/lib/sim6502.lib(regswap2.o):
+    CODE              Offs=002315  Size=000016  Align=00001  Fill=0000
+/usr/share/cc65/lib/sim6502.lib(zerobss.o):
+    CODE              Offs=00232B  Size=000023  Align=00001  Fill=0000
+/usr/share/cc65/lib/sim6502.lib(zeropage.o):
+    ZEROPAGE          Offs=00006E  Size=00001A  Align=00001  Fill=0000
+
+
+Segment list:
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+EXEHDR                000000  00000B  00000C  00001
+ZEROPAGE              000000  000087  000088  00001
+STARTUP               000200  00021C  00001D  00001
+ONCE                  00021D  000228  00000C  00001
+CODE                  000229  002576  00234E  00001
+RODATA                002577  0025AA  000034  00001
+DATA                  0025AB  0025F1  000047  00001
+BSS                   0025F2  009882  007291  00001
+
+
+Exports list by name:
+---------------------
+__BSS_RUN__               0025F2 RLA    __BSS_SIZE__              007291 REA
+__CONSTRUCTOR_COUNT__     000000 REA    __CONSTRUCTOR_TABLE__     000229 RLA
+__DESTRUCTOR_COUNT__      000000 REA    __DESTRUCTOR_TABLE__      0025AB RLA
+__EXEHDR__                000001 REA    __MAIN_SIZE__             00F5F0 REA
+__MAIN_START__            000200 RLA    __STACKSIZE__             000800 REA
+_fgetc                    002416 RLA    _fputc                    0024A2 RLA
+_getchar                  0024F9 RLA    _main                     000229 RLA
+_putchar                  002532 RLA    _read                     00FFF6 RLA
+_stdin                    0025C3 RLA    _stdout                   0025C5 RLA
+_write                    00FFF7 RLA    addysp                    0023DD RLA
+callmain                  0023EA RLA    cc_arena                  003217 RLA
+cc_arena_reset            0016A5 RLA    cc_arg                    00002D REZ
+cc_begin_owner            001BAA RLA    cc_binding_reset          001D0E RLA
+cc_byte_indexed           0018B2 RLA    cc_byte_op                001804 RLA
+cc_byte_operand           009287 RLA    cc_byte_store_cell        0018F9 RLA
+cc_byte_wait              00179A RLA    cc_call                   001A7C RLA
+cc_complete_owner         001BD3 RLA    cc_completed_entry        001BFA RLA
+cc_consume_completed      001C0A RLA    cc_cursor                 00002F REZ
+cc_define_label           001C0F RLA    cc_emit_byte              0016F5 RLA
+cc_freeze                 0016B2 RLA    cc_init                   001B93 RLA
+cc_is_bound               001D14 RLA    cc_jump                   001AF8 RLA
+cc_jump_placeholder       001B43 RLA    cc_jump_to                001AF8 RLA
+cc_jz_placeholder         001B62 RLA    cc_label_jump             001C8B RLA
+cc_literal_output_begin   0019D2 RLA    cc_literal_output_byte    0019D8 RLA
+cc_literal_output_finish  001A06 RLA    cc_load_reg               001A95 RLA
+cc_load_reg_byte          001AA3 RLA    cc_mark                   0016C0 RLA
+cc_name                   0093AA RLA    cc_name_len               0093A9 RLA
+cc_patch                  001702 RLA    cc_patch_here             001B81 RLA
+cc_patch_reset            0016BB RLA    cc_pending_count          000039 REZ
+cc_publish                001D18 RLA    cc_push_const             001A4F RLA
+cc_reserve                0016C5 RLA    cc_resolve                001D60 RLA
+cc_return                 001AED RLA    cc_static_begin           001936 RLA
+cc_static_byte            001963 RLA    cc_static_finish          001986 RLA
+cc_static_length          009281 RLA    cc_static_read            00199F RLA
+cc_static_reset           001930 RLA    cc_static_start           00927F RLA
+cc_status                 00006B RLZ    cc_store_reg              001A9C RLA
+cc_store_reg_byte         001AAD RLA    cc_track_patch            00177C RLA
+cc_write_byte_raw         0016EA RLA    cell_add                  002209 RLA
+cell_mul                  002225 RLA    cell_sub                  002217 RLA
+compile_halt              0023D7 RLA    decsp1                    00240D RLA
+donelib                   002401 RLA    entropy16                 0023DA RLA
+exit                      00FFF9 RLA    fe_compile_only           00034A RLA
+fe_compile_status         000069 RLZ    fe_init                   00165D RLA
+fe_next                   001677 RLA    fe_status                 00002C REZ
+halt                      0023D7 RLA    incsp3                    002502 RLA
+incsp4                    002507 RLA    initlib                   00021D RLA
+leaa0sp                   00250C RLA    owner_require_active      001CE4 RLA
+ptr1                      000076 RLZ    pusha0                    00251A RLA
+pushax                    00251C RLA    regbank                   000082 RLZ
+regswap2                  00253E RLA    rt_add                    0021B8 RLA
+rt_and                    0021D3 RLA    rt_commit_binary          001E46 RLA
+rt_depth                  000002 REZ    rt_div                    002267 RLA
+rt_div_zero               001F73 RLA    rt_entropy_unavailable    001F7D RLA
+rt_eq                     002380 RLA    rt_ge                     0023A7 RLA
+rt_gt                     00239E RLA    rt_init                   001DCE RLA
+rt_input_eof              00005E REZ    rt_input_failure          001F82 RLA
+rt_le                     002395 RLA    rt_lhs                    000057 REZ
+rt_load_reg               001E5A RLA    rt_load_reg_byte          001E84 RLA
+rt_load_storage           001E9D RLA    rt_lt                     00238E RLA
+rt_mul                    0021CA RLA    rt_ne                     002387 RLA
+rt_need_one               001E19 RLA    rt_need_two               001E21 RLA
+rt_or                     0021E5 RLA    rt_overflow               001F6E RLA
+rt_peek                   001EED RLA    rt_poke                   001F17 RLA
+rt_pop_condition          001E06 RLA    rt_print_bytes            002123 RLA
+rt_print_char             002111 RLA    rt_print_number           00213D RLA
+rt_push                   001DEC RLA    rt_read_char              001F8C RLA
+rt_read_entropy           001FE7 RLA    rt_read_static            001F25 RLA
+rt_regs                   000023 REZ    rt_rem                    00228B RLA
+rt_rem_zero               001F78 RLA    rt_result                 00005B REZ
+rt_rhs                    000059 REZ    rt_rng_state              009874 RLA
+rt_stack                  000003 REZ    rt_store_reg              001E67 RLA
+rt_store_reg_byte         001E8B RLA    rt_store_storage          001EC8 RLA
+rt_sub                    0021C1 RLA    rt_try_read_char          001FB2 RLA
+rt_xor                    0021F7 RLA    serial_in                 0023C4 RLA
+serial_out                0023D2 RLA    serial_try_in             0023CF RLA
+session_abort             0016A0 RLA    session_backend_error     00169A RLA
+session_entry_sp          00006A RLZ    source_in                 0023C4 RLA
+sp                        00006E RLZ    startup                   000200 RLA
+zerobss                   002554 RLA    zp_phase                  000002 RLZ
+
+
+
+Exports list by value:
+----------------------
+__CONSTRUCTOR_COUNT__     000000 REA    __DESTRUCTOR_COUNT__      000000 REA
+__EXEHDR__                000001 REA    rt_depth                  000002 REZ
+zp_phase                  000002 RLZ    rt_stack                  000003 REZ
+rt_regs                   000023 REZ    fe_status                 00002C REZ
+cc_arg                    00002D REZ    cc_cursor                 00002F REZ
+cc_pending_count          000039 REZ    rt_lhs                    000057 REZ
+rt_rhs                    000059 REZ    rt_result                 00005B REZ
+rt_input_eof              00005E REZ    fe_compile_status         000069 RLZ
+session_entry_sp          00006A RLZ    cc_status                 00006B RLZ
+sp                        00006E RLZ    ptr1                      000076 RLZ
+regbank                   000082 RLZ    __MAIN_START__            000200 RLA
+startup                   000200 RLA    initlib                   00021D RLA
+__CONSTRUCTOR_TABLE__     000229 RLA    _main                     000229 RLA
+fe_compile_only           00034A RLA    __STACKSIZE__             000800 REA
+fe_init                   00165D RLA    fe_next                   001677 RLA
+session_backend_error     00169A RLA    session_abort             0016A0 RLA
+cc_arena_reset            0016A5 RLA    cc_freeze                 0016B2 RLA
+cc_patch_reset            0016BB RLA    cc_mark                   0016C0 RLA
+cc_reserve                0016C5 RLA    cc_write_byte_raw         0016EA RLA
+cc_emit_byte              0016F5 RLA    cc_patch                  001702 RLA
+cc_track_patch            00177C RLA    cc_byte_wait              00179A RLA
+cc_byte_op                001804 RLA    cc_byte_indexed           0018B2 RLA
+cc_byte_store_cell        0018F9 RLA    cc_static_reset           001930 RLA
+cc_static_begin           001936 RLA    cc_static_byte            001963 RLA
+cc_static_finish          001986 RLA    cc_static_read            00199F RLA
+cc_literal_output_begin   0019D2 RLA    cc_literal_output_byte    0019D8 RLA
+cc_literal_output_finish  001A06 RLA    cc_push_const             001A4F RLA
+cc_call                   001A7C RLA    cc_load_reg               001A95 RLA
+cc_store_reg              001A9C RLA    cc_load_reg_byte          001AA3 RLA
+cc_store_reg_byte         001AAD RLA    cc_return                 001AED RLA
+cc_jump                   001AF8 RLA    cc_jump_to                001AF8 RLA
+cc_jump_placeholder       001B43 RLA    cc_jz_placeholder         001B62 RLA
+cc_patch_here             001B81 RLA    cc_init                   001B93 RLA
+cc_begin_owner            001BAA RLA    cc_complete_owner         001BD3 RLA
+cc_completed_entry        001BFA RLA    cc_consume_completed      001C0A RLA
+cc_define_label           001C0F RLA    cc_label_jump             001C8B RLA
+owner_require_active      001CE4 RLA    cc_binding_reset          001D0E RLA
+cc_is_bound               001D14 RLA    cc_publish                001D18 RLA
+cc_resolve                001D60 RLA    rt_init                   001DCE RLA
+rt_push                   001DEC RLA    rt_pop_condition          001E06 RLA
+rt_need_one               001E19 RLA    rt_need_two               001E21 RLA
+rt_commit_binary          001E46 RLA    rt_load_reg               001E5A RLA
+rt_store_reg              001E67 RLA    rt_load_reg_byte          001E84 RLA
+rt_store_reg_byte         001E8B RLA    rt_load_storage           001E9D RLA
+rt_store_storage          001EC8 RLA    rt_peek                   001EED RLA
+rt_poke                   001F17 RLA    rt_read_static            001F25 RLA
+rt_overflow               001F6E RLA    rt_div_zero               001F73 RLA
+rt_rem_zero               001F78 RLA    rt_entropy_unavailable    001F7D RLA
+rt_input_failure          001F82 RLA    rt_read_char              001F8C RLA
+rt_try_read_char          001FB2 RLA    rt_read_entropy           001FE7 RLA
+rt_print_char             002111 RLA    rt_print_bytes            002123 RLA
+rt_print_number           00213D RLA    rt_add                    0021B8 RLA
+rt_sub                    0021C1 RLA    rt_mul                    0021CA RLA
+rt_and                    0021D3 RLA    rt_or                     0021E5 RLA
+rt_xor                    0021F7 RLA    cell_add                  002209 RLA
+cell_sub                  002217 RLA    cell_mul                  002225 RLA
+rt_div                    002267 RLA    rt_rem                    00228B RLA
+rt_eq                     002380 RLA    rt_ne                     002387 RLA
+rt_lt                     00238E RLA    rt_le                     002395 RLA
+rt_gt                     00239E RLA    rt_ge                     0023A7 RLA
+serial_in                 0023C4 RLA    source_in                 0023C4 RLA
+serial_try_in             0023CF RLA    serial_out                0023D2 RLA
+compile_halt              0023D7 RLA    halt                      0023D7 RLA
+entropy16                 0023DA RLA    addysp                    0023DD RLA
+callmain                  0023EA RLA    donelib                   002401 RLA
+decsp1                    00240D RLA    _fgetc                    002416 RLA
+_fputc                    0024A2 RLA    _getchar                  0024F9 RLA
+incsp3                    002502 RLA    incsp4                    002507 RLA
+leaa0sp                   00250C RLA    pusha0                    00251A RLA
+pushax                    00251C RLA    _putchar                  002532 RLA
+regswap2                  00253E RLA    zerobss                   002554 RLA
+__DESTRUCTOR_TABLE__      0025AB RLA    _stdin                    0025C3 RLA
+_stdout                   0025C5 RLA    __BSS_RUN__               0025F2 RLA
+cc_arena                  003217 RLA    __BSS_SIZE__              007291 REA
+cc_static_start           00927F RLA    cc_static_length          009281 RLA
+cc_byte_operand           009287 RLA    cc_name_len               0093A9 RLA
+cc_name                   0093AA RLA    rt_rng_state              009874 RLA
+__MAIN_SIZE__             00F5F0 REA    _read                     00FFF6 RLA
+_write                    00FFF7 RLA    exit                      00FFF9 RLA
+
+
+
+Imports list:
+-------------
+__BSS_RUN__ ([linker generated]):
+    zerobss.o                 common/zerobss.s(8)
+__BSS_SIZE__ ([linker generated]):
+    zerobss.o                 common/zerobss.s(8)
+__CONSTRUCTOR_COUNT__ ([linker generated]):
+    condes.o                  runtime/condes.s(18)
+__CONSTRUCTOR_TABLE__ ([linker generated]):
+    condes.o                  runtime/condes.s(18)
+__DESTRUCTOR_COUNT__ ([linker generated]):
+    condes.o                  runtime/condes.s(19)
+__DESTRUCTOR_TABLE__ ([linker generated]):
+    condes.o                  runtime/condes.s(19)
+__EXEHDR__ (exehdr.o):
+    [linker generated]        /usr/share/cc65/cfg/sim6502.cfg(2)
+__MAIN_SIZE__ ([linker generated]):
+    crt0.o                    sim6502/crt0.s(13)
+__MAIN_START__ ([linker generated]):
+    crt0.o                    sim6502/crt0.s(13)
+    exehdr.o                  sim6502/exehdr.s(9)
+__STACKSIZE__ ([linker generated]):
+    crt0.o                    sim6502/crt0.s(14)
+    [linker generated]        /usr/share/cc65/cfg/sim6502.cfg(8)
+_fgetc (fgetc.o):
+    getchar.o                 ../libwrk/sim6502/getchar.s(14)
+_fputc (fputc.o):
+    putchar.o                 common/putchar.s(10)
+_getchar (getchar.o):
+    base12.o                  crates/vtlxx/6502/target/sim65_adapter.s(11)
+_main (base0.o):
+    callmain.o                runtime/callmain.s(11)
+_putchar (putchar.o):
+    base12.o                  crates/vtlxx/6502/target/sim65_adapter.s(11)
+_read (paravirt.o):
+    fgetc.o                   ../libwrk/sim6502/fgetc.s(14)
+_stdin (_file.o):
+    getchar.o                 ../libwrk/sim6502/getchar.s(13)
+_stdout (_file.o):
+    putchar.o                 common/putchar.s(9)
+_write (paravirt.o):
+    fputc.o                   ../libwrk/sim6502/fputc.s(14)
+addysp (addysp.o):
+    incsp4.o                  runtime/incsp4.s(8)
+    incsp3.o                  runtime/incsp3.s(8)
+callmain (callmain.o):
+    crt0.o                    sim6502/crt0.s(10)
+cc_arena (base5.o):
+    base0.o                   docs/experiments/issue-878/cycle_runner.s(6)
+cc_arena_reset (base5.o):
+    base7.o                   crates/vtlxx/6502/compiler/owner.s(7)
+cc_arg (base5.o):
+    base7.o                   crates/vtlxx/6502/compiler/owner.s(9)
+    base6.o                   crates/vtlxx/6502/compiler/emitter.s(20)
+cc_begin_owner (base7.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(11)
+cc_binding_reset (base8.o):
+    base7.o                   crates/vtlxx/6502/compiler/owner.s(8)
+cc_byte_indexed (base6.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(19)
+cc_byte_op (base6.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(19)
+cc_byte_operand (base6.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(19)
+cc_byte_store_cell (base6.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(19)
+cc_byte_wait (base6.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(19)
+cc_call (base6.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(17)
+cc_complete_owner (base7.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(11)
+cc_completed_entry (base7.o):
+    base8.o                   crates/vtlxx/6502/compiler/binding.s(7)
+cc_consume_completed (base7.o):
+    base8.o                   crates/vtlxx/6502/compiler/binding.s(7)
+cc_cursor (base5.o):
+    base6.o                   crates/vtlxx/6502/compiler/emitter.s(20)
+cc_define_label (base7.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(12)
+cc_emit_byte (base5.o):
+    base6.o                   crates/vtlxx/6502/compiler/emitter.s(13)
+cc_freeze (base5.o):
+    base7.o                   crates/vtlxx/6502/compiler/owner.s(7)
+cc_init (base7.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(11)
+cc_is_bound (base8.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(15)
+cc_jump (base6.o):
+    base7.o                   crates/vtlxx/6502/compiler/owner.s(7)
+cc_jump_placeholder (base6.o):
+    base7.o                   crates/vtlxx/6502/compiler/owner.s(7)
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(13)
+cc_jump_to (base6.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(14)
+cc_jz_placeholder (base6.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(13)
+cc_label_jump (base7.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(12)
+cc_literal_output_begin (base6.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(22)
+cc_literal_output_byte (base6.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(22)
+cc_literal_output_finish (base6.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(22)
+cc_load_reg (base6.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(17)
+cc_load_reg_byte (base6.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(18)
+cc_mark (base5.o):
+    base7.o                   crates/vtlxx/6502/compiler/owner.s(7)
+    base6.o                   crates/vtlxx/6502/compiler/emitter.s(13)
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(13)
+cc_name (base8.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(16)
+cc_name_len (base8.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(16)
+cc_patch (base5.o):
+    base7.o                   crates/vtlxx/6502/compiler/owner.s(7)
+    base6.o                   crates/vtlxx/6502/compiler/emitter.s(13)
+cc_patch_here (base6.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(13)
+cc_patch_reset (base5.o):
+    base7.o                   crates/vtlxx/6502/compiler/owner.s(7)
+cc_pending_count (base5.o):
+    base7.o                   crates/vtlxx/6502/compiler/owner.s(9)
+cc_publish (base8.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(15)
+cc_push_const (base6.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(17)
+cc_reserve (base5.o):
+    base6.o                   crates/vtlxx/6502/compiler/emitter.s(13)
+cc_resolve (base8.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(15)
+cc_return (base6.o):
+    base7.o                   crates/vtlxx/6502/compiler/owner.s(7)
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(12)
+cc_static_begin (base6.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(20)
+cc_static_byte (base6.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(20)
+cc_static_finish (base6.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(20)
+cc_static_length (base6.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(21)
+cc_static_read (base6.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(20)
+cc_static_reset (base6.o):
+    base7.o                   crates/vtlxx/6502/compiler/owner.s(8)
+cc_static_start (base6.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(21)
+cc_status (base5.o):
+    base7.o                   crates/vtlxx/6502/compiler/owner.s(9)
+    base4.o                   crates/vtlxx/6502/compiler/session.s(5)
+cc_store_reg (base6.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(17)
+cc_store_reg_byte (base6.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(18)
+cc_track_patch (base5.o):
+    base6.o                   crates/vtlxx/6502/compiler/emitter.s(13)
+cc_write_byte_raw (base5.o):
+    base6.o                   crates/vtlxx/6502/compiler/emitter.s(13)
+cell_add (base11.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(27)
+cell_mul (base11.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(27)
+cell_sub (base11.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(27)
+compile_halt (base12.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(32)
+decsp1 (decsp1.o):
+    fgetc.o                   ../libwrk/sim6502/fgetc.s(96)
+donelib (condes.o):
+    crt0.o                    sim6502/crt0.s(11)
+entropy16 (base12.o):
+    base10.o                  crates/vtlxx/6502/runtime/primitives.s(6)
+exit (paravirt.o):
+    crt0.o                    sim6502/crt0.s(12)
+    base12.o                  crates/vtlxx/6502/target/sim65_adapter.s(11)
+fe_compile_only (base2.o):
+    base0.o                   docs/experiments/issue-878/cycle_runner.s(5)
+fe_compile_status (base4.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(6)
+fe_init (base3.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(11)
+fe_next (base3.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(11)
+fe_status (base3.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(31)
+halt (base12.o):
+    base9.o                   /tmp/vtlxx-878-measure/base-state.s(14)
+    base0.o                   docs/experiments/issue-878/cycle_runner.s(5)
+incsp3 (incsp3.o):
+    fgetc.o                   ../libwrk/sim6502/fgetc.s(96)
+incsp4 (incsp4.o):
+    fputc.o                   ../libwrk/sim6502/fputc.s(75)
+initlib (condes.o):
+    crt0.o                    sim6502/crt0.s(11)
+leaa0sp (leaaxsp.o):
+    fputc.o                   ../libwrk/sim6502/fputc.s(75)
+    fgetc.o                   ../libwrk/sim6502/fgetc.s(96)
+owner_require_active (base7.o):
+    base6.o                   crates/vtlxx/6502/compiler/emitter.s(19)
+ptr1 (zeropage.o):
+    zerobss.o                 common/zerobss.s(9)
+pusha0 (pushax.o):
+    fputc.o                   ../libwrk/sim6502/fputc.s(75)
+    fgetc.o                   ../libwrk/sim6502/fgetc.s(96)
+pushax (pushax.o):
+    callmain.o                runtime/callmain.s(11)
+    fputc.o                   ../libwrk/sim6502/fputc.s(75)
+    fgetc.o                   ../libwrk/sim6502/fgetc.s(96)
+    putchar.o                 common/putchar.s(8)
+regbank (zeropage.o):
+    regswap2.o                runtime/regswap2.s(8)
+    fputc.o                   ../libwrk/sim6502/fputc.s(10)
+    fgetc.o                   ../libwrk/sim6502/fgetc.s(10)
+regswap2 (regswap2.o):
+    fputc.o                   ../libwrk/sim6502/fputc.s(75)
+    fgetc.o                   ../libwrk/sim6502/fgetc.s(96)
+rt_add (base11.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(25)
+rt_and (base11.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(26)
+rt_commit_binary (base9.o):
+    base11.o                  crates/vtlxx/6502/runtime/arithmetic.s(12)
+rt_depth (base9.o):
+    base10.o                  crates/vtlxx/6502/runtime/primitives.s(7)
+    base0.o                   docs/experiments/issue-878/cycle_runner.s(7)
+rt_div (base11.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(25)
+rt_div_zero (base9.o):
+    base11.o                  crates/vtlxx/6502/runtime/arithmetic.s(12)
+rt_entropy_unavailable (base9.o):
+    base10.o                  crates/vtlxx/6502/runtime/primitives.s(5)
+rt_eq (base11.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(29)
+rt_ge (base11.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(29)
+rt_gt (base11.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(29)
+rt_init (base9.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(23)
+    base0.o                   docs/experiments/issue-878/cycle_runner.s(5)
+rt_input_eof (base9.o):
+    base10.o                  crates/vtlxx/6502/runtime/primitives.s(7)
+rt_input_failure (base9.o):
+    base10.o                  crates/vtlxx/6502/runtime/primitives.s(5)
+rt_le (base11.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(29)
+rt_lhs (base9.o):
+    base11.o                  crates/vtlxx/6502/runtime/arithmetic.s(11)
+    base6.o                   crates/vtlxx/6502/compiler/emitter.s(17)
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(28)
+rt_load_reg (base9.o):
+    base6.o                   crates/vtlxx/6502/compiler/emitter.s(14)
+rt_load_reg_byte (base9.o):
+    base6.o                   crates/vtlxx/6502/compiler/emitter.s(15)
+rt_load_storage (base9.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(23)
+    base0.o                   docs/experiments/issue-878/cycle_runner.s(5)
+rt_lt (base11.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(29)
+rt_mul (base11.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(25)
+rt_ne (base11.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(29)
+rt_need_one (base9.o):
+    base10.o                  crates/vtlxx/6502/runtime/primitives.s(5)
+rt_need_two (base9.o):
+    base11.o                  crates/vtlxx/6502/runtime/arithmetic.s(12)
+rt_or (base11.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(26)
+rt_overflow (base9.o):
+    base10.o                  crates/vtlxx/6502/runtime/primitives.s(5)
+rt_peek (base9.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(24)
+rt_poke (base9.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(24)
+rt_pop_condition (base9.o):
+    base6.o                   crates/vtlxx/6502/compiler/emitter.s(14)
+rt_print_bytes (base10.o):
+    base6.o                   crates/vtlxx/6502/compiler/emitter.s(14)
+rt_print_char (base10.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(30)
+rt_print_number (base10.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(30)
+rt_push (base9.o):
+    base10.o                  crates/vtlxx/6502/runtime/primitives.s(5)
+    base6.o                   crates/vtlxx/6502/compiler/emitter.s(14)
+    base0.o                   docs/experiments/issue-878/cycle_runner.s(5)
+rt_read_char (base10.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(30)
+rt_read_entropy (base10.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(30)
+rt_read_static (base9.o):
+    base6.o                   crates/vtlxx/6502/compiler/emitter.s(16)
+rt_regs (base9.o):
+    base6.o                   crates/vtlxx/6502/compiler/emitter.s(18)
+    base0.o                   docs/experiments/issue-878/cycle_runner.s(7)
+rt_rem (base11.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(25)
+rt_rem_zero (base9.o):
+    base11.o                  crates/vtlxx/6502/runtime/arithmetic.s(12)
+rt_result (base9.o):
+    base11.o                  crates/vtlxx/6502/runtime/arithmetic.s(11)
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(28)
+rt_rhs (base9.o):
+    base11.o                  crates/vtlxx/6502/runtime/arithmetic.s(11)
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(28)
+rt_rng_state (base9.o):
+    base10.o                  crates/vtlxx/6502/runtime/primitives.s(8)
+rt_stack (base9.o):
+    base10.o                  crates/vtlxx/6502/runtime/primitives.s(7)
+    base0.o                   docs/experiments/issue-878/cycle_runner.s(7)
+rt_store_reg (base9.o):
+    base6.o                   crates/vtlxx/6502/compiler/emitter.s(14)
+rt_store_reg_byte (base9.o):
+    base6.o                   crates/vtlxx/6502/compiler/emitter.s(15)
+rt_store_storage (base9.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(23)
+    base0.o                   docs/experiments/issue-878/cycle_runner.s(5)
+rt_sub (base11.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(25)
+rt_try_read_char (base10.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(30)
+rt_xor (base11.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(26)
+serial_in (base12.o):
+    base10.o                  crates/vtlxx/6502/runtime/primitives.s(6)
+    base0.o                   docs/experiments/issue-878/cycle_runner.s(5)
+serial_out (base12.o):
+    base10.o                  crates/vtlxx/6502/runtime/primitives.s(6)
+    base0.o                   docs/experiments/issue-878/cycle_runner.s(5)
+serial_try_in (base12.o):
+    base10.o                  crates/vtlxx/6502/runtime/primitives.s(6)
+session_abort (base4.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(7)
+session_backend_error (base4.o):
+    base8.o                   crates/vtlxx/6502/compiler/binding.s(3)
+    base7.o                   crates/vtlxx/6502/compiler/owner.s(3)
+    base6.o                   crates/vtlxx/6502/compiler/emitter.s(3)
+    base5.o                   crates/vtlxx/6502/compiler/arena.s(3)
+session_entry_sp (base4.o):
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(6)
+source_in (base12.o):
+    base3.o                   crates/vtlxx/6502/frontend/source.s(8)
+sp (zeropage.o):
+    decsp1.o                  runtime/decsp1.s(8)
+    addysp.o                  runtime/addysp.s(8)
+    regswap2.o                runtime/regswap2.s(8)
+    pushax.o                  runtime/pushax.s(8)
+    leaaxsp.o                 runtime/leaaxsp.s(8)
+    fputc.o                   ../libwrk/sim6502/fputc.s(10)
+    fgetc.o                   ../libwrk/sim6502/fgetc.s(10)
+    crt0.o                    /build/cc65-5FfAbq/cc65-2.19/asminc/zeropage.inc(11)
+    exehdr.o                  sim6502/exehdr.s(8)
+startup (crt0.o):
+    exehdr.o                  sim6502/exehdr.s(10)
+zerobss (zerobss.o):
+    crt0.o                    sim6502/crt0.s(10)
+zp_phase (base1.o):
+    base10.o                  crates/vtlxx/6502/runtime/primitives.s(10)
+    base9.o                   /tmp/vtlxx-878-measure/base-state.s(22)
+    base7.o                   crates/vtlxx/6502/compiler/owner.s(11)
+    base6.o                   crates/vtlxx/6502/compiler/emitter.s(22)
+    base5.o                   crates/vtlxx/6502/compiler/arena.s(11)
+    base3.o                   crates/vtlxx/6502/frontend/source.s(10)
+    base2.o                   crates/vtlxx/6502/frontend/basic.s(48)
