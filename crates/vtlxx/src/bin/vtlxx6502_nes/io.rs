@@ -74,16 +74,18 @@ fn same_candidate(output: &Path, candidate: &str) -> bool {
     let Some(name) = output.file_name() else {
         return false;
     };
-    if name == std::ffi::OsStr::new(candidate) {
-        return true;
-    }
     #[cfg(windows)]
-    if let Some(name) = name.to_str() {
-        return name
-            .trim_end_matches(['.', ' '])
-            .eq_ignore_ascii_case(candidate);
+    {
+        name == std::ffi::OsStr::new(candidate)
+            || name.to_str().is_some_and(|name| {
+                name.trim_end_matches(['.', ' '])
+                    .eq_ignore_ascii_case(candidate)
+            })
     }
-    false
+    #[cfg(not(windows))]
+    {
+        name == std::ffi::OsStr::new(candidate)
+    }
 }
 
 fn create_temp(output: &Path) -> io::Result<PathBuf> {
@@ -292,6 +294,27 @@ mod tests {
     }
 
     #[test]
+    fn existing_temporary_directory_and_contents_are_preserved() {
+        let dir = Directory::new();
+        let existing = dir.0.join("collision");
+        fs::create_dir(&existing).unwrap();
+        fs::write(existing.join("rom.tmp"), b"other").unwrap();
+        let output = dir.0.join("out.nes");
+        let mut names = ["collision", "own"].into_iter();
+        let result = publish_named_with(
+            &output,
+            b"complete",
+            || create_temp_with(&output, || names.next().unwrap().to_owned()),
+            |file, bytes| file.write_all(bytes),
+            || Ok(()),
+        );
+        assert_eq!(result.unwrap(), None);
+        assert_eq!(fs::read(&output).unwrap(), b"complete");
+        assert_eq!(fs::read(existing.join("rom.tmp")).unwrap(), b"other");
+        assert!(!dir.0.join("own").exists());
+    }
+
+    #[test]
     fn temporary_name_never_creates_the_final_output() {
         let dir = Directory::new();
         let output = dir.0.join("final.nes");
@@ -445,7 +468,18 @@ mod tests {
         let base = dir.0.join("existing");
         fs::write(&base, b"original").unwrap();
         let output = dir.0.join("existing:stream");
+        assert_eq!(
+            fs::read(&output).unwrap_err().kind(),
+            io::ErrorKind::NotFound
+        );
         assert!(publish(&output, b"rom").is_err());
+        assert_eq!(
+            fs::read(&output).unwrap_err().kind(),
+            io::ErrorKind::NotFound
+        );
+        fs::write(&output, b"stream data").unwrap();
+        assert!(publish(&output, b"rom").is_err());
+        assert_eq!(fs::read(&output).unwrap(), b"stream data");
         assert_eq!(fs::read(&base).unwrap(), b"original");
         assert_eq!(fs::read_dir(&dir.0).unwrap().count(), 1);
     }
