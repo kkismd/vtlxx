@@ -1,4 +1,4 @@
-#![cfg(target_os = "linux")]
+#![cfg(any(target_os = "linux", target_os = "windows"))]
 
 use std::fs;
 use std::io::{Read, Write};
@@ -92,7 +92,7 @@ fn oversized_source_is_rejected_before_build() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn batch_reads_binary_input_and_reports_guest_status() {
     let temp = TestDir::new();
     for (source, input, expected) in [
@@ -120,7 +120,48 @@ fn batch_reads_binary_input_and_reports_guest_status() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
+fn batch_stdout_preserves_binary_bytes() {
+    let temp = TestDir::new();
+    let result = run(&temp, b"$=0 $=255", b"", &[]);
+    assert_eq!(result.status.code(), Some(0), "{result:?}");
+    assert_eq!(result.stdout, [0, 255]);
+}
+
+#[test]
+fn missing_input_and_tool_report_distinct_failures() {
+    let temp = TestDir::new();
+    let source = temp.source(b"?=42");
+    let missing = cli()
+        .arg(&source)
+        .arg("--runtime-input")
+        .arg(temp.0.join("missing.bin"))
+        .env("PATH", &temp.0)
+        .output()
+        .unwrap();
+    assert_eq!(missing.status.code(), Some(2));
+    assert!(missing.stdout.is_empty());
+    assert!(String::from_utf8_lossy(&missing.stderr).contains("read runtime input"));
+    assert!(!temp.0.join("ca65.exe").exists());
+    assert!(!temp.0.join("ca65").exists());
+    let tool = cli()
+        .current_dir(&temp.0)
+        .arg(&source)
+        .arg("--seed")
+        .arg("1")
+        .env("PATH", &temp.0)
+        .output()
+        .unwrap();
+    assert_eq!(tool.status.code(), Some(2));
+    assert!(tool.stdout.is_empty());
+    assert!(
+        String::from_utf8_lossy(&tool.stderr).contains("assemble: could not start ca65"),
+        "{tool:?}"
+    );
+}
+
+#[test]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn fixed_seed_vector_matches_reference() {
     let temp = TestDir::new();
     let result = run(
@@ -134,7 +175,7 @@ fn fixed_seed_vector_matches_reference() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn native_runs_shared_programs() {
     let temp = TestDir::new();
     let input = temp.0.join("shared-input.bin");
@@ -177,7 +218,7 @@ fn native_runs_shared_programs() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn static_data_fixture_and_failures_match_reference() {
     #[derive(Clone, Copy, Debug)]
     enum Expected {
@@ -282,7 +323,7 @@ fn static_data_fixture_and_failures_match_reference() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn constant_expressions_conform_to_reference() {
     // Expected values are calculated independently of the reference implementation.
     let successes: &[(&str, &[u8], &[u8])] = &[
@@ -407,7 +448,7 @@ fn constant_expressions_conform_to_reference() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn batch_output_arrives_while_guest_is_running() {
     let temp = TestDir::new();
     let source = temp.source(b"?=\"prefix\" .LOOP:=1 ^=.LOOP #=.LOOP");
@@ -444,7 +485,7 @@ fn batch_output_arrives_while_guest_is_running() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn batch_output_and_failures_preserve_prefix_and_diagnostics() {
     let temp = TestDir::new();
     for (source, limit, status, stdout, diagnostic) in [
@@ -489,7 +530,8 @@ fn batch_output_and_failures_preserve_prefix_and_diagnostics() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[cfg(target_os = "linux")]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn batch_output_failure_stops_guest_before_cycle_limit() {
     let temp = TestDir::new();
     let source = temp.source(b"?=\"prefix\" .LOOP:=1 ^=.LOOP #=.LOOP");
@@ -511,7 +553,29 @@ fn batch_output_failure_stops_guest_before_cycle_limit() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[cfg(target_os = "windows")]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
+fn closed_output_pipe_stops_guest() {
+    let temp = TestDir::new();
+    let source = temp.source(b"?=\"prefix\" .LOOP:=1 ^=.LOOP #=.LOOP");
+    let mut child = cli()
+        .arg(source)
+        .args(["--cycle-limit", "2000000"])
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .unwrap();
+    drop(child.stdout.take());
+    let output = child.wait_with_output().unwrap();
+    assert_eq!(output.status.code(), Some(2), "{output:?}");
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("mos6502 host: guest output:"), "{output:?}");
+    assert!(!stderr.contains("cycle limit exceeded"), "{output:?}");
+}
+
+#[test]
+#[cfg(target_os = "linux")]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn busy_try_obeys_cycle_limit() {
     let temp = TestDir::new();
     let source = temp.source(b".LOOP:=1 ^=.LOOP A=` #=.LOOP");
@@ -547,7 +611,8 @@ fn wait(child: &mut Child) -> std::process::ExitStatus {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[cfg(target_os = "linux")]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn interactive_try_then_wait_streams_before_input() {
     let temp = TestDir::new();
     let source = temp.source(b"?=` ?=\"> \" A=$ ?=A B=$ ?=B");
@@ -586,7 +651,8 @@ fn interactive_try_then_wait_streams_before_input() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[cfg(target_os = "linux")]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn interactive_compilation_failure_does_not_wait_for_stdin() {
     let temp = TestDir::new();
     let source = temp.source(b"A=$+");
@@ -615,15 +681,27 @@ fn interactive_compilation_failure_does_not_wait_for_stdin() {
 // Exercise the real example in the native CI path, with deadlines even if input
 // handling regresses into an endless polling loop.
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn game_1024_batch_matches_reference() {
     let temp = TestDir::new();
     let input = temp.0.join("1024-input.bin");
     fs::write(&input, b"hJkLrQ").unwrap();
     let source = concat!(env!("CARGO_MANIFEST_DIR"), "/examples/1024.vtl");
     let mut reference = Command::new(env!("CARGO_BIN_EXE_vtlxx"));
+    // Windows' Rust CLI only supports blocking Read, which cannot implement Try.
+    // This finite input contains no NUL, so Wait returns the same bytes as Try.
+    #[cfg(target_os = "windows")]
+    let reference_source = {
+        let original = fs::read_to_string(source).unwrap();
+        assert_eq!(original.matches("X=`").count(), 1);
+        let path = temp.0.join("reference.vtl");
+        fs::write(&path, original.replace("X=`", "X=$")).unwrap();
+        path
+    };
+    #[cfg(target_os = "linux")]
+    let reference_source = PathBuf::from(source);
     reference
-        .arg(source)
+        .arg(reference_source)
         .stdin(Stdio::from(fs::File::open(&input).unwrap()));
     let mut native = cli();
     native
@@ -638,7 +716,8 @@ fn game_1024_batch_matches_reference() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[cfg(target_os = "linux")]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn cycle_defaults_and_explicit_limits_apply_to_finite_workload() {
     let temp = TestDir::new();
     let input = temp.0.join("1024-input.bin");
@@ -671,6 +750,31 @@ fn cycle_defaults_and_explicit_limits_apply_to_finite_workload() {
     assert!(outputs[2].status.success(), "{:?}", outputs[2]);
     assert!(outputs[3].status.success(), "{:?}", outputs[3]);
     assert_eq!(outputs[2].stdout, outputs[3].stdout);
+}
+
+#[test]
+#[cfg(target_os = "windows")]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
+fn batch_cycle_defaults_and_explicit_limit_apply_to_finite_workload() {
+    let temp = TestDir::new();
+    let input = temp.0.join("1024-input.bin");
+    fs::write(&input, b"hJkLrQ").unwrap();
+    let source = concat!(env!("CARGO_MANIFEST_DIR"), "/examples/1024.vtl");
+    let run = |limit: Option<&str>| {
+        let mut command = cli();
+        command
+            .arg(source)
+            .args(["--seed", "4660", "--runtime-input"])
+            .arg(&input);
+        if let Some(limit) = limit {
+            command.args(["--cycle-limit", limit]);
+        }
+        output_with_deadline(&mut command)
+    };
+    let default = run(None);
+    assert_eq!(default.status.code(), Some(126), "{default:?}");
+    let explicit = run(Some("200000000"));
+    assert!(explicit.status.success(), "{explicit:?}");
 }
 
 fn output_with_deadline(command: &mut Command) -> Output {
@@ -709,7 +813,7 @@ fn output_with_input_and_deadline(command: &mut Command, input: Option<&[u8]>) -
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn nes_cli_settings_build_identical_complete_roms_without_running_guest() {
     let temp = TestDir::new();
     let src_dir = temp.0.join("src");
@@ -809,7 +913,31 @@ fn nes_cli_settings_build_identical_complete_roms_without_running_guest() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
+fn nes_unicode_paths_and_crlf_source() {
+    let temp = TestDir::new();
+    let directory = temp.0.join("空白 folder");
+    fs::create_dir(&directory).unwrap();
+    let chr = directory.join("素材 tiles.chr");
+    let source = directory.join("入力 game.vtl");
+    fs::write(&chr, vec![0x5a; 8192]).unwrap();
+    let prefix = ";@target nes-nrom\n;@chr 素材 tiles.chr\nA=1\n";
+    fs::write(&source, prefix).unwrap();
+    let first = directory.join("結果 one.nes");
+    let output = cli().arg(&source).arg("-o").arg(&first).output().unwrap();
+    assert!(output.status.success(), "{output:?}");
+    let expected = fs::read(&first).unwrap();
+    assert_eq!(expected.len(), 40976);
+    assert_eq!(&expected[32784..], vec![0x5a; 8192]);
+    fs::write(&source, prefix.replace('\n', "\r\n")).unwrap();
+    let second = directory.join("結果 two.nes");
+    let output = cli().arg(&source).arg("-o").arg(&second).output().unwrap();
+    assert!(output.status.success(), "{output:?}");
+    assert_eq!(fs::read(second).unwrap(), expected);
+}
+
+#[test]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn nes_cli_rejects_invalid_inputs_without_publishing() {
     let temp = TestDir::new();
     let source = temp.source(b"A=1");
@@ -905,6 +1033,7 @@ fn nes_cli_rejects_invalid_inputs_without_publishing() {
 }
 
 #[test]
+#[cfg(target_os = "linux")]
 fn nes_cli_preserves_existing_outputs_and_links() {
     use std::os::unix::fs::symlink;
     let temp = TestDir::new();
@@ -944,4 +1073,35 @@ fn nes_cli_preserves_existing_outputs_and_links() {
             .file_type()
             .is_symlink()
     );
+}
+
+#[test]
+#[cfg(target_os = "windows")]
+fn nes_cli_preserves_existing_outputs_and_hardlinks() {
+    let temp = TestDir::new();
+    let source = temp.source(b"A=1");
+    let chr = temp.0.join("tiles.chr");
+    fs::write(&chr, vec![42; 8192]).unwrap();
+    let existing = temp.0.join("existing.nes");
+    fs::write(&existing, b"keep").unwrap();
+    let hard = temp.0.join("hard.nes");
+    fs::hard_link(&source, &hard).unwrap();
+    let uppercase = temp.0.join("EXISTING.NES");
+    let relative = PathBuf::from("existing.nes");
+    for path in [&existing, &source, &chr, &hard, &uppercase, &relative] {
+        let result = cli()
+            .current_dir(&temp.0)
+            .arg(&source)
+            .args(["--target", "nes-nrom", "--chr"])
+            .arg(&chr)
+            .arg("-o")
+            .arg(path)
+            .output()
+            .unwrap();
+        assert_eq!(result.status.code(), Some(2), "{path:?}: {result:?}");
+        assert!(!result.stderr.is_empty());
+    }
+    assert_eq!(fs::read(existing).unwrap(), b"keep");
+    assert_eq!(fs::read(source).unwrap(), b"A=1");
+    assert_eq!(fs::read(chr).unwrap(), vec![42; 8192]);
 }

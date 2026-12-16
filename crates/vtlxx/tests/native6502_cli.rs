@@ -1,8 +1,13 @@
 use std::fs;
-use std::io::{Read, Write};
+#[cfg(target_os = "linux")]
+use std::io::Read;
+use std::io::Write;
 use std::path::PathBuf;
-use std::process::{Child, Command, Output, Stdio};
+#[cfg(target_os = "linux")]
+use std::process::Stdio;
+use std::process::{Child, Command, Output};
 use std::sync::atomic::{AtomicU64, Ordering};
+#[cfg(target_os = "linux")]
 use std::sync::mpsc;
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
@@ -100,7 +105,7 @@ fn assert_runtime_input_output(
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn byte_memory_via_product_cli() {
     let temp = TestDir::new();
     let source = b".BASE:=-4096 :=.BASE,128 :=$F001,$CAFE ?=:(.BASE) ?=() ?=:(.BASE+1)&$FF";
@@ -117,7 +122,7 @@ fn byte_memory_via_product_cli() {
 
 // Byte procedures are tested through the actual compiler and runtime.
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn byte_procedure_executes_with_cells_memory_and_stack() {
     let temp = TestDir::new();
     let source = concat!(
@@ -149,7 +154,7 @@ fn byte_procedure_executes_with_cells_memory_and_stack() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn byte_procedure_keeps_store_destination_during_address_operands() {
     let temp = TestDir::new();
     // $F000..$F1FF are checked against the product link map by the existing
@@ -170,7 +175,7 @@ fn byte_procedure_keeps_store_destination_during_address_operands() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn byte_immediates_follow_address_and_cell_operands() {
     let temp = TestDir::new();
     let source = concat!(
@@ -188,7 +193,7 @@ fn byte_immediates_follow_address_and_cell_operands() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn byte_procedure_reads_all_cell_selectors() {
     let temp = TestDir::new();
     let mut source = String::from(".BASE:=-4096 ");
@@ -220,7 +225,7 @@ fn byte_procedure_reads_all_cell_selectors() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn byte_procedure_preserves_existing_write_calls_and_capacity() {
     let temp = TestDir::new();
     let source = concat!(
@@ -253,7 +258,7 @@ fn byte_procedure_preserves_existing_write_calls_and_capacity() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn byte_procedure_cell_operands_and_named_integers() {
     let temp = TestDir::new();
     let operators = ['+', '-', '&', '|', '^'];
@@ -330,7 +335,7 @@ fn byte_procedure_cell_operands_and_named_integers() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn byte_procedure_rejects_invalid_sources_before_runtime() {
     let temp = TestDir::new();
     let syntax = [
@@ -425,7 +430,7 @@ fn byte_procedure_rejects_invalid_sources_before_runtime() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn byte_procedure_sources_match_reference() {
     use std::io::Cursor;
     use vtlxx::{Machine, SourceError};
@@ -595,7 +600,7 @@ fn byte_procedure_sources_match_reference() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn ordinary_byte_selectors_match_reference() {
     use std::{cell::RefCell, rc::Rc};
     use vtlxx::{Machine, RuntimeError, SourceError};
@@ -692,7 +697,7 @@ fn ordinary_byte_selectors_match_reference() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn byte_wait_sources_match_reference() {
     // A reversed condition or erroneously accepted invalid source can wait
     // forever in static Rust RAM. Bound the whole test in a child process.
@@ -764,7 +769,7 @@ fn byte_wait_sources_match_reference() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn byte_memory_sources_match_reference() {
     use std::io::Cursor;
     use vtlxx::{Machine, RuntimeError, SourceError};
@@ -910,7 +915,7 @@ fn invalid_seed_arguments_are_rejected_before_reading_source_or_starting_cc65() 
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn compiles_native_source_and_reads_binary_runtime_input() {
     let temp = TestDir::new();
     let source = temp.0.join("program.vtl");
@@ -933,7 +938,7 @@ fn compiles_native_source_and_reads_binary_runtime_input() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn explicit_cycle_limit_stops_execution() {
     let temp = TestDir::new();
     let source = temp.0.join("cycle-limit.vtl");
@@ -950,7 +955,7 @@ fn explicit_cycle_limit_stops_execution() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn cli_seed_matches_the_fixed_xorshift16_reference_vectors() {
     let temp = TestDir::new();
     let source = temp.0.join("random.vtl");
@@ -993,7 +998,7 @@ fn cli_seed_matches_the_fixed_xorshift16_reference_vectors() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn cli_without_seed_uses_os_entropy_for_bang() {
     let temp = TestDir::new();
     let source = temp.0.join("os-entropy.vtl");
@@ -1015,7 +1020,7 @@ fn cli_without_seed_uses_os_entropy_for_bang() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn cli_char_literals_execute_and_old_entropy_spelling_is_rejected() {
     let temp = TestDir::new();
     let output = run_program_with_input(
@@ -1040,7 +1045,7 @@ fn cli_char_literals_execute_and_old_entropy_spelling_is_rejected() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn bitwise_operators_execute_and_reject_invalid_forms() {
     let temp = TestDir::new();
     let source = concat!(
@@ -1102,7 +1107,7 @@ fn bitwise_operators_execute_and_reject_invalid_forms() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn hexadecimal_literals_and_input_execute_in_the_cli() {
     let temp = TestDir::new();
     assert_runtime_input_output(&temp, "hex", b".NUM:=$FFFF+$1 .DATA:=[$0,10,$00FF] #=$10 ?=9 ^=$10 ?=.NUM ?=.DATA(1) ?=.DATA(2) ?=$7FFF ?=$8000 ?=$ACE1 ?=$CAFE ?=$FFFF $=$41 A=$ ?=A", b"B", b"01025532767-32768-21279-13570-1A66");
@@ -1136,7 +1141,7 @@ fn hexadecimal_literals_and_input_execute_in_the_cli() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn runtime_input_primary_read_matches_waiting_input_semantics() {
     let temp = TestDir::new();
     let cases: &[RuntimeInputCase] = &[
@@ -1170,7 +1175,7 @@ fn runtime_input_primary_read_matches_waiting_input_semantics() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn removed_template_syntax_fails_before_runtime() {
     let temp = TestDir::new();
     for (index, form) in removed_templates::FORMS.iter().enumerate() {
@@ -1187,7 +1192,7 @@ fn removed_template_syntax_fails_before_runtime() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn dotted_constants_compile_and_execute_in_source_order() {
     let temp = TestDir::new();
     let cases: &[(&str, &str, &[u8])] = &[
@@ -1240,7 +1245,7 @@ fn dotted_constants_compile_and_execute_in_source_order() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn constant_lookup_fits_default_cycle_limit() {
     let temp = TestDir::new();
     let definitions: String = (0..93).map(|i| format!(".N{i}:={i}\n")).collect();
@@ -1255,7 +1260,7 @@ fn constant_lookup_fits_default_cycle_limit() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn constant_lookup_distinguishes_prefixes_across_pages_and_kinds() {
     let temp = TestDir::new();
     let fillers: String = (0..30).map(|i| format!(".N{i}:={i}\n")).collect();
@@ -1273,7 +1278,7 @@ fn constant_lookup_distinguishes_prefixes_across_pages_and_kinds() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn constant_table_accepts_128_entries_and_rejects_129() {
     let temp = TestDir::new();
     let definitions: String = (0..128).map(|i| format!(".N{i}:={i}+0\n")).collect();
@@ -1304,7 +1309,7 @@ fn constant_table_accepts_128_entries_and_rejects_129() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn static_bytes_compile_and_resolve_nested_indices() {
     let temp = TestDir::new();
     let cases: &[(&str, &str, &[u8])] = &[
@@ -1336,7 +1341,7 @@ fn static_bytes_compile_and_resolve_nested_indices() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn static_bytes_share_the_constant_table_limit() {
     let temp = TestDir::new();
     let definitions: String = (0..127).map(|i| format!(".N{i}:={i}+0\n")).collect();
@@ -1349,7 +1354,7 @@ fn static_bytes_share_the_constant_table_limit() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn static_byte_index_nesting_is_bounded() {
     let temp = TestDir::new();
     let nested = |depth: usize| format!("{}0{}", ".DATA(".repeat(depth), ")".repeat(depth));
@@ -1362,7 +1367,7 @@ fn static_byte_index_nesting_is_bounded() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn invalid_static_byte_sources_do_not_start_runtime() {
     let temp = TestDir::new();
     let cases = [
@@ -1412,7 +1417,7 @@ fn invalid_static_byte_sources_do_not_start_runtime() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn static_byte_reads_report_out_of_range_at_runtime() {
     let temp = TestDir::new();
     for (index, source) in [
@@ -1438,7 +1443,7 @@ fn static_byte_reads_report_out_of_range_at_runtime() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn oversized_static_bytes_do_not_start_runtime() {
     let temp = TestDir::new();
     // Exceed the entire 24 KiB arena, while keeping the source framing valid.
@@ -1453,7 +1458,7 @@ fn oversized_static_bytes_do_not_start_runtime() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn dotted_constant_errors_do_not_start_runtime() {
     let temp = TestDir::new();
     let cases = [
@@ -1533,7 +1538,7 @@ fn dotted_constant_errors_do_not_start_runtime() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn dotted_constant_sources_match_both_implementations() {
     use vtlxx::Machine;
 
@@ -1587,7 +1592,7 @@ fn dotted_constant_sources_match_both_implementations() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn bitwise_sources_match_reference() {
     use std::io::Cursor;
     use vtlxx::Machine;
@@ -1666,7 +1671,7 @@ fn bitwise_sources_match_reference() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn hexadecimal_sources_match_reference() {
     use std::io::Cursor;
     use vtlxx::Machine;
@@ -1742,7 +1747,7 @@ fn hexadecimal_sources_match_reference() {
 }
 
 #[test]
-#[cfg(target_os = "linux")]
+#[cfg(any(target_os = "linux", target_os = "windows"))]
 fn oversized_source_is_rejected_before_toolchain_start() {
     let temp = TestDir::new();
     let source = temp.0.join("oversized.vtl");
@@ -1757,7 +1762,7 @@ fn oversized_source_is_rejected_before_toolchain_start() {
 }
 
 #[test]
-#[cfg(not(target_os = "linux"))]
+#[cfg(not(any(target_os = "linux", target_os = "windows")))]
 fn execution_is_rejected_before_source_or_tool_access() {
     let temp = TestDir::new();
     let output = Command::new(env!("CARGO_BIN_EXE_vtlxx6502"))
@@ -1771,7 +1776,39 @@ fn execution_is_rejected_before_source_or_tool_access() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[cfg(target_os = "windows")]
+fn interactive_is_rejected_before_source_or_tool_access() {
+    let temp = TestDir::new();
+    for options in [&["--interactive"][..], &["--interactive", "--raw-tty"][..]] {
+        let output = Command::new(env!("CARGO_BIN_EXE_vtlxx6502"))
+            .arg(temp.0.join("missing.vtl"))
+            .args(options)
+            .env("PATH", &temp.0)
+            .output()
+            .unwrap();
+        assert_eq!(output.status.code(), Some(2));
+        assert!(output.stdout.is_empty());
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(stderr.contains("supported only on Linux"), "{stderr}");
+        assert!(!stderr.contains("read source"), "{stderr}");
+    }
+    let source = temp.0.join("nes.vtl");
+    fs::write(&source, b";@target nes-nrom\n;@chr missing.chr\nA=1\n").unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_vtlxx6502"))
+        .arg(source)
+        .arg("--interactive")
+        .env("PATH", &temp.0)
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("supported only on Linux"));
+    let output = run_cli(&["missing.vtl", "--target", "nes-nrom", "--interactive"]);
+    assert_eq!(output.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("NES target does not support"));
+}
+
+#[test]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn while_rhs_runs_in_native_and_rejects_legacy_syntax() {
     let temp = TestDir::new();
     let success = run_program_with_input(&temp, "while-rhs", b"A=0 *=A<3 [ ?=A A=A+1 ] ?=A", &[]);
@@ -1785,7 +1822,7 @@ fn while_rhs_runs_in_native_and_rejects_legacy_syntax() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn compile_stack_201_byte_fixture_matches_reference() {
     let temp = TestDir::new();
     let source = format!(
@@ -1810,7 +1847,7 @@ fn compile_stack_201_byte_fixture_matches_reference() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn literal_output_matches_reference_and_preserves_runtime_state() {
     let temp = TestDir::new();
     let cases: &[(&str, &str, &[u8])] = &[
@@ -1846,7 +1883,7 @@ fn literal_output_matches_reference_and_preserves_runtime_state() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn literal_output_crosses_chunk_boundaries() {
     let temp = TestDir::new();
     for length in [255, 256, 511] {
@@ -1871,7 +1908,7 @@ fn literal_output_crosses_chunk_boundaries() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn invalid_or_oversized_literals_do_not_start_runtime() {
     let temp = TestDir::new();
     for (index, source) in [
@@ -1936,7 +1973,8 @@ fn wait_bounded(child: &mut Child) -> std::process::ExitStatus {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[cfg(target_os = "linux")]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn interactive_prompts_are_visible_before_each_input() {
     let temp = TestDir::new();
     let source = temp.0.join("prompt.vtl");
@@ -1977,7 +2015,8 @@ fn interactive_prompts_are_visible_before_each_input() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[cfg(target_os = "linux")]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn interactive_literal_prompt_precedes_input() {
     let temp = TestDir::new();
     let source = temp.0.join("interactive-input.vtl");
@@ -2020,7 +2059,8 @@ fn interactive_literal_prompt_precedes_input() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[cfg(target_os = "linux")]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn interactive_input_bytes_eof_and_output_match_batch() {
     let temp = TestDir::new();
     let source_bytes = b"A=$ B=$ C=$ D=$ ?=A ?=B ?=C ?=D";
@@ -2054,7 +2094,8 @@ fn interactive_input_bytes_eof_and_output_match_batch() {
 }
 
 #[test]
-#[ignore = "requires Linux, ca65 and ld65; run with --ignored"]
+#[cfg(target_os = "linux")]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn interactive_early_exit_compile_failure_and_cycle_limit() {
     let temp = TestDir::new();
     let source = temp.0.join("early.vtl");

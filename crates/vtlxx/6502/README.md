@@ -294,7 +294,7 @@ cargo test -p vtlxx --test sim65_frontend -- --ignored
 
 `target/sim65_cli.s` は CLI 専用entryで、`_main` から `fe_compile_run` を一度呼ぶ。compile成功時は既にfrontendが実行したruntimeの後で `halt(0)` し、compile error時は `fe_compile_status` を `$80` と OR したtarget statusで終了する。test probe用entryとは分離し、追加serial readやsentinel出力を行わない。
 
-crate root の `vtlxx6502` host binary は source を raw bytes で読み、長さを u16（最大65,535 bytes）で検証し、little-endian length header を付ける。`ca65` / `ld65` を使い mos6502 adapter を固定 raw image に link し、専用 host で実行する。一時 directory は終了時に削除する。正式なホスト動作保証は Linux であり、Linux 以外の実行要求は source 読込前に拒否する。独立した sim65 fixture は従来の設定と `sim6502.lib` を使う。
+crate root の `vtlxx6502` host binary は source を raw bytes で読み、長さを u16（最大65,535 bytes）で検証し、little-endian length header を付ける。`ca65` / `ld65` を使い mos6502 adapter を固定 raw image に link し、専用 host で実行する。一時 directory は終了時に削除する。Linux の全機能に加え、Windows x64 native / MSVC では開発利用向けに非対話実行と NES ROM 生成をサポートする。Windows interactive / raw とその他 OS の実行要求は source 読込前に拒否する。独立した sim65 fixture は従来の設定と `sim6502.lib` を使う。
 
 repository root からの例（製品実行には `ca65` と `ld65` が必要）:
 
