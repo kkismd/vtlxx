@@ -336,80 +336,147 @@ fn build_and_run(
     interactive: bool,
     entropy_seed: Option<u16>,
     raw_tty: bool,
-) -> Result<Output, String> {
-    #[cfg(target_os = "linux")]
-    {
-        let (_temp, executable) = build_image(entropy_seed)?;
-        execute_mos(&executable, input, cycle_limit, interactive, raw_tty)
+) -> Result<RunResult, String> {
+    if cfg!(not(target_os = "linux")) {
+        return Err("mos6502 execution is supported only on Linux".into());
     }
-    #[cfg(not(target_os = "linux"))]
-    {
-        let _ = (input, cycle_limit, interactive, entropy_seed, raw_tty);
-        Err("mos6502 execution is supported only on Linux".into())
-    }
+    let (_temp, executable) = build_image(entropy_seed)?;
+    execute_mos(&executable, input, cycle_limit, interactive, raw_tty)
 }
 
-#[cfg(target_os = "linux")]
 fn execute_mos(
     executable: &Path,
     input: &[u8],
     cycle_limit: Option<u32>,
     interactive: bool,
     raw_tty: bool,
-) -> Result<Output, String> {
-    use std::os::unix::process::ExitStatusExt;
-    use vtlxx6502_host::{HostOutcome, HostRunner};
+) -> Result<RunResult, String> {
+    use vtlxx6502_host::HostRunner;
     let image = fs::read(executable).map_err(|error| format!("read image: {error}"))?;
     let limit = cycle_limit.map(u64::from);
     let mut runner = if interactive {
-        let fd = unsafe { libc::dup(libc::STDIN_FILENO) };
-        if fd < 0 {
-            return Err(format!("duplicate stdin: {}", io::Error::last_os_error()));
-        }
-        let fd = unsafe { std::os::fd::OwnedFd::from_raw_fd(fd) };
-        HostRunner::interactive(&image, input.to_vec(), fd, limit)
+        interactive_runner(&image, input, limit)?
     } else {
         HostRunner::new(&image, input.to_vec(), limit)
-    }
-    .map_err(|error| format!("mos6502 host: {error}"))?;
-    let mut stderr = Vec::new();
+            .map_err(|error| format!("mos6502 host: {error}"))?
+    };
     let outcome = {
         let mut out = io::stdout().lock();
         if raw_tty {
-            let mut tty = vtlxx6502_tty::RawTty::new(libc::STDIN_FILENO)
-                .map_err(|error| format!("raw tty: {error}"))?;
-            let signal_fd = tty.signal_fd();
-            let result = runner.run_to_with_signals(&mut out, signal_fd, &mut |woken| {
-                if woken || tty.pending() {
-                    tty.process_signals()
-                } else {
-                    Ok(None)
-                }
-            });
-            tty.restore()
-                .map_err(|error| format!("restore tty: {error}"))?;
-            result
+            run_raw_tty(&mut runner, &mut out)?
         } else {
-            runner.run_to(&mut out)
-        }
-    }
-    .map_err(|error| format!("mos6502 host: {error}"))?;
-    let status = match outcome {
-        HostOutcome::GuestExit { status, .. } => i32::from(status),
-        HostOutcome::CycleLimit { .. } => {
-            stderr.extend_from_slice(b"mos6502 cycle limit exceeded");
-            126
-        }
-        HostOutcome::Interrupted { signal } => {
-            stderr.extend_from_slice(format!("interrupted by signal {signal}").as_bytes());
-            128 + signal
+            runner
+                .run_to(&mut out)
+                .map_err(|error| format!("mos6502 host: {error}"))?
         }
     };
-    Ok(Output {
-        status: std::process::ExitStatus::from_raw(status << 8),
-        stdout: Vec::new(),
-        stderr,
-    })
+    Ok(RunResult::from(outcome))
+}
+
+#[cfg(target_os = "linux")]
+fn interactive_runner(
+    image: &[u8],
+    input: &[u8],
+    limit: Option<u64>,
+) -> Result<vtlxx6502_host::HostRunner, String> {
+    let fd = unsafe { libc::dup(libc::STDIN_FILENO) };
+    if fd < 0 {
+        return Err(format!("duplicate stdin: {}", io::Error::last_os_error()));
+    }
+    let fd = unsafe { std::os::fd::OwnedFd::from_raw_fd(fd) };
+    vtlxx6502_host::HostRunner::interactive(image, input.to_vec(), fd, limit)
+        .map_err(|error| format!("mos6502 host: {error}"))
+}
+
+#[cfg(not(target_os = "linux"))]
+fn interactive_runner(
+    _: &[u8],
+    _: &[u8],
+    _: Option<u64>,
+) -> Result<vtlxx6502_host::HostRunner, String> {
+    Err("interactive execution is supported only on Linux".into())
+}
+
+#[cfg(target_os = "linux")]
+fn run_raw_tty(
+    runner: &mut vtlxx6502_host::HostRunner,
+    out: &mut dyn Write,
+) -> Result<vtlxx6502_host::HostOutcome, String> {
+    let mut tty = vtlxx6502_tty::RawTty::new(libc::STDIN_FILENO)
+        .map_err(|error| format!("raw tty: {error}"))?;
+    let signal_fd = tty.signal_fd();
+    let result = runner.run_to_with_signals(out, signal_fd, &mut |woken| {
+        if woken || tty.pending() {
+            tty.process_signals()
+        } else {
+            Ok(None)
+        }
+    });
+    tty.restore()
+        .map_err(|error| format!("restore tty: {error}"))?;
+    result.map_err(|error| format!("mos6502 host: {error}"))
+}
+
+#[cfg(not(target_os = "linux"))]
+fn run_raw_tty(
+    _: &mut vtlxx6502_host::HostRunner,
+    _: &mut dyn Write,
+) -> Result<vtlxx6502_host::HostOutcome, String> {
+    Err("raw tty is supported only on Linux".into())
+}
+
+#[derive(Debug, PartialEq, Eq)]
+struct RunResult {
+    status: i32,
+    detail: String,
+}
+
+impl From<vtlxx6502_host::HostOutcome> for RunResult {
+    fn from(outcome: vtlxx6502_host::HostOutcome) -> Self {
+        use vtlxx6502_host::HostOutcome;
+        let mut detail = String::new();
+        let status = match outcome {
+            HostOutcome::GuestExit { status, .. } => i32::from(status),
+            HostOutcome::CycleLimit { .. } => {
+                detail.push_str("mos6502 cycle limit exceeded");
+                126
+            }
+            HostOutcome::Interrupted { signal } => {
+                detail = format!("interrupted by signal {signal}");
+                128 + signal
+            }
+        };
+        Self { status, detail }
+    }
+}
+
+impl RunResult {
+    fn diagnostic(&self) -> Option<String> {
+        if self.status == 0 {
+            return None;
+        }
+        let status = self.status;
+        if self.detail.is_empty() && (129..=132).contains(&status) {
+            let cause = match status & 0x7f {
+                1 => "source or transport error",
+                2 => "syntax error",
+                3 => "literal range error",
+                4 => "compiler resource error",
+                _ => unreachable!(),
+            };
+            Some(format!(
+                "6502 compilation failed (frontend status {}): {cause}",
+                status & 0x7f
+            ))
+        } else if self.detail.is_empty() {
+            Some(format!("mos6502 guest exited with status {status}"))
+        } else {
+            Some(format!(
+                "mos6502 guest exited with status {status}: {}",
+                self.detail.trim()
+            ))
+        }
+    }
 }
 
 fn os_entropy16() -> io::Result<u16> {
@@ -420,7 +487,7 @@ fn os_entropy16() -> io::Result<u16> {
 
 #[derive(Debug)]
 enum Execution {
-    Run(Output),
+    Run(RunResult),
     NesBuilt(PathBuf),
 }
 
@@ -510,34 +577,12 @@ fn main() {
         ParsedArguments::Run(arguments) => match execute(arguments) {
             Ok(Execution::NesBuilt(path)) => println!("{}", path.display()),
             Ok(Execution::Run(output)) => {
-                if !output.status.success() {
-                    let status = output.status.code().unwrap_or(1);
-                    let detail = String::from_utf8_lossy(&output.stderr);
-                    let message = if detail.is_empty() && (129..=132).contains(&status) {
-                        let cause = match status & 0x7f {
-                            1 => "source or transport error",
-                            2 => "syntax error",
-                            3 => "literal range error",
-                            4 => "compiler resource error",
-                            _ => unreachable!(),
-                        };
-                        format!(
-                            "6502 compilation failed (frontend status {}): {cause}",
-                            status & 0x7f
-                        )
-                    } else if detail.is_empty() {
-                        format!("mos6502 guest exited with status {status}")
-                    } else {
-                        format!(
-                            "mos6502 guest exited with status {status}: {}",
-                            detail.trim()
-                        )
-                    };
+                if let Some(message) = output.diagnostic() {
                     eprintln!("vtlxx6502: {message}");
-                    std::process::exit(status);
+                    std::process::exit(output.status);
                 }
-                if !output.stderr.is_empty() {
-                    let _ = io::stderr().write_all(&output.stderr);
+                if !output.detail.is_empty() {
+                    let _ = io::stderr().write_all(output.detail.as_bytes());
                 }
             }
             Err(error) => {
@@ -551,6 +596,76 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn host_outcomes_preserve_status_and_diagnostics() {
+        use vtlxx6502_host::HostOutcome;
+        let cases = [
+            (
+                HostOutcome::GuestExit {
+                    status: 0,
+                    cycles: 1,
+                },
+                0,
+                None,
+            ),
+            (
+                HostOutcome::GuestExit {
+                    status: 5,
+                    cycles: 1,
+                },
+                5,
+                Some("mos6502 guest exited with status 5"),
+            ),
+            (
+                HostOutcome::GuestExit {
+                    status: 129,
+                    cycles: 1,
+                },
+                129,
+                Some("6502 compilation failed (frontend status 1): source or transport error"),
+            ),
+            (
+                HostOutcome::GuestExit {
+                    status: 130,
+                    cycles: 1,
+                },
+                130,
+                Some("6502 compilation failed (frontend status 2): syntax error"),
+            ),
+            (
+                HostOutcome::GuestExit {
+                    status: 131,
+                    cycles: 1,
+                },
+                131,
+                Some("6502 compilation failed (frontend status 3): literal range error"),
+            ),
+            (
+                HostOutcome::GuestExit {
+                    status: 132,
+                    cycles: 1,
+                },
+                132,
+                Some("6502 compilation failed (frontend status 4): compiler resource error"),
+            ),
+            (
+                HostOutcome::CycleLimit { cycles: 1 },
+                126,
+                Some("mos6502 guest exited with status 126: mos6502 cycle limit exceeded"),
+            ),
+            (
+                HostOutcome::Interrupted { signal: 2 },
+                130,
+                Some("mos6502 guest exited with status 130: interrupted by signal 2"),
+            ),
+        ];
+        for (outcome, status, diagnostic) in cases {
+            let result = RunResult::from(outcome);
+            assert_eq!(result.status, status);
+            assert_eq!(result.diagnostic().as_deref(), diagnostic);
+        }
+    }
 
     #[test]
     #[ignore = "requires ca65 and ld65; run with --ignored"]
@@ -960,9 +1075,9 @@ mod tests {
             })
             .unwrap()
         };
-        assert!(run("unused.vtl", b"A=1").status.success());
-        assert_eq!(run("used.vtl", b"A=! ?=A").status.code(), Some(5));
-        assert_eq!(run("compile-error.vtl", b"A=").status.code(), Some(130));
+        assert_eq!(run("unused.vtl", b"A=1").status, 0);
+        assert_eq!(run("used.vtl", b"A=! ?=A").status, 5);
+        assert_eq!(run("compile-error.vtl", b"A=").status, 130);
     }
 
     #[test]
