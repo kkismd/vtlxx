@@ -24,6 +24,8 @@ repository root の `AGENTS.md` に加え、変更対象パスにより近い `A
 
 VTLXX repository 全体の概要と主要文書への入口は root `README.md` を参照する。VTLXX の source surface、実行方法、記述例、formatting rule を扱う場合は、`crates/vtlxx/README.md` を実用入口として確認する。これらの README は探索と実用上の案内であり、設計判断・現在の開発段階・現在の実装事実の正本を置き換えない。
 
+Windows ネイティブ環境で作業する場合は、ツール・検証上の注意をまとめた [`docs/windows-agent.md`](docs/windows-agent.md) も参照する。同文書は環境準備の案内であり、現在の仕様や issue の作業指示の正本ではない。
+
 設計判断は採用済み ADR を正本とする。現在の実装事実はコードとテストを正本とする。
 
 現在の開発段階、対象 stage、issue 系列、対象範囲、非目標その他の変化しやすい情報は、対応する Tracker / マイルストーン issue を正本とする。
