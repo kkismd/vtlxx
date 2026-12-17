@@ -30,14 +30,13 @@ def runner_checks():
         raise AssertionError("missing agent succeeded")
     # A stand-in executable lets us check the actual JSONL parser and marker rules.
     fake = root / "fake-agent"
-    fake.write_text("#!" + sys.executable + "\nimport json, os, sys\n"
+    fake.write_text("import json, os, sys\n"
                     "mode=os.environ['NES_FAKE_MODE']\n"
                     "if mode == 'bad-json': print('{')\n"
                     "else:\n"
                     " print(json.dumps({'event':'lua_log','error_count': int(mode in ('lua-error', 'error-count')), 'text': 'no marker' if mode == 'no-marker' else '" + MARKER + "'}))\n"
                     " print(json.dumps({'event':'summary','ok':mode not in ('lua-error', 'failed-summary', 'internal-timeout'), 'reason': {'lua-error':'lua_error', 'internal-timeout':'timeout', 'wrong-reason':'stopped'}.get(mode, 'frame_limit'), 'frames_executed':0 if mode == 'short-frame' else 1}))\n"
                     "sys.exit(7 if mode == 'nonzero' else 0)\n")
-    fake.chmod(0o755)
     for mode, expected in [("ok", None), ("no-marker", "protocol"), ("bad-json", "protocol"),
                            ("lua-error", "verification"), ("error-count", "verification"),
                            ("nonzero", "protocol"), ("failed-summary", "protocol"),
@@ -45,7 +44,7 @@ def runner_checks():
                            ("internal-timeout", "internal_timeout")]:
         os.environ["NES_FAKE_MODE"] = mode
         try:
-            run(fake, root / "rom", root / "lua", 1, marker=MARKER)
+            run([sys.executable, fake], root / "rom", root / "lua", 1, marker=MARKER)
         except RunFailure as error:
             assert error.kind == expected, (mode, error)
         else:
