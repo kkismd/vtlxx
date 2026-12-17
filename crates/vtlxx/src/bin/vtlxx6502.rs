@@ -22,7 +22,8 @@ static NEXT_TEMP_ID: AtomicU64 = AtomicU64::new(0);
 
 const USAGE: &str = "Usage: vtlxx6502 <source.vtl> [--runtime-input <path> | --interactive] [--cycle-limit <cycles>] [--seed <signed16>] [--raw-tty]\n\
        vtlxx6502 <source.vtl> --target nes-nrom --chr <path> [NES options]\n\
-Compile and run on Linux, or build an NES NROM-256 ROM without running it.\n\
+Compile and run on Linux or Windows, or build an NES NROM-256 ROM without running it.\n\
+Interactive and raw terminal modes are supported only on Linux.\n\
 NES settings may also be supplied in source-leading ;@ comments. CLI settings override them.\n\
 Source-comment CHR paths are relative to the source directory; CLI paths and -o are relative to cwd.\n\
 Options:\n\
@@ -84,6 +85,15 @@ struct Arguments {
 enum ParsedArguments {
     Help,
     Run(Arguments),
+}
+
+fn check_host_support(os: &str, interactive: bool, raw_tty: bool) -> Result<(), String> {
+    match os {
+        "linux" => Ok(()),
+        "windows" if !interactive && !raw_tty => Ok(()),
+        "windows" => Err("interactive and raw tty execution is supported only on Linux".into()),
+        _ => Err("mos6502 execution is supported only on Linux and Windows".into()),
+    }
 }
 
 fn parse_arguments(args: impl IntoIterator<Item = OsString>) -> Result<ParsedArguments, String> {
@@ -198,9 +208,7 @@ fn parse_arguments(args: impl IntoIterator<Item = OsString>) -> Result<ParsedArg
             "NES target does not support runtime input, interactive mode, raw tty, or seed".into(),
         );
     }
-    if cfg!(not(target_os = "linux")) {
-        return Err("mos6502 execution is supported only on Linux".into());
-    }
+    check_host_support(std::env::consts::OS, interactive, raw_tty)?;
     #[cfg(target_os = "linux")]
     if raw_tty && unsafe { libc::isatty(libc::STDIN_FILENO) } != 1 {
         return Err("--raw-tty requires a TTY on stdin".into());
@@ -337,13 +345,13 @@ fn build_and_run(
     entropy_seed: Option<u16>,
     raw_tty: bool,
 ) -> Result<RunResult, String> {
-    if cfg!(not(target_os = "linux")) {
-        return Err("mos6502 execution is supported only on Linux".into());
-    }
+    check_host_support(std::env::consts::OS, interactive, raw_tty)?;
     let (_temp, executable) = build_image(entropy_seed)?;
     execute_mos(&executable, input, cycle_limit, interactive, raw_tty)
 }
 
+// `?` on the large runner result creates extra stack temporaries in debug builds.
+#[allow(clippy::question_mark)]
 fn execute_mos(
     executable: &Path,
     input: &[u8],
@@ -354,11 +362,15 @@ fn execute_mos(
     use vtlxx6502_host::HostRunner;
     let image = fs::read(executable).map_err(|error| format!("read image: {error}"))?;
     let limit = cycle_limit.map(u64::from);
-    let mut runner = if interactive {
-        interactive_runner(&image, input, limit)?
+    let result = if interactive {
+        interactive_runner(&image, input, limit)
     } else {
         HostRunner::new(&image, input.to_vec(), limit)
-            .map_err(|error| format!("mos6502 host: {error}"))?
+            .map_err(|error| format!("mos6502 host: {error}"))
+    };
+    let mut runner = match result {
+        Ok(runner) => runner,
+        Err(error) => return Err(error),
     };
     let outcome = {
         let mut out = io::stdout().lock();
@@ -733,7 +745,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "windows"))]
     fn argument_errors_are_classified() {
         let parse = |args: Vec<OsString>| parse_arguments(args);
         assert!(
@@ -779,6 +791,7 @@ mod tests {
             ])
             .is_err()
         );
+        #[cfg(target_os = "linux")]
         match parse(vec![
             "source.vtl".into(),
             "--seed".into(),
@@ -844,6 +857,7 @@ mod tests {
             }
             ParsedArguments::Help => panic!("expected run arguments"),
         }
+        #[cfg(target_os = "linux")]
         match parse(vec!["source.vtl".into(), "--interactive".into()]).unwrap() {
             ParsedArguments::Run(arguments) => {
                 assert!(arguments.interactive);
@@ -886,7 +900,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(not(target_os = "linux"))]
+    #[cfg(not(any(target_os = "linux", target_os = "windows")))]
     fn execution_is_rejected_before_source_access() {
         let error = parse_arguments(["missing.vtl"].map(OsString::from)).unwrap_err();
         assert!(error.contains("supported only on Linux"));
@@ -894,6 +908,15 @@ mod tests {
             parse_arguments(["--help"].map(OsString::from)),
             Ok(ParsedArguments::Help)
         ));
+    }
+
+    #[test]
+    fn host_support_rejects_unadopted_systems_and_windows_interactive() {
+        assert!(check_host_support("linux", true, true).is_ok());
+        assert!(check_host_support("windows", false, false).is_ok());
+        assert!(check_host_support("windows", true, false).is_err());
+        assert!(check_host_support("windows", false, true).is_err());
+        assert!(check_host_support("macos", false, false).is_err());
     }
 
     #[test]
@@ -915,7 +938,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "windows"))]
     fn nes_cli_arguments_resolve_all_fields_and_override_source() {
         let args = [
             "games/demo.vtl",
@@ -956,7 +979,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "windows"))]
     fn source_nes_target_rejects_runtime_options_before_execution() {
         let temp = TempDir::new().unwrap();
         let path = temp.0.join("input.vtl");
@@ -964,12 +987,25 @@ mod tests {
         for options in [
             vec!["--seed", "1"],
             vec!["--runtime-input", "missing-input"],
-            vec!["--interactive"],
         ] {
             let args = std::iter::once(path.clone().into_os_string())
                 .chain(options.into_iter().map(OsString::from));
             let ParsedArguments::Run(args) = parse_arguments(args).unwrap() else {
                 panic!("expected run arguments");
+            };
+            let error = execute_with_provider(args, || panic!("entropy must not be requested"))
+                .unwrap_err();
+            assert!(
+                error.contains("NES target does not support runtime input"),
+                "{error}"
+            );
+            assert!(!path.with_extension("nes").exists());
+        }
+        #[cfg(target_os = "linux")]
+        {
+            let args = [path.clone().into_os_string(), "--interactive".into()];
+            let ParsedArguments::Run(args) = parse_arguments(args).unwrap() else {
+                panic!()
             };
             let error = execute_with_provider(args, || panic!("entropy must not be requested"))
                 .unwrap_err();
@@ -997,8 +1033,8 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_os = "linux")]
-    #[ignore = "requires Linux, ca65 and ld65"]
+    #[cfg(any(target_os = "linux", target_os = "windows"))]
+    #[ignore = "requires ca65 and ld65"]
     fn nes_dispatch_succeeds_without_entropy_or_runtime() {
         let temp = TempDir::new().unwrap();
         fs::write(temp.0.join("tiles"), vec![0; 8192]).unwrap();
@@ -1029,7 +1065,7 @@ mod tests {
     }
 
     #[test]
-    #[cfg(target_os = "linux")]
+    #[cfg(any(target_os = "linux", target_os = "windows"))]
     fn nes_arguments_reject_invalid_options() {
         for args in [
             vec!["missing", "--target", "nes-nrom", "--seed", "1"],

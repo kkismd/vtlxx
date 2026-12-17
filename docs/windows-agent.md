@@ -21,11 +21,13 @@ cmd.exe /c 'call "C:\Program Files (x86)\Microsoft Visual Studio\2022\BuildTools
 
 Cargo が PATH にない場合は、新しい端末でユーザー環境変数を読み直すか、`%USERPROFILE%\.cargo\bin` をそのコマンドの PATH に追加します。`cargo fmt --all -- --check` と `cargo clippy --workspace --all-targets -- -D warnings` も変更内容に応じて確認します。必須検証の対象と方法は担当 issue と [CI](../.github/workflows/rust.yml) で確認し、ignored・未実行・失敗を成功扱いしません。
 
-Windows の厳格 Clippy は、非 Linux では `vtlxx6502` の `raw_link_args` と `build_image` が未使用となり、`-D warnings` によって失敗する場合があります。2026年12月の Windows x64 / VS 2022・Rust 1.100.1、PR #894 の head `857605c` と同じソースで実際に両方の `dead_code` エラーを確認しました。Windows の結果は Linux で実行される必須 CI の結果と区別し、失敗を抑止や成功扱いで置き換えず記録してください。
+PR #894 の head `857605c` では、Windows x64 / VS 2022・Rust 1.100.1 の厳格 Clippy で `raw_link_args` と `build_image` の `dead_code` エラーを確認しました。これは当時の記録です。Windows の非対話実行を有効にした現在は両関数が使われます。Windows の結果は Linux で実行される必須 CI の結果と区別してください。
 
 ## 6502 と NES の検証
 
-`vtlxx6502` の正式ホスト保証は Linux であり、現在の Windows 実装は source 読込前に実行・NES ROM 生成要求を拒否します。Windows の Rust ビルドや独立 sim65 fixture の成功を、製品 CLI や NES エミュレータの動作確認と混同しません。Windows 向けの変更や保証は [#611](https://github.com/kkismd/vtlxx/issues/611) の調査・後続 ADR で確認してください。
+`vtlxx6502` は Windows x64 native / MSVC で開発利用向けの非対話実行と NES ROM 生成に対応します。interactive / raw は Linux 限定です。NES の公開には hard link が可能な通常 NTFS 等と権限が必要で、失敗時の上書き fallback はありません。Windows の Rust ビルドや独立 sim65 fixture の成功を、製品 CLI や NES エミュレータの動作確認と混同しません。対応の根拠は [#896](https://github.com/kkismd/vtlxx/issues/896) を参照してください。
+
+Windows の正式 CLI は `cargo test -p vtlxx --test mos6502_cli -- --ignored --test-threads=1` および `cargo test -p vtlxx --test native6502_cli -- --ignored --test-threads=1` で検証できます。NES 公開試験は hard link を許可する環境で実行してください。`cargo test -p vtlxx --bin vtlxx6502 -- --ignored --test-threads=1` の独立 fixture の一部は Windows 非対応のため、対象と結果を個別に記録してください。repository の LF checkout 要件は NES source の LF / CRLF 対応を制限しません。Windows で未実施の Linux 必須検証は Linux で補完します。
 
 独立 sim65 の実行例は次のとおりです。`ca65`、`ld65`、`sim65` と `sim6502.lib` が利用可能な端末で実行します。
 

@@ -90,7 +90,7 @@ cargo run -p vtlxx --bin vtlxx -- path/to/program.vtl --seed 0
 
 ## NMOS 6502 コンパイラの手動実行
 
-`vtlxx6502` は VTLXX source を NMOS 6502 compiler で native code にし、`mos6502` コアを使う VTLXX 専用 host で実行します。正式なホスト動作保証は Linux です。Linux 以外では実行要求を早期に拒否します。Rust reference VMへのフォールバックもありません。製品の実行には cc65 の `ca65`、`ld65` が必要です。独立した sim65 テストにはさらに `sim65` と `sim6502.lib` が必要です。cc65 を導入した後、repository root から実行してください。
+`vtlxx6502` は VTLXX source を NMOS 6502 compiler で native code にし、`mos6502` コアを使う VTLXX 専用 host で実行します。Linux の全機能に加え、Windows x64 native / MSVC は開発利用向けに非対話実行と NES ROM 生成をサポートします。Windows の interactive / raw とその他の OS の実行要求は早期に拒否します。Rust reference VMへのフォールバックもありません。製品の実行には cc65 の `ca65`、`ld65` が必要です。独立した sim65 テストにはさらに `sim65` と `sim6502.lib` が必要です。cc65 を導入した後、repository root から実行してください。
 
 ```sh
 cargo run -p vtlxx --bin vtlxx6502 -- \
@@ -162,7 +162,7 @@ cargo test -p vtlxx --test native6502_cli -- --ignored
 
 ## NES ROM の生成
 
-Linux の `vtlxx6502` と `ca65` / `ld65` を使い、単一 source file から NTSC NES の NROM-256 ROM を生成できます。通常の compile-run と異なり、ホストの `mos6502` は実際の 6502 コンパイラを動かして ROM を生成し、生成コードはホストで実行しません。生成コードは NES 上で実行します。通常製品と同様に `sim6502.lib` は不要です。source は最大 65535 bytes、stdin からの source 入力は未対応です。
+Linux または Windows x64 native / MSVC の `vtlxx6502` と `ca65` / `ld65` を使い、単一 source file から NTSC NES の NROM-256 ROM を生成できます。通常の compile-run と異なり、ホストの `mos6502` は実際の 6502 コンパイラを動かして ROM を生成し、生成コードはホストで実行しません。生成コードは NES 上で実行します。通常製品と同様に `sim6502.lib` は不要です。source は最大 65535 bytes、stdin からの source 入力は未対応です。出力の公開には同一 filesystem で hard link を作成できる権限が必要です。
 
 対象は iNES mapper 0、PRG 32 KiB、CHR 8 KiB です。8192 bytes の raw CHR 素材が必須で、画像変換や空 CHR の自動生成はありません。次は repository root から、[正式検証 fixture](tests/fixtures/nes/README.md) の同じ source / CHR を使い、NMI 登録あり・なしを別々の新規ファイルへ出力します。
 
