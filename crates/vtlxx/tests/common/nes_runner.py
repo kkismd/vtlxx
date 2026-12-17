@@ -32,11 +32,18 @@ def execute(command, directory, timeout, env=None):
             raise RunFailure("external_timeout", f"external timeout after {timeout}s", directory) from error
 
 
+def agent_prefix(binary):
+    """Accept one executable path or an explicit argument vector prefix."""
+    if isinstance(binary, (str, os.PathLike)):
+        return [str(binary)]
+    return [os.fspath(arg) for arg in binary]
+
+
 def run(binary, rom, lua, frames, *, marker, input_spec=None, screenshot=False, audio=None, timeout=20):
     directory = Path(tempfile.mkdtemp(prefix="vtlxx-nes-"))
     home = directory / "home"
     home.mkdir()
-    command = [str(binary), str(rom), "--home", str(home), "--frames", str(frames),
+    command = agent_prefix(binary) + [str(rom), "--home", str(home), "--frames", str(frames),
                "--timeout", str(max(1, int(timeout) - 2)), "--lua-timeout", "2", "--lua", str(lua)]
     if input_spec is not None:
         command += ["--input", input_spec]
