@@ -1,0 +1,154 @@
+ca65 V2.18 - Git 5552824
+Main file   : /workspace/scratch/06296c3962cf/vtlxx/experiments/coop-task-868/control.s
+Current file: /workspace/scratch/06296c3962cf/vtlxx/experiments/coop-task-868/control.s
+
+000000r 1               ; #921: two ordinary state machines, frame counters wrap modulo 256.
+000000r 1               ; Each deadline is polled within 128 ticks; the signed difference is valid.
+000000r 1               .import rt_push, rt_store_reg, rt_load_reg, rt_store_storage, rt_load_storage, tick
+000000r 1               .importzp rt_depth
+000000r 1               .export coop_start
+000000r 1               .segment "BSS"
+000000r 1  xx           game: .res 1
+000001r 1  xx           scene: .res 1
+000002r 1  xx           due_g: .res 1
+000003r 1  xx           due_s: .res 1
+000004r 1               .segment "CODE"
+000000r 1               .macro PUSH_CELL value
+000000r 1                lda #<value
+000000r 1                ldx #>value
+000000r 1                jsr rt_push
+000000r 1               .endmacro
+000000r 1               .macro waitfor ticks, deadline, state
+000000r 1                lda tick
+000000r 1                clc
+000000r 1                adc #ticks
+000000r 1                sta deadline
+000000r 1                inc state
+000000r 1               .endmacro
+000000r 1               coop_start:
+000000r 1  A9 00         lda #0
+000002r 1  8D rr rr      sta game
+000005r 1  8D rr rr      sta scene
+000008r 1  4C rr rr      jmp entry0
+00000Br 1               idle:
+00000Br 1  AD rr rr      lda tick
+00000Er 1               :
+00000Er 1  CD rr rr      cmp tick
+000011r 1  F0 FB         beq :-
+000013r 1               frame:
+000013r 1  AD rr rr      lda tick
+000016r 1  38            sec
+000017r 1  ED rr rr      sbc due_s
+00001Ar 1  30 0B         bmi check_game
+00001Cr 1  AE rr rr      ldx scene
+00001Fr 1  E0 01         cpx #1
+000021r 1  F0 25         beq landing
+000023r 1  E0 02         cpx #2
+000025r 1  F0 30         beq battle
+000027r 1               check_game:
+000027r 1  AD rr rr      lda tick
+00002Ar 1  38            sec
+00002Br 1  ED rr rr      sbc due_g
+00002Er 1  30 DB         bmi idle
+000030r 1  AE rr rr      ldx game
+000033r 1  E0 01         cpx #1
+000035r 1  F0 4D         beq resume0
+000037r 1  E0 02         cpx #2
+000039r 1  D0 03         bne :+
+00003Br 1  4C rr rr      jmp second0
+00003Er 1               :
+00003Er 1  E0 03         cpx #3
+000040r 1  D0 03         bne :+
+000042r 1  4C rr rr      jmp again0
+000045r 1               :
+000045r 1  4C rr rr      jmp idle
+000048r 1               landing:
+000048r 1  AD rr rr 18   waitfor 30,due_s,scene
+00004Cr 1  69 1E 8D rr  
+000050r 1  rr EE rr rr  
+000054r 1  4C rr rr      jmp check_game
+000057r 1               battle:
+000057r 1  60            rts
+000058r 1               entry0:
+000058r 1  A9 34 A2 12      PUSH_CELL $1234
+00005Cr 1  20 rr rr     
+00005Fr 1  A2 00            ldx #0
+000061r 1  20 rr rr         jsr rt_store_reg
+000064r 1  A9 07 A2 00      PUSH_CELL 7
+000068r 1  20 rr rr     
+00006Br 1  A9 78 A2 56      PUSH_CELL $5678
+00006Fr 1  20 rr rr     
+000072r 1  20 rr rr         jsr rt_store_storage
+000075r 1  AD rr rr 18   waitfor 1,due_g,game
+000079r 1  69 01 8D rr  
+00007Dr 1  rr EE rr rr  
+000081r 1  4C rr rr      jmp entry1
+000084r 1               resume0:
+000084r 1  A2 00            ldx #0
+000086r 1  20 rr rr         jsr rt_load_reg
+000089r 1               saw_a0:
+000089r 1  C6 rr            dec rt_depth
+00008Br 1  A9 07 A2 00      PUSH_CELL 7
+00008Fr 1  20 rr rr     
+000092r 1  20 rr rr         jsr rt_load_storage
+000095r 1               saw_storage0:
+000095r 1  C6 rr            dec rt_depth
+000097r 1  AD rr rr 18   waitfor 1,due_g,game
+00009Br 1  69 01 8D rr  
+00009Fr 1  rr EE rr rr  
+0000A3r 1  4C rr rr      jmp frame
+0000A6r 1               second0:
+0000A6r 1  A9 07 A2 00      PUSH_CELL 7
+0000AAr 1  20 rr rr     
+0000ADr 1  A9 F0 A2 BE      PUSH_CELL $bef0
+0000B1r 1  20 rr rr     
+0000B4r 1  20 rr rr         jsr rt_store_storage
+0000B7r 1                   ; Simulated busy game update, preserving one frame before landing.
+0000B7r 1  AD rr rr         lda tick
+0000BAr 1  18               clc
+0000BBr 1  69 3A            adc #58
+0000BDr 1               :
+0000BDr 1  CD rr rr         cmp tick
+0000C0r 1  D0 FB            bne :-
+0000C2r 1  AD rr rr 18   waitfor 1,due_g,game
+0000C6r 1  69 01 8D rr  
+0000CAr 1  rr EE rr rr  
+0000CEr 1  4C rr rr      jmp frame
+0000D1r 1               again0:
+0000D1r 1  A9 07 A2 00      PUSH_CELL 7
+0000D5r 1  20 rr rr     
+0000D8r 1  A9 F1 A2 BE      PUSH_CELL $bef1
+0000DCr 1  20 rr rr     
+0000DFr 1  20 rr rr         jsr rt_store_storage
+0000E2r 1  EE rr rr      inc game
+0000E5r 1  4C rr rr      jmp frame
+0000E8r 1               entry1:
+0000E8r 1  A2 00            ldx #0
+0000EAr 1  20 rr rr         jsr rt_load_reg
+0000EDr 1               saw_a1:
+0000EDr 1  C6 rr            dec rt_depth
+0000EFr 1  A9 07 A2 00      PUSH_CELL 7
+0000F3r 1  20 rr rr     
+0000F6r 1  20 rr rr         jsr rt_load_storage
+0000F9r 1               saw_storage1:
+0000F9r 1  C6 rr            dec rt_depth
+0000FBr 1  A9 CD A2 AB      PUSH_CELL $abcd
+0000FFr 1  20 rr rr     
+000102r 1  A2 00            ldx #0
+000104r 1  20 rr rr         jsr rt_store_reg
+000107r 1  A9 07 A2 00      PUSH_CELL 7
+00010Br 1  20 rr rr     
+00010Er 1  A9 EF A2 BE      PUSH_CELL $beef
+000112r 1  20 rr rr     
+000115r 1  20 rr rr         jsr rt_store_storage
+000118r 1  AD rr rr         lda tick
+00011Br 1  18               clc
+00011Cr 1  69 02            adc #2
+00011Er 1               :
+00011Er 1  CD rr rr         cmp tick
+000121r 1  D0 FB            bne :-
+000123r 1  AD rr rr 18   waitfor 60,due_s,scene
+000127r 1  69 3C 8D rr  
+00012Br 1  rr EE rr rr  
+00012Fr 1  4C rr rr      jmp frame
+00012Fr 1               

@@ -1,0 +1,167 @@
+Modules list:
+-------------
+zp_layout.o:
+    ZEROPAGE          Offs=000000  Size=000064  Align=00001  Fill=0000
+nes_startup.o:
+    CODE              Offs=000000  Size=000055  Align=00001  Fill=0000
+nes_interrupt.o:
+    CODE              Offs=000055  Size=000014  Align=00001  Fill=0000
+nes_adapter.o:
+    CODE              Offs=000069  Size=000019  Align=00001  Fill=0000
+state.o:
+    CODE              Offs=000082  Size=0001F0  Align=00001  Fill=0000
+    BSS               Offs=000000  Size=000202  Align=00001  Fill=0000
+primitives.o:
+    CODE              Offs=000272  Size=00022C  Align=00001  Fill=0000
+    RODATA            Offs=000000  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=000202  Size=000003  Align=00001  Fill=0000
+arithmetic.o:
+    CODE              Offs=00049E  Size=00020C  Align=00001  Fill=0000
+    BSS               Offs=000205  Size=00000A  Align=00001  Fill=0000
+fixture.o:
+    CODE              Offs=0006AA  Size=00002A  Align=00001  Fill=0000
+    BSS               Offs=00020F  Size=000002  Align=00001  Fill=0000
+    HEADER            Offs=000000  Size=000010  Align=00001  Fill=0000
+    VECTORS           Offs=000000  Size=000006  Align=00001  Fill=0000
+    CHR               Offs=000000  Size=002000  Align=00001  Fill=0000
+continuation.o:
+    CODE              Offs=0006D4  Size=000235  Align=00001  Fill=0000
+    BSS               Offs=000211  Size=00000F  Align=00001  Fill=0000
+
+
+Segment list:
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+CHR                   000000  001FFF  002000  00001
+HEADER                000000  00000F  000010  00001
+ZEROPAGE              000000  000063  000064  00001
+BSS                   000300  00051F  000220  00001
+CODE                  008000  008908  000909  00001
+RODATA                008909  008912  00000A  00001
+VECTORS               00FFFA  00FFFF  000006  00001
+
+
+Exports list by name:
+---------------------
+coop_start                0086D4 RLA    entropy16                 008074 RLA    
+halt                      008076 RLA    nes_driver                0086AA RLA    
+nes_irq                   008064 RLA    nes_nmi_body              0086D0 RLA    
+nes_nmi_registered        008055 RLA    nes_reset                 008000 RLA    
+rt_commit_binary          0080FA RLA    rt_depth                  000000 REZ    
+rt_div_zero               008207 RLA    rt_entropy_unavailable    008211 RLA    
+rt_init                   008082 RLA    rt_input_eof              00005C REZ    
+rt_input_failure          008216 RLA    rt_lhs                    000055 REZ    
+rt_load_reg               00810E RLA    rt_load_storage           008151 RLA    
+rt_need_one               0080CD RLA    rt_need_two               0080D5 RLA    
+rt_overflow               008202 RLA    rt_push                   0080A0 RLA    
+rt_rem_zero               00820C RLA    rt_result                 000059 REZ    
+rt_rhs                    000057 REZ    rt_rng_state              000500 RLA    
+rt_stack                  000001 REZ    rt_store_reg              00811B RLA    
+rt_store_storage          00816C RLA    serial_in                 008069 RLA    
+serial_out                00806F RLA    serial_try_in             00806C RLA    
+tick                      00050F RLA    zp_phase                  000000 RLZ    
+
+
+
+Exports list by value:
+----------------------
+rt_depth                  000000 REZ    zp_phase                  000000 RLZ    
+rt_stack                  000001 REZ    rt_lhs                    000055 REZ    
+rt_rhs                    000057 REZ    rt_result                 000059 REZ    
+rt_input_eof              00005C REZ    rt_rng_state              000500 RLA    
+tick                      00050F RLA    nes_reset                 008000 RLA    
+nes_nmi_registered        008055 RLA    nes_irq                   008064 RLA    
+serial_in                 008069 RLA    serial_try_in             00806C RLA    
+serial_out                00806F RLA    entropy16                 008074 RLA    
+halt                      008076 RLA    rt_init                   008082 RLA    
+rt_push                   0080A0 RLA    rt_need_one               0080CD RLA    
+rt_need_two               0080D5 RLA    rt_commit_binary          0080FA RLA    
+rt_load_reg               00810E RLA    rt_store_reg              00811B RLA    
+rt_load_storage           008151 RLA    rt_store_storage          00816C RLA    
+rt_overflow               008202 RLA    rt_div_zero               008207 RLA    
+rt_rem_zero               00820C RLA    rt_entropy_unavailable    008211 RLA    
+rt_input_failure          008216 RLA    nes_driver                0086AA RLA    
+nes_nmi_body              0086D0 RLA    coop_start                0086D4 RLA    
+
+
+
+Imports list:
+-------------
+coop_start (continuation.o):
+    fixture.o                 /workspace/scratch/06296c3962cf/vtlxx/experiments/coop-task-868/fixture.s(5)
+entropy16 (nes_adapter.o):
+    primitives.o              /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/runtime/primitives.s(6)
+halt (nes_adapter.o):
+    continuation.o            /workspace/scratch/06296c3962cf/vtlxx/experiments/coop-task-868/continuation.s(6)
+    state.o                   /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/runtime/state.s(16)
+    nes_interrupt.o           /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/target/nes_interrupt.s(4)
+    nes_startup.o             /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/target/nes_startup.s(4)
+nes_driver (fixture.o):
+    nes_startup.o             /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/target/nes_startup.s(4)
+nes_irq (nes_interrupt.o):
+    fixture.o                 /workspace/scratch/06296c3962cf/vtlxx/experiments/coop-task-868/fixture.s(6)
+nes_nmi_body (fixture.o):
+    nes_interrupt.o           /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/target/nes_interrupt.s(4)
+nes_nmi_registered (nes_interrupt.o):
+    fixture.o                 /workspace/scratch/06296c3962cf/vtlxx/experiments/coop-task-868/fixture.s(6)
+nes_reset (nes_startup.o):
+    fixture.o                 /workspace/scratch/06296c3962cf/vtlxx/experiments/coop-task-868/fixture.s(6)
+rt_commit_binary (state.o):
+    arithmetic.o              /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/runtime/arithmetic.s(12)
+rt_depth (state.o):
+    continuation.o            /workspace/scratch/06296c3962cf/vtlxx/experiments/coop-task-868/continuation.s(7)
+    primitives.o              /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/runtime/primitives.s(7)
+rt_div_zero (state.o):
+    arithmetic.o              /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/runtime/arithmetic.s(12)
+rt_entropy_unavailable (state.o):
+    primitives.o              /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/runtime/primitives.s(5)
+rt_init (state.o):
+    nes_startup.o             /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/target/nes_startup.s(4)
+rt_input_eof (state.o):
+    primitives.o              /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/runtime/primitives.s(7)
+rt_input_failure (state.o):
+    primitives.o              /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/runtime/primitives.s(5)
+    nes_adapter.o             /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/target/nes_adapter.s(4)
+rt_lhs (state.o):
+    arithmetic.o              /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/runtime/arithmetic.s(11)
+rt_load_reg (state.o):
+    continuation.o            /workspace/scratch/06296c3962cf/vtlxx/experiments/coop-task-868/continuation.s(6)
+rt_load_storage (state.o):
+    continuation.o            /workspace/scratch/06296c3962cf/vtlxx/experiments/coop-task-868/continuation.s(6)
+rt_need_one (state.o):
+    primitives.o              /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/runtime/primitives.s(5)
+rt_need_two (state.o):
+    arithmetic.o              /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/runtime/arithmetic.s(12)
+rt_overflow (state.o):
+    primitives.o              /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/runtime/primitives.s(5)
+rt_push (state.o):
+    continuation.o            /workspace/scratch/06296c3962cf/vtlxx/experiments/coop-task-868/continuation.s(6)
+    primitives.o              /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/runtime/primitives.s(5)
+rt_rem_zero (state.o):
+    arithmetic.o              /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/runtime/arithmetic.s(12)
+rt_result (state.o):
+    arithmetic.o              /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/runtime/arithmetic.s(11)
+rt_rhs (state.o):
+    arithmetic.o              /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/runtime/arithmetic.s(11)
+rt_rng_state (state.o):
+    primitives.o              /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/runtime/primitives.s(8)
+rt_stack (state.o):
+    continuation.o            /workspace/scratch/06296c3962cf/vtlxx/experiments/coop-task-868/continuation.s(7)
+    primitives.o              /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/runtime/primitives.s(7)
+rt_store_reg (state.o):
+    continuation.o            /workspace/scratch/06296c3962cf/vtlxx/experiments/coop-task-868/continuation.s(6)
+rt_store_storage (state.o):
+    continuation.o            /workspace/scratch/06296c3962cf/vtlxx/experiments/coop-task-868/continuation.s(6)
+serial_in (nes_adapter.o):
+    primitives.o              /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/runtime/primitives.s(6)
+serial_out (nes_adapter.o):
+    primitives.o              /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/runtime/primitives.s(6)
+serial_try_in (nes_adapter.o):
+    primitives.o              /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/runtime/primitives.s(6)
+tick (fixture.o):
+    continuation.o            /workspace/scratch/06296c3962cf/vtlxx/experiments/coop-task-868/continuation.s(241)
+zp_phase (zp_layout.o):
+    primitives.o              /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/runtime/primitives.s(10)
+    state.o                   /workspace/scratch/06296c3962cf/vtlxx/crates/vtlxx/6502/runtime/state.s(24)
+

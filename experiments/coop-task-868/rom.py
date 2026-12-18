@@ -20,7 +20,8 @@ SOURCES = [
 def build(out, case):
     out.mkdir(parents=True, exist_ok=True)
     objects = []
-    for src in SOURCES:
+    sources = SOURCES[:-1] + [HERE / "control.s"] if case == 15 else SOURCES
+    for src in sources:
         obj = out / (src.stem + ".o")
         subprocess.run(["ca65", "-g", "-l", str(obj.with_suffix(".lst")), "-D", f"CASE={case}", str(src),
                         "-o", str(obj)], check=True)
@@ -63,8 +64,8 @@ def build(out, case):
         ("__ZEROPAGE_RUN__", "__ZEROPAGE_SIZE__", "__BSS_RUN__", "__BSS_SIZE__"))
     assert (zp_start, zp_size, bss_start) == (0, 100, 0x300)
     assert 0x300 <= symbols["rt_storage"] and symbols["rt_storage"]+512 <= tick
-    assert bss_start <= tick == bss_start+bss_size-17
-    assert marker == tick+1 and symbols["reason"] == tick+8 <= 0x7ff
+    assert bss_start <= tick == bss_start+bss_size-(6 if case == 15 else 17)
+    assert marker == tick+1 and (case == 15 or symbols["reason"] == tick+8 <= 0x7ff)
     # Fixture is the last linked object: its two bytes follow all runtime BSS.
     values = dict(RESET=reset, INIT=symbols["rt_init"], DRIVER=word(op_root), NMI=nmi,
                   BODY=word(op_nmi), NMI_RTI=rti, ROOT_RTS=symbols["root_rts"],
@@ -74,19 +75,25 @@ def build(out, case):
                  "resume0", "resume1", "after_inner0", "after_inner1", "finish0", "finish1",
                  "restore_task", "root_continue", "rt_depth", "rt_stack", "pending", "received", "reason",
                  "slot_state","remaining","selected","last_tick","scheduler_update","sampled","updated","saw_a0", "saw_a1", "saw_storage0", "saw_storage1"):
-        values[name.upper()] = symbols[name]
-    if case == 14:
-        for name in ("again0","battle","second0","landing","appear","rt_push","rt_storage"):
+        if name in symbols: values[name.upper()] = symbols[name]
+    if case >= 14:
+        for name in ("again0","battle","second0","landing","rt_push","rt_storage"):
             values[name.upper()] = symbols[name]
-    observer = HERE / ("workload.lua" if case == 14 else "scheduler.lua" if case >= 11 else "check.lua" if case == 0 else "clock.lua" if case == 10 else "check-fatal.lua")
+    if case == 14: values["APPEAR"] = symbols["appear"]
+    if case == 15:
+        for name in ("game","scene","due_g","due_s","idle","frame"): values[name.upper()] = symbols[name]
+    observer = HERE / ("control.lua" if case == 15 else "workload.lua" if case == 14 else "scheduler.lua" if case >= 11 else "check.lua" if case == 0 else "clock.lua" if case == 10 else "check-fatal.lua")
     values["CASE"] = case
     lua = out / "check.lua"
+    sys.dont_write_bytecode = True
+    from measure_profile import script
+    profiling = script(out, symbols, case) if case in (14,15) else ""
     lua.write_text("".join(f"local {name} = {address}\n" for name,address in values.items())
-                   + observer.read_text())
+                   + profiling + observer.read_text())
     evidence = {
         "rom_sha256": hashlib.sha256(data).hexdigest(),
         "inputs": {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
-                   for p in SOURCES + ([HERE / "workload.inc"] if case == 14 else []) + [TARGET / "target/nes.cfg", observer, Path(__file__), RUNNER]},
+                   for p in sources + ([HERE / "workload.inc"] if case == 14 else []) + [TARGET / "target/nes.cfg", observer, Path(__file__), RUNNER] + ([HERE / "measure_profile.py", HERE / "profile.lua"] if case in (14,15) else [])},
         "artifacts": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                       for p in [map_file, label_file, lua, *(o.with_suffix(".lst") for o in objects)]},
         "vectors": dict(NMI=hex(nmi), RESET=hex(reset), IRQ=hex(irq)),
@@ -103,11 +110,11 @@ def build(out, case):
 
 def main():
     if len(sys.argv) not in (3, 4) or sys.argv[1] not in ("build", "run"):
-        sys.exit("usage: python3 experiments/coop-task-868/rom.py build|run OUT [CASE=0..14]")
+        sys.exit("usage: python3 experiments/coop-task-868/rom.py build|run OUT [CASE=0..15]")
     out = Path(sys.argv[2]).resolve()
     case = int(sys.argv[3]) if len(sys.argv) == 4 else 0
-    if not 0 <= case <= 14:
-        sys.exit("CASE must be in 0..14")
+    if not 0 <= case <= 15:
+        sys.exit("CASE must be in 0..15")
     if sys.argv[1] == "run" and out.exists():
         sys.exit("run requires a fresh OUT")
     rom, lua = build(out, case)
@@ -117,7 +124,7 @@ def main():
         sys.dont_write_bytecode = True
         sys.path.insert(0, str(RUNNER.parent))
         from nes_runner import run
-        result = run(agent, rom, lua, 270 if case in (11,14) else 15, marker="VTLXX_COOP_917_COMPLETE")
+        result = run(agent, rom, lua, 270 if case in (11,14,15) else 15, marker="VTLXX_COOP_917_COMPLETE")
         import shutil
         # Keep raw runner artifacts next to the ROM/map/listings from this run.
         destination = out / "mesen"
