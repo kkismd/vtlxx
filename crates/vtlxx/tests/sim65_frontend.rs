@@ -1140,6 +1140,81 @@ fn ordinary_byte_selectors_alias_and_preserve_destination() {
 
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn storage_byte_operands_and_selector_lifetimes() {
+    let source = concat!(
+        ".IDX:=[2,3] .BASE:=$F000 ~=77 @=1,$0311 @=2,$0401 @=3,$12FF ",
+        "?=@L(1) $=',' ?=@H(1) $=',' ",
+        "@L=@H(1),@H(@L(2)) ?=@(3) $=',' ",
+        "?=@H(.IDX(1)) $=',' ?=.IDX(@L(2)) $=',' ",
+        "@L=3,255 @L=3,(@L(3)+1)/2 @H=2,@L(3) ",
+        "?=@(3) $=',' ?=@(2) $=',' ",
+        "@=-1,$ABCD @L=511,-1 @H=255,256 ?=@(-1) $=',' ",
+        "A=$1234 AL=128 :=.BASE,9 @=0,7 ?=A $=',' ?=:(.BASE) $=',' ?=@(0) $=',' ",
+        "?=@H(1,2) $=',' @L=1,2,3 ?=@(2) $=',' ?=~ $=',' ?=~ $=',' ",
+        "~=5,6 @H=() ?=@(5) $=',' ~=5,1 @L=~+1 ?=@(5) $=',' ?=~ $=',' ",
+        "&=p [ @L=6,@L(6)+1 ] *=@L(6)<2 [ p=() ] ",
+        "%=@L(6)==2 [ @H=6,9 ] ?=@(6) $=',' @L=$,$ ?=@(7) $=',' ?=$"
+    );
+    let result = build_and_run(source.as_bytes(), &[7, 65, 66]);
+    assert_eq!(result.status.code(), Some(0), "{result:?}");
+    assert_eq!(
+        result.stdout,
+        b"17,3,4611,18,3,4736,-32767,255,4736,9,7,128,-32765,1,1,1536,1538,77,2306,65,66"
+    );
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn storage_byte_compile_errors_and_frame_boundaries() {
+    for body in [
+        "A=@H()",
+        "A=@H",
+        "A=@h(1)",
+        "A=@ H(1)",
+        "A=@HH(1)",
+        "A=@L(1",
+        "@L=",
+        "@h=1,2",
+        "@ L=1,2",
+        "@HH=1,2",
+        "@L=(1",
+        "@L=()+1",
+        "@L=(),1",
+        ".BAD:=@H(1)",
+        "^=@L(1)",
+        "#=@H(1)",
+        "&=p,8 [ A=@L(1) ]",
+        "&=p,8 [ @H=1,2 ]",
+    ] {
+        let source = format!("?=42 {body}");
+        let result = build_and_run(source.as_bytes(), b"");
+        assert_eq!(
+            result.status.code(),
+            Some(if body.starts_with(".BAD") { 3 } else { 2 }),
+            "{source}: {result:?}"
+        );
+        assert!(result.stdout.is_empty(), "{source}: {result:?}");
+    }
+    for body in ["A=@H", "A=@H(", "@L", "@L=", "@L=(", "@L=()"] {
+        let source = format!("?=42 {body}");
+        let mut truncated = ((source.len() + 1) as u16).to_le_bytes().to_vec();
+        truncated.extend_from_slice(source.as_bytes());
+        let result = build_and_run_input(&truncated);
+        assert_eq!(result.status.code(), Some(1), "{source}: {result:?}");
+        assert!(result.stdout.is_empty(), "{source}: {result:?}");
+        let result = build_and_run(source.as_bytes(), b"");
+        if body == "@L=()" {
+            assert_eq!(result.status.code(), Some(1), "{source}: {result:?}");
+            assert_eq!(result.stdout, b"42", "{source}: {result:?}");
+        } else {
+            assert_eq!(result.status.code(), Some(2), "{source}: {result:?}");
+            assert!(result.stdout.is_empty(), "{source}: {result:?}");
+        }
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn ordinary_byte_selector_errors_and_frame_boundaries() {
     for body in [
         "AHH=1",
@@ -1290,6 +1365,27 @@ fn ordinary_selector_deep_expression_preserves_stack_guard() {
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn ordinary_selector_emits_resolved_offsets_before_store() {
+    assert_procedure_bytes(
+        b"&=p [ AH=BL A=B ]",
+        "$A2,2,$20,<rt_load_reg_byte,>rt_load_reg_byte,$A2,1,$20,<rt_store_reg_byte,>rt_store_reg_byte,$A2,1,$20,<rt_load_reg,>rt_load_reg,$A2,0,$20,<rt_store_reg,>rt_store_reg,$60",
+    );
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn storage_byte_emits_direct_resolved_calls_after_operands() {
+    assert_procedure_bytes(
+        b"&=p [ @L=1,@H(2) @H=3,@L(4) ]",
+        concat!(
+            "$A9,1,$A2,0,$20,<rt_push,>rt_push,$A9,2,$A2,0,$20,<rt_push,>rt_push,",
+            "$20,<rt_load_storage_high,>rt_load_storage_high,$20,<rt_store_storage_low,>rt_store_storage_low,",
+            "$A9,3,$A2,0,$20,<rt_push,>rt_push,$A9,4,$A2,0,$20,<rt_push,>rt_push,",
+            "$20,<rt_load_storage_low,>rt_load_storage_low,$20,<rt_store_storage_high,>rt_store_storage_high,$60"
+        ),
+    );
+}
+
+fn assert_procedure_bytes(source: &[u8], expected: &str) {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let basic = fs::read_to_string(root.join("6502/frontend/basic.s")).unwrap();
     let marker = "    jsr cc_complete_owner\n    ldx definition_length";
@@ -1300,11 +1396,12 @@ fn ordinary_selector_emits_resolved_offsets_before_store() {
     );
     let basic = format!(
         "{basic}\n\
-         .import rt_load_reg_byte, rt_store_reg_byte, rt_load_reg, rt_store_reg\n\
+         .import rt_load_reg_byte, rt_store_reg_byte, rt_load_reg, rt_store_reg, rt_push\n\
          .segment \"ZEROPAGE\"\n\
          probe_selector_ptr: .res 2\n\
          .segment \"RODATA\"\n\
-         probe_selector_expected: .byte $A2,2,$20,<rt_load_reg_byte,>rt_load_reg_byte,$A2,1,$20,<rt_store_reg_byte,>rt_store_reg_byte,$A2,1,$20,<rt_load_reg,>rt_load_reg,$A2,0,$20,<rt_store_reg,>rt_store_reg,$60\n\
+         probe_selector_expected: .byte {expected}\n\
+         probe_selector_end:\n\
          .segment \"CODE\"\n\
          probe_selector_body:\n\
              jsr cc_complete_owner\n\
@@ -1316,14 +1413,13 @@ fn ordinary_selector_emits_resolved_offsets_before_store() {
              cmp probe_selector_expected,y\n\
              bne @bad\n\
              iny\n\
-             cpy #21\n\
+             cpy #(probe_selector_end-probe_selector_expected)\n\
              bne @next\n\
              rts\n\
          @bad:\n\
              lda #99\n\
              jmp halt\n"
     );
-    let source = b"&=p [ AH=BL A=B ]";
     let mut input = (source.len() as u16).to_le_bytes().to_vec();
     input.extend_from_slice(source);
     let result = build_and_run_custom(
@@ -2105,21 +2201,27 @@ fn compile_stack_guard_halts_deep_sources_before_runtime_or_wrap() {
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn compile_stack_guard_halts_deep_selector_before_runtime() {
-    let source = format!("?=9 AL={}AH{}", "0+(".repeat(15), ")".repeat(15));
-    let mut basic = stack_probe_basic();
-    let baseline = run_stack_probe(&source, &basic);
-    assert_eq!(baseline.status.code(), Some(0), "{baseline:?}");
-    assert_eq!(baseline.stdout, b"9");
-    let marker = "value:\n    compile_stack_guard\n";
-    assert_eq!(basic.matches(marker).count(), 1);
-    basic = basic.replace(
-        marker,
-        &format!("{marker}    tsx\n    cpx #200\n    bcs :+\n    jmp compile_stack_exhausted\n:\n"),
-    );
-    basic = basic.replace("    jsr rt_init", "    jmp audit_failed");
-    let result = run_stack_probe(&source, &basic);
-    assert_eq!(result.status.code(), Some(132), "{result:?}");
-    assert!(result.stdout.is_empty(), "{result:?}");
+    for source in [
+        format!("?=9 AL={}AH{}", "0+(".repeat(15), ")".repeat(15)),
+        format!("?=9 @L=0,{}@H(0){}", "0+(".repeat(14), ")".repeat(14)),
+    ] {
+        let mut basic = stack_probe_basic();
+        let baseline = run_stack_probe(&source, &basic);
+        assert_eq!(baseline.status.code(), Some(0), "{baseline:?}");
+        assert_eq!(baseline.stdout, b"9");
+        let marker = "value:\n    compile_stack_guard\n";
+        assert_eq!(basic.matches(marker).count(), 1);
+        basic = basic.replace(
+            marker,
+            &format!(
+                "{marker}    tsx\n    cpx #200\n    bcs :+\n    jmp compile_stack_exhausted\n:\n"
+            ),
+        );
+        basic = basic.replace("    jsr rt_init", "    jmp audit_failed");
+        let result = run_stack_probe(&source, &basic);
+        assert_eq!(result.status.code(), Some(132), "{result:?}");
+        assert!(result.stdout.is_empty(), "{result:?}");
+    }
 }
 
 #[test]

@@ -21,6 +21,8 @@
 .import cc_static_start, cc_static_length
 .import cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
 .import rt_init, rt_load_storage, rt_store_storage
+.import rt_load_storage_low, rt_load_storage_high
+.import rt_store_storage_low, rt_store_storage_high
 .import rt_peek, rt_poke
 .import rt_add, rt_sub, rt_mul, rt_div, rt_rem
 .import rt_and, rt_or, rt_xor
@@ -50,7 +52,9 @@
 
 look_state = zp_phase + 0        ; 0 empty, 1 byte, 2 frame end, 3 transport error
 look_byte = zp_phase + 1
-byte_write = zp_phase + 2       ; 0 ordinary target, otherwise byte offset + 1
+byte_write = zp_phase + 2       ; 0 ordinary, 1..52 fixed Cell, 53/54 storage L/H
+STORAGE_WRITE_LOW = 53
+STORAGE_WRITE_HIGH = 54
 target_index = zp_phase + 11
 nesting = zp_phase + 12
 structured_depth = zp_phase + 13
@@ -473,6 +477,8 @@ statement:
     cmp #1
     jne syntax_error
     lda target_index
+    cmp #'@'
+    beq @storage_selector
     cmp #'A'
     bcc @selector_done
     cmp #'Z'+1
@@ -495,6 +501,18 @@ statement:
 @selector_low:
     clc
     adc #1
+    bne @save_selector
+@storage_selector:
+    lda look_byte
+    cmp #'L'
+    beq @storage_low
+    cmp #'H'
+    bne @selector_done
+    lda #STORAGE_WRITE_HIGH
+    bne @save_selector
+@storage_low:
+    lda #STORAGE_WRITE_LOW
+@save_selector:
     sta byte_write
     jsr take
     jsr peek
@@ -742,10 +760,22 @@ statement:
     tax
     jmp cc_store_reg
 @byte_store:
+    cmp #STORAGE_WRITE_LOW
+    beq @store_storage_low
+    cmp #STORAGE_WRITE_HIGH
+    beq @store_storage_high
     sec
     sbc #1
     tax
     jmp cc_store_reg_byte
+@store_storage_low:
+    lda #<rt_store_storage_low
+    ldx #>rt_store_storage_low
+    jmp cc_call
+@store_storage_high:
+    lda #<rt_store_storage_high
+    ldx #>rt_store_storage_high
+    jmp cc_call
 @write_special:
     cmp #'@'
     bne @check_poke
@@ -2169,6 +2199,26 @@ value:
 :
     cmp #1
     jne syntax_error
+    ldx nesting
+    dex
+    lda static_slots,x
+    cmp #'@'
+    bne @applied_open
+    lda look_byte
+    cmp #'L'
+    beq @applied_selector
+    cmp #'H'
+    bne @applied_open
+@applied_selector:
+    sta static_slots,x
+    jsr take
+    jsr peek
+    lda look_state
+    cmp #3
+    jeq source_error
+    cmp #1
+    jne syntax_error
+@applied_open:
     lda look_byte
     cmp #'('
     jne syntax_error
@@ -2196,8 +2246,20 @@ value:
     dec nesting
     cmp #':'
     beq @peek_byte
+    cmp #'L'
+    beq @read_storage_low
+    cmp #'H'
+    beq @read_storage_high
     lda #<rt_load_storage
     ldx #>rt_load_storage
+    jmp cc_call
+@read_storage_low:
+    lda #<rt_load_storage_low
+    ldx #>rt_load_storage_low
+    jmp cc_call
+@read_storage_high:
+    lda #<rt_load_storage_high
+    ldx #>rt_load_storage_high
     jmp cc_call
 @peek_byte:
     lda #<rt_peek

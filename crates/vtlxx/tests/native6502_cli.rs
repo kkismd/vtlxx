@@ -698,6 +698,16 @@ fn ordinary_byte_selectors_match_reference() {
 
 #[test]
 #[ignore = "requires ca65 and ld65; run with --ignored"]
+fn storage_byte_selectors_run_in_native_cli() {
+    let temp = TestDir::new();
+    let source = b"@=1,$12FF @L=1,(@L(1)+1)/2 @H=1,255 ?=@(1) $=',' ?=@L(1) $=',' ?=@H(1)";
+    let result = run_program_with_input(&temp, "storage-byte-selectors", source, b"");
+    assert_eq!(result.status.code(), Some(0), "{result:?}");
+    assert_eq!(result.stdout, b"-128,128,255");
+}
+
+#[test]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn byte_wait_sources_match_reference() {
     // A reversed condition or erroneously accepted invalid source can wait
     // forever in static Rust RAM. Bound the whole test in a child process.

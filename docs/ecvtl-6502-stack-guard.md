@@ -396,3 +396,22 @@ RODATA 40→40 B、ZEROPAGE 108→108 B、BSS 29291→29291 B。新しい
 終了を含む合計であり、各段階の単独測定ではない。runtime helper の正常経路
 は命令の静的計算で `rt_peek` 86 cycles、`rt_poke` 87 cycles（各入口から
 RTS まで、呼出元の JSR 6 cyclesを除く）。実機 IRQ/NMI と MMIO は未検証。
+
+## 通常 storage byte selector の接続（#927）
+
+`@L(i)` / `@H(i)` は既存の AppliedRead と同じ value guard 内で
+`enter_nesting` を呼び、戻ってから当該 `static_slots` に種別を保存する。
+selector の `take` と `peek` は逐次実行し、新しい PHA はない。
+`peek → fe_next → source_in` と sim6502 library を含む `peek` 内の
+上界 9 B に、その JSR 2 B を足して 11 B。従来の
+`close_group → peek`（13 B）、guard 付き operand への JSR（2 B）、
+`cc_call` への tail JMP は変わらない。内側 operand/value の guard 時点で
+既存 frame は S に含まれる。named static の slot と selector はそれぞれ
+自分の frame/経路だけから取得する。
+
+Write の selector は statement の `byte_write` に保持し、RHS の read は
+更新しない。selector 後の `take`/`peek` に同時生存 push は増えず、
+operand guard と A/X 解決済み address への tail JMP を再利用する。
+従来の statement 15 B、value 13 B、入口外 19 B を増やさない。
+K=24 B、S>=25 と guard NG（compile status 4 / exit 132、runtime 非開始）を
+維持する。生成コードでは `cc_call` が helper ごとに 3 B の JSR を確保する。
