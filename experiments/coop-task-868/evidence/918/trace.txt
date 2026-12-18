@@ -1,0 +1,42 @@
+CASE 0: 96fc576ba44bef33136b6a6b20a0fb3088600e4566572b451971ca3b12d3a062
+accepted wait 1
+accepted wait 255
+normal halt tick=3 marker=A5 minSP root=F5 task0=D3 task1=33
+VTLXX_COOP_917_COMPLETE
+CASE 1: 79f06170badb1c17ec728fbf871e159bb5509de0db2eabe3298ea0227fa63dc2
+fatal case=1 reason=1 dispatch=0 launched=0 depth=1 marker=0
+VTLXX_COOP_917_COMPLETE
+CASE 2: 1a7b423d312856434a274244ccb2a0096ba776b7e164d85aa2c10d7d29875fb9
+fatal case=2 reason=2 dispatch=1 launched=1 depth=0 marker=0
+VTLXX_COOP_917_COMPLETE
+CASE 3: 3248a237266bc14a6b08168341dd67671b24867688bf77e3883b8c814f27aa43
+fatal case=3 reason=3 dispatch=1 launched=1 depth=2 marker=0
+VTLXX_COOP_917_COMPLETE
+CASE 4: 5e3358b890bc3a324e3e77f1f474c1d0d03449d133bcd21bd175cdba40aad45f
+fatal case=4 reason=4 dispatch=1 launched=1 depth=1 marker=0
+VTLXX_COOP_917_COMPLETE
+CASE 5: 4fcf63f126862fea95e3a1e22f0bdd786315205c856ebdd82f551e4537e47047
+fatal case=5 reason=5 dispatch=1 launched=1 depth=1 marker=0
+VTLXX_COOP_917_COMPLETE
+CASE 6: b8b0a58e838bc82ec28ad2a792b876d0c7bc14ec03a92c031accb546d1c7152b
+fatal case=6 reason=6 dispatch=1 launched=1 depth=1 marker=0
+VTLXX_COOP_917_COMPLETE
+CASE 7: 42b394ee13c99b2410daa3f07f0a2d5477eb58f48b7aa5cfc61b25ff83ad6861
+fatal case=7 reason=7 dispatch=3 launched=2 depth=1 marker=0
+VTLXX_COOP_917_COMPLETE
+CASE 8: 937f7f137a924010354c6ac8553d5fa46858545c5713e9600c6e9f217ea184fe
+fatal case=8 reason=8 dispatch=1 launched=0 depth=1 marker=0
+VTLXX_COOP_917_COMPLETE
+CASE 9: 15beebccb972396e36e12897bbe4b0fb85e12ff23f66acf96abea20999cd9750
+fatal case=9 reason=9 dispatch=5 launched=2 depth=1 marker=0
+VTLXX_COOP_917_COMPLETE
+CASE 10: 2e0fd03800f20577586f05a0966efb4c82356e84bf12fd6443b201c53e32ee55
+row 1: 2,2,1,0,254
+row 2: 3,0,2,255,1
+row 3: 3,0,2,254,2
+row 4: 3,0,2,1,255
+row 5: 3,0,3,0,0
+row 6: 2,1,4,43,0
+row 7: 3,0,0,37,1
+VTLXX_COOP_917_COMPLETE
+Both linked update routines (through RTS): ad0f058d1e0538ed1d058d1f05a201bd1805c902d015bd1a0538ed1f059002d007a9039d1805a9009d1a05ca10e1ad1e058d1d05ad15058d1605f010ae1c059d1a05a9029d1805a9008d150560

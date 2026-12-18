@@ -1,5 +1,5 @@
 # #915: 独立 NES ROM と周期 NMI
-現在の fixture は #917 までを含む。[#917 の wait 契約・結果](wait.md) も参照。[#916 の追加契約・結果](continuation.md) を参照。以下の #915 測定は当時の基準と保存証拠であり、現在の ROM の SHA ではない。
+現在の fixture は #918 までを含む。[待機表・時間更新の検証](clock.md) を参照。[#917 の wait 契約・結果](wait.md) も参照。[#916 の追加契約・結果](continuation.md) を参照。以下の #915 測定は当時の基準と保存証拠であり、現在の ROM の SHA ではない。
 
 [ADR #868](https://github.com/kkismd/vtlxx/issues/868)・[Tracker #869](https://github.com/kkismd/vtlxx/issues/869) の実験限定。基準 main 2514e9f2389db20c8207c06dca3af49133dfa35c。既存 RESET、NMI wrapper、adapter、ZP layout、runtime、nes.cfg を再利用した手書き NTSC NROM-256。
 

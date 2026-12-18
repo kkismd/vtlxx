@@ -63,7 +63,7 @@ def build(out, case):
         ("__ZEROPAGE_RUN__", "__ZEROPAGE_SIZE__", "__BSS_RUN__", "__BSS_SIZE__"))
     assert (zp_start, zp_size, bss_start) == (0, 100, 0x300)
     assert 0x300 <= symbols["rt_storage"] and symbols["rt_storage"]+512 <= tick
-    assert bss_start <= tick == bss_start+bss_size-9
+    assert bss_start <= tick == bss_start+bss_size-17
     assert marker == tick+1 and symbols["reason"] == tick+8 <= 0x7ff
     # Fixture is the last linked object: its two bytes follow all runtime BSS.
     values = dict(RESET=reset, INIT=symbols["rt_init"], DRIVER=word(op_root), NMI=nmi,
@@ -73,9 +73,9 @@ def build(out, case):
                  "scheduler_sp", "task_sp", "stage", "entry0", "entry1", "inner0", "inner1",
                  "resume0", "resume1", "after_inner0", "after_inner1", "finish0", "finish1",
                  "restore_task", "root_continue", "rt_depth", "rt_stack", "pending", "received", "reason",
-                 "saw_a0", "saw_a1", "saw_storage0", "saw_storage1"):
+                 "slot_state","remaining","selected","last_tick","scheduler_update","sampled","updated","saw_a0", "saw_a1", "saw_storage0", "saw_storage1"):
         values[name.upper()] = symbols[name]
-    observer = HERE / ("check.lua" if case == 0 else "check-fatal.lua")
+    observer = HERE / ("check.lua" if case == 0 else "clock.lua" if case == 10 else "check-fatal.lua")
     values["CASE"] = case
     lua = out / "check.lua"
     lua.write_text("".join(f"local {name} = {address}\n" for name,address in values.items())
@@ -91,7 +91,7 @@ def build(out, case):
                              nmi_body=[hex(op_nmi), hex(word(op_nmi))]),
         "regions": dict(ZP=[hex(zp_start), hex(zp_start+zp_size-1)],
                         runtime_BSS=[hex(bss_start),hex(tick-1)],
-                        fixture_BSS=[hex(tick),hex(symbols["reason"])]),
+                        fixture_BSS=[hex(tick),hex(bss_start+bss_size-1)]),
         "labels": {name: hex(addr) for name,addr in values.items()},
     }
     (out / "build.json").write_text(json.dumps(evidence, indent=2)+"\n")
@@ -100,11 +100,11 @@ def build(out, case):
 
 def main():
     if len(sys.argv) not in (3, 4) or sys.argv[1] not in ("build", "run"):
-        sys.exit("usage: python3 experiments/coop-task-868/rom.py build|run OUT [CASE=0..9]")
+        sys.exit("usage: python3 experiments/coop-task-868/rom.py build|run OUT [CASE=0..10]")
     out = Path(sys.argv[2]).resolve()
     case = int(sys.argv[3]) if len(sys.argv) == 4 else 0
-    if not 0 <= case <= 9:
-        sys.exit("CASE must be in 0..9")
+    if not 0 <= case <= 10:
+        sys.exit("CASE must be in 0..10")
     if sys.argv[1] == "run" and out.exists():
         sys.exit("run requires a fresh OUT")
     rom, lua = build(out, case)
