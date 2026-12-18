@@ -12,13 +12,13 @@ local active, prior_frame
 local minimum = {root=255, task0=0xdf, task1=0x3f}
 local function sample(sp)
   local region = sp>=0xe0 and 'root' or (sp>=0x40 and 'task0' or 'task1')
-  assert(sp >= ({root=0xf0,task0=0xce,task1=0x2e})[region], 'outside audited stack')
+  assert(sp >= ({root=0xec,task0=0xcc,task1=0x2c})[region], 'outside audited stack')
   minimum[region]=math.min(minimum[region],sp)
   return region
 end
 local expected = {
-  'scheduler','dispatch0','entry0','inner0','suspend0','next0',
-  'dispatch1','entry1','inner1','suspend1','next1',
+  'scheduler','dispatch0','entry0','inner0','wait0','next0',
+  'dispatch1','entry1','inner1','wait1','next1',
   'dispatch2','restore0','resume0','outer0','finish0','next2',
   'dispatch3','restore1','resume1','outer1','finish1','next3',
   'dispatch4','all done','root continue','marker','root RTS','RESET continue','halt',
@@ -55,6 +55,8 @@ exec(COOP_DISPATCH,function()
   check_frames()
   scheduler_sp=read(SCHEDULER_SP)
   assert(sp()==0xfb and sp()==scheduler_sp)
+  assert(read(RT_DEPTH)==0 and read(PENDING)==0, 'dirty dispatch')
+  assert(read(RECEIVED)==({0,1,255,0,0})[read(STAGE)+1], 'scheduler did not receive wait')
   step('dispatch'..read(STAGE),sp())
 end)
 for i,points in pairs({[0]={ENTRY0,INNER0,RESUME0,AFTER_INNER0,FINISH0},
@@ -67,17 +69,23 @@ for i,points in pairs({[0]={ENTRY0,INNER0,RESUME0,AFTER_INNER0,FINISH0},
     end)
   end
 end
-exec(COOP_SUSPEND,function()
+exec(COOP_WAIT,function()
   check_frames()
   local i=read(STAGE)
   assert(i<2 and sp()==top[i]-6)
   dormant[i]={sp=sp(),bytes=snap(sp(),top[i])}
-  step('suspend'..i,sp())
+  assert(read(RT_DEPTH)==1 and word(RT_STACK)==({1,255})[i+1], 'wait input')
+  step('wait'..i,sp())
 end)
 exec(COOP_NEXT,function()
   check_frames()
   local stage=read(STAGE)
-  if stage<2 then assert(read(TASK_SP+stage)==dormant[stage].sp) end
+  if stage<2 then
+    assert(read(TASK_SP+stage)==dormant[stage].sp)
+    assert(read(PENDING)==({1,255})[stage+1], 'pending wait mismatch')
+    emu.log('accepted wait '..read(PENDING))
+  end
+  assert(read(RT_DEPTH)==0)
   assert(sp()==scheduler_sp)
   step('next'..stage,sp())
 end)
@@ -96,10 +104,19 @@ exec(COOP_DONE,function()
   root_frame=nil
 end)
 exec(ROOT_CONTINUE,function()
-  assert(sp()==0xfd)
+  assert(sp()==0xfd and read(RT_DEPTH)==0 and read(REASON)==0)
   step('root continue',sp())
 end)
 
+local shared = 0
+for i,pair in ipairs({{SAW_A1,0x1234},{SAW_STORAGE1,0x5678},
+                        {SAW_A0,0xabcd},{SAW_STORAGE0,0xbeef}}) do
+  exec(pair[1], function()
+    assert(i==shared+1 and read(RT_DEPTH)==1 and word(RT_STACK)==pair[2], 'shared Cell mismatch')
+    shared=shared+1
+    emu.log(string.format('shared read %04X',pair[2]))
+  end)
+end
 exec(RESET, function() reset=true end)
 exec(INIT, function() assert(reset and not driver); init=true end)
 exec(DRIVER, function()
@@ -187,9 +204,9 @@ local done=false
 emu.addEventCallback(function()
   if halted and not done then
     done=true
-    assert(entries==3 and returns==3 and markers==1 and event_index==#expected)
+    assert(entries==3 and returns==3 and markers==1 and event_index==#expected and shared==4)
     emu.log(string.format('normal halt tick=%d marker=%02X minSP root=%02X task0=%02X task1=%02X',
       read(TICK),read(MARKER),minimum.root,minimum.task0,minimum.task1))
-    emu.log('VTLXX_COOP_916_COMPLETE')
+    emu.log('VTLXX_COOP_917_COMPLETE')
   end
 end,emu.eventType.endFrame)

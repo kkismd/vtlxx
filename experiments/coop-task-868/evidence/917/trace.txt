@@ -1,0 +1,44 @@
+step scheduler SP=FB
+step dispatch0 SP=FB
+step entry0 SP=DD
+step inner0 SP=DB
+NMI 1 frame=4 scanline=241 tick=0 return=878F SP=D8
+RTI 1 SP=DB tick=1
+step wait0 SP=D9
+accepted wait 1
+step next0 SP=FB
+step dispatch1 SP=FB
+step entry1 SP=3D
+step inner1 SP=3B
+NMI 2 frame=5 scanline=241 tick=1 return=87D6 SP=38
+RTI 2 SP=3B tick=2
+shared read 1234
+shared read 5678
+step wait1 SP=39
+accepted wait 255
+step next1 SP=FB
+step dispatch2 SP=FB
+step restore0 SP=D9
+step resume0 SP=DB
+shared read ABCD
+shared read BEEF
+step outer0 SP=DD
+step finish0 SP=DF
+step next2 SP=FB
+step dispatch3 SP=FB
+step restore1 SP=39
+step resume1 SP=3B
+step outer1 SP=3D
+step finish1 SP=3F
+step next3 SP=FB
+step dispatch4 SP=FB
+step all done SP=FB
+step root continue SP=FD
+NMI 3 frame=6 scanline=241 tick=2 return=86C1 SP=FA
+RTI 3 SP=FD tick=3
+step marker SP=FD
+step root RTS SP=FD
+step RESET continue SP=FF
+step halt SP=FF
+normal halt tick=3 marker=A5 minSP root=F5 task0=D3 task1=33
+VTLXX_COOP_917_COMPLETE

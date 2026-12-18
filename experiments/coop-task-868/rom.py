@@ -17,12 +17,12 @@ SOURCES = [
 ] + [HERE / "fixture.s", HERE / "continuation.s"]
 
 
-def build(out):
+def build(out, case):
     out.mkdir(parents=True, exist_ok=True)
     objects = []
     for src in SOURCES:
         obj = out / (src.stem + ".o")
-        subprocess.run(["ca65", "-g", "-l", str(obj.with_suffix(".lst")), str(src),
+        subprocess.run(["ca65", "-g", "-l", str(obj.with_suffix(".lst")), "-D", f"CASE={case}", str(src),
                         "-o", str(obj)], check=True)
         objects.append(obj)
     rom = out / "coop-915.nes"
@@ -63,24 +63,27 @@ def build(out):
         ("__ZEROPAGE_RUN__", "__ZEROPAGE_SIZE__", "__BSS_RUN__", "__BSS_SIZE__"))
     assert (zp_start, zp_size, bss_start) == (0, 100, 0x300)
     assert 0x300 <= symbols["rt_storage"] and symbols["rt_storage"]+512 <= tick
-    assert bss_start <= tick == bss_start+bss_size-6
-    assert marker == tick+1 and symbols["stage"] == tick+5 <= 0x7ff
+    assert bss_start <= tick == bss_start+bss_size-9
+    assert marker == tick+1 and symbols["reason"] == tick+8 <= 0x7ff
     # Fixture is the last linked object: its two bytes follow all runtime BSS.
     values = dict(RESET=reset, INIT=symbols["rt_init"], DRIVER=word(op_root), NMI=nmi,
                   BODY=word(op_nmi), NMI_RTI=rti, ROOT_RTS=symbols["root_rts"],
                   ROOT_RETURN=op_root+2, HALT=symbols["halt"], TICK=tick, MARKER=marker)
-    for name in ("coop_start", "coop_dispatch", "coop_next", "coop_done", "coop_suspend",
+    for name in ("coop_start", "coop_dispatch", "coop_next", "coop_done", "coop_wait",
                  "scheduler_sp", "task_sp", "stage", "entry0", "entry1", "inner0", "inner1",
                  "resume0", "resume1", "after_inner0", "after_inner1", "finish0", "finish1",
-                 "restore_task", "root_continue"):
+                 "restore_task", "root_continue", "rt_depth", "rt_stack", "pending", "received", "reason",
+                 "saw_a0", "saw_a1", "saw_storage0", "saw_storage1"):
         values[name.upper()] = symbols[name]
+    observer = HERE / ("check.lua" if case == 0 else "check-fatal.lua")
+    values["CASE"] = case
     lua = out / "check.lua"
     lua.write_text("".join(f"local {name} = {address}\n" for name,address in values.items())
-                   + (HERE / "check.lua").read_text())
+                   + observer.read_text())
     evidence = {
         "rom_sha256": hashlib.sha256(data).hexdigest(),
         "inputs": {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
-                   for p in SOURCES + [TARGET / "target/nes.cfg", HERE / "check.lua", Path(__file__), RUNNER]},
+                   for p in SOURCES + [TARGET / "target/nes.cfg", observer, Path(__file__), RUNNER]},
         "artifacts": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                       for p in [map_file, label_file, lua, *(o.with_suffix(".lst") for o in objects)]},
         "vectors": dict(NMI=hex(nmi), RESET=hex(reset), IRQ=hex(irq)),
@@ -88,7 +91,7 @@ def build(out):
                              nmi_body=[hex(op_nmi), hex(word(op_nmi))]),
         "regions": dict(ZP=[hex(zp_start), hex(zp_start+zp_size-1)],
                         runtime_BSS=[hex(bss_start),hex(tick-1)],
-                        fixture_BSS=[hex(tick),hex(symbols["stage"])]),
+                        fixture_BSS=[hex(tick),hex(symbols["reason"])]),
         "labels": {name: hex(addr) for name,addr in values.items()},
     }
     (out / "build.json").write_text(json.dumps(evidence, indent=2)+"\n")
@@ -96,19 +99,22 @@ def build(out):
 
 
 def main():
-    if len(sys.argv) != 3 or sys.argv[1] not in ("build", "run"):
-        sys.exit("usage: python3 experiments/coop-task-868/rom.py build|run OUT")
+    if len(sys.argv) not in (3, 4) or sys.argv[1] not in ("build", "run"):
+        sys.exit("usage: python3 experiments/coop-task-868/rom.py build|run OUT [CASE=0..9]")
     out = Path(sys.argv[2]).resolve()
+    case = int(sys.argv[3]) if len(sys.argv) == 4 else 0
+    if not 0 <= case <= 9:
+        sys.exit("CASE must be in 0..9")
     if sys.argv[1] == "run" and out.exists():
         sys.exit("run requires a fresh OUT")
-    rom, lua = build(out)
+    rom, lua = build(out, case)
     print((out / "build.json").read_text(), end="", flush=True)
     if sys.argv[1] == "run":
         agent = Path(os.environ["MESEN_AGENT"]).resolve()
         sys.dont_write_bytecode = True
         sys.path.insert(0, str(RUNNER.parent))
         from nes_runner import run
-        result = run(agent, rom, lua, 12, marker="VTLXX_COOP_916_COMPLETE")
+        result = run(agent, rom, lua, 12, marker="VTLXX_COOP_917_COMPLETE")
         import shutil
         # Keep raw runner artifacts next to the ROM/map/listings from this run.
         destination = out / "mesen"
