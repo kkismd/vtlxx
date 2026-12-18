@@ -3,7 +3,7 @@ use crate::{
     binding::SourceRole,
     builder::CodeBuilder,
     cell,
-    executable::{Instruction, register_byte},
+    executable::{ByteSelector, Instruction, register_byte},
     machine::Machine,
     primitive::Primitive,
     source::{CompileError, NameTable, NamedValue},
@@ -123,6 +123,24 @@ impl Parser<'_> {
         }
         if matches!(current, '[' | '~' | ')' | ',' | '=' | '"') {
             return Err(CompileError::Syntax);
+        }
+        if current == '@' {
+            let selector = match self.chars.get(self.position + 1) {
+                Some('H') => Some(ByteSelector::High),
+                Some('L') => Some(ByteSelector::Low),
+                _ => None,
+            };
+            if let Some(selector) = selector {
+                self.position += 2;
+                if !self.consume('(') {
+                    return Err(CompileError::Syntax);
+                }
+                self.operand_list(Some(')'), false)?;
+                self.builder
+                    .emit(Instruction::ReadStorageByte(selector))
+                    .map_err(|_| CompileError::Builder)?;
+                return Ok(());
+            }
         }
         if let Some((index, selector)) = self
             .chars
