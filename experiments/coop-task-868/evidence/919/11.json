@@ -1,0 +1,111 @@
+{
+  "rom_sha256": "e9e1dc5cefbee675df4ff65b926179a396f6b7689cc2a4f63ecafc96bdfe079c",
+  "inputs": {
+    "crates/vtlxx/6502/target/zp_layout.s": "2b7da2aa89893951cc9493da4dbf38caca9b7594d1d854b98e56d48c36fff050",
+    "crates/vtlxx/6502/target/nes_startup.s": "84fca692216c4e29943cff525164c472de2236ec4977f81caceb955fec978bc0",
+    "crates/vtlxx/6502/target/nes_interrupt.s": "5d8303659358faebe0fda431011fb7ff6cda26854d5648eb5bc29941be07e48d",
+    "crates/vtlxx/6502/target/nes_adapter.s": "ba9e8dcaad864d089d619231a0fc18ea7f5321b0e9b3ac78da1b00baf2e0985d",
+    "crates/vtlxx/6502/runtime/state.s": "e9f1c3150e26eb6a22d3cfc5b5eb697ec08c2266441e5cc7eed407c601b1a70f",
+    "crates/vtlxx/6502/runtime/primitives.s": "d09c5eef7a658296efe2d95e310f8485773f6caae40dd50764264ea3e1d24092",
+    "crates/vtlxx/6502/runtime/arithmetic.s": "e92f2ef307b5a8ad58c528f8f4d55cd6b7da604cd1bdc31db5033de2a5432af0",
+    "experiments/coop-task-868/fixture.s": "f956e498c6e0fb0f5ec77b4f2daa34877c9bba0f8faad7e0d2ece5665e5ac28c",
+    "experiments/coop-task-868/continuation.s": "62285c2a90cdda4d2c0131e207c05623a9df9932552fbf5e0867dffcfe235f8f",
+    "crates/vtlxx/6502/target/nes.cfg": "00251b6fac5493a2f2fe4d515f8c7ae0950dd92da76f56fc71a7e97beaf75560",
+    "experiments/coop-task-868/scheduler.lua": "3276db429f04a5b7caafd3a4f57a09e567ac89647c0bd1045a6b628b1cb2fb0c",
+    "experiments/coop-task-868/rom.py": "1799f9adc77f08ac83c564cceb49647e2068f0a8b5465a1ae814749cad6fb86f",
+    "crates/vtlxx/tests/common/nes_runner.py": "3ff7195d7cc93bbc6c38e81a1937764f2a9e70e3e5a7fbe65b8704158dfddebd"
+  },
+  "artifacts": {
+    "coop-915.map": "17310060c286abc1f47f5feb4412ca10fe98724ccbcb89fcbef65a8dcd8f039c",
+    "coop-915.lbl": "0e044809d1a3ed1adcb5ae54fa63e20e56855edd74f46d710e19779005d8beba",
+    "check.lua": "73d32651ba230953a2886d1514692a336722cb93d5762ca4b03db491b5ece307",
+    "zp_layout.lst": "b26a966d307c6e3369c9fcb7df0dc8311add506a5d9f6d3808ccac014a206638",
+    "nes_startup.lst": "3da61047f8e96676686f676215eee23db416e562237b223a8e59ad590a2029df",
+    "nes_interrupt.lst": "7bbccfe72f883a38824ae0e6d5dfbc3f0185da68f48bfef839215945e079c1c5",
+    "nes_adapter.lst": "d66e3fd488dc267b0c3ee2e59f9a7817d44c25c63c1a268b8c3ce0c95d3d085c",
+    "state.lst": "1f2859f00bea5678a861a45f3c7f117842117b737af573508fd3de9c0bf325c0",
+    "primitives.lst": "3cb6c533aba27b808b265ac1809c77022fdc6edcfd8a971366b35b4473b1416a",
+    "arithmetic.lst": "542abf8655ce287e8977b6c77887de8e6f9480f571a66c836257fb58aca0f4f2",
+    "fixture.lst": "8dd0a5723ca7ac38c90d5a479a2b047014a707bf745b0ef836eb583f5f503a2f",
+    "continuation.lst": "d68ab3636eb7e0538c9c8b9e25591650d8b4ce4f7f22498d2b2be71c45889c8c"
+  },
+  "vectors": {
+    "NMI": "0x8055",
+    "RESET": "0x8000",
+    "IRQ": "0x8064"
+  },
+  "jsr_operands": {
+    "driver": [
+      "0x804e",
+      "0x86aa"
+    ],
+    "nmi_body": [
+      "0x805b",
+      "0x86d0"
+    ]
+  },
+  "regions": {
+    "ZP": [
+      "0x0",
+      "0x63"
+    ],
+    "runtime_BSS": [
+      "0x300",
+      "0x50e"
+    ],
+    "fixture_BSS": [
+      "0x50f",
+      "0x51f"
+    ]
+  },
+  "labels": {
+    "RESET": "0x8000",
+    "INIT": "0x8082",
+    "DRIVER": "0x86aa",
+    "NMI": "0x8055",
+    "BODY": "0x86d0",
+    "NMI_RTI": "0x8062",
+    "ROOT_RTS": "0x86cf",
+    "ROOT_RETURN": "0x8050",
+    "HALT": "0x8076",
+    "TICK": "0x50f",
+    "MARKER": "0x510",
+    "COOP_START": "0x86d4",
+    "COOP_DISPATCH": "0x8700",
+    "COOP_NEXT": "0x87bd",
+    "COOP_DONE": "0x877e",
+    "COOP_WAIT": "0x8788",
+    "SCHEDULER_SP": "0x511",
+    "TASK_SP": "0x512",
+    "STAGE": "0x514",
+    "ENTRY0": "0x8835",
+    "ENTRY1": "0x887c",
+    "INNER0": "0x8839",
+    "INNER1": "0x8880",
+    "RESUME0": "0x8868",
+    "RESUME1": "0x88c2",
+    "AFTER_INNER0": "0x8838",
+    "AFTER_INNER1": "0x887f",
+    "FINISH0": "0x8757",
+    "FINISH1": "0x8772",
+    "RESTORE_TASK": "0x8747",
+    "ROOT_CONTINUE": "0x86c2",
+    "RT_DEPTH": "0x0",
+    "RT_STACK": "0x1",
+    "PENDING": "0x515",
+    "RECEIVED": "0x516",
+    "REASON": "0x517",
+    "SLOT_STATE": "0x518",
+    "REMAINING": "0x51a",
+    "SELECTED": "0x51c",
+    "LAST_TICK": "0x51d",
+    "SCHEDULER_UPDATE": "0x87d0",
+    "SAMPLED": "0x87d3",
+    "UPDATED": "0x881c",
+    "SAW_A0": "0x886d",
+    "SAW_A1": "0x888d",
+    "SAW_STORAGE0": "0x8879",
+    "SAW_STORAGE1": "0x8899",
+    "CASE": "0xb"
+  }
+}

@@ -58,7 +58,46 @@ coop_start:
     jsr scheduler_update
     jmp @probe
 .endif
+.if CASE >= 11
+    ldx #1
+    stx selected             ; next scan begins with slot zero
+.endif
 coop_dispatch:
+.if CASE >= 11
+    lda selected
+    eor #1
+    tax
+    ldy #2
+@scan:
+    lda slot_state,x
+    beq @fresh
+    cmp #3
+    beq @ready
+    txa
+    eor #1
+    tax
+    dey
+    bne @scan
+    lda slot_state
+    and slot_state+1
+    cmp #4                   ; only DONE has bit 2
+    jeq coop_done
+    jsr scheduler_update
+    jmp coop_dispatch
+@fresh:
+    stx selected
+    lda #1
+    sta slot_state,x
+    cpx #0
+    beq launch0
+    jmp launch1
+@ready:
+    stx selected
+    lda #1
+    sta slot_state,x
+    lda task_sp,x
+    tax
+.else
     lda stage
     cmp #4
     beq coop_done
@@ -76,6 +115,7 @@ coop_dispatch:
     and #1
     tay
     ldx task_sp,y
+.endif
     txs
 restore_task:
     rts
@@ -134,7 +174,9 @@ coop_next:
     lda #4
     sta slot_state,x
 :
+.if CASE < 11
     inc stage
+.endif
     jmp coop_dispatch
 
 ; Called on scheduler SP. With pending=0 this is a pure time service.
@@ -224,11 +266,17 @@ inner0:
     PUSH_CELL -1
 .elseif CASE = 6
     PUSH_CELL 256
+.elseif CASE = 12
+    PUSH_CELL 3
 .else
     PUSH_CELL 1
 .endif
     jsr coop_wait
 resume0:
+.if CASE = 13
+    PUSH_CELL 2
+    jsr coop_wait
+.endif
     ldx #0
     jsr rt_load_reg
 saw_a0:
@@ -251,6 +299,12 @@ inner1:
 @tick1:
     cmp tick
     beq @tick1
+.if CASE = 12
+    lda tick
+@extra:
+    cmp tick
+    beq @extra
+.endif
     ldx #0
     jsr rt_load_reg
 saw_a1:
@@ -265,7 +319,13 @@ saw_storage1:
     PUSH_CELL 7
     PUSH_CELL $beef
     jsr rt_store_storage
+.if CASE = 12
+    PUSH_CELL 1
+.elseif CASE = 13
+    PUSH_CELL 2
+.else
     PUSH_CELL 255
+.endif
     jsr coop_wait
 resume1:
     rts
