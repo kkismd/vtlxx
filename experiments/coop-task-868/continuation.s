@@ -30,6 +30,13 @@ stage:        .res 1
 pending:      .res 1
 received:     .res 1
 reason:       .res 1
+.export slot_state, remaining, selected, last_tick, scheduler_update, sampled, updated
+slot_state: .res 2 ; 0 fresh, 1 running, 2 waiting, 3 ready, 4 done
+remaining: .res 2
+selected: .res 1
+last_tick: .res 1
+snapshot: .res 1
+elapsed: .res 1
 
 .segment "CODE"
 coop_start:
@@ -38,13 +45,34 @@ coop_start:
     stx scheduler_sp
     lda #0
     sta stage
+    sta slot_state
+    sta slot_state+1
+    sta remaining
+    sta remaining+1
+    sta pending
+    lda tick
+    sta last_tick
+.if CASE = 10
+    ; Test-only caller, no dispatch or task-SP manipulation.
+@probe:
+    jsr scheduler_update
+    jmp @probe
+.endif
 coop_dispatch:
+    lda stage
+    cmp #4
+    beq coop_done
+    and #1
+    tax
+    stx selected
+    lda #1
+    sta slot_state,x
+    lda #0
+    sta remaining,x
     lda stage
     beq launch0
     cmp #1
     beq launch1
-    cmp #4
-    beq coop_done
     and #1
     tay
     ldx task_sp,y
@@ -80,31 +108,75 @@ coop_done:
 ; (n --), valid only with exactly one positive byte-sized Cell.
 coop_wait:
     lda rt_depth
-    beq wait_underflow
+    jeq wait_underflow
     cmp #1
-    bne wait_excess
+    jne wait_excess
     lda rt_stack+1
-    bmi wait_negative
-    bne wait_too_large
+    jmi wait_negative
+    jne wait_too_large
     lda rt_stack
-    beq wait_zero
+    jeq wait_zero
     sta pending
     dec rt_depth
     tsx
     txa
-    ldx stage
+    ldx selected
     sta task_sp,x
 finish_task:
     ldx scheduler_sp
     txs
     jmp coop_next
 coop_next:
-    lda pending
-    sta received
-    lda #0
-    sta pending
+    jsr scheduler_update
+    lda received
+    bne :+
+    ldx selected
+    lda #4
+    sta slot_state,x
+:
     inc stage
     jmp coop_dispatch
+
+; Called on scheduler SP. With pending=0 this is a pure time service.
+scheduler_update:
+    lda tick
+sampled:
+    sta snapshot
+    sec
+    sbc last_tick
+    sta elapsed
+    ldx #1
+@slot:
+    lda slot_state,x
+    cmp #2
+    bne @next
+    lda remaining,x
+    sec
+    sbc elapsed
+    bcc @ready
+    bne @save
+@ready:
+    lda #3
+    sta slot_state,x
+    lda #0
+@save:
+    sta remaining,x
+@next:
+    dex
+    bpl @slot
+    lda snapshot
+    sta last_tick
+    lda pending
+    sta received
+    beq updated
+    ldx selected
+    sta remaining,x
+    lda #2
+    sta slot_state,x
+    lda #0
+    sta pending
+updated:
+    rts
 
 wait_underflow:
     lda #2

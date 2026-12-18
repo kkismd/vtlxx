@@ -23,8 +23,13 @@ nes_driver:
     sta tick
     sta root_marker
     bit $2002             ; discard any VBlank left by RESET before enabling
+.if CASE = 10
+    lda #254
+    sta tick
+.else
     lda #$80
     sta $2000             ; rendering stays off (PPUMASK=0 from RESET)
+.endif
 .if CASE = 1
     lda #1
     ldx #0
