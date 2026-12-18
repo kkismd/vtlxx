@@ -2464,6 +2464,17 @@ fn storage_byte_views_follow_stack_and_evaluation_rules() {
         (machine.register(0), machine.register(1)),
         (Some(255), Some(-236))
     );
+    let machine = Machine::new()
+        .execute_source(
+            ".IDX := [2,3] @=2,$1234 @=1,1 ~=77,.IDX(0),$56 @L=~+1 A=@H(.IDX(0)) B=.IDX(@L(1))",
+        )
+        .unwrap();
+    assert_eq!(machine.storage(2), 0x1257);
+    assert_eq!(
+        (machine.register(0), machine.register(1)),
+        (Some(18), Some(3))
+    );
+    assert_eq!(machine.stack(), &[77]);
 }
 
 #[test]
@@ -2489,7 +2500,7 @@ fn storage_byte_views_reject_invalid_source_before_execution() {
         "@h=1,2",
         "@ H=1,2",
         "@L=",
-        ".X:=@H(1)",
+        ".BAD:=@H(1)",
         "^=@L(1)",
         "&=p,8 [ @H=1,2 ]",
         "&=p,8 [ A=@L(1) ]",
