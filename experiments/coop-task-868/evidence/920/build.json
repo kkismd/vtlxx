@@ -12,14 +12,14 @@
     "experiments/coop-task-868/continuation.s": "456b0729330b3c203a7966737836a1b5af9ef2f337263fe0fd272e1691609f43",
     "experiments/coop-task-868/workload.inc": "474ae0247d3cc05995f80e25622c125978061e59c8ab500af0ca3e76d3aed531",
     "crates/vtlxx/6502/target/nes.cfg": "00251b6fac5493a2f2fe4d515f8c7ae0950dd92da76f56fc71a7e97beaf75560",
-    "experiments/coop-task-868/workload.lua": "4e64de62ba612ab5c2f668a23c81b91a51fc94c23fbd2c3c2c5fc3682d1e2491",
-    "experiments/coop-task-868/rom.py": "e55dec1fa7e057edc751b1b3f226a72790edbdabaaf5749cee814a03aac01ab3",
+    "experiments/coop-task-868/workload.lua": "bc98bd1ccdc7e98833819d8df03b7fd138908e75c4482d177f8e3e38404a5e31",
+    "experiments/coop-task-868/rom.py": "164f897712983b95cc246bd2e9a88b68c587eb10e30fab048e2989d631b8cc5a",
     "crates/vtlxx/tests/common/nes_runner.py": "3ff7195d7cc93bbc6c38e81a1937764f2a9e70e3e5a7fbe65b8704158dfddebd"
   },
   "artifacts": {
     "coop-915.map": "59773c59de902cec5162d6c6e9f99ab7a134883e602497ad071efbf5c0c084b4",
     "coop-915.lbl": "f1ab0a1920656f9314b2694325a958f1e87033df15db81a5432b83c72cdd8b23",
-    "check.lua": "7cc78d131b2549e3294150dd31b76786a2793c781f70022da59cb79edc3a30eb",
+    "check.lua": "770733207b6ade66465694c8f0eb21aa668d358eb15244707da3cdd0098924bb",
     "zp_layout.lst": "858c89a504a06589e80d802a8165ce130ad7f27f805df24243b0dff09cf09095",
     "nes_startup.lst": "2fd84ed1cc12f2bde570012847a3500f09223a78337b26297c0205c0e766a57e",
     "nes_interrupt.lst": "a33306374283984aaabdffea6473b79d5a045417cefb693035d8d5c8144f18f8",
@@ -113,6 +113,7 @@
     "LANDING": "0x8908",
     "APPEAR": "0x88b5",
     "RT_PUSH": "0x80a0",
+    "RT_STORAGE": "0x300",
     "CASE": "0xe"
   }
 }

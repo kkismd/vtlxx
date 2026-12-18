@@ -76,7 +76,7 @@ def build(out, case):
                  "slot_state","remaining","selected","last_tick","scheduler_update","sampled","updated","saw_a0", "saw_a1", "saw_storage0", "saw_storage1"):
         values[name.upper()] = symbols[name]
     if case == 14:
-        for name in ("again0","battle","second0","landing","appear","rt_push"):
+        for name in ("again0","battle","second0","landing","appear","rt_push","rt_storage"):
             values[name.upper()] = symbols[name]
     observer = HERE / ("workload.lua" if case == 14 else "scheduler.lua" if case >= 11 else "check.lua" if case == 0 else "clock.lua" if case == 10 else "check-fatal.lua")
     values["CASE"] = case

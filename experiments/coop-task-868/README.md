@@ -55,3 +55,9 @@ CASE 14。開始時 tick=254、有効化後の実NMI vector通過数を時刻0�
     MESEN_AGENT=/path/to/mesen-agent python3 experiments/coop-task-868/rom.py run /tmp/coop920-new 14
 
 cc65 V2.19 / Mesen Agent v0.1.0。通常最大8 B（entry/inner/helperのJSR、一時pushを含む。新規busy loopはpushなし）。NMI 8 B と保守IRQ/BRK 3 B込み19 B。root/task0/task1の32/160/64 Bに収まり$0100は不使用。stack書込みからの実測最小SPはF1/D3/33。全割込み位相・IRQ実発生・実機・性能・対照実装は未検証。
+
+CASE 14 は初期化後の @(7) の物理2バイトへの全書込みを監視する。
+独立期待はゲーム初回 $5678、登場 $beef、NMI 3 で $bef0、NMI 62 で
+$bef1（各下位→上位）。途中の値・書込み元・順序・時刻の違いはその場で失敗し、
+欠落は後続書込みとの不一致か最終書込み数の不足で失敗する。root復帰でも
+実RAMの最終値 $bef1 を検査する。
