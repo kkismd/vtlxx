@@ -17,12 +17,6 @@ def runner_checks():
     """Exercise protocol and process failure paths with controllable processes."""
     root = Path(tempfile.mkdtemp(prefix="vtlxx-nes-runner-test-"))
     try:
-        execute([sys.executable, "-c", "import time; time.sleep(30)"], root, 0.2)
-    except RunFailure as error:
-        assert error.kind == "external_timeout", error
-    else:
-        raise AssertionError("external timeout failed to terminate child")
-    try:
         run(root / "missing-agent", root / "rom", root / "lua", 1, marker=MARKER)
     except RunFailure as error:
         assert error.kind == "environment", error
@@ -30,26 +24,47 @@ def runner_checks():
         raise AssertionError("missing agent succeeded")
     # A stand-in executable lets us check the actual JSONL parser and marker rules.
     fake = root / "fake-agent"
-    fake.write_text("import json, os, sys\n"
+    fake.write_text("import json, os, sys, time\n"
                     "mode=os.environ['NES_FAKE_MODE']\n"
+                    "if mode == 'external-timeout':\n"
+                    " print('timeout stdout', flush=True)\n"
+                    " print('timeout stderr', file=sys.stderr, flush=True)\n"
+                    " time.sleep(30)\n"
                     "if mode == 'bad-json': print('{')\n"
-                    "else:\n"
-                    " print(json.dumps({'event':'lua_log','error_count': int(mode in ('lua-error', 'error-count')), 'text': 'no marker' if mode == 'no-marker' else '" + MARKER + "'}))\n"
-                    " print(json.dumps({'event':'summary','ok':mode not in ('lua-error', 'failed-summary', 'internal-timeout'), 'reason': {'lua-error':'lua_error', 'internal-timeout':'timeout', 'wrong-reason':'stopped'}.get(mode, 'frame_limit'), 'frames_executed':0 if mode == 'short-frame' else 1}))\n"
+                    "elif mode != 'empty':\n"
+                    " marker = 'no marker' if mode == 'no-marker' else '" + MARKER + "'\n"
+                    " if mode == 'duplicate-marker': marker += '\\n' + marker\n"
+                    " print(json.dumps({'event':'lua_log','error_count': int(mode in ('lua-error', 'error-count')), 'text': marker}))\n"
+                    " summary = json.dumps({'event':'summary','ok':mode not in ('lua-error', 'failed-summary', 'internal-timeout'), 'reason': {'lua-error':'lua_error', 'internal-timeout':'timeout', 'wrong-reason':'stopped'}.get(mode, 'frame_limit'), 'frames_executed':0 if mode == 'short-frame' else 1})\n"
+                    " if mode != 'missing-summary': print(summary)\n"
+                    " if mode == 'duplicate-summary': print(summary)\n"
                     "sys.exit(7 if mode == 'nonzero' else 0)\n")
-    for mode, expected in [("ok", None), ("no-marker", "protocol"), ("bad-json", "protocol"),
+    modes = [("ok", None), ("no-marker", "protocol"), ("bad-json", "protocol"),
+                           ("empty", "protocol"), ("missing-summary", "protocol"),
+                           ("duplicate-summary", "protocol"), ("duplicate-marker", "protocol"),
                            ("lua-error", "verification"), ("error-count", "verification"),
                            ("nonzero", "protocol"), ("failed-summary", "protocol"),
                            ("short-frame", "protocol"), ("wrong-reason", "protocol"),
-                           ("internal-timeout", "internal_timeout")]:
-        os.environ["NES_FAKE_MODE"] = mode
-        try:
-            run([sys.executable, fake], root / "rom", root / "lua", 1, marker=MARKER)
-        except RunFailure as error:
-            assert error.kind == expected, (mode, error)
+                           ("internal-timeout", "internal_timeout"), ("external-timeout", "external_timeout")]
+    previous = os.environ.get("NES_FAKE_MODE")
+    try:
+        for mode, expected in modes:
+            os.environ["NES_FAKE_MODE"] = mode
+            try:
+                run([sys.executable, fake], root / "rom", root / "lua", 1, marker=MARKER,
+                    timeout=5 if mode == "external-timeout" else 20)
+            except RunFailure as error:
+                assert error.kind == expected, (mode, error)
+                if mode == "external-timeout":
+                    assert (error.directory / "stdout.jsonl").read_text().strip() == "timeout stdout"
+                    assert (error.directory / "stderr.log").read_text().strip() == "timeout stderr"
+            else:
+                assert expected is None, mode
+    finally:
+        if previous is None:
+            os.environ.pop("NES_FAKE_MODE", None)
         else:
-            assert expected is None, mode
-    del os.environ["NES_FAKE_MODE"]
+            os.environ["NES_FAKE_MODE"] = previous
     print("runner: timeout classifications, missing executable, status, summary, Lua and marker verified", flush=True)
 
 

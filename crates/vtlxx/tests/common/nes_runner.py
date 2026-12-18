@@ -16,10 +16,17 @@ class RunFailure(Exception):
         super().__init__(f"{kind}: {detail}; logs: {directory}")
 
 
-def execute(command, directory, timeout, env=None):
+def execute(command, directory, timeout, env=None, *, stdout_name="stdout.jsonl", stderr_name="stderr.log"):
     """Bound a process independently of its own watchdog; never pipe its output."""
     directory = Path(directory)
-    with (directory / "stdout.jsonl").open("wb") as out, (directory / "stderr.log").open("wb") as err:
+    with (directory / stdout_name).open("wb") as out, (directory / stderr_name).open("wb") as err:
+        if os.name == "nt":
+            from nes_process_windows import WindowsProcessError, execute_windows
+
+            try:
+                return execute_windows(command, out, err, timeout, env)
+            except WindowsProcessError as error:
+                raise RunFailure(error.kind, str(error), directory) from error
         try:
             process = subprocess.Popen(command, stdout=out, stderr=err, env=env, start_new_session=True)
         except OSError as error:
