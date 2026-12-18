@@ -1,6 +1,6 @@
 # Windows ネイティブ環境の作業メモ
 
-この文書は、Windows 上で作業するエージェントが、セッションをまたいで開発環境を確認するための入口です。共通の作業ルールは [AGENTS.md](../AGENTS.md)、実装と実行方法は [VTLXX 実用 README](../crates/vtlxx/README.md) を参照してください。環境は変わるため、作業開始時に実際のコマンドとバージョンを確認し、この文書の記述だけで利用可能と判断しません。現在の対象範囲と進捗は [#611](https://github.com/kkismd/vtlxx/issues/611)、Windows の NES エミュレータ検証は [#893](https://github.com/kkismd/vtlxx/issues/893) を確認してください。
+この文書は、Windows 上で作業するエージェントが、セッションをまたいで開発環境を確認するための入口です。共通の作業ルールは [AGENTS.md](../AGENTS.md)、実装と実行方法は [VTLXX 実用 README](../crates/vtlxx/README.md) を参照してください。環境は変わるため、作業開始時に実際のコマンドとバージョンを確認し、この文書の記述だけで利用可能と判断しません。現在の対象範囲と進捗は [#611](https://github.com/kkismd/vtlxx/issues/611)、Windows の NES エミュレータ検証の進捗は [Tracker #904](https://github.com/kkismd/vtlxx/issues/904)、導入と実行方法は [NES fixture README](../crates/vtlxx/tests/fixtures/nes/README.md) を確認してください。
 
 ## 作業開始時
 
@@ -36,6 +36,6 @@ cargo test -p vtlxx --test sim65_6502 -- --ignored --test-threads=1
 cargo test -p vtlxx --test sim65_runtime -- --ignored --test-threads=1
 ```
 
-Windows ではテストやツールの OS 依存による失敗があり得ます。失敗・実行件数・ignored と環境を記録し、Linux の必須 native 試験を Windows の部分的な成功で置き換えません。担当作業に Linux や NES エミュレータでの検証が必要なら、その環境で補完し、未実施の検証は明記します。NES エミュレータの調達と既存 runner の Windows 適合性は [#893](https://github.com/kkismd/vtlxx/issues/893) で扱います。
+Windows ではテストやツールの OS 依存による失敗があり得ます。失敗・実行件数・ignored と環境を記録し、Linux の必須 native 試験を Windows の部分的な成功で置き換えません。担当作業に Linux や NES エミュレータでの検証が必要なら、その環境で補完し、未実施の検証は明記します。NES の導入条件と明示試験は [NES fixture README](../crates/vtlxx/tests/fixtures/nes/README.md) を参照してください。[#893](https://github.com/kkismd/vtlxx/issues/893) は過去の調査証跡です。
 
 過去の Windows 環境の実測、使用版、制約、隔離試作の結果は [#611 の調査報告](https://github.com/kkismd/vtlxx/issues/611#issuecomment-7758149220) と[追補](https://github.com/kkismd/vtlxx/issues/611#issuecomment-7758268426)を参照してください。これらは調査時点の証跡であり、現在の環境や仕様を保証するものではありません。

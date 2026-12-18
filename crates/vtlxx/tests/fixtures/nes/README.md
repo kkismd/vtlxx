@@ -1,6 +1,10 @@
 # NES 自動検証 fixture
 
-独立 assembly fixture と、正式 CLI が VTLXX source から生成した ROM の fixture を含む。Linux x64 用 [mesen-agent v0.1.0](https://github.com/atonamy/mesen-agent/releases/tag/v0.1.0)（GPL-3.0-or-later）を使用する。実行には ca65、ld65、Python 3、PNG デコード用の ffmpeg が必要。音声サンプルの opt-in 検査は固定版の `--audio FILE.wav`、`audio_saved` event、PCM WAV を確認する。Linux x64 以外は未検証。バイナリはリポジトリへ収録せず、テストは自動取得しない。
+独立 assembly fixture と正式 CLI が VTLXX source から生成した ROM の fixture を含む。[mesen-agent v0.1.0](https://github.com/atonamy/mesen-agent/releases/tag/v0.1.0)（GPL-3.0-or-later）、ca65、ld65、Python 3、PNG デコード用 ffmpeg が必要。音声検査は `--audio FILE.wav`、`audio_saved` event、PCM WAV を確認する。バイナリはリポジトリに収録せず、テストは自動取得しない。
+
+Linux x64 の既存6系列は成功済み。Windows x64 native では [PR #912](https://github.com/kkismd/vtlxx/pull/912) の実装者が代表3系列の成功を報告した。Windows 全6系列の正式受入は [#907](https://github.com/kkismd/vtlxx/issues/907) で行う。
+
+## Linux x64 の導入
 
 別の作業領域で release を取得し、展開前に archive の digest を検証する。
 
@@ -15,15 +19,72 @@ printf 'MESEN_AGENT=%s/release/mesen-agent\n' "$agent_dir"
 
 テストのたび、指定する実行ファイルと隣接するライブラリが、上で digest を確認した archive の展開物であることを確認する。出力される Mesen core 2.1.1 の表示は agent のバージョンを識別しない。
 
-リポジトリ root から明示実行する。通常の `cargo test` は agent を必要としない。
+## Windows x64 native の導入
+
+Windows x64 / MSVC、LF checkout、hard link が使える通常 NTFS と実行権限を用意する。MSVC の準備は [Windows 作業メモ](../../../../../docs/windows-agent.md) を参照。checkout と一時 directory を含め agent に渡す全作業 path を ASCII にする。空白は使用できる。[#893 の調査](https://github.com/kkismd/vtlxx/issues/893#issuecomment-7796767846)では Windows 版 v0.1.0 の非 ASCII ROM、home、Lua、PNG path が失敗した。WAV path は未検証のため同様に ASCII とする。これはエミュレータ検証環境の条件であり、VTLXX 製品全体の Unicode path 制限ではない。自動コピーや短縮名化、path 変換は行わない。
+
+以下は空白を含む作業領域の例。通常 NTFS 上の実際に利用できる場所に置き換える。設定は現在の PowerShell に限る。対象 commit の checkout を用意し、source、CHR、生成 ROM の対応を保持する。
+
+```powershell
+$work = 'C:\vtlxx work'
+New-Item -ItemType Directory -Force -Path $work, "$work\temp" | Out-Null
+git -c core.autocrlf=false clone https://github.com/kkismd/vtlxx.git "$work\checkout"
+Set-Location "$work\checkout"
+git checkout 'cc487b4178dfb4ecebc794b6a7d32f43d317a6e2' # 対象 commit に置き換える
+git config --show-origin --get core.autocrlf
+git ls-files --eol
+$env:TEMP = (Resolve-Path "$work\temp").Path
+$env:TMP = $env:TEMP
+$env:NES_PYTHON = 'C:\path to Python313\python.exe' # 実際の Python 3.13 実行ファイルの絶対 path
+& $env:NES_PYTHON --version
+& $env:NES_PYTHON -c "import tempfile; print(tempfile.gettempdir())"
+rustc -vV
+Get-Command ca65, ld65, ffmpeg | Select-Object Name, Source
+ca65 --version
+ld65 --version
+ffmpeg -version
+```
+
+`rustc -vV` の host が `x86_64-pc-windows-msvc`、`git ls-files --eol` の checkout が LF であることを確認する。ca65、ld65、ffmpeg を導入し、各実行ファイルの directory を現在の shell の `PATH` に追加する（例: `$env:PATH = 'C:\tools\bin;' + $env:PATH`）。Python の tempfile 出力が作成済み ASCII directory を指すことを確認する。`NES_PYTHON` と後述の `MESEN_AGENT` は引数を含まない実行ファイルの絶対 path とする。
+
+固定 release を取得し、digest が一致する場合だけ展開する。展開先は新規 directory とし、3ファイルを一緒に保持する。
+
+```powershell
+$archive = "$work\mesen-agent-windows-x64.zip"
+$release = "$work\mesen-agent-v0.1.0"
+Invoke-WebRequest -Uri 'https://github.com/atonamy/mesen-agent/releases/download/v0.1.0/mesen-agent-windows-x64.zip' -OutFile $archive
+$expected = '169a1f797fc7104d603a3cee19cbb0b62d44ed32686333eafca1b2295cd756c8'
+if ((Get-FileHash -Algorithm SHA256 -LiteralPath $archive).Hash -ne $expected) { throw 'mesen-agent SHA-256 mismatch' }
+Expand-Archive -LiteralPath $archive -DestinationPath $release
+@('mesen-agent.exe', 'MesenCore.dll', 'LICENSE') | ForEach-Object {
+    if (-not (Test-Path -LiteralPath (Join-Path $release $_) -PathType Leaf)) { throw "Missing $_" }
+}
+$env:MESEN_AGENT = (Resolve-Path (Join-Path $release 'mesen-agent.exe')).Path
+```
+
+ffmpeg は [公式ダウンロード案内](https://ffmpeg.org/download.html) と、その案内先の一例である [FFmpeg-Builds](https://github.com/FFmpeg-Builds/FFmpeg-Builds/releases/tag/latest) を参照し、取得元、使用版、取得 archive の SHA-256（`Get-FileHash -Algorithm SHA256 -LiteralPath <archive>`）を記録し、可能なら archive を保存する。固定版を新たな必須条件とはせず、既存画像検証が成立する別の対応版も使える。[PR #912](https://github.com/kkismd/vtlxx/pull/912) の報告例は `n8.1.4-42-g989534991c-20261217`、archive SHA-256 `1bba16acca5e5eb63e34de4721e8b7f24757bfc45cde7235ac6666ed0df79eed`。latest 配布物は更新されるため再取得物を過去の archive と同一視せず、改めて版・取得元・digest を記録する。
+
+sandbox で hard link が拒否された場合、または Windows Job の作成・割当・再開・回収の管理確立に失敗した場合は、診断とログ、権限を確認し、必要なら承認された通常環境で実行する。公開やプロセス回収の契約を弱めない。Windows で条件を満たせなければ Linux/WSL2 で補完し、対象 commit、source、CHR、生成 ROM の digest と検証条件を記録して Windows native 成功と区別する。
+
+## 実行とログ
+
+リポジトリ root から明示実行する。通常の workspace test は外部エミュレータを必要としない。Linux では上記の展開先を指定する。
 
 ```sh
 MESEN_AGENT="$agent_dir/release/mesen-agent" cargo test -p vtlxx --test nes_emulator -- --ignored --test-threads=1
 ```
 
-この明示実行は既存5件と音声サンプル1件の計6件を実行する。音声検査は正式 `vtlxx6502` CLI が生成した `sound.vtl` の ROM を実行し、APUの初期設定と NMI enable 起点の64 frameを検証してから WAV を保存する。PCMの形式・長さと、enable frameからNTSC frame rateで事前に定めた発音・無音 window を解析する。WAV window は発音位置を探して選ばない。テストごとに WAV は `/tmp/vtlxx-nes-sound-*` に残り、`audio_saved` event と実ファイルを対応させる。代表的な誤実装の検出は、音源未enable・初期値/書込順違い・固定volume・timer不変・無音phase欠落・周期や先頭NMIのずれに対する Lua の毎frame独立期待値、およびレジスタが正しくてもPCMが無音/DC/周波数違いになるケースに対するPCM assertionで確認する。
+Windows では上記の環境設定後に次を実行する。
 
-各実行は独立した `/tmp/vtlxx-nes-*` ディレクトリに home、出力、stdout JSONL と stderr を保存する。成功時も失敗時も保持するため、確認後は利用者が削除できる。失敗時には該当ディレクトリを診断に表示する。
+```text
+cargo test -p vtlxx --test nes_emulator -- --ignored --test-threads=1
+```
+
+明示試験でツール未導入、skip、0件実行を成功扱いしない。
+
+この明示実行は既存5件と音声サンプル1件の計6件を実行する。音声検査は正式 `vtlxx6502` CLI が生成した `sound.vtl` の ROM を実行し、APUの初期設定と NMI enable 起点の64 frameを検証してから WAV を保存する。PCMの形式・長さと、enable frameからNTSC frame rateで事前に定めた発音・無音 window を解析する。WAV window は発音位置を探して選ばない。テストごとに WAV は Python の一時 directory 配下の `vtlxx-nes-sound-*` に残り、`audio_saved` event と実ファイルを対応させる。代表的な誤実装の検出は、音源未enable・初期値/書込順違い・固定volume・timer不変・無音phase欠落・周期や先頭NMIのずれに対する Lua の毎frame独立期待値、およびレジスタが正しくてもPCMが無音/DC/周波数違いになるケースに対するPCM assertionで確認する。
+
+各実行は Python の `tempfile.gettempdir()` 配下の独立した `vtlxx-nes-*` directory に home と出力を保存する。Windows では上記コマンドで Python が実際に選択した directory を基準に、失敗診断に表示された path の `stdout.jsonl`、`stderr.log`、PNG、WAV を確認する。controller の逆アセンブルは `nmi-disassembly.jsonl` と `disassembly-stderr.log` を確認する。成功時も失敗時も保持するため、確認後は利用者が削除できる。
 
 `fixture.s` は palette、描画に用いる name table、CHR と DMA 元を初期化する。`fixture.cfg` の MAIN/NMI はこの fixture だけの配置で、正式 ROM に流用しない。Lua は frame 4〜11 の連続 NMI をそれぞれ確定し、256 byte の DMA、OAM、PPU 転送の値と順序、main 復帰および VRAM を検査する。DMA 終了と PPU 転送は同一 frame の scanline 242〜260 に限定し、DMA 開始は scanline 241 の dot 1 より後も許容する。厳密な境界 cycle や実機精度を保証しない。最終 DMA write callback の後の PPU 書込み、main 復帰と OAM 値で完了を確認する。`input.s` はコントローラを serial read し、押下・解放を検査する。画面は 256×240、左上 8×8 が黒、残りが RGB `b53120` であることを検査する。色は emulator の palette に依存する。
 
