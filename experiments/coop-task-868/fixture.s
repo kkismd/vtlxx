@@ -27,6 +27,10 @@ nes_driver:
     lda #254
     sta tick
 .else
+.if CASE >= 11
+    lda #254
+    sta tick
+.endif
     lda #$80
     sta $2000             ; rendering stays off (PPUMASK=0 from RESET)
 .endif

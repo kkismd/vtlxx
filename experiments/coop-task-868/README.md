@@ -36,3 +36,5 @@ root RTS=$86C6、RESET 継続=$8050、halt=$8076。
 [実行 trace](evidence/trace.txt)：この実行では frame 4/5/6 で3回、各 RTI
 で SP=$FD へ戻り tick 1/2/3、最後は正常 halt に到達、marker=$A5。
 body 入口の最小 SP=$F5。絶対 frame/scanline・cycle は固定の合否値ではない。
+
+#919 の実行・証拠は [scheduler.md](scheduler.md) を参照。
