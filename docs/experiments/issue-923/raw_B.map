@@ -1,0 +1,460 @@
+Modules list:
+-------------
+raw_B_0.o:
+    ENTRY             Offs=000000  Size=000011  Align=00001  Fill=0000
+raw_B_1.o:
+    CODE              Offs=000000  Size=00132A  Align=00001  Fill=0000
+    RODATA            Offs=000000  Size=00001E  Align=00001  Fill=0000
+    BSS               Offs=000000  Size=000C1F  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000000  Size=000003  Align=00001  Fill=0000
+raw_B_2.o:
+    CODE              Offs=00132A  Size=00003D  Align=00001  Fill=0000
+raw_B_3.o:
+    CODE              Offs=001367  Size=00000B  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000003  Size=000002  Align=00001  Fill=0000
+raw_B_4.o:
+    CODE              Offs=001372  Size=0000F5  Align=00001  Fill=0000
+    BSS               Offs=000C1F  Size=006062  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000005  Size=000001  Align=00001  Fill=0000
+raw_B_5.o:
+    CODE              Offs=001467  Size=0003F9  Align=00001  Fill=0000
+    RODATA            Offs=00001E  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=006C81  Size=000010  Align=00001  Fill=0000
+raw_B_6.o:
+    CODE              Offs=001860  Size=00017B  Align=00001  Fill=0000
+    BSS               Offs=006C91  Size=000120  Align=00001  Fill=0000
+raw_B_7.o:
+    CODE              Offs=0019DB  Size=0000C0  Align=00001  Fill=0000
+    BSS               Offs=006DB1  Size=0002CB  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000006  Size=000002  Align=00001  Fill=0000
+raw_B_8.o:
+    ZEROPAGE          Offs=000008  Size=000064  Align=00001  Fill=0000
+raw_B_9.o:
+    CODE              Offs=001A9B  Size=0001F0  Align=00001  Fill=0000
+    BSS               Offs=00707C  Size=000202  Align=00001  Fill=0000
+raw_B_10.o:
+    CODE              Offs=001C8B  Size=00022C  Align=00001  Fill=0000
+    RODATA            Offs=000028  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=00727E  Size=000003  Align=00001  Fill=0000
+raw_B_11.o:
+    CODE              Offs=001EB7  Size=00020C  Align=00001  Fill=0000
+    BSS               Offs=007281  Size=00000A  Align=00001  Fill=0000
+raw_B_12.o:
+    CODE              Offs=0020C3  Size=00001F  Align=00001  Fill=0000
+
+
+Segment list:
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+ZEROPAGE              000000  00006B  00006C  00001
+ENTRY                 000200  000210  000011  00001
+CODE                  000211  0022F2  0020E2  00001
+RODATA                0022F3  002324  000032  00001
+BSS                   002325  0095AF  00728B  00001
+
+
+Exports list by name:
+---------------------
+VTLXX_LOAD                000200 REA    VTLXX_SERVICE             00FFEF REA
+cc_arena_reset            001583 RLA    cc_arg                    000033 REZ
+cc_begin_owner            001A88 RLA    cc_binding_reset          001BEC RLA
+cc_byte_indexed           001790 RLA    cc_byte_op                0016E2 RLA
+cc_byte_operand           008FB4 RLA    cc_byte_store_cell        0017D7 RLA
+cc_byte_wait              001678 RLA    cc_call                   00195A RLA
+cc_complete_owner         001AB1 RLA    cc_completed_entry        001AD8 RLA
+cc_consume_completed      001AE8 RLA    cc_cursor                 000035 REZ
+cc_define_label           001AED RLA    cc_emit_byte              0015D3 RLA
+cc_freeze                 001590 RLA    cc_init                   001A71 RLA
+cc_is_bound               001BF2 RLA    cc_jump                   0019D6 RLA
+cc_jump_placeholder       001A21 RLA    cc_jump_to                0019D6 RLA
+cc_jz_placeholder         001A40 RLA    cc_label_jump             001B69 RLA
+cc_literal_output_begin   0018B0 RLA    cc_literal_output_byte    0018B6 RLA
+cc_literal_output_finish  0018E4 RLA    cc_load_reg               001973 RLA
+cc_load_reg_byte          001981 RLA    cc_mark                   00159E RLA
+cc_name                   0090D7 RLA    cc_name_len               0090D6 RLA
+cc_patch                  0015E0 RLA    cc_patch_here             001A5F RLA
+cc_patch_reset            001599 RLA    cc_pending_count          00003F REZ
+cc_publish                001BF6 RLA    cc_push_const             00192D RLA
+cc_reserve                0015A3 RLA    cc_resolve                001C3E RLA
+cc_return                 0019CB RLA    cc_static_begin           001814 RLA
+cc_static_byte            001841 RLA    cc_static_finish          001864 RLA
+cc_static_length          008FAE RLA    cc_static_read            00187D RLA
+cc_static_reset           00180E RLA    cc_static_start           008FAC RLA
+cc_status                 000005 RLZ    cc_store_reg              00197A RLA
+cc_store_reg_byte         00198B RLA    cc_track_patch            00165A RLA
+cc_write_byte_raw         0015C8 RLA    cell_add                  002119 RLA
+cell_mul                  002135 RLA    cell_sub                  002127 RLA
+compile_halt              0022EE RLA    entropy16                 0022F1 RLA
+fe_compile_run            000211 RLA    fe_compile_status         000003 RLZ
+fe_init                   00153B RLA    fe_next                   001555 RLA
+fe_status                 000032 REZ    halt                      0022EE RLA
+owner_require_active      001BC2 RLA    rt_add                    0020C8 RLA
+rt_and                    0020E3 RLA    rt_commit_binary          001D24 RLA
+rt_depth                  000008 REZ    rt_div                    002177 RLA
+rt_div_zero               001E31 RLA    rt_entropy_unavailable    001E3B RLA
+rt_eq                     002290 RLA    rt_ge                     0022B7 RLA
+rt_gt                     0022AE RLA    rt_init                   001CAC RLA
+rt_input_eof              000064 REZ    rt_input_failure          001E40 RLA
+rt_le                     0022A5 RLA    rt_lhs                    00005D REZ
+rt_load_reg               001D38 RLA    rt_load_reg_byte          001D62 RLA
+rt_load_storage           001D7B RLA    rt_lt                     00229E RLA
+rt_mul                    0020DA RLA    rt_ne                     002297 RLA
+rt_need_one               001CF7 RLA    rt_need_two               001CFF RLA
+rt_or                     0020F5 RLA    rt_overflow               001E2C RLA
+rt_peek                   001DAB RLA    rt_poke                   001DD5 RLA
+rt_pop_condition          001CE4 RLA    rt_print_bytes            002033 RLA
+rt_print_char             002021 RLA    rt_print_number           00204D RLA
+rt_push                   001CCA RLA    rt_read_char              001E9C RLA
+rt_read_entropy           001EF7 RLA    rt_read_static            001DE3 RLA
+rt_regs                   000029 REZ    rt_rem                    00219B RLA
+rt_rem_zero               001E36 RLA    rt_result                 000061 REZ
+rt_rhs                    00005F REZ    rt_rng_state              0095A1 RLA
+rt_stack                  000009 REZ    rt_store_reg              001D45 RLA
+rt_store_reg_byte         001D69 RLA    rt_store_storage          001D96 RLA
+rt_sub                    0020D1 RLA    rt_try_read_char          001EC2 RLA
+rt_xor                    002107 RLA    serial_in                 0022D4 RLA
+serial_out                0022EB RLA    serial_try_in             0022E8 RLA
+session_abort             00157E RLA    session_backend_error     001578 RLA
+session_entry_sp          000004 RLZ    source_in                 0022D4 RLA
+zp_phase                  000008 RLZ
+
+
+Exports list by value:
+----------------------
+fe_compile_status         000003 RLZ    session_entry_sp          000004 RLZ
+cc_status                 000005 RLZ    rt_depth                  000008 REZ
+zp_phase                  000008 RLZ    rt_stack                  000009 REZ
+rt_regs                   000029 REZ    fe_status                 000032 REZ
+cc_arg                    000033 REZ    cc_cursor                 000035 REZ
+cc_pending_count          00003F REZ    rt_lhs                    00005D REZ
+rt_rhs                    00005F REZ    rt_result                 000061 REZ
+rt_input_eof              000064 REZ    VTLXX_LOAD                000200 REA
+fe_compile_run            000211 RLA    fe_init                   00153B RLA
+fe_next                   001555 RLA    session_backend_error     001578 RLA
+session_abort             00157E RLA    cc_arena_reset            001583 RLA
+cc_freeze                 001590 RLA    cc_patch_reset            001599 RLA
+cc_mark                   00159E RLA    cc_reserve                0015A3 RLA
+cc_write_byte_raw         0015C8 RLA    cc_emit_byte              0015D3 RLA
+cc_patch                  0015E0 RLA    cc_track_patch            00165A RLA
+cc_byte_wait              001678 RLA    cc_byte_op                0016E2 RLA
+cc_byte_indexed           001790 RLA    cc_byte_store_cell        0017D7 RLA
+cc_static_reset           00180E RLA    cc_static_begin           001814 RLA
+cc_static_byte            001841 RLA    cc_static_finish          001864 RLA
+cc_static_read            00187D RLA    cc_literal_output_begin   0018B0 RLA
+cc_literal_output_byte    0018B6 RLA    cc_literal_output_finish  0018E4 RLA
+cc_push_const             00192D RLA    cc_call                   00195A RLA
+cc_load_reg               001973 RLA    cc_store_reg              00197A RLA
+cc_load_reg_byte          001981 RLA    cc_store_reg_byte         00198B RLA
+cc_return                 0019CB RLA    cc_jump_to                0019D6 RLA
+cc_jump                   0019D6 RLA    cc_jump_placeholder       001A21 RLA
+cc_jz_placeholder         001A40 RLA    cc_patch_here             001A5F RLA
+cc_init                   001A71 RLA    cc_begin_owner            001A88 RLA
+cc_complete_owner         001AB1 RLA    cc_completed_entry        001AD8 RLA
+cc_consume_completed      001AE8 RLA    cc_define_label           001AED RLA
+cc_label_jump             001B69 RLA    owner_require_active      001BC2 RLA
+cc_binding_reset          001BEC RLA    cc_is_bound               001BF2 RLA
+cc_publish                001BF6 RLA    cc_resolve                001C3E RLA
+rt_init                   001CAC RLA    rt_push                   001CCA RLA
+rt_pop_condition          001CE4 RLA    rt_need_one               001CF7 RLA
+rt_need_two               001CFF RLA    rt_commit_binary          001D24 RLA
+rt_load_reg               001D38 RLA    rt_store_reg              001D45 RLA
+rt_load_reg_byte          001D62 RLA    rt_store_reg_byte         001D69 RLA
+rt_load_storage           001D7B RLA    rt_store_storage          001D96 RLA
+rt_peek                   001DAB RLA    rt_poke                   001DD5 RLA
+rt_read_static            001DE3 RLA    rt_overflow               001E2C RLA
+rt_div_zero               001E31 RLA    rt_rem_zero               001E36 RLA
+rt_entropy_unavailable    001E3B RLA    rt_input_failure          001E40 RLA
+rt_read_char              001E9C RLA    rt_try_read_char          001EC2 RLA
+rt_read_entropy           001EF7 RLA    rt_print_char             002021 RLA
+rt_print_bytes            002033 RLA    rt_print_number           00204D RLA
+rt_add                    0020C8 RLA    rt_sub                    0020D1 RLA
+rt_mul                    0020DA RLA    rt_and                    0020E3 RLA
+rt_or                     0020F5 RLA    rt_xor                    002107 RLA
+cell_add                  002119 RLA    cell_sub                  002127 RLA
+cell_mul                  002135 RLA    rt_div                    002177 RLA
+rt_rem                    00219B RLA    rt_eq                     002290 RLA
+rt_ne                     002297 RLA    rt_lt                     00229E RLA
+rt_le                     0022A5 RLA    rt_gt                     0022AE RLA
+rt_ge                     0022B7 RLA    serial_in                 0022D4 RLA
+source_in                 0022D4 RLA    serial_try_in             0022E8 RLA
+serial_out                0022EB RLA    halt                      0022EE RLA
+compile_halt              0022EE RLA    entropy16                 0022F1 RLA
+cc_static_start           008FAC RLA    cc_static_length          008FAE RLA
+cc_byte_operand           008FB4 RLA    cc_name_len               0090D6 RLA
+cc_name                   0090D7 RLA    rt_rng_state              0095A1 RLA
+VTLXX_SERVICE             00FFEF REA
+
+
+Imports list:
+-------------
+VTLXX_LOAD ([linker generated]):
+    raw_B_0.o                 crates\vtlxx\6502\target\sim65_cli.s:9
+    [linker generated]        crates\vtlxx\6502\target\mos6502.cfg:2
+VTLXX_SERVICE ([linker generated]):
+    [linker generated]        crates\vtlxx\6502\target\mos6502.cfg:3
+cc_arena_reset (raw_B_4.o):
+    raw_B_6.o                 crates\vtlxx\6502\compiler\owner.s:7
+cc_arg (raw_B_4.o):
+    raw_B_6.o                 crates\vtlxx\6502\compiler\owner.s:9
+    raw_B_5.o                 crates\vtlxx\6502\compiler\emitter.s:20
+cc_begin_owner (raw_B_6.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:11
+cc_binding_reset (raw_B_7.o):
+    raw_B_6.o                 crates\vtlxx\6502\compiler\owner.s:8
+cc_byte_indexed (raw_B_5.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:19
+cc_byte_op (raw_B_5.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:19
+cc_byte_operand (raw_B_5.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:19
+cc_byte_store_cell (raw_B_5.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:19
+cc_byte_wait (raw_B_5.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:19
+cc_call (raw_B_5.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:17
+cc_complete_owner (raw_B_6.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:11
+cc_completed_entry (raw_B_6.o):
+    raw_B_7.o                 crates\vtlxx\6502\compiler\binding.s:7
+cc_consume_completed (raw_B_6.o):
+    raw_B_7.o                 crates\vtlxx\6502\compiler\binding.s:7
+cc_cursor (raw_B_4.o):
+    raw_B_5.o                 crates\vtlxx\6502\compiler\emitter.s:20
+cc_define_label (raw_B_6.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:12
+cc_emit_byte (raw_B_4.o):
+    raw_B_5.o                 crates\vtlxx\6502\compiler\emitter.s:13
+cc_freeze (raw_B_4.o):
+    raw_B_6.o                 crates\vtlxx\6502\compiler\owner.s:7
+cc_init (raw_B_6.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:11
+cc_is_bound (raw_B_7.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:15
+cc_jump (raw_B_5.o):
+    raw_B_6.o                 crates\vtlxx\6502\compiler\owner.s:7
+cc_jump_placeholder (raw_B_5.o):
+    raw_B_6.o                 crates\vtlxx\6502\compiler\owner.s:7
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:13
+cc_jump_to (raw_B_5.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:14
+cc_jz_placeholder (raw_B_5.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:13
+cc_label_jump (raw_B_6.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:12
+cc_literal_output_begin (raw_B_5.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:22
+cc_literal_output_byte (raw_B_5.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:22
+cc_literal_output_finish (raw_B_5.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:22
+cc_load_reg (raw_B_5.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:17
+cc_load_reg_byte (raw_B_5.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:18
+cc_mark (raw_B_4.o):
+    raw_B_6.o                 crates\vtlxx\6502\compiler\owner.s:7
+    raw_B_5.o                 crates\vtlxx\6502\compiler\emitter.s:13
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:13
+cc_name (raw_B_7.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:16
+cc_name_len (raw_B_7.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:16
+cc_patch (raw_B_4.o):
+    raw_B_6.o                 crates\vtlxx\6502\compiler\owner.s:7
+    raw_B_5.o                 crates\vtlxx\6502\compiler\emitter.s:13
+cc_patch_here (raw_B_5.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:13
+cc_patch_reset (raw_B_4.o):
+    raw_B_6.o                 crates\vtlxx\6502\compiler\owner.s:7
+cc_pending_count (raw_B_4.o):
+    raw_B_6.o                 crates\vtlxx\6502\compiler\owner.s:9
+cc_publish (raw_B_7.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:15
+cc_push_const (raw_B_5.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:17
+cc_reserve (raw_B_4.o):
+    raw_B_5.o                 crates\vtlxx\6502\compiler\emitter.s:13
+cc_resolve (raw_B_7.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:15
+cc_return (raw_B_5.o):
+    raw_B_6.o                 crates\vtlxx\6502\compiler\owner.s:7
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:12
+cc_static_begin (raw_B_5.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:20
+cc_static_byte (raw_B_5.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:20
+cc_static_finish (raw_B_5.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:20
+cc_static_length (raw_B_5.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:21
+cc_static_read (raw_B_5.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:20
+cc_static_reset (raw_B_5.o):
+    raw_B_6.o                 crates\vtlxx\6502\compiler\owner.s:8
+cc_static_start (raw_B_5.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:21
+cc_status (raw_B_4.o):
+    raw_B_6.o                 crates\vtlxx\6502\compiler\owner.s:9
+    raw_B_3.o                 crates\vtlxx\6502\compiler\session.s:5
+cc_store_reg (raw_B_5.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:17
+cc_store_reg_byte (raw_B_5.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:18
+cc_track_patch (raw_B_4.o):
+    raw_B_5.o                 crates\vtlxx\6502\compiler\emitter.s:13
+cc_write_byte_raw (raw_B_4.o):
+    raw_B_5.o                 crates\vtlxx\6502\compiler\emitter.s:13
+cell_add (raw_B_11.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:27
+cell_mul (raw_B_11.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:27
+cell_sub (raw_B_11.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:27
+compile_halt (raw_B_12.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:32
+entropy16 (raw_B_12.o):
+    raw_B_10.o                crates\vtlxx\6502\runtime\primitives.s:6
+fe_compile_run (raw_B_1.o):
+    raw_B_0.o                 crates\vtlxx\6502\target\sim65_cli.s:4
+fe_compile_status (raw_B_3.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:6
+    raw_B_0.o                 crates\vtlxx\6502\target\sim65_cli.s:5
+fe_init (raw_B_2.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:11
+fe_next (raw_B_2.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:11
+fe_status (raw_B_2.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:31
+halt (raw_B_12.o):
+    raw_B_9.o                 docs\experiments\issue-890/../../../crates/vtlxx/6502/runtime/state.s:14
+    raw_B_0.o                 crates\vtlxx\6502\target\sim65_cli.s:6
+owner_require_active (raw_B_6.o):
+    raw_B_5.o                 crates\vtlxx\6502\compiler\emitter.s:19
+rt_add (raw_B_11.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:25
+rt_and (raw_B_11.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:26
+rt_commit_binary (raw_B_9.o):
+    raw_B_11.o                crates\vtlxx\6502\runtime\arithmetic.s:12
+rt_depth (raw_B_9.o):
+    raw_B_10.o                crates\vtlxx\6502\runtime\primitives.s:7
+rt_div (raw_B_11.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:25
+rt_div_zero (raw_B_9.o):
+    raw_B_11.o                crates\vtlxx\6502\runtime\arithmetic.s:12
+rt_entropy_unavailable (raw_B_9.o):
+    raw_B_10.o                crates\vtlxx\6502\runtime\primitives.s:5
+rt_eq (raw_B_11.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:29
+rt_ge (raw_B_11.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:29
+rt_gt (raw_B_11.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:29
+rt_init (raw_B_9.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:23
+rt_input_eof (raw_B_9.o):
+    raw_B_10.o                crates\vtlxx\6502\runtime\primitives.s:7
+rt_input_failure (raw_B_9.o):
+    raw_B_10.o                crates\vtlxx\6502\runtime\primitives.s:5
+rt_le (raw_B_11.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:29
+rt_lhs (raw_B_9.o):
+    raw_B_11.o                crates\vtlxx\6502\runtime\arithmetic.s:11
+    raw_B_5.o                 crates\vtlxx\6502\compiler\emitter.s:17
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:28
+rt_load_reg (raw_B_9.o):
+    raw_B_5.o                 crates\vtlxx\6502\compiler\emitter.s:14
+rt_load_reg_byte (raw_B_9.o):
+    raw_B_5.o                 crates\vtlxx\6502\compiler\emitter.s:15
+rt_load_storage (raw_B_9.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:23
+rt_lt (raw_B_11.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:29
+rt_mul (raw_B_11.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:25
+rt_ne (raw_B_11.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:29
+rt_need_one (raw_B_9.o):
+    raw_B_10.o                crates\vtlxx\6502\runtime\primitives.s:5
+rt_need_two (raw_B_9.o):
+    raw_B_11.o                crates\vtlxx\6502\runtime\arithmetic.s:12
+rt_or (raw_B_11.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:26
+rt_overflow (raw_B_9.o):
+    raw_B_10.o                crates\vtlxx\6502\runtime\primitives.s:5
+rt_peek (raw_B_9.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:24
+rt_poke (raw_B_9.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:24
+rt_pop_condition (raw_B_9.o):
+    raw_B_5.o                 crates\vtlxx\6502\compiler\emitter.s:14
+rt_print_bytes (raw_B_10.o):
+    raw_B_5.o                 crates\vtlxx\6502\compiler\emitter.s:14
+rt_print_char (raw_B_10.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:30
+rt_print_number (raw_B_10.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:30
+rt_push (raw_B_9.o):
+    raw_B_10.o                crates\vtlxx\6502\runtime\primitives.s:5
+    raw_B_5.o                 crates\vtlxx\6502\compiler\emitter.s:14
+rt_read_char (raw_B_10.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:30
+rt_read_entropy (raw_B_10.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:30
+rt_read_static (raw_B_9.o):
+    raw_B_5.o                 crates\vtlxx\6502\compiler\emitter.s:16
+rt_regs (raw_B_9.o):
+    raw_B_5.o                 crates\vtlxx\6502\compiler\emitter.s:18
+rt_rem (raw_B_11.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:25
+rt_rem_zero (raw_B_9.o):
+    raw_B_11.o                crates\vtlxx\6502\runtime\arithmetic.s:12
+rt_result (raw_B_9.o):
+    raw_B_11.o                crates\vtlxx\6502\runtime\arithmetic.s:11
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:28
+rt_rhs (raw_B_9.o):
+    raw_B_11.o                crates\vtlxx\6502\runtime\arithmetic.s:11
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:28
+rt_rng_state (raw_B_9.o):
+    raw_B_10.o                crates\vtlxx\6502\runtime\primitives.s:8
+rt_stack (raw_B_9.o):
+    raw_B_10.o                crates\vtlxx\6502\runtime\primitives.s:7
+rt_store_reg (raw_B_9.o):
+    raw_B_5.o                 crates\vtlxx\6502\compiler\emitter.s:14
+rt_store_reg_byte (raw_B_9.o):
+    raw_B_5.o                 crates\vtlxx\6502\compiler\emitter.s:15
+rt_store_storage (raw_B_9.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:23
+rt_sub (raw_B_11.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:25
+rt_try_read_char (raw_B_10.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:30
+rt_xor (raw_B_11.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:26
+serial_in (raw_B_12.o):
+    raw_B_10.o                crates\vtlxx\6502\runtime\primitives.s:6
+serial_out (raw_B_12.o):
+    raw_B_10.o                crates\vtlxx\6502\runtime\primitives.s:6
+serial_try_in (raw_B_12.o):
+    raw_B_10.o                crates\vtlxx\6502\runtime\primitives.s:6
+session_abort (raw_B_3.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:7
+session_backend_error (raw_B_3.o):
+    raw_B_7.o                 crates\vtlxx\6502\compiler\binding.s:3
+    raw_B_6.o                 crates\vtlxx\6502\compiler\owner.s:3
+    raw_B_5.o                 crates\vtlxx\6502\compiler\emitter.s:3
+    raw_B_4.o                 crates\vtlxx\6502\compiler\arena.s:3
+session_entry_sp (raw_B_3.o):
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:6
+source_in (raw_B_12.o):
+    raw_B_2.o                 crates\vtlxx\6502\frontend\source.s:8
+zp_phase (raw_B_8.o):
+    raw_B_10.o                crates\vtlxx\6502\runtime\primitives.s:10
+    raw_B_9.o                 docs\experiments\issue-890/../../../crates/vtlxx/6502/runtime/state.s:22
+    raw_B_6.o                 crates\vtlxx\6502\compiler\owner.s:11
+    raw_B_5.o                 crates\vtlxx\6502\compiler\emitter.s:22
+    raw_B_4.o                 crates\vtlxx\6502\compiler\arena.s:11
+    raw_B_2.o                 crates\vtlxx\6502\frontend\source.s:10
+    raw_B_1.o                 crates\vtlxx\6502\frontend\basic.s:48

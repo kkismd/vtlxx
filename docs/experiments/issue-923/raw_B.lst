@@ -1,0 +1,406 @@
+ca65 V2.19 - Git 0264732
+Main file   : docs\experiments\issue-890\state.s
+Current file: docs\experiments\issue-890\state.s
+
+000000r 1               ; Experimental only: append byte-view entries to the unchanged runtime state.
+000000r 1               ; This is not a parser or a production implementation.
+000000r 1               .include "../../../crates/vtlxx/6502/runtime/state.s"
+000000r 2               ; EC07 target-private runtime state. Cells are little-endian signed 16-bit words.
+000000r 2               .setcpu "6502"
+000000r 2
+000000r 2               .export rt_init, rt_push, rt_pop_condition, rt_load_reg, rt_store_reg
+000000r 2               .export rt_load_reg_byte, rt_store_reg_byte
+000000r 2               .export rt_load_storage, rt_store_storage
+000000r 2               .export rt_peek, rt_poke
+000000r 2               .export rt_read_static
+000000r 2               .export rt_need_one, rt_need_two, rt_commit_binary
+000000r 2               .export rt_underflow, rt_overflow, rt_div_zero, rt_rem_zero, rt_entropy_unavailable, rt_input_failure
+000000r 2               .export rt_rng_state
+000000r 2               .exportzp rt_depth, rt_stack, rt_lhs, rt_rhs, rt_result, rt_regs
+000000r 2               .exportzp rt_input_eof
+000000r 2               .import halt
+000000r 2               .ifdef ENTROPY16_TEST
+000000r 2               .import entropy_test_calls
+000000r 2               .endif
+000000r 2               .ifdef RT_TEST_PROBE
+000000r 2               .import rt_test_probe
+000000r 2               .endif
+000000r 2
+000000r 2               .importzp zp_phase
+000000r 2               rt_depth = zp_phase + 0
+000000r 2               rt_stack = zp_phase + 1
+000000r 2               rt_regs = zp_phase + 33
+000000r 2               rt_lhs = zp_phase + 85
+000000r 2               rt_rhs = zp_phase + 87
+000000r 2               rt_result = zp_phase + 89
+000000r 2               rt_index = zp_phase + 91
+000000r 2               rt_input_eof = zp_phase + 92
+000000r 2
+000000r 2               .ifdef NES_CROSS
+000000r 2                 .ifdef NES_CROSS_HOST
+000000r 2                   .segment "HOST_BSS"
+000000r 2                 .else
+000000r 2                   .segment "TARGET_BSS"
+000000r 2                 .endif
+000000r 2               .else
+000000r 2                 .segment "BSS"
+000000r 2               .endif
+000000r 2               ; 256 low bytes followed by 256 high bytes, indexed by the Cell's low byte.
+000000r 2  xx xx xx xx  rt_storage: .res 512
+000004r 2  xx xx xx xx
+000008r 2  xx xx xx xx
+000200r 2  xx xx        rt_rng_state: .res 2
+000202r 2               .ifdef RT_TEST_PROBE
+000202r 2               .export rt_storage
+000202r 2               .endif
+000202r 2
+000202r 2               .ifdef NES_CROSS
+000202r 2                 .ifdef NES_CROSS_HOST
+000202r 2                   .segment "HOST_CODE"
+000202r 2                 .else
+000202r 2                   .segment "TARGET_CODE"
+000202r 2                 .endif
+000202r 2               .else
+000202r 2                 .segment "CODE"
+000000r 2               .endif
+000000r 2               rt_init:
+000000r 2  A9 00            lda #0
+000002r 2  85 rr            sta rt_depth
+000004r 2  85 rr            sta rt_input_eof
+000006r 2  8D rr rr         sta rt_rng_state
+000009r 2  8D rr rr         sta rt_rng_state+1
+00000Cr 2               .ifdef ENTROPY16_TEST
+00000Cr 2                   sta entropy_test_calls
+00000Cr 2               .endif
+00000Cr 2  A2 33            ldx #51
+00000Er 2               @clear_regs:
+00000Er 2  95 rr            sta rt_regs,x
+000010r 2  CA               dex
+000011r 2  10 FB            bpl @clear_regs
+000013r 2  AA               tax
+000014r 2               @clear_storage:
+000014r 2  9D rr rr         sta rt_storage,x
+000017r 2  9D rr rr         sta rt_storage+256,x
+00001Ar 2  E8               inx
+00001Br 2  D0 F7            bne @clear_storage
+00001Dr 2  60               rts
+00001Er 2
+00001Er 2               ; Internal stack construction used by the later native emitter: A low, X high.
+00001Er 2               rt_push:
+00001Er 2  A4 rr            ldy rt_depth
+000020r 2  C0 10            cpy #16
+000022r 2  90 03            bcc @space
+000024r 2  4C rr rr         jmp rt_overflow
+000027r 2               @space:
+000027r 2  48               pha
+000028r 2  8A               txa
+000029r 2  48               pha
+00002Ar 2  98               tya
+00002Br 2  0A               asl a
+00002Cr 2  A8               tay
+00002Dr 2  68               pla
+00002Er 2  99 rr rr         sta rt_stack+1,y
+000031r 2  68               pla
+000032r 2  99 rr rr         sta rt_stack,y
+000035r 2  E6 rr            inc rt_depth
+000037r 2  60               rts
+000038r 2
+000038r 2               ; Backend-only stack operation: consume one Cell and return Z=1 iff it was 0.
+000038r 2               ; Keep the condition's bytes intact until the underflow check succeeds.
+000038r 2               rt_pop_condition:
+000038r 2  20 rr rr         jsr rt_need_one
+00003Br 2  A5 rr            lda rt_depth
+00003Dr 2  38               sec
+00003Er 2  E9 01            sbc #1
+000040r 2  0A               asl a
+000041r 2  A8               tay
+000042r 2  C6 rr            dec rt_depth
+000044r 2  B9 rr rr         lda rt_stack,y
+000047r 2  19 rr rr         ora rt_stack+1,y
+00004Ar 2  60               rts
+00004Br 2
+00004Br 2               rt_need_one:
+00004Br 2  A5 rr            lda rt_depth
+00004Dr 2  D0 03            bne @present
+00004Fr 2  4C rr rr         jmp rt_underflow
+000052r 2               @present:
+000052r 2  60               rts
+000053r 2
+000053r 2               ; Keep the committed stack untouched until a helper has computed its result.
+000053r 2               rt_need_two:
+000053r 2  A5 rr            lda rt_depth
+000055r 2  C9 02            cmp #2
+000057r 2  B0 03            bcs @present
+000059r 2  4C rr rr         jmp rt_underflow
+00005Cr 2               @present:
+00005Cr 2  38               sec
+00005Dr 2  E9 02            sbc #2
+00005Fr 2  0A               asl a
+000060r 2  A8               tay
+000061r 2  B9 rr rr         lda rt_stack,y
+000064r 2  85 rr            sta rt_lhs
+000066r 2  B9 rr rr         lda rt_stack+1,y
+000069r 2  85 rr            sta rt_lhs+1
+00006Br 2  C8               iny
+00006Cr 2  C8               iny
+00006Dr 2  B9 rr rr         lda rt_stack,y
+000070r 2  85 rr            sta rt_rhs
+000072r 2  B9 rr rr         lda rt_stack+1,y
+000075r 2  85 rr            sta rt_rhs+1
+000077r 2  60               rts
+000078r 2
+000078r 2               rt_commit_binary:
+000078r 2  A5 rr            lda rt_depth
+00007Ar 2  38               sec
+00007Br 2  E9 02            sbc #2
+00007Dr 2  0A               asl a
+00007Er 2  A8               tay
+00007Fr 2  A5 rr            lda rt_result
+000081r 2  99 rr rr         sta rt_stack,y
+000084r 2  A5 rr            lda rt_result+1
+000086r 2  99 rr rr         sta rt_stack+1,y
+000089r 2  C6 rr            dec rt_depth
+00008Br 2  60               rts
+00008Cr 2
+00008Cr 2               ; X is a known register number in 0..25, selected by generated code.
+00008Cr 2               rt_load_reg:
+00008Cr 2  8A               txa
+00008Dr 2  0A               asl a
+00008Er 2  AA               tax
+00008Fr 2  B5 rr            lda rt_regs,x
+000091r 2  48               pha
+000092r 2  B5 rr            lda rt_regs+1,x
+000094r 2  AA               tax
+000095r 2  68               pla
+000096r 2  4C rr rr         jmp rt_push
+000099r 2
+000099r 2               rt_store_reg:
+000099r 2  86 rr            stx rt_index
+00009Br 2  20 rr rr         jsr rt_need_one
+00009Er 2  A5 rr            lda rt_index
+0000A0r 2  0A               asl a
+0000A1r 2  AA               tax
+0000A2r 2  A5 rr            lda rt_depth
+0000A4r 2  38               sec
+0000A5r 2  E9 01            sbc #1
+0000A7r 2  0A               asl a
+0000A8r 2  A8               tay
+0000A9r 2  B9 rr rr         lda rt_stack,y
+0000ACr 2  95 rr            sta rt_regs,x
+0000AEr 2  B9 rr rr         lda rt_stack+1,y
+0000B1r 2  95 rr            sta rt_regs+1,x
+0000B3r 2  C6 rr            dec rt_depth
+0000B5r 2  60               rts
+0000B6r 2
+0000B6r 2               ; X is a backend-resolved byte offset in 0..51. These helpers clobber
+0000B6r 2               ; A, X, Y and flags; rt_need_one preserves X. No source selector is decoded.
+0000B6r 2               rt_load_reg_byte:
+0000B6r 2  B5 rr            lda rt_regs,x
+0000B8r 2  A2 00            ldx #0
+0000BAr 2  4C rr rr         jmp rt_push
+0000BDr 2
+0000BDr 2               rt_store_reg_byte:
+0000BDr 2  20 rr rr         jsr rt_need_one
+0000C0r 2  A5 rr            lda rt_depth
+0000C2r 2  38               sec
+0000C3r 2  E9 01            sbc #1
+0000C5r 2  0A               asl a
+0000C6r 2  A8               tay
+0000C7r 2  B9 rr rr         lda rt_stack,y
+0000CAr 2  95 rr            sta rt_regs,x
+0000CCr 2  C6 rr            dec rt_depth
+0000CEr 2  60               rts
+0000CFr 2
+0000CFr 2               ; The low eight address bits select one of 256 Cells.
+0000CFr 2               rt_load_storage:
+0000CFr 2  20 rr rr         jsr rt_need_one
+0000D2r 2  A5 rr            lda rt_depth
+0000D4r 2  38               sec
+0000D5r 2  E9 01            sbc #1
+0000D7r 2  0A               asl a
+0000D8r 2  A8               tay
+0000D9r 2  B9 rr rr         lda rt_stack,y
+0000DCr 2  AA               tax
+0000DDr 2  BD rr rr         lda rt_storage,x
+0000E0r 2  99 rr rr         sta rt_stack,y
+0000E3r 2  BD rr rr         lda rt_storage+256,x
+0000E6r 2  99 rr rr         sta rt_stack+1,y
+0000E9r 2  60               rts
+0000EAr 2
+0000EAr 2               rt_store_storage:
+0000EAr 2  20 rr rr         jsr rt_need_two
+0000EDr 2  A5 rr            lda rt_lhs
+0000EFr 2  AA               tax
+0000F0r 2  A5 rr            lda rt_rhs
+0000F2r 2  9D rr rr         sta rt_storage,x
+0000F5r 2  A5 rr            lda rt_rhs+1
+0000F7r 2  9D rr rr         sta rt_storage+256,x
+0000FAr 2  C6 rr            dec rt_depth
+0000FCr 2  C6 rr            dec rt_depth
+0000FEr 2  60               rts
+0000FFr 2
+0000FFr 2               ; Direct byte access. rt_lhs is a temporary indirect pointer; its runtime
+0000FFr 2               ; live range is confined to this call, as with the arithmetic helpers.
+0000FFr 2               rt_peek:
+0000FFr 2  20 rr rr         jsr rt_need_one
+000102r 2  A5 rr            lda rt_depth
+000104r 2  38               sec
+000105r 2  E9 01            sbc #1
+000107r 2  0A               asl a
+000108r 2  A8               tay
+000109r 2  B9 rr rr         lda rt_stack,y
+00010Cr 2  85 rr            sta rt_lhs
+00010Er 2  B9 rr rr         lda rt_stack+1,y
+000111r 2  85 rr            sta rt_lhs+1
+000113r 2  A0 00            ldy #0
+000115r 2  B1 rr            lda (rt_lhs),y
+000117r 2  48               pha
+000118r 2  A5 rr            lda rt_depth
+00011Ar 2  38               sec
+00011Br 2  E9 01            sbc #1
+00011Dr 2  0A               asl a
+00011Er 2  A8               tay
+00011Fr 2  68               pla
+000120r 2  99 rr rr         sta rt_stack,y
+000123r 2  A9 00            lda #0
+000125r 2  99 rr rr         sta rt_stack+1,y
+000128r 2  60               rts
+000129r 2
+000129r 2               rt_poke:
+000129r 2  20 rr rr         jsr rt_need_two
+00012Cr 2  A0 00            ldy #0
+00012Er 2  A5 rr            lda rt_rhs
+000130r 2  91 rr            sta (rt_lhs),y
+000132r 2  C6 rr            dec rt_depth
+000134r 2  C6 rr            dec rt_depth
+000136r 2  60               rts
+000137r 2
+000137r 2               ; Target-private read: rt_lhs is the absolute data start, rt_rhs its length.
+000137r 2               ; Replace the signed index on top with an unsigned byte only after validation.
+000137r 2               rt_read_static:
+000137r 2  20 rr rr         jsr rt_need_one
+00013Ar 2  A5 rr            lda rt_depth
+00013Cr 2  38               sec
+00013Dr 2  E9 01            sbc #1
+00013Fr 2  0A               asl a
+000140r 2  A8               tay
+000141r 2  B9 rr rr         lda rt_stack+1,y
+000144r 2  30 32            bmi @bounds
+000146r 2  C5 rr            cmp rt_rhs+1
+000148r 2  90 09            bcc @valid
+00014Ar 2  D0 2C            bne @bounds
+00014Cr 2  B9 rr rr         lda rt_stack,y
+00014Fr 2  C5 rr            cmp rt_rhs
+000151r 2  B0 25            bcs @bounds
+000153r 2               @valid:
+000153r 2  18               clc
+000154r 2  A5 rr            lda rt_lhs
+000156r 2  79 rr rr         adc rt_stack,y
+000159r 2  85 rr            sta rt_result
+00015Br 2  A5 rr            lda rt_lhs+1
+00015Dr 2  79 rr rr         adc rt_stack+1,y
+000160r 2  85 rr            sta rt_result+1
+000162r 2  A0 00            ldy #0
+000164r 2  B1 rr            lda (rt_result),y
+000166r 2  48               pha
+000167r 2  A5 rr            lda rt_depth
+000169r 2  38               sec
+00016Ar 2  E9 01            sbc #1
+00016Cr 2  0A               asl a
+00016Dr 2  A8               tay
+00016Er 2  68               pla
+00016Fr 2  99 rr rr         sta rt_stack,y
+000172r 2  A9 00            lda #0
+000174r 2  99 rr rr         sta rt_stack+1,y
+000177r 2  60               rts
+000178r 2               @bounds:
+000178r 2  4C rr rr         jmp rt_static_bounds
+00017Br 2
+00017Br 2               rt_underflow:
+00017Br 2               .ifdef RT_TEST_PROBE
+00017Br 2                   jsr rt_test_probe
+00017Br 2               .endif
+00017Br 2  A9 01            lda #1
+00017Dr 2  4C rr rr         jmp halt
+000180r 2               rt_overflow:
+000180r 2               .ifdef RT_TEST_PROBE
+000180r 2                   jsr rt_test_probe
+000180r 2               .endif
+000180r 2  A9 02            lda #2
+000182r 2  4C rr rr         jmp halt
+000185r 2               rt_div_zero:
+000185r 2               .ifdef RT_TEST_PROBE
+000185r 2                   jsr rt_test_probe
+000185r 2               .endif
+000185r 2  A9 03            lda #3
+000187r 2  4C rr rr         jmp halt
+00018Ar 2               rt_rem_zero:
+00018Ar 2               .ifdef RT_TEST_PROBE
+00018Ar 2                   jsr rt_test_probe
+00018Ar 2               .endif
+00018Ar 2  A9 04            lda #4
+00018Cr 2  4C rr rr         jmp halt
+00018Fr 2               rt_entropy_unavailable:
+00018Fr 2               .ifdef RT_TEST_PROBE
+00018Fr 2                   jsr rt_test_probe
+00018Fr 2               .endif
+00018Fr 2  A9 05            lda #5
+000191r 2  4C rr rr         jmp halt
+000194r 2               rt_input_failure:
+000194r 2               .ifdef RT_TEST_PROBE
+000194r 2                   jsr rt_test_probe
+000194r 2               .endif
+000194r 2  A9 06            lda #6
+000196r 2  4C rr rr         jmp halt
+000199r 2               rt_static_bounds:
+000199r 2               .ifdef RT_TEST_PROBE
+000199r 2                   jsr rt_test_probe
+000199r 2               .endif
+000199r 2  A9 07            lda #7
+00019Br 2  4C rr rr         jmp halt
+00019Er 2
+00019Er 1
+00019Er 1               .export experiment_load_low, experiment_load_high
+00019Er 1               .export experiment_store_low, experiment_store_high
+00019Er 1
+00019Er 1               .macro LOAD_BYTE name, offset
+00019Er 1               name:
+00019Er 1                   jsr rt_need_one
+00019Er 1                   lda rt_depth
+00019Er 1                   sec
+00019Er 1                   sbc #1
+00019Er 1                   asl a
+00019Er 1                   tay
+00019Er 1                   lda rt_stack,y
+00019Er 1                   tax
+00019Er 1                   lda rt_storage+offset,x
+00019Er 1                   sta rt_stack,y
+00019Er 1                   lda #0
+00019Er 1                   sta rt_stack+1,y
+00019Er 1                   rts
+00019Er 1               .endmacro
+00019Er 1
+00019Er 1               .macro STORE_BYTE name, offset
+00019Er 1               name:
+00019Er 1                   jsr rt_need_two
+00019Er 1                   ldx rt_lhs
+00019Er 1                   lda rt_rhs
+00019Er 1                   sta rt_storage+offset,x
+00019Er 1                   dec rt_depth
+00019Er 1                   dec rt_depth
+00019Er 1                   rts
+00019Er 1               .endmacro
+00019Er 1
+00019Er 1  20 rr rr A5  LOAD_BYTE experiment_load_low, 0
+0001A2r 1  rr 38 E9 01
+0001A6r 1  0A A8 B9 rr
+0001B8r 1  20 rr rr A5  LOAD_BYTE experiment_load_high, 256
+0001BCr 1  rr 38 E9 01
+0001C0r 1  0A A8 B9 rr
+0001D2r 1  20 rr rr A6  STORE_BYTE experiment_store_low, 0
+0001D6r 1  rr A5 rr 9D
+0001DAr 1  rr rr C6 rr
+0001E1r 1  20 rr rr A6  STORE_BYTE experiment_store_high, 256
+0001E5r 1  rr A5 rr 9D
+0001E9r 1  rr rr C6 rr
+0001E1r 1
