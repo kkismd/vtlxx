@@ -148,6 +148,25 @@ cargo test -p vtlxx --test sim65_6502 -- --ignored
 
 `entropy16` は target-private adapter symbol で、成功時は carry clear / A=low / X=high、取得不可は carry setを返す。`vtlxx6502` はOS由来raw16値または `--seed` のraw16値を選択したadapterのprivate assemble定数として渡す。OS取得に失敗した場合は取得不可adapterをlinkし、`!`未使用sourceの実行を妨げない。実機adapterは同じsymbol/ABIを実装して差し替える。
 
+## 通常 storage byte view（#924）
+
+`@L/@H` は製品 frontend から link-private な
+`rt_load_storage_low/high`、`rt_store_storage_low/high` に、既存の
+3 B JSR で接続します。256 Cell の分離 storage（512 B）を共有し、追加の
+RAM はありません。read は index を zero-extended byte で置換し、write は
+index/value を消費して選択 byte だけを更新します。固定 8bit body は対象外です。
+[採用 ADR #924](https://github.com/kkismd/vtlxx/issues/924) を参照してください。
+
+[#928 の正式構成の測定](../../../docs/experiments/issue-928/README.md)：
+基準 `97c6eb14` に対し raw CODE は +193 B（runtime +82 B、frontend +111 B）。
+NES cross は TARGET_CODE +82 B、HOST_CODE +111 B。RODATA/ZP/BSS と arena の
+サイズは不変です。I=1 の7組の比較では旧 mask/merge 比で生成文 10–31 B、
+sim6502 の校正後 188–1754 cycles、値 stack peak 1 Cell を削減しました。
+#922 は patch を含む候補実験であり、ここでは製品生成コードを無変更で実行しています。
+値は当該 runner・入力・配置での結果で、他 index、実機／NES cycles、
+ゲーム全体の性能を保証しません。NES では正式 ROM の RESET/main から
+代表結果を独立期待値で観測し、既存 NMI/DMA/PPU の検証を維持しました。
+
 ## Runtime helper（#274）
 
 `runtime/state.s`、`runtime/arithmetic.s`、`runtime/primitives.s` は現在の6502 target の実行状態と primitive を実装する。native emitter は `rt_init` を一度呼び、その後に以下の entry point を JSR で呼ぶ。いずれも target 内の link contract であり、portable VTLXX API ではない。

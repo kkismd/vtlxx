@@ -698,12 +698,55 @@ fn ordinary_byte_selectors_match_reference() {
 
 #[test]
 #[ignore = "requires ca65 and ld65; run with --ignored"]
-fn storage_byte_selectors_run_in_native_cli() {
+fn storage_byte_selectors_match_reference() {
+    use std::{cell::RefCell, rc::Rc};
+    use vtlxx::{Machine, RuntimeError, SourceError};
     let temp = TestDir::new();
-    let source = b"@=1,$12FF @L=1,(@L(1)+1)/2 @H=1,255 ?=@(1) $=',' ?=@L(1) $=',' ?=@H(1)";
-    let result = run_program_with_input(&temp, "storage-byte-selectors", source, b"");
+    let source = concat!(
+        "@=1,$1234 ?=@L(1) $=',' ?=@H(1) $=',' ",
+        "@L=1,$56 @H=1,$AB ?=@(1) $=',' ",
+        "@=255,$12FF @L=255,(@L(255)+1)/2 ?=@(255) $=',' ",
+        "@=2,$1234 @H=2,@L(255) ?=@(2) $=',' ",
+        "~=77 ?=@H(4,1) $=',' ?=~ $=',' ?=~ $=',' ",
+        "~=3,-1 @L=() ~=3,0 @H=~+2 ?=@(3) $=',' ",
+        ".IDX:=[2,3] &=p [ @L=.IDX(@L(0)),@L(2)+1 ] ",
+        "*=@L(2)<54 [ p=() ] %=@L(2)==54 [ @H=2,-1 ] ?=@(2)"
+    );
+    let machine = Machine::new().execute_source(source).unwrap();
+    let expected = b"52,18,-21674,4736,-32716,171,4,77,767,-202";
+    assert_eq!(machine.output(), expected);
+    let result = run_program_with_input(&temp, "storage-byte-selectors", source.as_bytes(), b"");
     assert_eq!(result.status.code(), Some(0), "{result:?}");
-    assert_eq!(result.stdout, b"-128,128,255");
+    assert_eq!(result.stdout, expected);
+
+    let invalid = "?=42 A=@H()";
+    assert_rust_compile_error_without_output(invalid);
+    let result = run_program_with_input(&temp, "storage-byte-syntax", invalid.as_bytes(), b"");
+    assert!(!result.status.success(), "{result:?}");
+    assert!(result.stdout.is_empty(), "{result:?}");
+
+    let underflow = "?=42 @L=()";
+    struct Sink(Rc<RefCell<Vec<u8>>>);
+    impl Write for Sink {
+        fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+            self.0.borrow_mut().extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    let sink = Rc::new(RefCell::new(Vec::new()));
+    let mut machine = Machine::new();
+    machine.set_output(Sink(sink.clone()));
+    assert!(matches!(
+        machine.execute_source(underflow),
+        Err(SourceError::Runtime(RuntimeError::StackUnderflow))
+    ));
+    assert_eq!(&*sink.borrow(), b"42");
+    let result = run_program_with_input(&temp, "storage-byte-underflow", underflow.as_bytes(), b"");
+    assert_eq!(result.status.code(), Some(1), "{result:?}");
+    assert_eq!(result.stdout, b"42", "{result:?}");
 }
 
 #[test]
