@@ -1,0 +1,104 @@
+{
+  "rom_sha256": "e253afff73a65554ea6f967143f2ca911016aca3b4da09b94e96747a58a7c935",
+  "inputs": {
+    "crates/vtlxx/6502/target/zp_layout.s": "2b7da2aa89893951cc9493da4dbf38caca9b7594d1d854b98e56d48c36fff050",
+    "crates/vtlxx/6502/target/nes_startup.s": "84fca692216c4e29943cff525164c472de2236ec4977f81caceb955fec978bc0",
+    "crates/vtlxx/6502/target/nes_interrupt.s": "5d8303659358faebe0fda431011fb7ff6cda26854d5648eb5bc29941be07e48d",
+    "crates/vtlxx/6502/target/nes_adapter.s": "ba9e8dcaad864d089d619231a0fc18ea7f5321b0e9b3ac78da1b00baf2e0985d",
+    "crates/vtlxx/6502/runtime/state.s": "e9f1c3150e26eb6a22d3cfc5b5eb697ec08c2266441e5cc7eed407c601b1a70f",
+    "crates/vtlxx/6502/runtime/primitives.s": "d09c5eef7a658296efe2d95e310f8485773f6caae40dd50764264ea3e1d24092",
+    "crates/vtlxx/6502/runtime/arithmetic.s": "e92f2ef307b5a8ad58c528f8f4d55cd6b7da604cd1bdc31db5033de2a5432af0",
+    "experiments/coop-task-868/fixture.s": "34081b3b829229d63e19364553a82ef9be07d02f7ed35b00d9a9d68d053cd329",
+    "experiments/coop-task-868/continuation.s": "8c630722037023b699a13dbac7e68dfae50ad905bd7c82e950875890d363d7f5",
+    "crates/vtlxx/6502/target/nes.cfg": "00251b6fac5493a2f2fe4d515f8c7ae0950dd92da76f56fc71a7e97beaf75560",
+    "experiments/coop-task-868/check.lua": "71428e7d71ce0ed1b277c98f8ed56b02e2311426c7417720d0935adfc65ca1d3",
+    "experiments/coop-task-868/rom.py": "7688272111933e14de4f4fbde456e6f0aa41f3b95b9601e130b848f0b6370c38",
+    "crates/vtlxx/tests/common/nes_runner.py": "3ff7195d7cc93bbc6c38e81a1937764f2a9e70e3e5a7fbe65b8704158dfddebd"
+  },
+  "artifacts": {
+    "coop-915.map": "001697653158f5334d1c4d7105aca636f4d3c4f8b587273502d792dbcca233ba",
+    "coop-915.lbl": "0cc3234ab34a79ff284748d22155eac1aecd0dfc4c9d13624db5c4377d1c9b20",
+    "check.lua": "cf8416538f39f685782ef12844aa730b15a0f2e9caa9a30886c56a176f060ea3",
+    "zp_layout.lst": "041897f2c0706a2d34a30e206b09971850b790fa4686a5215a47646bff1f588b",
+    "nes_startup.lst": "43bcf166a1fd2d814c2f92fe71c5367b88dba792a26806ae76fccef7bf2ef917",
+    "nes_interrupt.lst": "4ddef853cbe58098541233723bbed28af30038c3a077c0fcdd1fe48e4be3f172",
+    "nes_adapter.lst": "fc250e893db6a89e4ab7f505a9f8659a5709900a7ad322a3622c986992042664",
+    "state.lst": "bfdf13c5dc9a23e4169fc83c9816b0e731256d70a850ea26fc5f612cf6923941",
+    "primitives.lst": "67925c68b6e3e82cefaafdf238a94a1ea4df29b9dceef5f2e6f3d0f7d730c002",
+    "arithmetic.lst": "f361b5463bf45cf4922200ad81545ebb36485fa511b3fc81cbe2a03d7277af33",
+    "fixture.lst": "1f6ecceb0fb69f5b6617da2651e5e5dcfb25fe544671a18c32d4bfb9c14bf490",
+    "continuation.lst": "329ee181031e8e190b37bedeab325954279fc197d8b0515d783b98e43892187d"
+  },
+  "vectors": {
+    "NMI": "0x8055",
+    "RESET": "0x8000",
+    "IRQ": "0x8064"
+  },
+  "jsr_operands": {
+    "driver": [
+      "0x804e",
+      "0x86aa"
+    ],
+    "nmi_body": [
+      "0x805b",
+      "0x86cb"
+    ]
+  },
+  "regions": {
+    "ZP": [
+      "0x0",
+      "0x63"
+    ],
+    "runtime_BSS": [
+      "0x300",
+      "0x50e"
+    ],
+    "fixture_BSS": [
+      "0x50f",
+      "0x517"
+    ]
+  },
+  "labels": {
+    "RESET": "0x8000",
+    "INIT": "0x8082",
+    "DRIVER": "0x86aa",
+    "NMI": "0x8055",
+    "BODY": "0x86cb",
+    "NMI_RTI": "0x8062",
+    "ROOT_RTS": "0x86ca",
+    "ROOT_RETURN": "0x8050",
+    "HALT": "0x8076",
+    "TICK": "0x50f",
+    "MARKER": "0x510",
+    "COOP_START": "0x86cf",
+    "COOP_DISPATCH": "0x86e1",
+    "COOP_NEXT": "0x875c",
+    "COOP_DONE": "0x872c",
+    "COOP_WAIT": "0x8736",
+    "SCHEDULER_SP": "0x511",
+    "TASK_SP": "0x512",
+    "STAGE": "0x514",
+    "ENTRY0": "0x8785",
+    "ENTRY1": "0x87cc",
+    "INNER0": "0x8789",
+    "INNER1": "0x87d0",
+    "RESUME0": "0x87b8",
+    "RESUME1": "0x8812",
+    "AFTER_INNER0": "0x8788",
+    "AFTER_INNER1": "0x87cf",
+    "FINISH0": "0x8705",
+    "FINISH1": "0x8720",
+    "RESTORE_TASK": "0x86f5",
+    "ROOT_CONTINUE": "0x86bd",
+    "RT_DEPTH": "0x0",
+    "RT_STACK": "0x1",
+    "PENDING": "0x515",
+    "RECEIVED": "0x516",
+    "REASON": "0x517",
+    "SAW_A0": "0x87bd",
+    "SAW_A1": "0x87dd",
+    "SAW_STORAGE0": "0x87c9",
+    "SAW_STORAGE1": "0x87e9",
+    "CASE": "0x0"
+  }
+}
