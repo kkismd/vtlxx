@@ -70,10 +70,11 @@ def check_nmi_code(agent, rom, root):
     assert prg.count(initial_dma) >= 2, "initial and NMI DMA must use fixed absolute stores to OAMADDR and $4014"
     output, home = root / "nmi-disassembly.jsonl", root / "disassembly-home"
     home.mkdir()
-    with output.open("wb") as stdout, (root / "disassembly-stderr.log").open("wb") as stderr:
-        subprocess.run([str(agent), str(rom), "--home", str(home), "--frames", "0",
-                        "--disassemble", f"0x{body:04x}:100"],
-                       stdout=stdout, stderr=stderr, check=True, timeout=20)
+    status = execute([str(agent), str(rom), "--home", str(home), "--frames", "0",
+                      "--disassemble", f"0x{body:04x}:100"], root, 20,
+                     stdout_name="nmi-disassembly.jsonl", stderr_name="disassembly-stderr.log")
+    if status != 0:
+        raise RunFailure("verification", f"disassembly exited {status}", root)
     instructions = []
     for line in output.read_text(encoding="utf-8").splitlines():
         event = json.loads(line)
