@@ -231,6 +231,19 @@ fn storage_all_cells_aliases_and_reinitialization() {
 
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn storage_byte_views_share_cells_and_preserve_stack() {
+    expect("runtime_storage_byte", 0, b"");
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn storage_byte_views_abort_on_underflow() {
+    expect("runtime_storage_byte_read_underflow", 1, b"");
+    expect("runtime_storage_byte_write_underflow", 1, b"");
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn arithmetic_matches_signed_cell_edges() {
     expect(
         "runtime_arithmetic",
