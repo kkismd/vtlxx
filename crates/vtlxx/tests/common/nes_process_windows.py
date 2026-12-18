@@ -182,13 +182,16 @@ def execute_windows(command, stdout, stderr, timeout, env=None):
             raise
         except Exception as exc:
             raise WindowsProcessError('environment', str(exc)) from exc
-        while not wait(process, max(0, deadline - time.monotonic())):
-            if time.monotonic() >= deadline:
-                raise WindowsProcessError('external_timeout', 'process exceeded its deadline')
-        code = DWORD()
-        checked(GetExitCodeProcess(process, c.byref(code)), 'GetExitCodeProcess')
-        if active(job):
-            raise WindowsProcessError('residual_processes', 'child processes remain after parent exited')
+        try:
+            while not wait(process, max(0, deadline - time.monotonic())):
+                if time.monotonic() >= deadline:
+                    raise WindowsProcessError('external_timeout', 'process exceeded its deadline')
+            code = DWORD()
+            checked(GetExitCodeProcess(process, c.byref(code)), 'GetExitCodeProcess')
+            if active(job):
+                raise WindowsProcessError('residual_processes', 'child processes remain after parent exited')
+        except OSError as exc:
+            raise WindowsProcessError('cleanup_failed', f'process management: {exc!r}') from exc
         settled = True
         result = code.value
     except BaseException as exc:
@@ -199,8 +202,6 @@ def execute_windows(command, stdout, stderr, timeout, env=None):
             except BaseException as cleanup:
                 failure = WindowsProcessError('cleanup_failed', f'{exc!r}; cleanup: {cleanup!r}')
                 failure.__cause__ = exc
-        if not isinstance(failure, WindowsProcessError) and isinstance(failure, Exception):
-            failure = WindowsProcessError('cleanup_failed', f'process management: {failure!r}')
     finally:
         errors = []
         if attr_initialized:

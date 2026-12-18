@@ -158,6 +158,20 @@ class Tests(unittest.TestCase):
         self.assertEqual(cm.exception.kind, 'cleanup_failed')
         self.assertGreaterEqual(calls, 2)
 
+    def test_unexpected_exception_is_rethrown_after_recovery(self):
+        original_wait = p.wait
+        calls = 0
+        def interrupt_once(handle, seconds):
+            nonlocal calls
+            calls += 1
+            if calls == 1:
+                raise RuntimeError('injected interruption')
+            return original_wait(handle, seconds)
+        with mock.patch.object(p, 'wait', side_effect=interrupt_once):
+            with self.assertRaisesRegex(RuntimeError, 'injected interruption'):
+                self.run_child('sleep')
+        self.assertGreaterEqual(calls, 2)
+
     def test_timeout_cleanup_observation_failure(self):
         captured = []
         original_assign = p.AssignProcessToJobObject
