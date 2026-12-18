@@ -2,7 +2,9 @@
 
 独立 assembly fixture と正式 CLI が VTLXX source から生成した ROM の fixture を含む。[mesen-agent v0.1.0](https://github.com/atonamy/mesen-agent/releases/tag/v0.1.0)（GPL-3.0-or-later）、ca65、ld65、Python 3、PNG デコード用 ffmpeg が必要。音声検査は `--audio FILE.wav`、`audio_saved` event、PCM WAV を確認する。バイナリはリポジトリに収録せず、テストは自動取得しない。
 
-Linux x64 の既存6系列は成功済み。Windows x64 native では [PR #912](https://github.com/kkismd/vtlxx/pull/912) の実装者が代表3系列の成功を報告した。Windows 全6系列の正式受入は [#907](https://github.com/kkismd/vtlxx/issues/907) で行う。
+[#907](https://github.com/kkismd/vtlxx/issues/907) の正式受入では、基準 commit `3d674e86b806f96d7b43ea0b852121d80ff728d3` に対して `cargo test -p vtlxx --test nes_emulator -- --ignored --test-threads=1` を実行し、Windows 11 x64 native / Rust 1.100.1 MSVC と Linux x64 / WSL2 Ubuntu 24.04 / Rust 1.99.1 の両方で 6 passed、0 failed、0 ignored を確認した。テスト所要時間はそれぞれ 100.99 秒、88.84 秒。固定 mesen-agent v0.1.0、Python、cc65、ffmpeg を使用し、Cargo が選択した debug CLI で ROM を新規生成した。詳細な環境、digest とログは #907 の対応 PR を参照する。
+
+Windows では ASCII 作業 path、LF checkout、hard link が可能な通常 NTFS と実行権限が必要。一般的な Unicode path 対応、NES 実機精度、全 OS 対応、Windows 常時 CI、Windows interactive / raw 対応を示すものではない。
 
 ## Linux x64 の導入
 

@@ -27,6 +27,8 @@ PR #894 の head `857605c` では、Windows x64 / VS 2022・Rust 1.100.1 の厳�
 
 `vtlxx6502` は Windows x64 native / MSVC で開発利用向けの非対話実行と NES ROM 生成に対応します。interactive / raw は Linux 限定です。NES の公開には hard link が可能な通常 NTFS 等と権限が必要で、失敗時の上書き fallback はありません。Windows の Rust ビルドや独立 sim65 fixture の成功を、製品 CLI や NES エミュレータの動作確認と混同しません。対応の根拠は [#896](https://github.com/kkismd/vtlxx/issues/896) を参照してください。
 
+Windows x64 native の NES エミュレータ検証は、固定 agent と ASCII 作業 path 等の条件下で正式 Cargo 入口の6系列を受入済みです。対象 commit、Linux での回帰結果、導入条件と既知の制約は [NES fixture README](../crates/vtlxx/tests/fixtures/nes/README.md) を参照してください。
+
 Windows の正式 CLI は `cargo test -p vtlxx --test mos6502_cli -- --ignored --test-threads=1` および `cargo test -p vtlxx --test native6502_cli -- --ignored --test-threads=1` で検証できます。NES 公開試験は hard link を許可する環境で実行してください。`cargo test -p vtlxx --bin vtlxx6502 -- --ignored --test-threads=1` の独立 fixture の一部は Windows 非対応のため、対象と結果を個別に記録してください。repository の LF checkout 要件は NES source の LF / CRLF 対応を制限しません。Windows で未実施の Linux 必須検証は Linux で補完します。
 
 独立 sim65 の実行例は次のとおりです。`ca65`、`ld65`、`sim65` と `sim6502.lib` が利用可能な端末で実行します。
