@@ -534,6 +534,35 @@ impl Machine {
                             self.value_stack.pop();
                             instruction += 1;
                         }
+                        Instruction::ReadStorageByte(selector) => {
+                            let index = *self
+                                .value_stack
+                                .last()
+                                .ok_or(RuntimeError::StackUnderflow)?
+                                as u16 as usize;
+                            let raw = self.storage[index] as u16;
+                            let byte = match selector {
+                                ByteSelector::High => (raw >> 8) as u8,
+                                ByteSelector::Low => raw as u8,
+                            };
+                            *self.value_stack.last_mut().unwrap() = Cell::from(byte);
+                            instruction += 1;
+                        }
+                        Instruction::WriteStorageByte(selector) => {
+                            let len = self.value_stack.len();
+                            if len < 2 {
+                                return Err(RuntimeError::StackUnderflow);
+                            }
+                            let index = self.value_stack[len - 2] as u16 as usize;
+                            let value = self.value_stack[len - 1] as u16 & 0xff;
+                            let raw = self.storage[index] as u16;
+                            self.storage[index] = match selector {
+                                ByteSelector::High => (raw & 0xff) | (value << 8),
+                                ByteSelector::Low => (raw & 0xff00) | value,
+                            } as Cell;
+                            self.value_stack.truncate(len - 2);
+                            instruction += 1;
+                        }
                         Instruction::ReadStaticByte(id) => {
                             self.read_static_data(id)?;
                             instruction += 1;
@@ -630,6 +659,20 @@ fn wait_for_byte(
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn storage_byte_read_and_write_reject_missing_stack_values() {
+        use super::*;
+        let mut machine = Machine::new();
+        for operation in [
+            Instruction::ReadStorageByte(ByteSelector::High),
+            Instruction::WriteStorageByte(ByteSelector::Low),
+        ] {
+            let mut builder = CodeBuilder::new();
+            builder.emit(operation).unwrap();
+            let id = machine.install_completed(builder.finish().unwrap());
+            assert_eq!(machine.execute(id), Err(RuntimeError::StackUnderflow));
+        }
+    }
     #[test]
     fn register_byte_instructions_validate_and_preserve_stack_on_failure() {
         use super::*;

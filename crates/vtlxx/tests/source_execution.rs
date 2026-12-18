@@ -2393,6 +2393,122 @@ fn invalid_indexed_body_prevents_prior_runtime_output() {
 }
 
 #[test]
+fn storage_byte_views_cover_raw_indices_and_preserve_cells() {
+    let mut machine = Machine::new()
+        .execute_source(
+            "A=@H(0) B=@L(-1) @=0,$1234 @=1,$ABCD @=32767,$5678 @=-32768,$9ABC @=-1,$DEF0",
+        )
+        .unwrap();
+    assert_eq!(
+        (machine.register(0), machine.register(1)),
+        (Some(0), Some(0))
+    );
+    machine = machine.execute_source("C=@H(0) D=@L(1) E=@H(32767) F=@L(-32768) G=@H(-1) @L=0,$56 @H=1,0 @L=32767,256 @H=-32768,-1 @L=-1,255").unwrap();
+    for (index, value) in [18, 205, 86, 188, 222].into_iter().enumerate() {
+        assert_eq!(machine.register(index + 2), Some(value));
+    }
+    for (index, value) in [
+        (0, 0x1256u16),
+        (1, 0x00cd),
+        (32767, 0x5600),
+        (32768, 0xffbc),
+        (65535, 0xdeff),
+        (2, 0),
+    ] {
+        assert_eq!(machine.storage(index) as u16, value);
+    }
+    machine = machine
+        .execute_source(
+            "@=3,$12FF @L=3,@L(3)+1 H=@(3) @L=3,255 @L=3,(@L(3)+1)/2 I=@(3) @H=2,@L(3) J=@(2)",
+        )
+        .unwrap();
+    assert_eq!(
+        (
+            machine.register(7),
+            machine.register(8),
+            machine.register(9)
+        ),
+        (Some(0x1200), Some(0x1280), Some(-32768))
+    );
+}
+
+#[test]
+fn storage_byte_views_follow_stack_and_evaluation_rules() {
+    let mut machine = Machine::new();
+    machine.set_input(std::io::Cursor::new(vec![4, 65, 9]));
+    machine = machine
+        .execute_source("@=2,$ABCD ~=77 A=@H(1,2) @L=1,2,3 ~=5,6 @H=() @L=$,$ B=$")
+        .unwrap();
+    assert_eq!(machine.stack(), &[77, 1, 1]);
+    assert_eq!(
+        (machine.register(0), machine.register(1)),
+        (Some(171), Some(9))
+    );
+    assert_eq!(
+        (
+            machine.storage(2) as u16,
+            machine.storage(5) as u16,
+            machine.storage(4) as u16
+        ),
+        (0xab03, 0x0600, 65)
+    );
+    for source in ["@H=()", "@L=1", "@H=~"] {
+        assert_eq!(
+            Machine::new().execute_source(source).map(|_| ()),
+            Err(SourceError::Runtime(RuntimeError::StackUnderflow)),
+            "{source}"
+        );
+    }
+    let machine = Machine::new().execute_source(".IDX:=2 @=2,$1234 &=p [ @L=.IDX,@H(.IDX) ] p=() %=@L(2)==18 [ @H=2,255 ] *=@L(2)<20 [ @L=2,@L(2)+1 ] A=@H(@L(2)-18) B=@(2)").unwrap();
+    assert_eq!(
+        (machine.register(0), machine.register(1)),
+        (Some(255), Some(-236))
+    );
+}
+
+#[test]
+fn storage_byte_views_reject_invalid_source_before_execution() {
+    use std::{cell::RefCell, io, rc::Rc};
+    struct Output(Rc<RefCell<Vec<u8>>>);
+    impl io::Write for Output {
+        fn write(&mut self, bytes: &[u8]) -> io::Result<usize> {
+            self.0.borrow_mut().extend_from_slice(bytes);
+            Ok(bytes.len())
+        }
+        fn flush(&mut self) -> io::Result<()> {
+            Ok(())
+        }
+    }
+    for bad in [
+        "A=@H()",
+        "A=@H",
+        "A=@h(1)",
+        "A=@ H(1)",
+        "A=@HH(1)",
+        "@HH=1,2",
+        "@h=1,2",
+        "@ H=1,2",
+        "@L=",
+        ".X:=@H(1)",
+        "^=@L(1)",
+        "&=p,8 [ @H=1,2 ]",
+        "&=p,8 [ A=@L(1) ]",
+    ] {
+        let output = Rc::new(RefCell::new(Vec::new()));
+        let mut machine = Machine::new();
+        machine.set_output(Output(output.clone()));
+        assert!(
+            matches!(
+                machine.execute_source(&format!("?=\"before\" {bad}")),
+                Err(SourceError::Compile(_))
+            ),
+            "{bad}"
+        );
+        assert!(output.borrow().is_empty(), "{bad}");
+    }
+}
+
+#[test]
 fn register_byte_views_cover_every_cell_and_preserve_neighbors() {
     for index in 0..26 {
         let name = (b'A' + index as u8) as char;

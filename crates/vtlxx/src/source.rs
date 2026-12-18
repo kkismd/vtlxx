@@ -827,11 +827,22 @@ fn valid_write_name(name: &str) -> bool {
 
 fn split_statement(statement: &str) -> Result<(&str, &str), CompileError> {
     let (target, rhs) = statement.split_once('=').ok_or(CompileError::Syntax)?;
-    if target.chars().count() != 1 && !valid_write_name(target) && selector_target(target).is_none()
+    if target.chars().count() != 1
+        && !valid_write_name(target)
+        && selector_target(target).is_none()
+        && storage_selector_target(target).is_none()
     {
         return Err(CompileError::Syntax);
     }
     Ok((target, rhs))
+}
+
+fn storage_selector_target(target: &str) -> Option<ByteSelector> {
+    match target {
+        "@H" => Some(ByteSelector::High),
+        "@L" => Some(ByteSelector::Low),
+        _ => None,
+    }
 }
 
 fn selector_target(target: &str) -> Option<(usize, ByteSelector)> {
@@ -968,6 +979,12 @@ fn compile_statement(
             if let Some((index, selector)) = selector_target(target) {
                 builder
                     .emit(Instruction::WriteRegisterByte(index, selector))
+                    .map_err(|_| CompileError::Builder)?;
+                return Ok(());
+            }
+            if let Some(selector) = storage_selector_target(target) {
+                builder
+                    .emit(Instruction::WriteStorageByte(selector))
                     .map_err(|_| CompileError::Builder)?;
                 return Ok(());
             }

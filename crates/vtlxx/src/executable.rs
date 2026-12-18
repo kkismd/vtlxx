@@ -78,6 +78,8 @@ pub(crate) enum Instruction {
     PushConst(Cell),
     ReadRegisterByte(usize, ByteSelector),
     WriteRegisterByte(usize, ByteSelector),
+    ReadStorageByte(ByteSelector),
+    WriteStorageByte(ByteSelector),
     Call(ExecutableId),
     Jump(usize),
     JumpIfZero(usize),
