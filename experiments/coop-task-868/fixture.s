@@ -1,6 +1,8 @@
 ; #915: independent NROM-256; subsequent stages can reuse these private entries.
 .setcpu "6502"
 .export nes_driver, nes_nmi_body, tick, root_marker, root_rts
+.export root_continue
+.import coop_start
 .import nes_nmi_registered, nes_reset, nes_irq
 
 .segment "HEADER"
@@ -23,6 +25,9 @@ nes_driver:
     bit $2002             ; discard any VBlank left by RESET before enabling
     lda #$80
     sta $2000             ; rendering stays off (PPUMASK=0 from RESET)
+    jsr coop_start
+root_continue:
+    nop                   ; one-shot observation point before the root loop
 @wait:
     lda tick
     cmp #3

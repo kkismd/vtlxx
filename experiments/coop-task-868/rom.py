@@ -14,7 +14,7 @@ SOURCES = [
     TARGET / name for name in ("target/zp_layout.s", "target/nes_startup.s",
     "target/nes_interrupt.s", "target/nes_adapter.s", "runtime/state.s",
     "runtime/primitives.s", "runtime/arithmetic.s")
-] + [HERE / "fixture.s"]
+] + [HERE / "fixture.s", HERE / "continuation.s"]
 
 
 def build(out):
@@ -63,11 +63,17 @@ def build(out):
         ("__ZEROPAGE_RUN__", "__ZEROPAGE_SIZE__", "__BSS_RUN__", "__BSS_SIZE__"))
     assert (zp_start, zp_size, bss_start) == (0, 100, 0x300)
     assert 0x300 <= symbols["rt_storage"] and symbols["rt_storage"]+512 <= tick
-    assert bss_start <= tick == bss_start+bss_size-2 and marker == tick+1 <= 0x7ff
+    assert bss_start <= tick == bss_start+bss_size-6
+    assert marker == tick+1 and symbols["stage"] == tick+5 <= 0x7ff
     # Fixture is the last linked object: its two bytes follow all runtime BSS.
     values = dict(RESET=reset, INIT=symbols["rt_init"], DRIVER=word(op_root), NMI=nmi,
                   BODY=word(op_nmi), NMI_RTI=rti, ROOT_RTS=symbols["root_rts"],
                   ROOT_RETURN=op_root+2, HALT=symbols["halt"], TICK=tick, MARKER=marker)
+    for name in ("coop_start", "coop_dispatch", "coop_next", "coop_done", "coop_suspend",
+                 "scheduler_sp", "task_sp", "stage", "entry0", "entry1", "inner0", "inner1",
+                 "resume0", "resume1", "after_inner0", "after_inner1", "finish0", "finish1",
+                 "restore_task", "root_continue"):
+        values[name.upper()] = symbols[name]
     lua = out / "check.lua"
     lua.write_text("".join(f"local {name} = {address}\n" for name,address in values.items())
                    + (HERE / "check.lua").read_text())
@@ -82,7 +88,7 @@ def build(out):
                              nmi_body=[hex(op_nmi), hex(word(op_nmi))]),
         "regions": dict(ZP=[hex(zp_start), hex(zp_start+zp_size-1)],
                         runtime_BSS=[hex(bss_start),hex(tick-1)],
-                        fixture_BSS=[hex(tick),hex(marker)]),
+                        fixture_BSS=[hex(tick),hex(symbols["stage"])]),
         "labels": {name: hex(addr) for name,addr in values.items()},
     }
     (out / "build.json").write_text(json.dumps(evidence, indent=2)+"\n")
@@ -102,7 +108,7 @@ def main():
         sys.dont_write_bytecode = True
         sys.path.insert(0, str(RUNNER.parent))
         from nes_runner import run
-        result = run(agent, rom, lua, 12, marker="VTLXX_COOP_915_COMPLETE")
+        result = run(agent, rom, lua, 12, marker="VTLXX_COOP_916_COMPLETE")
         import shutil
         # Keep raw runner artifacts next to the ROM/map/listings from this run.
         destination = out / "mesen"
