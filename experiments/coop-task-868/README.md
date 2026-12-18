@@ -38,3 +38,26 @@ root RTS=$86C6、RESET 継続=$8050、halt=$8076。
 body 入口の最小 SP=$F5。絶対 frame/scanline・cycle は固定の合否値ではない。
 
 #919 の実行・証拠は [scheduler.md](scheduler.md) を参照。
+
+### #920 代表負荷（#921 の比較条件）
+CASE 14。開始時 tick=254、有効化後の実NMI vector通過数を時刻0から数える。固定期待：
+
+|NMI数|実行と期待|
+|---:|---|
+|0|ゲーム初回 A=$1234、@(7)=$5678。wait(1)。登場が両方を読み A=$abcd、@(7)=$beef に更新。|
+|1,2|登場処理中にゲームの待機満了。割込みによる切替なし。2で登場側wait(60)を受理しゲームが再開、両値を読戻してwait(1)。|
+|3,61|ゲーム再開、@(7)=$bef0。処理落ち58 NMI後にwait(1)。|
+|62|両READY。直前がゲームなので着地が先、wait(30)。次にゲームの最終更新 @(7)=$bef1、return。|
+|92|終了済みゲームは再選択されず戦闘開始、return。両DONEからrootが正常復帰。|
+
+ゲームの共有値書込み更新は3回。既存rt_load/store_reg/storageとrt_pushを使い、継続・値スタックを別物として検証。異なる実PCでの順序照合は先取り再開・固定優先・終了済み再開を識別する。map/listing/labels は以下で再生成、SHAは evidence/920/build.json。既存schedulerは変更しない。基準11bd5387625e3d7d8550ef57c4c212923272c302。
+
+    MESEN_AGENT=/path/to/mesen-agent python3 experiments/coop-task-868/rom.py run /tmp/coop920-new 14
+
+cc65 V2.19 / Mesen Agent v0.1.0。通常最大8 B（entry/inner/helperのJSR、一時pushを含む。新規busy loopはpushなし）。NMI 8 B と保守IRQ/BRK 3 B込み19 B。root/task0/task1の32/160/64 Bに収まり$0100は不使用。stack書込みからの実測最小SPはF1/D3/33。全割込み位相・IRQ実発生・実機・性能・対照実装は未検証。
+
+CASE 14 は初期化後の @(7) の物理2バイトへの全書込みを監視する。
+独立期待はゲーム初回 $5678、登場 $beef、NMI 3 で $bef0、NMI 62 で
+$bef1（各下位→上位）。途中の値・書込み元・順序・時刻の違いはその場で失敗し、
+欠落は後続書込みとの不一致か最終書込み数の不足で失敗する。root復帰でも
+実RAMの最終値 $bef1 を検査する。

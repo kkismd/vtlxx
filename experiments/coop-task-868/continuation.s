@@ -239,6 +239,9 @@ fail:
     jmp halt
 
 .import tick
+.if CASE = 14
+.include "workload.inc"
+.else
 entry0:
     jsr inner0
 after_inner0:
@@ -329,3 +332,4 @@ saw_storage1:
     jsr coop_wait
 resume1:
     rts
+.endif

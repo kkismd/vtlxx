@@ -75,7 +75,10 @@ def build(out, case):
                  "restore_task", "root_continue", "rt_depth", "rt_stack", "pending", "received", "reason",
                  "slot_state","remaining","selected","last_tick","scheduler_update","sampled","updated","saw_a0", "saw_a1", "saw_storage0", "saw_storage1"):
         values[name.upper()] = symbols[name]
-    observer = HERE / ("scheduler.lua" if case >= 11 else "check.lua" if case == 0 else "clock.lua" if case == 10 else "check-fatal.lua")
+    if case == 14:
+        for name in ("again0","battle","second0","landing","appear","rt_push","rt_storage"):
+            values[name.upper()] = symbols[name]
+    observer = HERE / ("workload.lua" if case == 14 else "scheduler.lua" if case >= 11 else "check.lua" if case == 0 else "clock.lua" if case == 10 else "check-fatal.lua")
     values["CASE"] = case
     lua = out / "check.lua"
     lua.write_text("".join(f"local {name} = {address}\n" for name,address in values.items())
@@ -83,7 +86,7 @@ def build(out, case):
     evidence = {
         "rom_sha256": hashlib.sha256(data).hexdigest(),
         "inputs": {p.relative_to(ROOT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
-                   for p in SOURCES + [TARGET / "target/nes.cfg", observer, Path(__file__), RUNNER]},
+                   for p in SOURCES + ([HERE / "workload.inc"] if case == 14 else []) + [TARGET / "target/nes.cfg", observer, Path(__file__), RUNNER]},
         "artifacts": {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                       for p in [map_file, label_file, lua, *(o.with_suffix(".lst") for o in objects)]},
         "vectors": dict(NMI=hex(nmi), RESET=hex(reset), IRQ=hex(irq)),
@@ -100,11 +103,11 @@ def build(out, case):
 
 def main():
     if len(sys.argv) not in (3, 4) or sys.argv[1] not in ("build", "run"):
-        sys.exit("usage: python3 experiments/coop-task-868/rom.py build|run OUT [CASE=0..13]")
+        sys.exit("usage: python3 experiments/coop-task-868/rom.py build|run OUT [CASE=0..14]")
     out = Path(sys.argv[2]).resolve()
     case = int(sys.argv[3]) if len(sys.argv) == 4 else 0
-    if not 0 <= case <= 13:
-        sys.exit("CASE must be in 0..13")
+    if not 0 <= case <= 14:
+        sys.exit("CASE must be in 0..14")
     if sys.argv[1] == "run" and out.exists():
         sys.exit("run requires a fresh OUT")
     rom, lua = build(out, case)
@@ -114,7 +117,7 @@ def main():
         sys.dont_write_bytecode = True
         sys.path.insert(0, str(RUNNER.parent))
         from nes_runner import run
-        result = run(agent, rom, lua, 270 if case == 11 else 15, marker="VTLXX_COOP_917_COMPLETE")
+        result = run(agent, rom, lua, 270 if case in (11,14) else 15, marker="VTLXX_COOP_917_COMPLETE")
         import shutil
         # Keep raw runner artifacts next to the ROM/map/listings from this run.
         destination = out / "mesen"
