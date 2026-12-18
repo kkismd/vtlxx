@@ -127,24 +127,22 @@ class WindowsProcessTests(unittest.TestCase):
         started = time.monotonic()
         with self.assertRaises(WindowsProcessError) as cm:
             self.execute('parent', str(self.root), 'timeout', timeout=5)
-        elapsed = time.monotonic() - started
         self.assertEqual(cm.exception.kind, 'external_timeout')
-        self.assertLess(elapsed, 25, 'fixture could have exited naturally')
         self.assertTrue((self.root / 'parent.ready').exists())
         self.assertTrue((self.root / 'child.ready').exists())
         self.assert_lock_available('parent')
         self.assert_lock_available('child')
+        self.assertLess(time.monotonic() - started, 25, 'fixture could have exited naturally')
 
     def test_parent_exit_reclaims_child(self):
         self.prepare_locks()
         started = time.monotonic()
         with self.assertRaises(WindowsProcessError) as cm:
             self.execute('parent', str(self.root), 'residual', timeout=5)
-        elapsed = time.monotonic() - started
         self.assertEqual(cm.exception.kind, 'residual_processes')
-        self.assertLess(elapsed, 25, 'fixture could have exited naturally')
         self.assertTrue((self.root / 'child.ready').exists())
         self.assert_lock_available('child')
+        self.assertLess(time.monotonic() - started, 25, 'fixture could have exited naturally')
 
 
 if __name__ == '__main__':
