@@ -1,0 +1,11 @@
+event 1 PC=8835 NMI=0
+event 2 PC=88b5 NMI=0
+event 3 PC=8860 NMI=2
+event 4 PC=887d NMI=3
+event 5 PC=8908 NMI=62
+event 6 PC=88a3 NMI=62
+event 7 PC=88c2 NMI=92
+event 8 PC=877e NMI=92
+event 9 PC=8050 NMI=92
+sampled SP f1/d3/33
+VTLXX_COOP_917_COMPLETE
