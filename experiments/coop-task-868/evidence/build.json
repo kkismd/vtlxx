@@ -1,0 +1,72 @@
+{
+  "rom_sha256": "03993d57d7304d64be39cce91c012b9ae8f63c2a5cf606dfca59bdfd87481a98",
+  "inputs": {
+    "crates/vtlxx/6502/target/zp_layout.s": "2b7da2aa89893951cc9493da4dbf38caca9b7594d1d854b98e56d48c36fff050",
+    "crates/vtlxx/6502/target/nes_startup.s": "84fca692216c4e29943cff525164c472de2236ec4977f81caceb955fec978bc0",
+    "crates/vtlxx/6502/target/nes_interrupt.s": "5d8303659358faebe0fda431011fb7ff6cda26854d5648eb5bc29941be07e48d",
+    "crates/vtlxx/6502/target/nes_adapter.s": "ba9e8dcaad864d089d619231a0fc18ea7f5321b0e9b3ac78da1b00baf2e0985d",
+    "crates/vtlxx/6502/runtime/state.s": "e9f1c3150e26eb6a22d3cfc5b5eb697ec08c2266441e5cc7eed407c601b1a70f",
+    "crates/vtlxx/6502/runtime/primitives.s": "d09c5eef7a658296efe2d95e310f8485773f6caae40dd50764264ea3e1d24092",
+    "crates/vtlxx/6502/runtime/arithmetic.s": "e92f2ef307b5a8ad58c528f8f4d55cd6b7da604cd1bdc31db5033de2a5432af0",
+    "experiments/coop-task-868/fixture.s": "40c950f576b0e2f36dbc13d360c69c8876c9afd63756ebc0546c4d06d3e0f70d",
+    "crates/vtlxx/6502/target/nes.cfg": "00251b6fac5493a2f2fe4d515f8c7ae0950dd92da76f56fc71a7e97beaf75560",
+    "experiments/coop-task-868/check.lua": "46a461ccb7a92e35c9b9756f953b8fffdd9b2692778c1bb97b83f0fbb9c33d89",
+    "experiments/coop-task-868/rom.py": "98e37b13e7f4fb323b766d7ecbefd143e051d37fffd31d96bee66736c5514de8",
+    "crates/vtlxx/tests/common/nes_runner.py": "3ff7195d7cc93bbc6c38e81a1937764f2a9e70e3e5a7fbe65b8704158dfddebd"
+  },
+  "artifacts": {
+    "coop-915.map": "2259bca6dcf8bc59f853ebeb07aeee5bc5251735cbc70bd5408dbca39d25c77a",
+    "coop-915.lbl": "b41b2f9f37b85ddf8096cbdb551155d227da85708df9a5c439fdcc5183ad0b18",
+    "check.lua": "7ba6a6d37a23e78fa09f21f62ff9b376254dd562bd0a953b54fca8629c5f398a",
+    "zp_layout.lst": "041897f2c0706a2d34a30e206b09971850b790fa4686a5215a47646bff1f588b",
+    "nes_startup.lst": "43bcf166a1fd2d814c2f92fe71c5367b88dba792a26806ae76fccef7bf2ef917",
+    "nes_interrupt.lst": "4ddef853cbe58098541233723bbed28af30038c3a077c0fcdd1fe48e4be3f172",
+    "nes_adapter.lst": "fc250e893db6a89e4ab7f505a9f8659a5709900a7ad322a3622c986992042664",
+    "state.lst": "bfdf13c5dc9a23e4169fc83c9816b0e731256d70a850ea26fc5f612cf6923941",
+    "primitives.lst": "67925c68b6e3e82cefaafdf238a94a1ea4df29b9dceef5f2e6f3d0f7d730c002",
+    "arithmetic.lst": "f361b5463bf45cf4922200ad81545ebb36485fa511b3fc81cbe2a03d7277af33",
+    "fixture.lst": "a24192efd9a21b25013f1c1e8c7bb6849fc9898eed8e503c094bfa3cd032a543"
+  },
+  "vectors": {
+    "NMI": "0x8055",
+    "RESET": "0x8000",
+    "IRQ": "0x8064"
+  },
+  "jsr_operands": {
+    "driver": [
+      "0x804e",
+      "0x86aa"
+    ],
+    "nmi_body": [
+      "0x805b",
+      "0x86c7"
+    ]
+  },
+  "regions": {
+    "ZP": [
+      "0x0",
+      "0x63"
+    ],
+    "runtime_BSS": [
+      "0x300",
+      "0x50e"
+    ],
+    "fixture_BSS": [
+      "0x50f",
+      "0x510"
+    ]
+  },
+  "labels": {
+    "RESET": "0x8000",
+    "INIT": "0x8082",
+    "DRIVER": "0x86aa",
+    "NMI": "0x8055",
+    "BODY": "0x86c7",
+    "NMI_RTI": "0x8062",
+    "ROOT_RTS": "0x86c6",
+    "ROOT_RETURN": "0x8050",
+    "HALT": "0x8076",
+    "TICK": "0x50f",
+    "MARKER": "0x510"
+  }
+}

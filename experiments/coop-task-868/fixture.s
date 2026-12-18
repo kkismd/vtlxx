@@ -1,0 +1,37 @@
+; #915: independent NROM-256; subsequent stages can reuse these private entries.
+.setcpu "6502"
+.export nes_driver, nes_nmi_body, tick, root_marker, root_rts
+.import nes_nmi_registered, nes_reset, nes_irq
+
+.segment "HEADER"
+.byte $4e,$45,$53,$1a,2,1,0,0
+.res 8,0
+.segment "VECTORS"
+.addr nes_nmi_registered, nes_reset, nes_irq
+.segment "CHR"
+.res $2000,0
+
+.segment "BSS"
+tick: .res 1
+root_marker: .res 1
+
+.segment "CODE"
+nes_driver:
+    lda #0
+    sta tick
+    sta root_marker
+    bit $2002             ; discard any VBlank left by RESET before enabling
+    lda #$80
+    sta $2000             ; rendering stays off (PPUMASK=0 from RESET)
+@wait:
+    lda tick
+    cmp #3
+    bcc @wait
+    lda #$a5
+    sta root_marker
+root_rts:
+    rts
+
+nes_nmi_body:
+    inc tick
+    rts
