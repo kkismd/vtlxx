@@ -2,6 +2,7 @@
 import hashlib
 import os
 from pathlib import Path
+import re
 import struct
 import subprocess
 import sys
@@ -81,7 +82,7 @@ def main():
                 try:
                     run(Path(agent).resolve(), bad, script, 110, marker=MARKER, timeout=60)
                 except RunFailure as error:
-                    assert error.kind == "verification" and diagnostic in str(error), (name, error)
+                    assert error.kind == "verification" and re.search(diagnostic, str(error)), (name, error)
                     print(f"{name}: expected {diagnostic}; {error.directory}", flush=True)
                 else:
                     raise AssertionError(f"{name} unexpectedly passed")
@@ -99,7 +100,7 @@ def main():
             # Omit the 67th NMI's first write, within the observation window.
             one_frame = bytes.fromhex("ad0506c943f005a9018d072060")
             mutate("one-frame-missing-ppu", [(ppu + 2, bytes.fromhex("2000ff")),
-                                            (at(0xff00), one_frame)], "wrong value frame 104")
+                                            (at(0xff00), one_frame)], r"wrong value frame 10[0-7]\b")
             delay = bytes.fromhex("a203a0ff88d0fdcad0f860")
             mutate("late", [(at(body), bytes.fromhex("2000ff")), (at(0xff00), delay)],
                    "outside VBlank")

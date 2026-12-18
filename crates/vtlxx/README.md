@@ -261,6 +261,33 @@ address は Cell の raw 16-bit pattern の**下位アドレス幅ぶん**を使
 
 この例の `-1` は Rust reference では address `65535`、現行 6502/sim65 では `255` を指します。同様に `256` は Rust では `256`、6502 では `0` を指します。複数のターゲットで同じ結果を必要とするプログラムでは、利用する storage のアドレスを共通範囲に収めてください。
 
+### Storage の上位・下位 byte
+
+通常式の `@L(operand-list)` / `@H(operand-list)` は、既存の storage Cell の
+下位・上位 byte を 0..255 で読みます（index 一個を byte 一個で置換）。
+通常 Write の `@L=rhs` / `@H=rhs` は stack 上位の index, value を消費し、
+選んだ byte だけを書き換えます。式の途中は通常 16bit Cell として計算し、
+最後に value の下位 8 bit を格納します。他方の byte と別の Cell は変わりません。
+
+```vtl
+  @=1,$12FF
+  @L=1,(@L(1)+1)/2
+  ?=@(1) ?=() ; 4736 ($1280)
+  ~=1,$AB
+  @H=()
+  ?=@H(1) ?=() ; 171
+```
+
+index は通常 `@` と同じ raw16 の ring を使います（Rust の既定 profile は
+65536 Cell、6502 は 256 Cell）。隣接した大文字 `H` / `L` が必須です。
+read の operand-list は非空です。comma は左から評価し、read は最後の
+index、write は最後の二つの Cell を使用し、下にある値を残します。
+Write は通常の `~`（既存 top を式の起点にする）と明示的な `=()`
+（既存の stack から index, value を取る）に対応し、不足は runtime error です。
+`@` は Cell 全体、`:` は物理アドレスの byte です。`@H/@L` は通常式・
+通常 Write 専用で、固定 8bit body には使えません。
+[採用 ADR #924](https://github.com/kkismd/vtlxx/issues/924) を参照してください。
+
 ### Byte 直接アクセス
 
 `:(address)` は1 byteを読み、`:=address,value` は1 byteを書きます（採用 ADR [#678](https://github.com/kkismd/vtlxx/issues/678)）。address Cell の raw 16 bit を `0..65535` のアドレスとして使います。読み取りは byte を `0..255` の Cell にゼロ拡張し、書き込みは value の下位8 bitだけを使います。例えば `-1` はアドレス `$FFFF` を表し、値 `256` は `0`、値 `-1` は `255` として書かれます。

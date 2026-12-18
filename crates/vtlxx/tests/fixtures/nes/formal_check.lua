@@ -101,6 +101,9 @@ emu.addEventCallback(function()
   assert(reset_seen and enabled,'RESET or NMI enable missing')
   assert(read(0x600)==21 and read(0x601)==35 and read(0x602)==73 and read(0x603)==89,'workload result')
   assert(read(0x606)==0 and read(0x607)==0x12 and read(0x608)==0x34 and read(0x609)==0x34,'ordinary byte selector result')
+  assert(read(0x610)==0x34 and read(0x611)==0x12,'initial storage byte reads')
+  assert(read(0x612)==0x56 and read(0x613)==0xAB,'whole storage Cell after byte writes')
+  assert(read(0x614)==0x56 and read(0x615)==0xAB,'storage byte reads after writes')
   if registered then assert(read(0x605)>0,'body side effect missing') end
   if not registered then assert(read(0x605)==0,'unregistered body ran') end
   emu.log('formal frames 100-107 verified')
