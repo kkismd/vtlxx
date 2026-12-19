@@ -7,10 +7,7 @@ Events: player/ally accepted shot=1/2, kill=4, ally hit=8, death=16, win=32.
 from pathlib import Path
 import sys
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'slots'))
-from importlib.util import spec_from_file_location,module_from_spec
-spec=spec_from_file_location('slot_expect',Path(__file__).resolve().parents[1]/'slots/expected.py')
-s=module_from_spec(spec); spec.loader.exec_module(s)
-CENTER,FIRST,SECOND=s.CENTER,s.FIRST,s.SECOND
+from expected import CENTER,FIRST,SECOND
 def bullet(x, y, d=1, live=1): return (x,y,d,live,None)
 def patched(rows, changes):
     r=list(rows)
@@ -73,3 +70,9 @@ def snapshots(key):
         rows=patched(rows,changes)
         yield rows,score,phase,events,pad
 
+
+# Same independent #944 positions as 'load', but actual fresh game, empty shots,
+# score 0. Ally fires on update 1 and slot 6 remains occupied on update 2.
+def boot_snapshots():
+    return [(list(rows[:5])+[INIT[5],bullet(x,24)],0,0,ev,128)
+            for rows,x,ev in ((FIRST,91,2),(SECOND,93,0))]
