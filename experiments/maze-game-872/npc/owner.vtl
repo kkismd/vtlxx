@@ -1,0 +1,13 @@
+  .POSX := 0
+  .POSY := 1
+  .DIR := 2
+  .REM := 3
+  .OTHER := 4
+  .TURN := 5
+; accept (x' y' dir' rem' moved --). Caller side only. Direct A,B,C,H,G,
+; no callees. Does not depend on prior register contents. Success is the
+; only path that stores. State only in four named storage cells between steps.
+  &=accept [
+    G=~ H=~ C=~ B=~ A=~
+    %=G [ @=.POSX,A @=.POSY,B @=.DIR,C @=.REM,H ]
+  ]

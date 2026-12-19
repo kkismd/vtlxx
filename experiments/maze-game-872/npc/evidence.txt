@@ -1,0 +1,32 @@
+Segment list:
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+EXEHDR                000000  00000B  00000C  00001
+ZEROPAGE              000000  000089  00008A  00001
+STARTUP               000200  00021C  00001D  00001
+ONCE                  00021D  000228  00000C  00001
+CODE                  000229  0025B5  00238D  00001
+RODATA                0025B6  0025E9  000034  00001
+DATA                  0025EA  002630  000047  00001
+BSS                   002631  0098BD  00728D  00001
+
+al 000004 .rt_depth
+al 000005 .rt_stack
+al 000025 .rt_regs
+al 000229 ._main
+al 000296 .call_caller
+al 003252 .cc_arena
+al 0096AF .rt_storage
+9db3c9bbc3b6e8f032ac666c955d05f2b7dcd26c7113cc5e652050d239e520f4  measure.prg
+5835c5f419b22f70334236c087d26a1a6ebd60857dba43b5960bfd31e20e10b6  check/correctness.prg
+8d4c99789895f02f941089d96e7d9095f6cd64ecfffa313772122ca36e3bfba4  control-center.arena
+51e32947676dfad42b92233ed01625d7f0289a956d0d4c566621f176a056337e  control-dead.arena
+63a541677a2c7011726d6193d2963bce8d24e39ea26cf1bb7dd7e629460cf056  control-fork.arena
+b3c0df624369cf718f79de07ed38290c0361293eef6a5f6daeb126c9e76d5ea3  control-inside.arena
+ce6482bd85dd747826b86f2b6495a5b6b9f2d868657be18be07fefb13e805c43  control-reverse.arena
+76606f629e23198b8ed5b22418fa9e437f632b5ce1ea83d517bfd239b5cd4f9e  segment-center.arena
+62e41c46f27d55143703bd5b7b9cd9a03401b5d5676a7abdc05b2ed670560441  segment-dead.arena
+88dffe19f0f7fa8a6564200e40d13d23ed7851e46e617846502315390d93ebf3  segment-fork.arena
+58fb7dd0cc8352ea387649c4c70e243ed0d938962508e663d23c925a94fa1ca9  segment-inside.arena
+23ce6a537b5f397e7d9d133d300214cc42a7939fc4c5163961d393113423bc45  segment-reverse.arena
