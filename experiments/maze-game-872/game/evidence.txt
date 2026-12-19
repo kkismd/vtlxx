@@ -1,0 +1,151 @@
+Formal NES: each case from RESET; full guest docs/build/source/logs via run.py.
+ROM SHA-256, number of independently checked snapshots, emulator outcome.
+ally-fire          d1cc6de5b395758a2f766433defdaa7ce02e05d8b17e90a6a454acb46bc803f4 snapshots=1 ok=True frame_limit 90frames lua_errors=0
+ally-hit           d86fe8ff6434ece476c9706bee3c2a8d908fc9fcd08324c48c51d19e3da8d961 snapshots=1 ok=True frame_limit 90frames lua_errors=0
+boot               c82759c5b3edd3f64374891e89c97ca8128be61a6003f2099291bb0bcbef137c snapshots=2 ok=True frame_limit 90frames lua_errors=0
+cancel             1187cd92f66fef590f0e256f11869c303864f41352231d6e01427f6b4a6db90f snapshots=1 ok=True frame_limit 90frames lua_errors=0
+cost               a1452c90258bbb4cb8d9e7c6bb040bc1e9e7c562e05c40366d657780a640f2cd snapshots=2 ok=True frame_limit 90frames lua_errors=0
+death              b8df6f8027262505b8ec29e1c8e5b654ca105c85a5d4b0b8a01ce2cde0dc5c94 snapshots=1 ok=True frame_limit 90frames lua_errors=0
+edge-touch         d74b2478a9959daa4cb84ad3d581c7c50a0f517694bb9a9a36b6a585e6e60917 snapshots=1 ok=True frame_limit 90frames lua_errors=0
+edges              1956a8a888b14b4a1bf665034b0b8cb6dc1c97ad6de223ea74cdfbc322f2771e snapshots=5 ok=True frame_limit 90frames lua_errors=0
+heading-down       b42b36e9379dc4e3f3ff6c6a8fece6361bb9be0269ae22ba01d4407a2284a5de snapshots=1 ok=True frame_limit 90frames lua_errors=0
+heading-right      5ecb26eb961abbf45762b44997c4e0cd07e71957723af2a78c6e47083c530904 snapshots=1 ok=True frame_limit 90frames lua_errors=0
+horizontal-default f8328c0db807ab94fbbeff7b745b86aabb2aac5a26e01a9886ace030bcc1a9eb snapshots=1 ok=True frame_limit 90frames lua_errors=0
+last-hit           3b9321b35c2f931415ed25591d98641e18a4f11d1f3ee1c0e4f77c428c1dcc86 snapshots=1 ok=True frame_limit 90frames lua_errors=0
+late               509fb131b4fefc28bb4d10aa40d4bcd6232763fc4530311b30e45ab449dad710 snapshots=2 ok=True frame_limit 90frames lua_errors=0
+load               a1452c90258bbb4cb8d9e7c6bb040bc1e9e7c562e05c40366d657780a640f2cd snapshots=2 ok=True frame_limit 90frames lua_errors=0
+outside-turn       c46b652d63c2735804ea5fbfa62c782447ffaf3122c7f7d5aaaf5913096efd73 snapshots=1 ok=True frame_limit 90frames lua_errors=0
+pad                302d194537e39a470dbf1a27054e6a57cbd063c50f1abf9d0be70247002eae46 snapshots=2 ok=True frame_limit 90frames lua_errors=0
+restart            db57ad5a32449e7b2dda31c5ef8abb7df26caa2d1f647ff5b7d6acbd7f0d1c5f snapshots=4 ok=True frame_limit 90frames lua_errors=0
+reverse            781fd21a1b7b0a491c63b22f49b2c3e2915cdecf30c1d9f996b2ae711c5abbd4 snapshots=1 ok=True frame_limit 90frames lua_errors=0
+
+cost NES observations:
+RESET 8641 -> driver c02c
+NMI 1 frame 5 PC 8696
+RTI 1 frame 5 PC 86a3 cycles 60
+NMI 2 frame 6 PC 8696
+RTI 2 frame 6 PC 86a3 cycles 60
+CLEAR update 1 frame 12 old=1 postworkNMIs=0
+HANDOFF 1 frame=13 start=89395 done=334847 publish=355062 interval=0 newNMI=9 bodyCPU=244954 nmiInBody=8 sample=0 minSP=df maxDepth=8 chooseCPU=79841 player=14870 actors=138285 sight=4756 shots=62378 contacts=22780 move=1 actor=4 step=4 choose=4 tile=22 nearest=1 fire=1 advance=2 hit=4
+CLEAR update 2 frame 17 old=1 postworkNMIs=0
+HANDOFF 2 frame=18 start=355153 done=501880 publish=503967 interval=148905 newNMI=14 bodyCPU=146469 nmiInBody=4 sample=0 minSP=e3 maxDepth=8 chooseCPU=0 player=14870 actors=39800 sight=4756 shots=62378 contacts=22780 move=1 actor=4 step=4 choose=0 tile=6 nearest=0 fire=1 advance=2 hit=4
+VTLXX_MAZE_GAME_COMPLETE
+
+pad NES observations:
+RESET 8641 -> driver c035
+PAD 1 strobe 1,0 reads=8 snapshot=80
+NMI 1 frame 5 PC 8696
+RTI 1 frame 5 PC 86a3 cycles 60
+NMI 2 frame 6 PC 8696
+RTI 2 frame 6 PC 86a3 cycles 60
+CLEAR update 1 frame 12 old=1 postworkNMIs=0
+HANDOFF 1 frame=13 start=89806 done=335258 publish=355066 interval=0 newNMI=9 bodyCPU=244954 nmiInBody=8 sample=263 minSP=df maxDepth=8 chooseCPU=79841 player=14870 actors=138285 sight=4756 shots=62378 contacts=22780 move=1 actor=4 step=4 choose=4 tile=22 nearest=1 fire=1 advance=2 hit=4
+PAD 2 strobe 1,0 reads=8 snapshot=80
+CLEAR update 2 frame 17 old=1 postworkNMIs=0
+HANDOFF 2 frame=18 start=355571 done=502298 publish=503967 interval=148901 newNMI=14 bodyCPU=146469 nmiInBody=4 sample=263 minSP=e5 maxDepth=8 chooseCPU=0 player=14870 actors=39800 sight=4756 shots=62378 contacts=22780 move=1 actor=4 step=4 choose=0 tile=6 nearest=0 fire=1 advance=2 hit=4
+VTLXX_MAZE_GAME_COMPLETE
+
+late NES observations:
+RESET 8641 -> driver c066
+NMI 1 frame 5 PC 8696
+RTI 1 frame 5 PC 86a3 cycles 60
+NMI 2 frame 6 PC 8696
+RTI 2 frame 6 PC 86a3 cycles 60
+CLEAR update 1 frame 22 old=1 postworkNMIs=10
+HANDOFF 1 frame=23 start=89395 done=334847 publish=652872 interval=0 newNMI=19 bodyCPU=244954 nmiInBody=8 sample=0 minSP=df maxDepth=8 chooseCPU=79841 player=14870 actors=138285 sight=4756 shots=62378 contacts=22780 move=1 actor=4 step=4 choose=4 tile=22 nearest=1 fire=1 advance=2 hit=4
+CLEAR update 2 frame 37 old=1 postworkNMIs=10
+HANDOFF 2 frame=38 start=652963 done=799690 publish=1099576 interval=446704 newNMI=34 bodyCPU=146469 nmiInBody=4 sample=0 minSP=e3 maxDepth=8 chooseCPU=0 player=14870 actors=39800 sight=4756 shots=62378 contacts=22780 move=1 actor=4 step=4 choose=0 tile=6 nearest=0 fire=1 advance=2 hit=4
+VTLXX_MAZE_GAME_COMPLETE
+
+boot NES observations:
+RESET 8641 -> driver bc68
+NMI 1 frame 4 PC 8696
+RTI 1 frame 4 PC 86a3 cycles 60
+PAD 1 strobe 1,0 reads=8 snapshot=80
+NMI 2 frame 5 PC 8696
+RTI 2 frame 5 PC 86a3 cycles 60
+CLEAR update 1 frame 11 old=1 postworkNMIs=0
+HANDOFF 1 frame=12 start=89203 done=321604 publish=325286 interval=0 newNMI=9 bodyCPU=231963 nmiInBody=7 sample=263 minSP=e0 maxDepth=8 chooseCPU=79841 player=14870 actors=138285 sight=4756 shots=49387 contacts=22780 move=1 actor=4 step=4 choose=4 tile=21 nearest=1 fire=1 advance=2 hit=3
+PAD 2 strobe 1,0 reads=8 snapshot=80
+CLEAR update 2 frame 15 old=1 postworkNMIs=0
+HANDOFF 2 frame=16 start=325791 done=442536 publish=444403 interval=119117 newNMI=13 bodyCPU=116547 nmiInBody=3 sample=263 minSP=e8 maxDepth=8 chooseCPU=0 player=14870 actors=39800 sight=4756 shots=32456 contacts=22780 move=1 actor=4 step=4 choose=0 tile=4 nearest=0 fire=1 advance=2 hit=2
+VTLXX_MAZE_GAME_COMPLETE
+
+death NES observations:
+RESET 8641 -> driver c044
+synthetic dead=1 empty=1 -> phase=2 event=16
+NMI 1 frame 5 PC 8696
+RTI 1 frame 5 PC 86a3 cycles 60
+CLEAR update 1 frame 5 old=1 postworkNMIs=0
+NMI 2 frame 6 PC 8696
+RTI 2 frame 6 PC 86a3 cycles 60
+HANDOFF 1 frame=6 start=90791 done=123592 publish=146601 interval=0 newNMI=2 bodyCPU=32723 nmiInBody=1 sample=0 minSP=e9 maxDepth=8 chooseCPU=0 player=4234 actors=13759 sight=682 shots=2119 contacts=10044 move=0 actor=1 step=1 choose=0 tile=0 nearest=0 fire=0 advance=2 hit=0
+VTLXX_MAZE_GAME_COMPLETE
+
+restart NES observations:
+RESET 8641 -> driver c040
+CLEAR update 1 frame 4 old=0 postworkNMIs=0
+NMI 1 frame 5 PC 8696
+RTI 1 frame 5 PC 86a3 cycles 60
+HANDOFF 1 frame=5 start=89395 done=91355 publish=116817 interval=0 newNMI=1 bodyCPU=1942 nmiInBody=0 sample=0 minSP=f3 maxDepth=2 chooseCPU=0 player=0 actors=0 sight=0 shots=0 contacts=0 move=0 actor=0 step=0 choose=0 tile=0 nearest=0 fire=0 advance=0 hit=0
+CLEAR update 2 frame 5 old=1 postworkNMIs=0
+NMI 2 frame 6 PC 8696
+RTI 2 frame 6 PC 86a3 cycles 60
+HANDOFF 2 frame=6 start=116908 done=118868 publish=146596 interval=29779 newNMI=2 bodyCPU=1942 nmiInBody=0 sample=0 minSP=f3 maxDepth=2 chooseCPU=0 player=0 actors=0 sight=0 shots=0 contacts=0 move=0 actor=0 step=0 choose=0 tile=0 nearest=0 fire=0 advance=0 hit=0
+CLEAR update 3 frame 6 old=1 postworkNMIs=0
+HANDOFF 3 frame=7 start=146687 done=162852 publish=176379 interval=29783 newNMI=3 bodyCPU=16147 nmiInBody=0 sample=0 minSP=f1 maxDepth=2 chooseCPU=0 player=0 actors=0 sight=0 shots=0 contacts=0 move=0 actor=0 step=0 choose=0 tile=0 nearest=0 fire=0 advance=0 hit=0
+CLEAR update 4 frame 14 old=1 postworkNMIs=0
+HANDOFF 4 frame=15 start=176470 done=398235 publish=414622 interval=238243 newNMI=11 bodyCPU=221327 nmiInBody=7 sample=0 minSP=df maxDepth=8 chooseCPU=79841 player=4234 actors=138285 sight=4756 shots=49387 contacts=22780 move=0 actor=4 step=4 choose=4 tile=19 nearest=1 fire=1 advance=2 hit=3
+VTLXX_MAZE_GAME_COMPLETE
+
+last-hit NES observations:
+RESET 8641 -> driver c022
+NMI 1 frame 5 PC 8696
+RTI 1 frame 5 PC 86a3 cycles 60
+CLEAR update 1 frame 5 old=1 postworkNMIs=0
+NMI 2 frame 6 PC 8696
+RTI 2 frame 6 PC 86a3 cycles 60
+HANDOFF 1 frame=6 start=89395 done=140862 publish=146601 interval=0 newNMI=2 bodyCPU=51389 nmiInBody=1 sample=0 minSP=e5 maxDepth=8 chooseCPU=0 player=4234 actors=13759 sight=682 shots=25836 contacts=4993 move=0 actor=1 step=1 choose=0 tile=2 nearest=0 fire=0 advance=2 hit=2
+VTLXX_MAZE_GAME_COMPLETE
+
+sim65 independent fixtures: each line=25 physical Cell values at indices 0..24, depth-in-probe, restored prefix and depth-in-probe (synthetic prints phase/events only).
+ally-fire:
+0,5140,5206,5260,5348,13332,0,6236,257,257,259,3,0,0,257,0,14,8,0,0,37,0,0,0,2,2,4660,1
+ally-hit:
+0,5140,5154,5160,5348,13332,0,0,257,3,259,3,0,0,0,0,14,4,0,0,37,0,0,0,8,2,4660,1
+cancel:
+0,5140,5204,5260,5348,13332,0,0,257,1,259,3,0,0,0,0,0,8,0,0,37,192,192,0,0,2,4660,1
+death:
+0,5155,5204,5160,5348,13332,0,0,1,1,259,3,0,0,0,0,0,4,0,0,37,0,0,2,16,2,4660,1
+edge-touch:
+0,5152,5204,5160,5348,13332,0,0,257,1,259,3,0,0,0,0,0,4,0,0,37,0,0,0,0,2,4660,1
+edges:
+0,5352,5204,5260,5348,13332,6382,0,257,1,259,3,0,257,0,0,0,8,0,0,37,1,1,0,1,2,4660,1
+0,5352,5204,5259,5348,13332,6383,0,257,1,259,3,0,1,0,0,0,7,0,0,37,1,1,0,0,2,4660,1
+0,5352,5204,5258,5348,13332,6383,0,257,1,259,3,0,1,0,0,0,6,0,0,37,1,1,0,0,2,4660,1
+0,5352,5204,5257,5348,13332,6383,0,257,1,259,3,0,1,0,0,0,5,0,0,37,0,0,0,0,2,4660,1
+0,5352,5204,5256,5348,13332,6382,0,257,1,259,3,0,257,0,0,0,4,0,0,37,1,1,0,1,2,4660,1
+heading-down:
+0,5396,5204,5260,5348,13332,0,0,258,1,259,3,0,0,0,0,0,8,0,0,37,160,160,0,0,2,4660,1
+heading-right:
+0,5141,5204,5260,5348,13332,0,0,257,1,259,3,0,0,0,0,0,8,0,0,37,160,160,0,0,2,4660,1
+horizontal-default:
+0,5141,5204,5260,5348,13332,0,0,257,1,259,3,0,0,0,0,0,8,0,0,37,160,160,0,0,2,4660,1
+last-hit:
+0,5155,5204,5160,5348,13332,6184,0,257,1,3,3,0,1,0,0,0,4,0,0,137,0,0,1,36,2,4660,1
+load:
+0,5141,5205,5267,5347,13076,6186,6246,257,257,259,259,256,257,257,0,15,15,15,15,37,128,128,0,0,2,4660,1
+0,5142,5206,5266,5346,12820,6188,6248,257,257,259,259,256,257,257,0,14,14,14,14,37,128,128,0,0,2,4660,1
+outside-turn:
+0,5141,5204,5260,5348,13332,0,0,257,1,259,3,0,0,0,0,0,8,0,0,37,32,32,0,0,2,4660,1
+restart:
+0,5155,5204,5161,5348,13332,6182,0,257,1,259,3,0,257,0,0,0,5,0,0,37,8,8,2,0,2,4660,1
+0,5155,5204,5161,5348,13332,6182,0,257,1,259,3,0,257,0,0,0,5,0,0,37,0,0,2,0,2,4660,1
+0,5140,5204,5268,5348,13332,0,0,257,257,259,259,256,0,0,0,0,0,0,0,0,9,9,0,0,2,4660,1
+0,5140,5205,5267,5347,13076,0,6235,257,257,259,259,256,0,257,0,15,15,15,15,0,1,1,0,2,2,4660,1
+reverse:
+0,5140,5204,5260,5348,13332,0,0,259,1,259,3,0,0,0,0,0,8,0,0,37,64,64,0,0,2,4660,1
+synthetic:
+2,16
+
+Compared two complete NES output sets: 18/18 ROM files and observed sequence/timing lines identical. Both sim65 output sets identical. No user machine, screenshot, PPU transfer or hardware verification.
