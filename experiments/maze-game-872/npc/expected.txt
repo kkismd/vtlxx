@@ -1,0 +1,19 @@
+# center/input x y dir gx gy -> legal(URDL bits in that order), selected
+20 20 1 36 36 0110 1
+20 20 1 20 36 0110 2
+20 20 1 20 20 0110 1
+20 20 3 36 20 0110 2
+52 52 1 36 36 0001 3
+84 20 2 60 20 0111 3
+# Non-grid targets: midpoint tie does not improve; past midpoint improves.
+20 20 1 20 28 0110 1
+20 20 1 20 29 0110 2
+# A 2px reduction has the same priority as a 16px reduction.
+20 20 1 29 36 0110 1
+# Equal up/right improvements, with up legal and lower numbered.
+20 52 1 36 36 1110 0
+# Isolated fixture (replace *only* its four neighbors with walls)
+20 20 1 36 36 0000 4
+# Right: k=1..16 -> (20+k,20,1,16-k,1). Only k=1 selects.
+# Reversal after k=5: j=1..5 -> (25-j,20,3,5-j,1). No selection.
+# Stop: (20,20,1,0,0). Forced reverse at dead end: (51,52,3,15,1).

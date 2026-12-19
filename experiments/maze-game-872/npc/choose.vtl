@@ -1,0 +1,26 @@
+; option (px py direction reduces --). Private work of choose, no storage.
+; Direct M,R,N,O; transitive also tile W,V,T. N/O = best dir/priority,
+; D = reverse dir, read only here. tile consumes the two remaining arguments;
+; M,R,D,N,O and choose's X,Y,I,J stay live in disjoint Cells. No spills.
+  &=option [
+    R=~ M=~ tile=()
+    %=~ [
+      R=R+2
+      %=M==D [ R=1 ]
+      %=R>O [ N=M O=R ]
+    ]
+  ]
+; choose (x y dir gx gy -- selected). Inputs legal center, screen target.
+; Direct X,Y,D,I,J,N,O; transitive also M,R,W,V,T. No storage reads/writes.
+; All four option calls preserve X,Y,D,I,J; only intended N/O updates live
+; across calls. First of equal priority wins. An adjacent center is closer
+; iff the axial goal lies strictly beyond the midpoint (signed comparisons).
+  &=choose [
+    J=~ I=~ D=~ Y=~ X=~
+    D=D^2 N=4 O=0
+    option=X,Y-16,0,J<(Y-8)
+    option=X+16,Y,1,I>(X+8)
+    option=X,Y+16,2,J>(Y+8)
+    option=X-16,Y,3,I<(X-8)
+    ~=N
+  ]
