@@ -1,0 +1,18 @@
+# x y direction   result-x result-y success ; rows 1..11 each start fresh
+20 20 0  20 19 1
+20 20 1  21 20 1
+20 20 2  20 21 1
+20 20 3  19 20 1
+20 16 0  20 16 0
+232 20 1  232 20 0
+20 200 2  20 200 0
+16 20 3  16 20 0
+24 20 1  25 20 1
+24 25 1  24 25 0
+24 41 1  24 41 0
+# below: a single caller-owned trajectory, not five independently reset positions
+24 20 1  25 20 1
+25 20 1  26 20 1
+26 20 2  26 21 1
+26 21 0  26 20 1
+26 20 3  25 20 1

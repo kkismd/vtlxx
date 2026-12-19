@@ -1,0 +1,15 @@
+; Fixture state owner. Source constants use existing @ storage; no extra RAM.
+  .POSX := 0
+  .POSY := 1
+  .DIR := 2
+  .OTHER := 3
+; ( x' y' success -- ). B/C/R receive the three results from move.
+; MayWrite B/C/R, and only on success @(.POSX)/@(.POSY).
+; Does not rely on D, touch direction, or modify non-owner game state.
+  &=accept [
+    R=~ C=~ B=~
+    %=R [
+      @=.POSX,B
+      @=.POSY,C
+    ]
+  ]

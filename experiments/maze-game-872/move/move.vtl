@@ -1,0 +1,35 @@
+; ( x y dir -- x' y' success ). 0=up, 1=right, 2=down, 3=left (valid input).
+; Direct MayWrite D/Y/X/P/Q/S; tile also clobbers W/V/T. No @ reads/writes.
+; X/Y = original, P/Q = candidate top-left, never a probe point.
+; No tile clobber overlaps the live original/candidate or decision.
+  &=move [
+    D=~ Y=~ X=~
+    P=X Q=Y
+    %=D==0 [
+      Q=Q-1
+      tile=P,Q
+      %=~ [ tile=P+7,Q ] [ #=1 ]
+      #=2
+    ]
+    %=D==1 [
+      P=P+1
+      tile=P+7,Q
+      %=~ [ tile=P+7,Q+7 ] [ #=1 ]
+      #=2
+    ]
+    %=D==2 [
+      Q=Q+1
+      tile=P,Q+7
+      %=~ [ tile=P+7,Q+7 ] [ #=1 ]
+      #=2
+    ]
+    P=P-1
+    tile=P,Q
+    %=~ [ tile=P,Q+7 ] [ #=1 ]
+  ^=2
+    S=~
+    %=S [ ~=P,Q,S #=() ]
+  ^=1
+    S=0
+    ~=X,Y,S
+  ]
