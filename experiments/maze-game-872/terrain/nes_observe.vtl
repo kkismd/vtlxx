@@ -1,0 +1,14 @@
+; Harness only: append to generated variant C before calling vtlxx6502.
+&=observe [
+  :=$0610,$A5
+  :=$0611,$C3
+  :=$0612,$69
+  tile=20,20
+  R=~
+  :=$0610,R
+  tile=36,36
+  R=~
+  :=$0611,R
+  :=$0612,$5A
+]
+observe=()
