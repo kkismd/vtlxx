@@ -1,0 +1,52 @@
+; Independent-Cell source; packed rendering changes only the five base
+; constants and @ / @L / @H access sigils. 0 player, 1 ally, 2..4 enemies.
+; nearest ( -- ): ally position in A/B. Reads only active flags, then live XY.
+; Owner-private outputs E=winning slot (7=none), I/J=goal when E!=7.
+; Direct MayWrite L,U,E,P,Q,R,S,G,I,J. No calls/writes to storage.
+  &=nearest [
+    E=7 U=512 L=2
+  ^=1
+    %=@(.LIVE+L) [
+      P=@(.POSX+L) Q=@(.POSY+L)
+      R=P-A S=Q-B
+      %=R<0 [ R=0-R ]
+      %=S<0 [ S=0-S ]
+      G=R+S
+      %=G<U [ U=G E=L I=P J=Q ]
+    ]
+    L=L+1 %=L<5 [ #=1 ]
+  ]
+; actor ( -- ): K=active NPC. A/B/C/H are an ephemeral snapshot of K.
+; nearest preserves A/B/C/H/K. I/J are stacked for step, not needed after;
+; K alone is LiveOut across step, and outside its transitive MayWrite.
+; Direct A/B/C/H/I/J/G. Transitive nearest+step, K unchanged.
+  &=actor [
+    A=@(.POSX+K) B=@(.POSY+K) C=@(.DIR+K) H=@(.REM+K)
+    I=0 J=0
+    %=H==0 [
+      %=K==1 [
+        nearest=()
+        %=E==7 [ #=() ]
+      ] [
+        I=@(.POSX) J=@(.POSY)
+      ]
+    ]
+    step=A,B,C,H,I,J,0 G=~ H=~ C=~ B=~ A=~
+    %=G [
+      @=.POSX+K,A @=.POSY+K,B @=.DIR+K,C @=.REM+K,H
+    ]
+  ]
+; update (request -- ): fixture-valid player direction. Direct Z,K,G,B,A.
+; No storage mirrors on exit. Player LiveOut K/Z across move; NPC loop K
+; across actor. Other owner locals dead. Never writes ACTIVE or slots 5/6.
+  &=update [
+    Z=~ K=0
+    %=@(.LIVE+K) [
+      move=@(.POSX+K),@(.POSY+K),Z G=~ B=~ A=~
+      %=G [ @=.POSX+K,A @=.POSY+K,B @=.DIR+K,Z ]
+    ]
+    K=1
+  ^=1
+    %=@(.LIVE+K) [ actor=() ]
+    K=K+1 %=K<5 [ #=1 ]
+  ]
