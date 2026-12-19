@@ -47,7 +47,7 @@
 
 ## 再現
 
-基準 `84424cbb0fde1a0f6cf347756b9b7bb38a2ec7cb`、最初の固定期待 `fe31a64b566455d7806b680978ebb476091e0730`、検証したsource `7e5b919970bef668477420ff94bf6014b13afd9b` (tree `fbc4aa0679cc30b83099d44b6bb071a9c1a7e943`)。Linux、Python 3.12.16、cc65 release V2.19（ca65/ld65/sim65表示 V2.18 Git 5552824）。cc65がPATHにありsim6502.libを解決できる環境でrepo rootから:
+基準 `84424cbb0fde1a0f6cf347756b9b7bb38a2ec7cb`、最初の固定期待 `01abb239b0b979ad8df87e22b57b558064da5e07`、検証したsource `171e53ddf59188cebc34aa187cdc7ea8563e0cb7` (tree `fbc4aa0679cc30b83099d44b6bb071a9c1a7e943`)。Linux、Python 3.12.16、cc65 release V2.19（ca65/ld65/sim65表示 V2.18 Git 5552824）。cc65がPATHにありsim6502.libを解決できる環境でrepo rootから:
 
 ```sh
 export PYTHONDONTWRITEBYTECODE=1
