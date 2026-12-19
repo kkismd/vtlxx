@@ -35,12 +35,13 @@ for key,initial,pad,player in [
     ('outside-turn',(21,20,1,1,0),32,(21,20,1,1,0)),
     ('reverse',(21,20,1,1,0),64,(20,20,3,1,0))]:
     case(key,patched(QUIET,{0:initial}),[(pad,qstep(player),37,0,0)])
-# Shot spawns at x=238, legal to 239; second substep hits outer wall at 240.
-# Its slot is free on the held frame: the distinct event detects wrong refire.
-case('edges',patched(QUIET,{0:(234,20,1,1,0)}),[
-    (1,{2:enemy(140),5:bullet(239,24,1,0)},37,0,1),
-    (1,{2:enemy(139)},37,0,0),(0,{2:enemy(138)},37,0,0),
-    (1,{2:enemy(137),5:bullet(239,24,1,0)},37,0,1)])
+# Shooter at x=232..239 is legal. Shot spawns at 236; on update 2 it hits wall 240.
+# Its slot is free on the third held frame: the distinct event detects wrong refire.
+case('edges',patched(QUIET,{0:(232,20,1,1,0)}),[
+    (1,{2:enemy(140),5:bullet(238,24)},37,0,1),
+    (1,{2:enemy(139),5:bullet(239,24,1,0)},37,0,0),
+    (1,{2:enemy(138)},37,0,0),(0,{2:enemy(137)},37,0,0),
+    (1,{2:enemy(136),5:bullet(238,24)},37,0,1)])
 NEAR=patched(QUIET,{0:(35,20,1,1,0),2:(41,20,3,1,5)})
 case('last-hit',patched(NEAR,{5:bullet(38,24)}),[
      (0,{2:(40,20,3,0,4),5:bullet(40,24,1,0)},137,1,36)])
@@ -48,8 +49,8 @@ case('death',NEAR,[(0,{0:(35,20,1,0,0),2:(40,20,3,1,4)},37,2,16)])
 case('edge-touch',patched(NEAR,{0:(32,20,1,1,0)}),[
     (0,{2:(40,20,3,1,4)},37,0,0)])
 # Ally moves left onto enemy's box, facing away: no fire.
-case('ally-hit',patched(NEAR,{0:QUIET[0],1:(36,20,3,1,1)}),
-    [(0,{1:(35,20,3,0,0),2:(40,20,3,1,4)},37,0,8)])
+case('ally-hit',patched(NEAR,{0:QUIET[0],1:(35,20,3,1,15)}),
+    [(0,{1:(34,20,3,0,14),2:(40,20,3,1,4)},37,0,8)])
 # Ally moves right, sees enemy after actor update, then fires and advances.
 case('ally-fire',patched(QUIET,{1:(85,20,1,1,15)}),
      [(0,{1:(86,20,1,1,14),2:enemy(140),6:bullet(92,24)},37,0,2)])
