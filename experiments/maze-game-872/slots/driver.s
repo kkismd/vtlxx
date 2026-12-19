@@ -17,7 +17,10 @@ _main:
     bcs fail
     sta driver
     stx driver+1
-    ldy #21
+    .ifndef SETUP_OFFSET
+    SETUP_OFFSET = 21 ; #944 default
+    .endif
+    ldy #SETUP_OFFSET
     lda (driver),y
     cmp #$20
     bne fail

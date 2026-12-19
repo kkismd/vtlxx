@@ -1,0 +1,39 @@
+Segment list:
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+EXEHDR                000000  00000B  00000C  00001
+ZEROPAGE              000000  000089  00008A  00001
+STARTUP               000200  00021C  00001D  00001
+ONCE                  00021D  000228  00000C  00001
+CODE                  000229  0025C0  002398  00001
+RODATA                0025C1  0025F4  000034  00001
+DATA                  0025F5  00263B  000047  00001
+BSS                   00263C  0098CA  00728F  00001
+
+
+al 000004 .rt_depth
+al 000005 .rt_stack
+al 000025 .rt_regs
+al 0002AC .call_setup
+al 0002AF .call_update
+al 001E04 .rt_push
+al 001EB5 .rt_load_storage
+al 001ED0 .rt_store_storage
+al 001F84 .rt_load_storage_low
+al 001F9E .rt_load_storage_high
+al 001FB8 .rt_store_storage_low
+al 001FC7 .rt_store_storage_high
+al 00325F .cc_arena
+al 0096BC .rt_storage
+a7211ae3c8377698ef341717172b54dbd5d62b6a42743f3e79dcd58d22eeaec0  measure.prg
+5835c5f419b22f70334236c087d26a1a6ebd60857dba43b5960bfd31e20e10b6  check/correctness.prg
+ccab14980990f4e37f392eb942325c8ac2b6a959e778ad29a0473ecddd1a81bc  sustain.vtl
+94ab486b2202e8714e218f25be5d4074c5ef093b8e2419a48456b9083dadbcaa  sustain.arena
+sustain caller $3d8f before driver $3da1, two literals, JSR rt_push, JSR shots, RTS:
+ a9 00 a2 00 20 04 1e a9 00 a2 00 20 04 1e 20 38
+ 3d 60
+actual tile candidate trace: negative-x / outside / spawn-outside
+check/negative-x-trace.txt:point:-1,24
+check/outside-trace.txt:point:256,24
+check/spawn-outside-trace.txt:point:258,24

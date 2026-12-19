@@ -2,29 +2,15 @@
 from pathlib import Path
 import csv
 import hashlib
-import re
-import subprocess
 import sys
 
 from expected import CENTER,FIRST,SECOND
 from source import BASE,HERE,initialize,source
 from verify import verify
-from measure import COMPILER,SOURCES,run,word
+from measure import word
+from owner_runner import build,sample
 
 PROCS = ('tile','move','option','choose','step','nearest','actor','update')
-
-
-def build(out):
-    objs = []
-    for i,src in enumerate([HERE/'driver.s',*(COMPILER/s for s in SOURCES)]):
-        obj = out/f'cost-{i}.o'
-        subprocess.run(['ca65','-g','-t','sim6502',str(src),'-o',str(obj)],check=True)
-        objs.append(str(obj))
-    image,lbl = out/'measure.prg',out/'measure.lbl'
-    subprocess.run(['ld65','-t','sim6502','-Ln',str(lbl),'-m',str(out/'measure.map'),
-                    '-o',str(image),*objs,'sim6502.lib'],check=True)
-    symbols = {s.split()[2][1:]:int(s.split()[1],16) for s in lbl.read_text().splitlines()}
-    return image,symbols
 
 
 def physical(mode,rows):
@@ -38,25 +24,6 @@ def physical(mode,rows):
             values[1+k]=x+256*y; values[8+k]=d+256*a
             if r is not None: values[15+k]=r
     return b''.join(v.to_bytes(2,'little') for v in values)
-
-
-def sample(image,symbols,src,dispatch,expected=None):
-    raw,count = run(image,src,dispatch)
-    a = symbols['cc_arena']
-    driver = word(raw,0)-a
-    assert 0<driver<24576
-    end = 2+driver+28
-    code = raw[2:end]; tail = raw[end:]
-    assert code[driver::3]==b'\x20'*9+b'\x60'
-    chunks = [word(code,i+1)-a for i in range(driver,driver+27,3)]
-    assert chunks[0]==0 and chunks==sorted(chunks) and all(code[i]==0x60 for i in chunks[1:-2])
-    if dispatch==2:
-        assert expected is not None and tail[:70]==expected
-        tail = tail[70:]
-    if count is None: count = re.fullmatch(rb'(\d+) cycles\s*',tail)
-    else: assert not tail
-    assert count
-    return code,chunks,driver,int(count.group(1))
 
 
 def measure(out):

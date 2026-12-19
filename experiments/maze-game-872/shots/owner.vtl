@@ -1,0 +1,49 @@
+; hit (x y -- enemy slot | 7). Read-only. A/B=point, L=enemy, P/Q=corner.
+  &=hit [
+    B=~ A=~ L=2
+  ^=1
+    %=@(.LIVE+L) [
+      P=@(.POSX+L) Q=@(.POSY+L)
+      %=A>=P [ %=A<(P+8) [ %=B>=Q [ %=B<(Q+8) [ ~=L #=() ] ] ] ]
+    ]
+    L=L+1 %=L<5 [ #=1 ]
+    ~=7
+  ]
+; impact ( -- ): owner-private G=hit slot; no scratch clobbers.
+  &=impact [
+    @=.LIVE+G,0 @=.SCORE,@(.SCORE)+100
+  ]
+; fire ( -- ): K=5/6; direct J,X,Y,G. Transitive tile/hit/impact.
+  &=fire [
+    %=@(.LIVE+K) [ #=() ]
+    J=K-5
+    %=@(.LIVE+J)==0 [ #=() ]
+    X=@(.POSX+J)+4 Y=@(.POSY+J)+4
+    tile=X,Y G=~
+    %=G==0 [ #=() ]
+    @=.POSX+K,X @=.POSY+K,Y @=.DIR+K,@(.DIR+J)
+    hit=X,Y G=~
+    %=G<5 [ impact=() ] [ @=.LIVE+K,1 ]
+  ]
+; advance ( -- ): K=5/6. Direct X/Y/D/N/G, transient point and steps.
+  &=advance [
+    %=@(.LIVE+K)==0 [ #=() ]
+    X=@(.POSX+K) Y=@(.POSY+K) D=@(.DIR+K) N=2
+  ^=1
+    %=D&1 [ %=D==1 [ X=X+1 ] [ X=X-1 ] ] [
+      %=D==2 [ Y=Y+1 ] [ Y=Y-1 ]
+    ]
+    tile=X,Y G=~
+    %=G==0 [ @=.LIVE+K,0 #=() ]
+    %=D&1 [ @=.POSX+K,X ] [ @=.POSY+K,Y ]
+    hit=X,Y G=~
+    %=G<5 [ @=.LIVE+K,0 impact=() #=() ]
+    N=N-1 %=N [ #=1 ]
+  ]
+; shots (fire0 fire1 -- ). Fire requests are independent booleans. Direct K,F.
+  &=shots [
+    F=~ K=5 %=~ [ fire=() ]
+    K=6 %=F [ fire=() ]
+    K=5 advance=()
+    K=6 advance=()
+  ]
