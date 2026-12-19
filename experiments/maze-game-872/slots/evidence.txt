@@ -1,0 +1,48 @@
+Segment list:
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+EXEHDR                000000  00000B  00000C  00001
+ZEROPAGE              000000  000089  00008A  00001
+STARTUP               000200  00021C  00001D  00001
+ONCE                  00021D  000228  00000C  00001
+CODE                  000229  0025C0  002398  00001
+RODATA                0025C1  0025F4  000034  00001
+DATA                  0025F5  00263B  000047  00001
+BSS                   00263C  0098CA  00728F  00001
+
+al 000004 .rt_depth
+al 000005 .rt_stack
+al 000025 .rt_regs
+al 0002AC .call_setup
+al 0002AF .call_update
+al 001E04 .rt_push
+al 001EB5 .rt_load_storage
+al 001ED0 .rt_store_storage
+al 001F84 .rt_load_storage_low
+al 001F9E .rt_load_storage_high
+al 001FB8 .rt_store_storage_low
+al 001FC7 .rt_store_storage_high
+al 00325F .cc_arena
+al 0096BC .rt_storage
+dca6358bef392b9a69f2a7ffbde794e363bece14d1c826b51c9b1deb367e15ff  measure.prg
+5835c5f419b22f70334236c087d26a1a6ebd60857dba43b5960bfd31e20e10b6  check/correctness.prg
+2a55d52f9445215dc233113b878b8d6dc8a8c7f837380d1ebe43a5b98ea24ab8  cell-center.vtl
+189e28b99478c3c7d760b96e3ebb426b93a4c0ff7e66a7dd48b0d8e928a22063  cell-inside.vtl
+3f2f19e2f07aaa87643c483c539da1d20b999c737fd1c5f8731f9bbe0a5990c3  packed-center.vtl
+6bc6c7d10b786c9c31f17d908e0b0c247377c36bf33b3d1404ed5b919ec204ef  packed-inside.vtl
+tie trace (both representations):
+0
+1
+2
+3
+4
+2,20,20
+1,20,20
+2
+2,37,20
+3
+3,37,20
+4
+generated caller: A9 01 A2 00 = direction 1; 20 04 1E = rt_push; 20 BA 40 = update; 60 = RTS
+ a9 01 a2 00 20 04 1e 20 ba 40 60
