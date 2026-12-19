@@ -1,0 +1,32 @@
+measure.map: segment excerpt
+
+Segment list:
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+EXEHDR                000000  00000B  00000C  00001
+ZEROPAGE              000000  000089  00008A  00001
+STARTUP               000200  00021C  00001D  00001
+ONCE                  00021D  000228  00000C  00001
+CODE                  000229  0025A7  00237F  00001
+RODATA                0025A8  0025DB  000034  00001
+DATA                  0025DC  002622  000047  00001
+BSS                   002623  0098B1  00728F  00001
+
+
+measure.lbl: selected symbols
+
+al 000004 .rt_depth
+al 000025 .rt_regs
+al 000229 ._main
+al 000293 .dispatch
+al 0002C0 .call_caller
+al 001DEB .rt_push
+al 001E59 .rt_load_reg
+al 001E66 .rt_store_reg
+al 0021FB .rt_mul
+al 002204 .rt_and
+al 002298 .rt_div
+al 003246 .cc_arena
+al 0096A3 .rt_storage
+1c2ec85276b5dbc9abc547dec16cdf346a2b76d82c0552266d9372b0d1c215ac  measure.prg

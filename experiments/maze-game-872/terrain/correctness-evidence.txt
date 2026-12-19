@@ -1,0 +1,39 @@
+ca65 V2.18 - Git 5552824
+ld65 V2.18 - Git 5552824
+sim65 V2.18 - Git 5552824
+Python 3.12.16
+independent rectangle oracle verified: 56 points
+rt_depth=$08; probe includes its own address operand
+A/B/C: 56 point calls and 2 prefix/retention/depth calls each passed
+retention output fields: result,depth+1,prefix,depth_after_prefix+1,I,J,storage[0]
+normal=1,2,4660,1,7,9,9029; out_of_bounds=0,2,4660,1,7,9,9029
+
+Segment list:
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+EXEHDR                000000  00000B  00000C  00001
+ZEROPAGE              000000  000085  000086  00001
+STARTUP               000200  00021C  00001D  00001
+ONCE                  00021D  000228  00000C  00001
+CODE                  000229  00251E  0022F6  00001
+RODATA                00251F  002552  000034  00001
+DATA                  002553  002599  000047  00001
+BSS                   00259A  009824  00728B  00001
+
+
+al 000008 .rt_depth
+al 000009 .rt_stack
+
+A: 56 point outcomes (expected.txt order), then normal and out-of-bounds retention:
+10011010101000000001100011111111111111111111000010101110
+1,2,4660,1,7,9,9029
+0,2,4660,1,7,9,9029
+B: 56 point outcomes (expected.txt order), then normal and out-of-bounds retention:
+10011010101000000001100011111111111111111111000010101110
+1,2,4660,1,7,9,9029
+0,2,4660,1,7,9,9029
+C: 56 point outcomes (expected.txt order), then normal and out-of-bounds retention:
+10011010101000000001100011111111111111111111000010101110
+1,2,4660,1,7,9,9029
+0,2,4660,1,7,9,9029
