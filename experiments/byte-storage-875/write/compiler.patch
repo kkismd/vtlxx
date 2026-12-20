@@ -1,0 +1,432 @@
+diff --git a/crates/vtlxx/6502/compiler/emitter.s b/crates/vtlxx/6502/compiler/emitter.s
+index f267e0f..39a2eb7 100644
+--- a/crates/vtlxx/6502/compiler/emitter.s
++++ b/crates/vtlxx/6502/compiler/emitter.s
+@@ -10,6 +10,7 @@
+ .export cc_static_reset, cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
+ .export cc_static_start, cc_static_length
+ .export cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait, cc_byte_storage_read
++.export cc_byte_storage_write
+ .import rt_storage
+ .import cc_reserve, cc_write_byte_raw, cc_emit_byte, cc_mark, cc_patch, cc_track_patch
+ .import rt_push, rt_pop_condition, rt_load_reg, rt_store_reg, rt_print_bytes
+@@ -236,27 +237,12 @@ byte_bad:
+ ; The effective runtime address is always in the linked target state.
+ ; Reuse the raw indexed template only after resolving both addresses.
+ cc_byte_storage_read:
+-    cmp #2
+-    bcs byte_bad
+-    clc
+-    adc #>rt_storage
+-    sta em_word+1
+-    lda #<rt_storage
+-    sta em_word
++    jsr storage_plane
+     lda cc_byte_operand+1
+     cmp #$ff
+     beq byte_const_read
+-    cmp #2
+-    bcs byte_bad
+     ldx cc_byte_operand
+-    cpx #26
+-    bcs byte_bad
+-    ; LSR sets carry from the (validated) half; TXA preserves it.
+-    lsr a
+-    txa
+-    rol a
+-    clc
+-    adc #<rt_regs
++    jsr storage_selector
+     sta em_index
+     lda #0
+     sta em_patch
+@@ -265,13 +251,8 @@ cc_byte_storage_read:
+ 
+ ; Absolute LDA, even if the physical address could use a shorter opcode.
+ byte_const_read:
+-    clc
+-    lda em_word
+-    adc cc_byte_operand
+-    sta em_word
+-    bcc :+
+-    inc em_word+1
+-:
++    ldx cc_byte_operand
++    jsr storage_offset
+     jsr owner_require_active
+     lda #3
+     jsr cc_reserve
+@@ -282,6 +263,96 @@ byte_const_read:
+     lda em_word+1
+     jmp cc_write_byte_raw
+ 
++; A=plane, X=index Cell or literal, Y=index half or $ff (literal).
++; cc_byte_operand=value Cell/half or literal/$ff. em_patch is the
++; STA opcode; em_patch+1 holds the LDA opcode. No runtime scratch.
++cc_byte_storage_write:
++    jsr storage_plane
++    tya
++    cmp #$ff
++    beq @fixed
++    jsr storage_selector
++    sta em_index
++    lda #$99
++    bne @store
++@fixed:
++    jsr storage_offset
++    lda #$8d
++@store:
++    sta em_patch
++    ldx cc_byte_operand
++    lda cc_byte_operand+1
++    cmp #$ff
++    bne @cell
++    lda #$a9
++    bne @load
++@cell:
++    jsr storage_selector
++    sta cc_byte_operand
++    lda #$a5
++@load:
++    sta em_patch+1
++    jsr owner_require_active
++    lda #5
++    ldx em_patch
++    cpx #$8d
++    beq @reserve
++    lda #7
++@reserve:
++    jsr cc_reserve
++    lda em_patch
++    cmp #$8d
++    beq @value
++    lda #$a4
++    jsr cc_write_byte_raw
++    lda em_index
++    jsr cc_write_byte_raw
++@value:
++    lda em_patch+1
++    jsr cc_write_byte_raw
++    lda cc_byte_operand
++    jsr cc_write_byte_raw
++    lda em_patch
++    jsr cc_write_byte_raw
++    lda em_word
++    jsr cc_write_byte_raw
++    lda em_word+1
++    jmp cc_write_byte_raw
++
++storage_plane:
++    cmp #2
++    bcs @bad
++    clc
++    adc #>rt_storage
++    sta em_word+1
++    lda #<rt_storage
++    sta em_word
++    rts
++@bad:
++    jmp byte_bad
++storage_selector:
++    cmp #2
++    bcs storage_bad
++    cpx #26
++    bcs storage_bad
++    lsr a
++    txa
++    rol a
++    clc
++    adc #<rt_regs
++    rts
++storage_bad:
++    jmp byte_bad
++storage_offset:
++    txa
++    clc
++    adc em_word
++    sta em_word
++    bcc :+
++    inc em_word+1
++:
++    rts
++
+ ; Private ABI: A=0 read, 1 store; X=Cell index 0..25;
+ ; cc_byte_operand=raw 16-bit base. Clobbers A, X, Y, flags and the
+ ; emitter-owned em_word, em_patch, em_index; inputs are saved before calls.
+@@ -296,10 +367,10 @@ cc_byte_indexed:
+     jsr owner_require_active
+     lda em_patch
+     cmp #2
+-    bcs byte_bad
++    bcs storage_bad
+     lda em_index
+     cmp #26
+-    bcs byte_bad
++    bcs storage_bad
+     asl a
+     clc
+     adc #<rt_regs
+diff --git a/crates/vtlxx/6502/frontend/basic.s b/crates/vtlxx/6502/frontend/basic.s
+index 263a91b..710077c 100644
+--- a/crates/vtlxx/6502/frontend/basic.s
++++ b/crates/vtlxx/6502/frontend/basic.s
+@@ -22,7 +22,7 @@
+ .import cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
+ .import rt_init, rt_load_storage, rt_store_storage
+ .import rt_load_storage_low, rt_load_storage_high
+-.import rt_store_storage_low, rt_store_storage_high
++.import cc_byte_storage_write
+ .import rt_peek, rt_poke
+ .import rt_add, rt_sub, rt_mul, rt_div, rt_rem
+ .import rt_and, rt_or, rt_xor
+@@ -52,9 +52,6 @@
+ 
+ look_state = zp_phase + 0        ; 0 empty, 1 byte, 2 frame end, 3 transport error
+ look_byte = zp_phase + 1
+-byte_write = zp_phase + 2       ; 0 ordinary, 53/54 storage L/H
+-STORAGE_WRITE_LOW = 53
+-STORAGE_WRITE_HIGH = 54
+ target_index = zp_phase + 11
+ nesting = zp_phase + 12
+ structured_depth = zp_phase + 13
+@@ -467,8 +464,6 @@ scan_write_name_tail:
+ 
+ statement:
+     compile_stack_guard
+-    lda #0
+-    sta byte_write
+     lda look_byte
+     sta target_index
+     jsr take
+@@ -514,22 +509,9 @@ statement:
+ @storage_selector:
+     lda look_byte
+     cmp #'L'
+-    beq @storage_low
++    jeq byte_storage_write
+     cmp #'H'
+-    bne @selector_done
+-    lda #STORAGE_WRITE_HIGH
+-    bne @save_selector
+-@storage_low:
+-    lda #STORAGE_WRITE_LOW
+-@save_selector:
+-    sta byte_write
+-    jsr take
+-    jsr peek
+-    lda look_state
+-    cmp #3
+-    jeq source_error
+-    cmp #1
+-    jne syntax_error
++    jeq byte_storage_write
+ @selector_done:
+     lda target_index
+     cmp #'a'
+@@ -605,8 +587,6 @@ statement:
+     cmp #'$'
+     jne syntax_error
+ @target_ok:
+-    lda byte_write
+-    jne @call_operands
+     lda target_index
+     cmp #'?'
+     jeq @question_output
+@@ -627,8 +607,6 @@ statement:
+     lda look_state
+     cmp #3
+     bne :+
+-    lda byte_write
+-    jne source_error
+     lda target_index
+     cmp #':'
+     jeq source_error
+@@ -652,8 +630,6 @@ statement:
+     jsr take
+     jsr peek
+     jsr statement_end
+-    lda byte_write
+-    jne @byte_store
+     lda target_index
+     cmp #':'
+     jeq @poke
+@@ -716,12 +692,6 @@ statement:
+ @compile_operand:
+     jsr peek
+     lda look_state
+-    cmp #3
+-    bne :+
+-    lda byte_write
+-    jne source_error
+-    lda look_state
+-:
+     cmp #1
+     jne syntax_error
+     lda look_byte
+@@ -750,8 +720,6 @@ statement:
+ 
+ @end:
+     jsr statement_end
+-    lda byte_write
+-    bne @byte_store
+     lda target_index
+     cmp #'~'
+     jeq @done
+@@ -768,16 +736,6 @@ statement:
+     sbc #'A'
+     tax
+     jmp cc_store_reg
+-@byte_store:
+-    cmp #STORAGE_WRITE_LOW
+-    bne @store_storage_high ; the only other nonzero byte_write is HIGH
+-    lda #<rt_store_storage_low
+-    ldx #>rt_store_storage_low
+-    jmp cc_call
+-@store_storage_high:
+-    lda #<rt_store_storage_high
+-    ldx #>rt_store_storage_high
+-    jmp cc_call
+ @write_special:
+     cmp #'@'
+     bne @check_poke
+@@ -1781,6 +1739,15 @@ byte_stmt:
+     lda look_byte
+     cmp #'*'
+     jeq byte_wait_stmt
++    cmp #'@'
++    bne :+
++    jsr take
++    jsr byte_require_input
++    jsr byte_storage_write
++    lda #1
++    sta byte_initialized
++    rts
++:
+     sta byte_target
+     cmp #'~'
+     beq @target_ok
+@@ -1950,37 +1917,69 @@ byte_storage_seed:
+     compile_stack_guard
+     jsr take
+     jsr byte_require_input
++    jsr byte_storage_plane
++    lda #'('
++    jsr byte_expect
++    jsr byte_storage_operand
++    lda #')'
++    jsr byte_expect
++    lda byte_operation
++    jmp cc_byte_storage_read
++
++; Entry: @ consumed, next byte in lookahead. Both contexts reject a bad
++; second operand or terminator before the emitter can reserve any output.
++byte_storage_write:
++    compile_stack_guard
++    ; Numeric/name readers classify truncated byte input as transport failure.
++    ; Enable that classification in ordinary statements too. No owner call
++    ; observes this transient nonzero mode; fatal abort discards the session.
++    inc byte_mode
++    jsr byte_storage_plane
++    lda #'='
++    jsr byte_expect
++    jsr byte_storage_operand
++    lda cc_byte_operand
++    sta byte_address
++    lda cc_byte_operand+1
++    sta byte_address+1
++    lda #','
++    jsr byte_expect
++    jsr byte_storage_operand
++    jsr peek
++    jsr statement_end
++    dec byte_mode
++    ldx byte_address
++    ldy byte_address+1
++    lda byte_operation
++    jmp cc_byte_storage_write
++
++byte_storage_plane:
+     lda look_byte
+     cmp #'L'
+     beq @low
+     cmp #'H'
+     jne syntax_error
+     lda #1
+-    bne @plane
++    bne @save
+ @low:
+     lda #0
+-@plane:
++@save:
+     sta byte_operation
+-    jsr take
+-    lda #'('
+-    jsr byte_expect
++    jmp take
++
++byte_storage_operand:
++    compile_stack_guard
+     jsr byte_require_input
+     lda look_byte
+     cmp #'A'
+     bcc @constant
+     cmp #'Z'+1
+-    bcs @constant
+-    jsr byte_cell
+-    jmp @close
++    jcc byte_cell
+ @constant:
+     jsr byte_immediate
+-    lda #$ff              ; private operand kind: resolved constant index
++    lda #$ff
+     sta cc_byte_operand+1
+-@close:
+-    lda #')'
+-    jsr byte_expect
+-    lda byte_operation
+-    jmp cc_byte_storage_read
++    rts
+ 
+ byte_arg:
+     compile_stack_guard
+diff --git a/crates/vtlxx/6502/runtime/state.s b/crates/vtlxx/6502/runtime/state.s
+index 8835db0..50a8c07 100644
+--- a/crates/vtlxx/6502/runtime/state.s
++++ b/crates/vtlxx/6502/runtime/state.s
+@@ -5,7 +5,6 @@
+ .export rt_load_reg_byte
+ .export rt_load_storage, rt_store_storage
+ .export rt_load_storage_low, rt_load_storage_high
+-.export rt_store_storage_low, rt_store_storage_high
+ .export rt_peek, rt_poke
+ .export rt_read_static
+ .export rt_need_one, rt_need_two, rt_commit_binary
+@@ -338,8 +337,7 @@ rt_static_bounds:
+     lda #7
+     jmp halt
+ 
+-; Link-private storage byte access. Loads replace the top index; stores consume
+-; index and value via rt_need_two scratch (rt_lhs/rt_rhs). Clobbers A/X/Y/flags.
++; Link-private stack reads replace the top index. Clobbers A/X/Y/flags.
+ .macro LOAD_STORAGE_BYTE name, offset
+ name:
+     jsr rt_need_one
+@@ -357,18 +355,5 @@ name:
+     rts
+ .endmacro
+ 
+-.macro STORE_STORAGE_BYTE name, offset
+-name:
+-    jsr rt_need_two
+-    ldx rt_lhs
+-    lda rt_rhs
+-    sta rt_storage+offset,x
+-    dec rt_depth
+-    dec rt_depth
+-    rts
+-.endmacro
+-
+ LOAD_STORAGE_BYTE rt_load_storage_low, 0
+ LOAD_STORAGE_BYTE rt_load_storage_high, 256
+-STORE_STORAGE_BYTE rt_store_storage_low, 0
+-STORE_STORAGE_BYTE rt_store_storage_high, 256

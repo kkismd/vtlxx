@@ -1,0 +1,218 @@
+C1-read raw.map segment start end size
+ZEROPAGE 000000 00006b 108
+ENTRY 000200 000210 17
+CODE 000211 002402 8690
+RODATA 002403 002434 50
+BSS 002435 0096bf 29323
+-------------
+0.o:
+    ENTRY             Offs=000000  Size=000011  Align=00001  Fill=0000
+1.o:
+    CODE              Offs=000000  Size=00143B  Align=00001  Fill=0000
+    RODATA            Offs=000000  Size=00001E  Align=00001  Fill=0000
+    BSS               Offs=000000  Size=000C1F  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000000  Size=000003  Align=00001  Fill=0000
+2.o:
+    CODE              Offs=00143B  Size=00003D  Align=00001  Fill=0000
+3.o:
+    CODE              Offs=001478  Size=00000B  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000003  Size=000002  Align=00001  Fill=0000
+4.o:
+    CODE              Offs=001483  Size=0000F5  Align=00001  Fill=0000
+    BSS               Offs=000C1F  Size=006062  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000005  Size=000001  Align=00001  Fill=0000
+5.o:
+    CODE              Offs=001578  Size=000406  Align=00001  Fill=0000
+    RODATA            Offs=00001E  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=006C81  Size=000010  Align=00001  Fill=0000
+6.o:
+    CODE              Offs=00197E  Size=00017B  Align=00001  Fill=0000
+    BSS               Offs=006C91  Size=000120  Align=00001  Fill=0000
+7.o:
+    CODE              Offs=001AF9  Size=0000C0  Align=00001  Fill=0000
+    BSS               Offs=006DB1  Size=0002CB  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000006  Size=000002  Align=00001  Fill=0000
+8.o:
+    ZEROPAGE          Offs=000008  Size=000064  Align=00001  Fill=0000
+9.o:
+    CODE              Offs=001BB9  Size=0001DE  Align=00001  Fill=0000
+    BSS               Offs=00707C  Size=000202  Align=00001  Fill=0000
+10.o:
+    CODE              Offs=001D97  Size=00022C  Align=00001  Fill=0000
+    RODATA            Offs=000028  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=00727E  Size=000003  Align=00001  Fill=0000
+11.o:
+    CODE              Offs=001FC3  Size=00020C  Align=00001  Fill=0000
+    BSS               Offs=007281  Size=00000A  Align=00001  Fill=0000
+12.o:
+    CODE              Offs=0021CF  Size=000023  Align=00001  Fill=0000
+C1-read nes/cross.map segment start end size
+ZEROPAGE 000000 00006b 108
+TARGET_BSS 000300 00050e 527
+HOST_ENTRY 000800 00084d 78
+HOST_CODE 00084e 00241d 7120
+HOST_RODATA 00241e 002445 40
+HOST_BSS 002446 0034c8 4227
+TARGET_CODE 008000 008698 1689
+TARGET_RODATA 008699 0086a2 10
+ARENA 009ffa 00fff9 24576
+-------------
+0.o:
+    ZEROPAGE          Offs=000000  Size=000064  Align=00001  Fill=0000
+1.o:
+    HOST_ENTRY        Offs=000000  Size=00004E  Align=00001  Fill=0000
+    HOST_BSS          Offs=000000  Size=000007  Align=00001  Fill=0000
+    HOST_CODE         Offs=000000  Size=000017  Align=00001  Fill=0000
+2.o:
+    ZEROPAGE          Offs=000064  Size=000003  Align=00001  Fill=0000
+    HOST_RODATA       Offs=000000  Size=00001E  Align=00001  Fill=0000
+    HOST_BSS          Offs=000007  Size=000C1F  Align=00001  Fill=0000
+    HOST_CODE         Offs=000017  Size=00143B  Align=00001  Fill=0000
+3.o:
+    HOST_CODE         Offs=001452  Size=00003D  Align=00001  Fill=0000
+4.o:
+    ZEROPAGE          Offs=000067  Size=000002  Align=00001  Fill=0000
+    HOST_CODE         Offs=00148F  Size=00000B  Align=00001  Fill=0000
+5.o:
+    ZEROPAGE          Offs=000069  Size=000001  Align=00001  Fill=0000
+    HOST_BSS          Offs=000C26  Size=000062  Align=00001  Fill=0000
+    ARENA             Offs=000000  Size=006000  Align=00001  Fill=0000
+    HOST_CODE         Offs=00149A  Size=0000F5  Align=00001  Fill=0000
+6.o:
+    HOST_BSS          Offs=000C88  Size=000010  Align=00001  Fill=0000
+    HOST_RODATA       Offs=00001E  Size=00000A  Align=00001  Fill=0000
+    HOST_CODE         Offs=00158F  Size=000406  Align=00001  Fill=0000
+7.o:
+    HOST_BSS          Offs=000C98  Size=000120  Align=00001  Fill=0000
+    HOST_CODE         Offs=001995  Size=00017B  Align=00001  Fill=0000
+8.o:
+    ZEROPAGE          Offs=00006A  Size=000002  Align=00001  Fill=0000
+    HOST_BSS          Offs=000DB8  Size=0002CB  Align=00001  Fill=0000
+    HOST_CODE         Offs=001B10  Size=0000C0  Align=00001  Fill=0000
+9.o:
+    TARGET_BSS        Offs=000000  Size=000202  Align=00001  Fill=0000
+    TARGET_CODE       Offs=000000  Size=0001DE  Align=00001  Fill=0000
+10.o:
+    TARGET_BSS        Offs=000202  Size=000003  Align=00001  Fill=0000
+    TARGET_RODATA     Offs=000000  Size=00000A  Align=00001  Fill=0000
+    TARGET_CODE       Offs=0001DE  Size=00022C  Align=00001  Fill=0000
+11.o:
+    TARGET_BSS        Offs=000205  Size=00000A  Align=00001  Fill=0000
+    TARGET_CODE       Offs=00040A  Size=00020C  Align=00001  Fill=0000
+12.o:
+    TARGET_CODE       Offs=000616  Size=000019  Align=00001  Fill=0000
+13.o:
+    TARGET_CODE       Offs=00062F  Size=000055  Align=00001  Fill=0000
+14.o:
+    TARGET_CODE       Offs=000684  Size=000014  Align=00001  Fill=0000
+15.o:
+    TARGET_CODE       Offs=000698  Size=000001  Align=00001  Fill=0000
+write raw.map segment start end size
+ZEROPAGE 000000 00006b 108
+ENTRY 000200 000210 17
+CODE 000211 00246b 8795
+RODATA 00246c 00249d 50
+BSS 00249e 009728 29323
+-------------
+0.o:
+    ENTRY             Offs=000000  Size=000011  Align=00001  Fill=0000
+1.o:
+    CODE              Offs=000000  Size=001445  Align=00001  Fill=0000
+    RODATA            Offs=000000  Size=00001E  Align=00001  Fill=0000
+    BSS               Offs=000000  Size=000C1F  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000000  Size=000003  Align=00001  Fill=0000
+2.o:
+    CODE              Offs=001445  Size=00003D  Align=00001  Fill=0000
+3.o:
+    CODE              Offs=001482  Size=00000B  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000003  Size=000002  Align=00001  Fill=0000
+4.o:
+    CODE              Offs=00148D  Size=0000F5  Align=00001  Fill=0000
+    BSS               Offs=000C1F  Size=006062  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000005  Size=000001  Align=00001  Fill=0000
+5.o:
+    CODE              Offs=001582  Size=000483  Align=00001  Fill=0000
+    RODATA            Offs=00001E  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=006C81  Size=000010  Align=00001  Fill=0000
+6.o:
+    CODE              Offs=001A05  Size=00017B  Align=00001  Fill=0000
+    BSS               Offs=006C91  Size=000120  Align=00001  Fill=0000
+7.o:
+    CODE              Offs=001B80  Size=0000C0  Align=00001  Fill=0000
+    BSS               Offs=006DB1  Size=0002CB  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000006  Size=000002  Align=00001  Fill=0000
+8.o:
+    ZEROPAGE          Offs=000008  Size=000064  Align=00001  Fill=0000
+9.o:
+    CODE              Offs=001C40  Size=0001C0  Align=00001  Fill=0000
+    BSS               Offs=00707C  Size=000202  Align=00001  Fill=0000
+10.o:
+    CODE              Offs=001E00  Size=00022C  Align=00001  Fill=0000
+    RODATA            Offs=000028  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=00727E  Size=000003  Align=00001  Fill=0000
+11.o:
+    CODE              Offs=00202C  Size=00020C  Align=00001  Fill=0000
+    BSS               Offs=007281  Size=00000A  Align=00001  Fill=0000
+12.o:
+    CODE              Offs=002238  Size=000023  Align=00001  Fill=0000
+write nes/cross.map segment start end size
+ZEROPAGE 000000 00006b 108
+TARGET_BSS 000300 00050e 527
+HOST_ENTRY 000800 00084d 78
+HOST_CODE 00084e 0024a4 7255
+HOST_RODATA 0024a5 0024cc 40
+HOST_BSS 0024cd 00354f 4227
+TARGET_CODE 008000 00867a 1659
+TARGET_RODATA 00867b 008684 10
+ARENA 009ffa 00fff9 24576
+-------------
+0.o:
+    ZEROPAGE          Offs=000000  Size=000064  Align=00001  Fill=0000
+1.o:
+    HOST_ENTRY        Offs=000000  Size=00004E  Align=00001  Fill=0000
+    HOST_BSS          Offs=000000  Size=000007  Align=00001  Fill=0000
+    HOST_CODE         Offs=000000  Size=000017  Align=00001  Fill=0000
+2.o:
+    ZEROPAGE          Offs=000064  Size=000003  Align=00001  Fill=0000
+    HOST_RODATA       Offs=000000  Size=00001E  Align=00001  Fill=0000
+    HOST_BSS          Offs=000007  Size=000C1F  Align=00001  Fill=0000
+    HOST_CODE         Offs=000017  Size=001445  Align=00001  Fill=0000
+3.o:
+    HOST_CODE         Offs=00145C  Size=00003D  Align=00001  Fill=0000
+4.o:
+    ZEROPAGE          Offs=000067  Size=000002  Align=00001  Fill=0000
+    HOST_CODE         Offs=001499  Size=00000B  Align=00001  Fill=0000
+5.o:
+    ZEROPAGE          Offs=000069  Size=000001  Align=00001  Fill=0000
+    HOST_BSS          Offs=000C26  Size=000062  Align=00001  Fill=0000
+    ARENA             Offs=000000  Size=006000  Align=00001  Fill=0000
+    HOST_CODE         Offs=0014A4  Size=0000F5  Align=00001  Fill=0000
+6.o:
+    HOST_BSS          Offs=000C88  Size=000010  Align=00001  Fill=0000
+    HOST_RODATA       Offs=00001E  Size=00000A  Align=00001  Fill=0000
+    HOST_CODE         Offs=001599  Size=000483  Align=00001  Fill=0000
+7.o:
+    HOST_BSS          Offs=000C98  Size=000120  Align=00001  Fill=0000
+    HOST_CODE         Offs=001A1C  Size=00017B  Align=00001  Fill=0000
+8.o:
+    ZEROPAGE          Offs=00006A  Size=000002  Align=00001  Fill=0000
+    HOST_BSS          Offs=000DB8  Size=0002CB  Align=00001  Fill=0000
+    HOST_CODE         Offs=001B97  Size=0000C0  Align=00001  Fill=0000
+9.o:
+    TARGET_BSS        Offs=000000  Size=000202  Align=00001  Fill=0000
+    TARGET_CODE       Offs=000000  Size=0001C0  Align=00001  Fill=0000
+10.o:
+    TARGET_BSS        Offs=000202  Size=000003  Align=00001  Fill=0000
+    TARGET_RODATA     Offs=000000  Size=00000A  Align=00001  Fill=0000
+    TARGET_CODE       Offs=0001C0  Size=00022C  Align=00001  Fill=0000
+11.o:
+    TARGET_BSS        Offs=000205  Size=00000A  Align=00001  Fill=0000
+    TARGET_CODE       Offs=0003EC  Size=00020C  Align=00001  Fill=0000
+12.o:
+    TARGET_CODE       Offs=0005F8  Size=000019  Align=00001  Fill=0000
+13.o:
+    TARGET_CODE       Offs=000611  Size=000055  Align=00001  Fill=0000
+14.o:
+    TARGET_CODE       Offs=000666  Size=000014  Align=00001  Fill=0000
+15.o:
+    TARGET_CODE       Offs=00067A  Size=000001  Align=00001  Fill=0000

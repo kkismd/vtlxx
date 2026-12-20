@@ -1,0 +1,103 @@
+baseline 55d4d2fd33899dec17727fcec0f18bfa318d8b70
+#979 base 9378720c7db0c779bde9081d24eddbd79148fd38
+Python 3.12.16
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+ca65 V2.18 - Git 5552824
+ld65 V2.18 - Git 5552824
+sim65 V2.18 - Git 5552824
+experiments/unified-byte-875/fixed/compiler.patch 013096cdc096aec7fe9b6cbd604f6329502fb1e31a78c6b886f54265e7add7c5
+experiments/unified-byte-875/ordinary/compiler.patch fab7338cc7bcb9a9b505b2417d195c826870c4f5cb4d1226d11d062272886fa7
+experiments/byte-storage-875/read/compiler.patch 34dd684b935189b5b17493482270ac7d7be8795c63bae37d139e0614a5934110
+experiments/byte-storage-875/write/compiler.patch e50ac9c83c47daa66bf2716629237e78ec9c6792e081a82ddd29eb750d8c64d1
+C1-read
+frontend/basic.s 9e90064f2eec40120e6937444350ddf3d039d82600dc32cf1d1483f743a4e64e
+compiler/emitter.s 40b9e8190a754f0b01b2511461c59cf40188c87134604197cf25bf4c1af94c0f
+runtime/state.s 4de6b9d9af474970b02d13c1331132c6266c47403bcedf60878959cc6772c671
+NES source=ef31fda76b4f105b0eea69947e34b5798f92849f83f93e67ae57c8682fb2d7c3 ROM=0eb46a8b999876f08d253a3ab849d88ff9143e8762ace48cad8c7166dd337c5e reset=862f driver=a0e6 storage=0300..04ff regs=21
+@L=0,$56 NES owner=9ffb bytes=a900a200201e80a956a200201e8020c08160
+@H=255,AH NES owner=a00e bytes=a9ffa200201e80a20120b68020cf8160
+@L=BH,$92 NES owner=a01f bytes=a20320b680a992a200201e8020c08160
+@H=BL,AL NES owner=a030 bytes=a20220b680a20020b68020cf8160
+Mesen v0.1.0: RESET/driver, 4 ordered byte outputs + marker, final split-plane values at normal halt
+cycles/runner.s 5f1c60dd1d667d25c76a182b93ea4d6201ecad98fe67a2c7686b31b1dac3ec93
+cycles/fixture.prg 34fc94d95f12d7be1333a71038bd0cf2fc32a075be52ac11dd9b79d4c8103506
+raw.map (relative sources) 51e7e632c4dba339df9aa20fe3e8f76f1add39bee1851faf246ec13a4b36248c
+raw.bin a40a97504efa41df38aec93bed317d4d1526b25c72a760fc16d4019dc3851fd6
+raw.lbl 52b1658542b1ebdd86242b7db452f438c0ffcba299b72ade542d4bd8e7eee581
+nes/cross.map (relative sources) d442a84a0e7666a85cde90c5843246a330dc1697042123397eecbe51980979ca
+nes/cross.bin 7d08e63cdd16bd68a68ba1929ea4de977b15692eb478b809433f3270008f2414
+nes/cross.lbl 305b4613b9e9f16485e6ed5248d8a96a73a670227e64f44e9af6ab0dc27cb3d9
+nes/unit.lua 2b6d28f08a78e1b37ff0c1f9fb9979651ba0b86dff9535f33941f6025dbc1cff
+write
+frontend/basic.s 562fb4584d948435abe2c323e9a19e3cc73d2f5f03cf8cee585405255105856c
+compiler/emitter.s 1fda7b52fa4919053e2d27ffe3b553becead882d0266f2fd5b244c0dbf757b6c
+runtime/state.s c8bd1e6588312d7d0053f2ccb5ce967fa55e7be5d4f5b2cc18be95a5daae2268
+NES source=aa6504020afb282e7f99bfb444650d2b18b2f7f9495dec0723c74d1b54b6fe4c ROM=0e873dac70260321e1930187245dc02885dd3c6fff23131f62fae632afe7a85b reset=8611 driver=a0c2 storage=0300..04ff regs=21
+@L=0,$56 NES owner=9ffb bytes=a9568d000360
+@H=255,AH NES owner=a002 bytes=a5228dff0460
+@L=BH,$92 NES owner=a009 bytes=a424a99299000360
+@H=BL,AL NES owner=a012 bytes=a423a52199000460
+Mesen v0.1.0: RESET/driver, 4 ordered byte outputs + marker, final split-plane values at normal halt
+cycles/runner.s 5f1c60dd1d667d25c76a182b93ea4d6201ecad98fe67a2c7686b31b1dac3ec93
+cycles/fixture.prg 74a7219df3894a45e959cbcd1147d62b47d3501a9f27e3b98fc81758a4788b32
+raw.map (relative sources) b23c8a46fc7cccf6c260e81c5de4b7e5ae03ac0e2d2bbbd77f2851580d206a1a
+raw.bin a2a4187f96ad2fd277a27a462b81148b3909fd1b92683f8dc21fa49769248f35
+raw.lbl 79f05a4497d2c1d56b088773e8e3b32c85b00074a8737734d781c85c57c1aae7
+nes/cross.map (relative sources) 9b1dc2202d1342ba8697f65a655c614741238e6a8ba7a0a837151cf401f95a2a
+nes/cross.bin 9ac7f101b7c20d31f92bd62c2ea3176e31ad7d7e2013de6d20a9e32f096cc6ac
+nes/cross.lbl 66547f533a2d45106c0293ec892c6f24cee9b8a5b17e91ebf84544e79aea362d
+nes/unit.lua df96d399d1d82ffb5771732cad8a64c82333455c824ab12a35374a4d1e5bf63d
+raw p storage=951a regs=29 owner=30be @L=255,AH bytes=60a52a8d199660
+raw p storage=951a regs=29 owner=30be @H=BH,$AB bytes=60a42ca9ab991a9660
+raw p,8 storage=951a regs=29 owner=30be @L=255,AH bytes=60a52a8d199660
+raw p,8 storage=951a regs=29 owner=30be @H=BH,$AB bytes=60a42ca9ab991a9660
+p left/guard=None source='?=42 &=p [ @H=0,AH ] p=()' length=None status=0 out=43503432
+p left/guard=None source='?=42 &=p [ @H=0,AH @L=3, ] p=()' length=None status=130 out=
+p left/guard=None source='?=42 .AB:=3 &=p [ @H=' length=300 status=129 out=
+p left/guard=None source='?=42 .AB:=3 &=p [ @H=BL' length=300 status=129 out=
+p left/guard=None source='?=42 .AB:=3 &=p [ @H=BL,' length=300 status=129 out=
+p left/guard=None source='?=42 .AB:=3 &=p [ @H=BL,A' length=300 status=129 out=
+p left/guard=None source='?=42 .AB:=3 &=p [ @H=BL,AH' length=300 status=129 out=
+p left/guard=None source='?=42 .AB:=3 &=p [ @H=.AB' length=300 status=129 out=
+p left/guard=None source='?=42 .AB:=3 &=p [ @H=.' length=300 status=129 out=
+p left/guard=None source='?=42 .AB:=3 &=p [ @H=.A' length=300 status=129 out=
+p left/guard=None source='?=42 .AB:=3 &=p [ @H=-' length=300 status=129 out=
+p left/guard=None source='?=42 .AB:=3 &=p [ @H=0,.BAD' length=300 status=129 out=
+p left/guard=None source='?=42 .AB:=3 &=p [ @H=0,-' length=300 status=129 out=
+p,8 left/guard=None source='?=42 &=p,8 [ @H=0,AH ] p=()' length=None status=0 out=43503432
+p,8 left/guard=None source='?=42 &=p,8 [ @H=0,AH @L=3, ] p=()' length=None status=130 out=
+p,8 left/guard=None source='?=42 .AB:=3 &=p,8 [ @H=' length=300 status=129 out=
+p,8 left/guard=None source='?=42 .AB:=3 &=p,8 [ @H=BL' length=300 status=129 out=
+p,8 left/guard=None source='?=42 .AB:=3 &=p,8 [ @H=BL,' length=300 status=129 out=
+p,8 left/guard=None source='?=42 .AB:=3 &=p,8 [ @H=BL,A' length=300 status=129 out=
+p,8 left/guard=None source='?=42 .AB:=3 &=p,8 [ @H=BL,AH' length=300 status=129 out=
+p,8 left/guard=None source='?=42 .AB:=3 &=p,8 [ @H=.AB' length=300 status=129 out=
+p,8 left/guard=None source='?=42 .AB:=3 &=p,8 [ @H=.' length=300 status=129 out=
+p,8 left/guard=None source='?=42 .AB:=3 &=p,8 [ @H=.A' length=300 status=129 out=
+p,8 left/guard=None source='?=42 .AB:=3 &=p,8 [ @H=-' length=300 status=129 out=
+p,8 left/guard=None source='?=42 .AB:=3 &=p,8 [ @H=0,.BAD' length=300 status=129 out=
+p,8 left/guard=None source='?=42 .AB:=3 &=p,8 [ @H=0,-' length=300 status=129 out=
+p left/guard=4 source='?=42 &=p [ @H=255,AH @L=~ ] p=()' length=None status=132 out=01edededededededed
+p left/guard=4 source='?=42 &=p [ @H=255,AH,9 ] p=()' length=None status=130 out=00edededededededed
+p,8 left/guard=4 source='?=42 &=p,8 [ @H=255,AH @L=~ ] p=()' length=None status=132 out=01edededededededed
+p,8 left/guard=4 source='?=42 &=p,8 [ @H=255,AH,9 ] p=()' length=None status=130 out=00edededededededed
+p left/guard=5 source='?=42 &=p [ @H=255,AH ] p=()' length=None status=132 out=01ededa5228d8999ed
+p left/guard=5 source='?=42 &=p [ @H=255,AH,9 ] p=()' length=None status=130 out=00edededededededed
+p,8 left/guard=5 source='?=42 &=p,8 [ @H=255,AH ] p=()' length=None status=132 out=01ededa5228d8999ed
+p,8 left/guard=5 source='?=42 &=p,8 [ @H=255,AH,9 ] p=()' length=None status=130 out=00edededededededed
+p left/guard=6 source='?=42 &=p [ @H=BL,AH @L=~ ] p=()' length=None status=132 out=01edededededededed
+p left/guard=6 source='?=42 &=p [ @H=BL,AH,9 ] p=()' length=None status=130 out=00edededededededed
+p,8 left/guard=6 source='?=42 &=p,8 [ @H=BL,AH @L=~ ] p=()' length=None status=132 out=01edededededededed
+p,8 left/guard=6 source='?=42 &=p,8 [ @H=BL,AH,9 ] p=()' length=None status=130 out=00edededededededed
+p left/guard=7 source='?=42 &=p [ @H=BL,AH ] p=()' length=None status=132 out=01a423a522998a98ed
+p left/guard=7 source='?=42 &=p [ @H=BL,AH,9 ] p=()' length=None status=130 out=00edededededededed
+p,8 left/guard=7 source='?=42 &=p,8 [ @H=BL,AH ] p=()' length=None status=132 out=01a423a522998a98ed
+p,8 left/guard=7 source='?=42 &=p,8 [ @H=BL,AH,9 ] p=()' length=None status=130 out=00edededededededed
+p left/guard=24 source='?=42 &=p [ @H=BL,AH ] p=()' length=None status=132 out=
+p left/guard=24 source='?=42 &=p [ @H=255,AH ] p=()' length=None status=132 out=
+p,8 left/guard=24 source='?=42 &=p,8 [ @H=BL,AH ] p=()' length=None status=132 out=
+p,8 left/guard=24 source='?=42 &=p,8 [ @H=255,AH ] p=()' length=None status=132 out=
+p left/guard=25 source='?=42 &=p [ @H=BL,AH ] p=()' length=None status=0 out=43503432
+p left/guard=25 source='?=42 &=p [ @H=255,AH ] p=()' length=None status=0 out=43503432
+p,8 left/guard=25 source='?=42 &=p,8 [ @H=BL,AH ] p=()' length=None status=0 out=43503432
+p,8 left/guard=25 source='?=42 &=p,8 [ @H=255,AH ] p=()' length=None status=0 out=43503432
