@@ -1,0 +1,32 @@
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+EXEHDR                000000  00000B  00000C  00001
+ZEROPAGE              000000  000087  000088  00001
+STARTUP               000200  00021C  00001D  00001
+ONCE                  00021D  000228  00000C  00001
+CODE                  000229  0026A2  00247A  00001
+RODATA                0026A3  0026E0  00003E  00001
+DATA                  0026E1  002727  000047  00001
+BSS                   004000  00B28F  007290  00001
+rt_add     $2280  35 B a502c902b0034cdf1fe9020aa818b90300790500990300b90400790600990400c60260
+rt_sub     $22a3  35 B a502c902b0034cdf1fe9020aa838b90300f90500990300b90400f90600990400c60260
+rt_mul     $22c6   9 B 20b71e2051234cdc1e
+rt_and     $22cf  34 B a502c902b0034cdf1fe9020aa8b90300390500990300b90400390600990400c60260
+rt_or      $22f1  34 B a502c902b0034cdf1fe9020aa8b90300190500990300b90400190600990400c60260
+rt_xor     $2313  34 B a502c902b0034cdf1fe9020aa8b90300590500990300b90400590600990400c60260
+cell_add   $2335  14 B 18a5576559855ba558655a855c60
+cell_sub   $2343  14 B 38a557e559855ba558e55a855c60
+cell_mul   $2351  66 B a900855b855ca5578d86b2a5588d87b2a5598d88b2a55a8d89b2a210ad88b22901f00f18a55b6d86b2855ba55c6d87b2855c0e86b22e87b24e89b26e88b2cad0db60
+rt_stack          $0003
+rt_depth          $0002
+rt_need_two       $1eb7
+rt_commit_binary  $1edc
+rt_underflow      $1fdf
+cc_arena          $4c24
+invoke            $0310
+add_call          $0229
+sub_call          $022d
+and_call          $0231
+or_call           $0235
+xor_call          $0239

@@ -1,0 +1,93 @@
+--- arithmetic.s
++++ arithmetic.s
+@@ -8,6 +8,8 @@
+ .export work_q, work_d
+ .endif
+ .export rt_eq, rt_ne, rt_lt, rt_le, rt_gt, rt_ge
++.importzp rt_depth, rt_stack
++.import rt_underflow
+ .importzp rt_lhs, rt_rhs, rt_result
+ .import rt_need_two, rt_commit_binary, rt_div_zero, rt_rem_zero
+ 
+@@ -36,15 +38,37 @@
+   .segment "CODE"
+ .endif
+ 
++; At >=2 CMP leaves C set for SBC. Y indexes the lower little-endian Cell.
++; The normal path uses no scratch and no nested subroutine/stack frame.
++.macro direct_binary op
++    lda rt_depth
++    cmp #2
++    bcs :+
++    jmp rt_underflow
++:
++    sbc #2
++    asl a
++    tay
++    .if .xmatch({op}, {adc})
++        clc
++    .elseif .xmatch({op}, {sbc})
++        sec
++    .endif
++    lda rt_stack,y
++    op  rt_stack+2,y
++    sta rt_stack,y
++    lda rt_stack+1,y
++    op  rt_stack+3,y
++    sta rt_stack+1,y
++    dec rt_depth
++    rts
++.endmacro
++
+ rt_add:
+-    jsr rt_need_two
+-    jsr cell_add
+-    jmp rt_commit_binary
++    direct_binary adc
+ 
+ rt_sub:
+-    jsr rt_need_two
+-    jsr cell_sub
+-    jmp rt_commit_binary
++    direct_binary sbc
+ 
+ rt_mul:
+     jsr rt_need_two
+@@ -52,34 +76,13 @@
+     jmp rt_commit_binary
+ 
+ rt_and:
+-    jsr rt_need_two
+-    lda rt_lhs
+-    and rt_rhs
+-    sta rt_result
+-    lda rt_lhs+1
+-    and rt_rhs+1
+-    sta rt_result+1
+-    jmp rt_commit_binary
++    direct_binary and
+ 
+ rt_or:
+-    jsr rt_need_two
+-    lda rt_lhs
+-    ora rt_rhs
+-    sta rt_result
+-    lda rt_lhs+1
+-    ora rt_rhs+1
+-    sta rt_result+1
+-    jmp rt_commit_binary
++    direct_binary ora
+ 
+ rt_xor:
+-    jsr rt_need_two
+-    lda rt_lhs
+-    eor rt_rhs
+-    sta rt_result
+-    lda rt_lhs+1
+-    eor rt_rhs+1
+-    sta rt_result+1
+-    jmp rt_commit_binary
++    direct_binary eor
+ 
+ ; Private compile/runtime ABI: D=0; rt_lhs and rt_rhs are little-endian
+ ; inputs, rt_result is the modulo-65536 result. Inputs and Y are preserved.
