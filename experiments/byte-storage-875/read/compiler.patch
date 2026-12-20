@@ -1,0 +1,190 @@
+diff --git a/crates/vtlxx/6502/compiler/emitter.s b/crates/vtlxx/6502/compiler/emitter.s
+index b176e5c..f267e0f 100644
+--- a/crates/vtlxx/6502/compiler/emitter.s
++++ b/crates/vtlxx/6502/compiler/emitter.s
+@@ -9,7 +9,8 @@
+ .export cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
+ .export cc_static_reset, cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
+ .export cc_static_start, cc_static_length
+-.export cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
++.export cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait, cc_byte_storage_read
++.import rt_storage
+ .import cc_reserve, cc_write_byte_raw, cc_emit_byte, cc_mark, cc_patch, cc_track_patch
+ .import rt_push, rt_pop_condition, rt_load_reg, rt_store_reg, rt_print_bytes
+ .import rt_load_reg_byte
+@@ -230,6 +231,57 @@ byte_bad:
+     lda #3
+     jmp session_backend_error
+ 
++; Storage seed: A=plane (0=L, 1=H), cc_byte_operand=Cell number, half
++; or constant index, $ff. Both address calculations are emitter-owned.
++; The effective runtime address is always in the linked target state.
++; Reuse the raw indexed template only after resolving both addresses.
++cc_byte_storage_read:
++    cmp #2
++    bcs byte_bad
++    clc
++    adc #>rt_storage
++    sta em_word+1
++    lda #<rt_storage
++    sta em_word
++    lda cc_byte_operand+1
++    cmp #$ff
++    beq byte_const_read
++    cmp #2
++    bcs byte_bad
++    ldx cc_byte_operand
++    cpx #26
++    bcs byte_bad
++    ; LSR sets carry from the (validated) half; TXA preserves it.
++    lsr a
++    txa
++    rol a
++    clc
++    adc #<rt_regs
++    sta em_index
++    lda #0
++    sta em_patch
++    jsr owner_require_active
++    jmp byte_indexed_emit
++
++; Absolute LDA, even if the physical address could use a shorter opcode.
++byte_const_read:
++    clc
++    lda em_word
++    adc cc_byte_operand
++    sta em_word
++    bcc :+
++    inc em_word+1
++:
++    jsr owner_require_active
++    lda #3
++    jsr cc_reserve
++    lda #$ad
++    jsr cc_write_byte_raw
++    lda em_word
++    jsr cc_write_byte_raw
++    lda em_word+1
++    jmp cc_write_byte_raw
++
+ ; Private ABI: A=0 read, 1 store; X=Cell index 0..25;
+ ; cc_byte_operand=raw 16-bit base. Clobbers A, X, Y, flags and the
+ ; emitter-owned em_word, em_patch, em_index; inputs are saved before calls.
+@@ -252,6 +304,7 @@ cc_byte_indexed:
+     clc
+     adc #<rt_regs
+     sta em_index
++byte_indexed_emit:
+     lda #5
+     jsr cc_reserve
+     lda #164
+diff --git a/crates/vtlxx/6502/frontend/basic.s b/crates/vtlxx/6502/frontend/basic.s
+index b154086..263a91b 100644
+--- a/crates/vtlxx/6502/frontend/basic.s
++++ b/crates/vtlxx/6502/frontend/basic.s
+@@ -16,7 +16,7 @@
+ .import cc_name, cc_name_len
+ .import cc_push_const, cc_call, cc_load_reg, cc_store_reg
+ .import cc_load_reg_byte
+-.import cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
++.import cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait, cc_byte_storage_read
+ .import cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
+ .import cc_static_start, cc_static_length
+ .import cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
+@@ -1873,6 +1873,11 @@ byte_rhs:
+     jsr take
+     jmp @operators
+ @seed:
++    cpx #'@'
++    bne @ordinary_seed
++    jsr byte_storage_seed
++    jmp @operators
++@ordinary_seed:
+     lda #0
+     sta byte_operation
+     jsr byte_arg
+@@ -1939,6 +1944,44 @@ byte_wait_stmt:
+ byte_operator_chars: .byte '+','-','&','|','^'
+ byte_operator_codes: .byte 5,6,2,3,4
+ 
++; Only a seed accepts typed storage. No operand or target scratch stays live
++; here except the plane and the resolved index for this one emitter call.
++byte_storage_seed:
++    compile_stack_guard
++    jsr take
++    jsr byte_require_input
++    lda look_byte
++    cmp #'L'
++    beq @low
++    cmp #'H'
++    jne syntax_error
++    lda #1
++    bne @plane
++@low:
++    lda #0
++@plane:
++    sta byte_operation
++    jsr take
++    lda #'('
++    jsr byte_expect
++    jsr byte_require_input
++    lda look_byte
++    cmp #'A'
++    bcc @constant
++    cmp #'Z'+1
++    bcs @constant
++    jsr byte_cell
++    jmp @close
++@constant:
++    jsr byte_immediate
++    lda #$ff              ; private operand kind: resolved constant index
++    sta cc_byte_operand+1
++@close:
++    lda #')'
++    jsr byte_expect
++    lda byte_operation
++    jmp cc_byte_storage_read
++
+ byte_arg:
+     compile_stack_guard
+     jsr byte_require_input
+@@ -1981,15 +2024,20 @@ byte_arg:
+     ldx #1
+     bne @emit
+ @immediate:
++    jsr byte_immediate
++    ldx #0
++@emit:
++    lda byte_operation
++    jmp cc_byte_op
++
++; Existing raw16 numeric rules, narrowed only after resolution.
++byte_immediate:
+     jsr byte_number
+     lda literal+1
+     jne literal_error
+     lda literal
+     sta cc_byte_operand
+-    ldx #0
+-@emit:
+-    lda byte_operation
+-    jmp cc_byte_op
++    rts
+ 
+ ; Read an adjacent Cell and mandatory selector. Inputs: look_byte and A=name.
+ byte_cell:
+diff --git a/crates/vtlxx/6502/runtime/state.s b/crates/vtlxx/6502/runtime/state.s
+index 1f3c158..8835db0 100644
+--- a/crates/vtlxx/6502/runtime/state.s
++++ b/crates/vtlxx/6502/runtime/state.s
+@@ -43,9 +43,7 @@ rt_input_eof = zp_phase + 92
+ ; 256 low bytes followed by 256 high bytes, indexed by the Cell's low byte.
+ rt_storage: .res 512
+ rt_rng_state: .res 2
+-.ifdef RT_TEST_PROBE
+-.export rt_storage
+-.endif
++.export rt_storage ; link-private address for the compiler's selected-plane read
+ 
+ .ifdef NES_CROSS
+   .ifdef NES_CROSS_HOST

@@ -1,0 +1,9 @@
+case	source_sha256	status	stdout	diagnostic
+S2 IL=@L(WL)	4494a40106b6dd96351477c861c691eb9b38c889a37d49ad5414a5797e8f342e	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+old/width/mask/whole	2cc0761288ffde05134e3eab5e928b9aa6e6e31b40a1a0d41dfa53984ae0b66a	0	'57,511,4774,255,166'	
+old/write/stack	3bcf71628f27259fdc5923f9160da4c9896c1d193c531e99822b435f0dc21128	0	'-84,10406,71'	
+equivalent16	e45504eecd3fdff2040ef304190bab6b4fedd5918a79ed5ade1baa6b97271a07	0	'-199,255,21743,9029,15103,13083,4774,-199,192'	
+ordinary/acceptance AL=@L(0)	d5d8c4da768f232abc9c90a31bcccf7c6810f372fa89569b8f2cc08b033f9ccc	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+ordinary/acceptance AH=@H(.LAST)+1	0dfc6dc0044f6aa092cf13563cbbfe8b4c5771e9ffa6185237e44c211c3aa79d	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+fixed/acceptance AL=@L(0)	d84460f21160c04f2c5440761153052027854242764e096196312c6b553b776e	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+fixed/acceptance AH=@H(.LAST)+1	90f9d70fdfd20b87aa9cf66fd29bcc0ced996a384f19294cad8728c97b4194bb	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
