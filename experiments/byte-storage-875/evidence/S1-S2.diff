@@ -1,0 +1,110 @@
+--- S1.vtl
++++ S2.vtl
+@@ -169 +169 @@
+-; Direct A/B/C/H/I/J/G. Transitive nearest+step, K unchanged.
++; Direct A/B/C/H/I/J/G + WL. Transitive nearest+step; K unchanged.
+@@ -178 +178 @@
+-        I=@L(.POSX) J=@H(.POSY)
++        WL=1 IL=@L(WL) WL=1 JL=@H(WL)
+@@ -183 +183 @@
+-      @L=.POSX+K,A @H=.POSY+K,B @L=.DIR+K,C @=.REM+K,H
++      WL=KL+1 @L=WL,AL WL=KL+1 @H=WL,BL WL=KL+8 @L=WL,CL @=.REM+K,H
+@@ -202 +202 @@
+-; impact ( -- ): owner-private G=hit slot; no scratch clobbers.
++; impact ( -- ): owner-private G=hit slot; WL/WH transfer scratch.
+@@ -204,3 +204,3 @@
+-    @=.EVENT,@(.EVENT)|4 @H=.LIVE+G,0 @=.SCORE,@(.SCORE)+100
+-  ]
+-; fire ( -- ): K=5/6; direct J,X,Y,G. Transitive tile/hit/impact.
++    @=.EVENT,@(.EVENT)|4 WL=GL+8 WH=0 @H=WL,WH @=.SCORE,@(.SCORE)+100
++  ]
++; fire ( -- ): K=5/6; direct J,X,Y,G + WL/WH. Transitive tile/hit/impact.
+@@ -214 +214 @@
+-    @=.EVENT,@(.EVENT)|(K-4) @L=.POSX+K,X @H=.POSY+K,Y @L=.DIR+K,@L(.DIR+J)
++    @=.EVENT,@(.EVENT)|(K-4) WL=KL+1 @L=WL,XL WL=KL+1 @H=WL,YL WL=JL+8 WH=@L(WL) WL=KL+8 @L=WL,WH
+@@ -216,3 +216,3 @@
+-    %=G<5 [ impact=() ] [ @H=.LIVE+K,1 ]
+-  ]
+-; advance ( -- ): K=5/6. Direct X/Y/D/N/G, transient point and steps.
++    %=G<5 [ impact=() ] [ WL=KL+8 WH=1 @H=WL,WH ]
++  ]
++; advance ( -- ): K=5/6. Direct X/Y/D/N/G + WL/WH, transient point and steps.
+@@ -227,2 +227,2 @@
+-    %=G==0 [ @H=.LIVE+K,0 #=() ]
+-    %=D&1 [ @L=.POSX+K,X ] [ @H=.POSY+K,Y ]
++    %=G==0 [ WL=KL+8 WH=0 @H=WL,WH #=() ]
++    %=D&1 [ WL=KL+1 @L=WL,XL ] [ WL=KL+1 @H=WL,YL ]
+@@ -230 +230 @@
+-    %=G<5 [ @H=.LIVE+K,0 impact=() #=() ]
++    %=G<5 [ WL=KL+8 WH=0 @H=WL,WH impact=() #=() ]
+@@ -242,4 +242,4 @@
+-@L=.POSX+0,20
+-@H=.POSY+0,20
+-@L=.DIR+0,1
+-@H=.LIVE+0,1
++WL=1 WH=20 @L=WL,WH
++WL=1 WH=20 @H=WL,WH
++WL=8 WH=1 @L=WL,WH
++WL=8 WH=1 @H=WL,WH
+@@ -247,4 +247,4 @@
+-@L=.POSX+1,84
+-@H=.POSY+1,20
+-@L=.DIR+1,1
+-@H=.LIVE+1,1
++WL=2 WH=84 @L=WL,WH
++WL=2 WH=20 @H=WL,WH
++WL=9 WH=1 @L=WL,WH
++WL=9 WH=1 @H=WL,WH
+@@ -252,4 +252,4 @@
+-@L=.POSX+2,148
+-@H=.POSY+2,20
+-@L=.DIR+2,3
+-@H=.LIVE+2,1
++WL=3 WH=148 @L=WL,WH
++WL=3 WH=20 @H=WL,WH
++WL=10 WH=3 @L=WL,WH
++WL=10 WH=1 @H=WL,WH
+@@ -257,4 +257,4 @@
+-@L=.POSX+3,228
+-@H=.POSY+3,20
+-@L=.DIR+3,3
+-@H=.LIVE+3,1
++WL=4 WH=228 @L=WL,WH
++WL=4 WH=20 @H=WL,WH
++WL=11 WH=3 @L=WL,WH
++WL=11 WH=1 @H=WL,WH
+@@ -262,4 +262,4 @@
+-@L=.POSX+4,20
+-@H=.POSY+4,52
+-@L=.DIR+4,0
+-@H=.LIVE+4,1
++WL=5 WH=20 @L=WL,WH
++WL=5 WH=52 @H=WL,WH
++WL=12 WH=0 @L=WL,WH
++WL=12 WH=1 @H=WL,WH
+@@ -267,8 +267,8 @@
+-@L=.POSX+5,0
+-@H=.POSY+5,0
+-@L=.DIR+5,0
+-@H=.LIVE+5,0
+-@L=.POSX+6,0
+-@H=.POSY+6,0
+-@L=.DIR+6,0
+-@H=.LIVE+6,0
++WL=6 WH=0 @L=WL,WH
++WL=6 WH=0 @H=WL,WH
++WL=13 WH=0 @L=WL,WH
++WL=13 WH=0 @H=WL,WH
++WL=7 WH=0 @L=WL,WH
++WL=7 WH=0 @H=WL,WH
++WL=14 WH=0 @L=WL,WH
++WL=14 WH=0 @H=WL,WH
+@@ -297 +297 @@
+- %=G [ @L=.POSX,A @H=.POSY,B @L=.DIR,Z ]
++ %=G [ WL=1 @L=WL,AL WL=1 @H=WL,BL WL=8 @L=WL,ZL ]
+@@ -331 +331 @@
+- E=~ %=~ [ @H=.LIVE,0 @=.PHASE,2 @=.EVENT,@(.EVENT)|16 #=() ]
++ E=~ %=~ [ WL=8 WH=0 @H=WL,WH @=.PHASE,2 @=.EVENT,@(.EVENT)|16 #=() ]
+@@ -341 +341 @@
+-     overlap=1 %=~ [ @H=.LIVE+1,0 @=.EVENT,@(.EVENT)|8 ]
++     overlap=1 %=~ [ WL=9 WH=0 @H=WL,WH @=.EVENT,@(.EVENT)|8 ]

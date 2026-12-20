@@ -1,0 +1,1285 @@
+source	owner	line	column	token	access	plane	S2	reason
+S1	nearest	156	7	%=@H(.LIVE+L)	read	H	%=@H(.LIVE+L)	retain condition/call/probe in ordinary 16-bit expression
+S1	nearest	157	9	P=@L(.POSX+L)	read	L	P=@L(.POSX+L)	retain full destination: no zero-high precondition or signed intermediate
+S1	nearest	157	23	Q=@H(.POSY+L)	read	H	Q=@H(.POSY+L)	retain full destination: no zero-high precondition or signed intermediate
+S1	actor	171	7	A=@L(.POSX+K)	read	L	A=@L(.POSX+K)	retain full destination: no zero-high precondition or signed intermediate
+S1	actor	171	21	B=@H(.POSY+K)	read	H	B=@H(.POSY+K)	retain full destination: no zero-high precondition or signed intermediate
+S1	actor	171	35	C=@L(.DIR+K)	read	L	C=@L(.DIR+K)	retain full destination: no zero-high precondition or signed intermediate
+S1	actor	171	48	H=@(.REM+K)	read	Cell	H=@(.REM+K)	full Cell: preserve 16-bit access
+S1	actor	178	11	I=@L(.POSX)	read	L	WL=1 IL=@L(WL)	seed: dominating I=0 J=0, preserve zero high
+S1	actor	178	23	J=@H(.POSY)	read	H	WL=1 JL=@H(WL)	seed: dominating I=0 J=0, preserve zero high
+S1	actor	183	7	@L=.POSX+K,A	write	L	WL=KL+1 @L=WL,AL	replace partial write; acquire index/value before store
+S1	actor	183	20	@H=.POSY+K,B	write	H	WL=KL+1 @H=WL,BL	replace partial write; acquire index/value before store
+S1	actor	183	33	@L=.DIR+K,C	write	L	WL=KL+8 @L=WL,CL	replace partial write; acquire index/value before store
+S1	actor	183	45	@=.REM+K,H	write	Cell	@=.REM+K,H	full Cell: preserve 16-bit access
+S1	hit	195	7	%=@H(.LIVE+L)	read	H	%=@H(.LIVE+L)	retain condition/call/probe in ordinary 16-bit expression
+S1	hit	196	9	P=@L(.POSX+L)	read	L	P=@L(.POSX+L)	retain full destination: no zero-high precondition or signed intermediate
+S1	hit	196	23	Q=@H(.POSY+L)	read	H	Q=@H(.POSY+L)	retain full destination: no zero-high precondition or signed intermediate
+S1	impact	204	5	@=.EVENT,@(.EVENT)|4	write	Cell	@=.EVENT,@(.EVENT)|4	full Cell: preserve 16-bit access
+S1	impact	204	14	@=.EVENT,@(.EVENT)|4	read	Cell	@=.EVENT,@(.EVENT)|4	full Cell: preserve 16-bit access
+S1	impact	204	26	@H=.LIVE+G,0	write	H	WL=GL+8 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+S1	impact	204	39	@=.SCORE,@(.SCORE)+100	write	Cell	@=.SCORE,@(.SCORE)+100	full Cell: preserve 16-bit access
+S1	impact	204	48	@=.SCORE,@(.SCORE)+100	read	Cell	@=.SCORE,@(.SCORE)+100	full Cell: preserve 16-bit access
+S1	fire	208	7	%=@H(.LIVE+K)	read	H	%=@H(.LIVE+K)	retain condition/call/probe in ordinary 16-bit expression
+S1	fire	210	7	%=@H(.LIVE+J)==0	read	H	%=@H(.LIVE+J)==0	retain condition/call/probe in ordinary 16-bit expression
+S1	fire	211	7	X=@L(.POSX+J)+4	read	L	X=@L(.POSX+J)+4	retain full destination: no zero-high precondition or signed intermediate
+S1	fire	211	23	Y=@H(.POSY+J)+4	read	H	Y=@H(.POSY+J)+4	retain full destination: no zero-high precondition or signed intermediate
+S1	fire	214	5	@=.EVENT,@(.EVENT)|(K-4)	write	Cell	@=.EVENT,@(.EVENT)|(K-4)	full Cell: preserve 16-bit access
+S1	fire	214	14	@=.EVENT,@(.EVENT)|(K-4)	read	Cell	@=.EVENT,@(.EVENT)|(K-4)	full Cell: preserve 16-bit access
+S1	fire	214	30	@L=.POSX+K,X	write	L	WL=KL+1 @L=WL,XL	replace partial write; acquire index/value before store
+S1	fire	214	43	@H=.POSY+K,Y	write	H	WL=KL+1 @H=WL,YL	replace partial write; acquire index/value before store
+S1	fire	214	56	@L=.DIR+K,@L(.DIR+J)	write	L	WL=JL+8 WH=@L(WL) WL=KL+8 @L=WL,WH	replace partial write; acquire index/value before store
+S1	fire	214	66	@L=.DIR+K,@L(.DIR+J)	read	L	WL=JL+8 WH=@L(WL) WL=KL+8 @L=WL,WH	seed to WH before replacing WL with destination index
+S1	fire	216	27	@H=.LIVE+K,1	write	H	WL=KL+8 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+S1	advance	220	7	%=@H(.LIVE+K)==0	read	H	%=@H(.LIVE+K)==0	retain condition/call/probe in ordinary 16-bit expression
+S1	advance	221	7	X=@L(.POSX+K)	read	L	X=@L(.POSX+K)	retain full destination: no zero-high precondition or signed intermediate
+S1	advance	221	21	Y=@H(.POSY+K)	read	H	Y=@H(.POSY+K)	retain full destination: no zero-high precondition or signed intermediate
+S1	advance	221	35	D=@L(.DIR+K)	read	L	D=@L(.DIR+K)	retain full destination: no zero-high precondition or signed intermediate
+S1	advance	227	14	@H=.LIVE+K,0	write	H	WL=KL+8 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+S1	advance	228	13	@L=.POSX+K,X	write	L	WL=KL+1 @L=WL,XL	replace partial write; acquire index/value before store
+S1	advance	228	30	@H=.POSY+K,Y	write	H	WL=KL+1 @H=WL,YL	replace partial write; acquire index/value before store
+S1	advance	230	13	@H=.LIVE+K,0	write	H	WL=KL+8 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+S1	restart	242	1	@L=.POSX+0,20	write	L	WL=1 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+S1	restart	243	1	@H=.POSY+0,20	write	H	WL=1 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+S1	restart	244	1	@L=.DIR+0,1	write	L	WL=8 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+S1	restart	245	1	@H=.LIVE+0,1	write	H	WL=8 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+S1	restart	246	1	@=.REM+0,0	write	Cell	@=.REM+0,0	full Cell: preserve 16-bit access
+S1	restart	247	1	@L=.POSX+1,84	write	L	WL=2 WH=84 @L=WL,WH	replace partial write; acquire index/value before store
+S1	restart	248	1	@H=.POSY+1,20	write	H	WL=2 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+S1	restart	249	1	@L=.DIR+1,1	write	L	WL=9 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+S1	restart	250	1	@H=.LIVE+1,1	write	H	WL=9 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+S1	restart	251	1	@=.REM+1,0	write	Cell	@=.REM+1,0	full Cell: preserve 16-bit access
+S1	restart	252	1	@L=.POSX+2,148	write	L	WL=3 WH=148 @L=WL,WH	replace partial write; acquire index/value before store
+S1	restart	253	1	@H=.POSY+2,20	write	H	WL=3 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+S1	restart	254	1	@L=.DIR+2,3	write	L	WL=10 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+S1	restart	255	1	@H=.LIVE+2,1	write	H	WL=10 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+S1	restart	256	1	@=.REM+2,0	write	Cell	@=.REM+2,0	full Cell: preserve 16-bit access
+S1	restart	257	1	@L=.POSX+3,228	write	L	WL=4 WH=228 @L=WL,WH	replace partial write; acquire index/value before store
+S1	restart	258	1	@H=.POSY+3,20	write	H	WL=4 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+S1	restart	259	1	@L=.DIR+3,3	write	L	WL=11 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+S1	restart	260	1	@H=.LIVE+3,1	write	H	WL=11 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+S1	restart	261	1	@=.REM+3,0	write	Cell	@=.REM+3,0	full Cell: preserve 16-bit access
+S1	restart	262	1	@L=.POSX+4,20	write	L	WL=5 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+S1	restart	263	1	@H=.POSY+4,52	write	H	WL=5 WH=52 @H=WL,WH	replace partial write; acquire index/value before store
+S1	restart	264	1	@L=.DIR+4,0	write	L	WL=12 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+S1	restart	265	1	@H=.LIVE+4,1	write	H	WL=12 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+S1	restart	266	1	@=.REM+4,0	write	Cell	@=.REM+4,0	full Cell: preserve 16-bit access
+S1	restart	267	1	@L=.POSX+5,0	write	L	WL=6 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+S1	restart	268	1	@H=.POSY+5,0	write	H	WL=6 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+S1	restart	269	1	@L=.DIR+5,0	write	L	WL=13 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+S1	restart	270	1	@H=.LIVE+5,0	write	H	WL=13 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+S1	restart	271	1	@L=.POSX+6,0	write	L	WL=7 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+S1	restart	272	1	@H=.POSY+6,0	write	H	WL=7 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+S1	restart	273	1	@L=.DIR+6,0	write	L	WL=14 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+S1	restart	274	1	@H=.LIVE+6,0	write	H	WL=14 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+S1	restart	275	1	@=.SCORE,0	write	Cell	@=.SCORE,0	full Cell: preserve 16-bit access
+S1	restart	275	12	@=.PHASE,0	write	Cell	@=.PHASE,0	full Cell: preserve 16-bit access
+S1	decide	280	4	P=@(.PAD)	read	Cell	P=@(.PAD)	full Cell: preserve 16-bit access
+S1	decide	280	14	D=@L(.DIR)	read	L	D=@L(.DIR)	retain full destination: no zero-high precondition or signed intermediate
+S1	player	292	12	%=(Z&1)!=(@L(.DIR)&1)	read	L	%=(Z&1)!=(@L(.DIR)&1)	retain condition/call/probe in ordinary 16-bit expression
+S1	player	293	7	%=(@L(.POSX)&15)!=4	read	L	%=(@L(.POSX)&15)!=4	retain condition/call/probe in ordinary 16-bit expression
+S1	player	294	7	%=(@H(.POSY)&15)!=4	read	H	%=(@H(.POSY)&15)!=4	retain condition/call/probe in ordinary 16-bit expression
+S1	player	296	7	move=@L(.POSX),@H(.POSY),Z	read	L	move=@L(.POSX),@H(.POSY),Z	retain condition/call/probe in ordinary 16-bit expression
+S1	player	296	17	move=@L(.POSX),@H(.POSY),Z	read	H	move=@L(.POSX),@H(.POSY),Z	retain condition/call/probe in ordinary 16-bit expression
+S1	player	297	8	@L=.POSX,A	write	L	WL=1 @L=WL,AL	replace partial write; acquire index/value before store
+S1	player	297	19	@H=.POSY,B	write	H	WL=1 @H=WL,BL	replace partial write; acquire index/value before store
+S1	player	297	30	@L=.DIR,Z	write	L	WL=8 @L=WL,ZL	replace partial write; acquire index/value before store
+S1	actors	302	4	%=@H(.LIVE+K)	read	H	%=@H(.LIVE+K)	retain condition/call/probe in ordinary 16-bit expression
+S1	sight	307	4	%=@H(.LIVE+1)==0	read	H	%=@H(.LIVE+1)==0	retain condition/call/probe in ordinary 16-bit expression
+S1	sight	308	4	A=@L(.POSX+1)	read	L	A=@L(.POSX+1)	retain full destination: no zero-high precondition or signed intermediate
+S1	sight	308	18	B=@H(.POSY+1)	read	H	B=@H(.POSY+1)	retain full destination: no zero-high precondition or signed intermediate
+S1	sight	308	32	D=@L(.DIR+1)	read	L	D=@L(.DIR+1)	retain full destination: no zero-high precondition or signed intermediate
+S1	sight	310	4	%=@H(.LIVE+L)	read	H	%=@H(.LIVE+L)	retain condition/call/probe in ordinary 16-bit expression
+S1	sight	311	6	P=@L(.POSX+L)	read	L	P=@L(.POSX+L)	retain full destination: no zero-high precondition or signed intermediate
+S1	sight	311	20	Q=@H(.POSY+L)	read	H	Q=@H(.POSY+L)	retain full destination: no zero-high precondition or signed intermediate
+S1	overlap	325	8	A=@L(.POSX+J)	read	L	A=@L(.POSX+J)	retain full destination: no zero-high precondition or signed intermediate
+S1	overlap	325	22	B=@H(.POSY+J)	read	H	B=@H(.POSY+J)	retain full destination: no zero-high precondition or signed intermediate
+S1	resolve	331	12	@H=.LIVE,0	write	H	WL=8 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+S1	resolve	331	23	@=.PHASE,2	write	Cell	@=.PHASE,2	full Cell: preserve 16-bit access
+S1	resolve	331	34	@=.EVENT,@(.EVENT)|16	write	Cell	@=.EVENT,@(.EVENT)|16	full Cell: preserve 16-bit access
+S1	resolve	331	43	@=.EVENT,@(.EVENT)|16	read	Cell	@=.EVENT,@(.EVENT)|16	full Cell: preserve 16-bit access
+S1	resolve	332	8	@=.PHASE,1	write	Cell	@=.PHASE,1	full Cell: preserve 16-bit access
+S1	resolve	332	19	@=.EVENT,@(.EVENT)|32	write	Cell	@=.EVENT,@(.EVENT)|32	full Cell: preserve 16-bit access
+S1	resolve	332	28	@=.EVENT,@(.EVENT)|32	read	Cell	@=.EVENT,@(.EVENT)|32	full Cell: preserve 16-bit access
+S1	contacts	337	4	%=@H(.LIVE+K)	read	H	%=@H(.LIVE+K)	retain condition/call/probe in ordinary 16-bit expression
+S1	contacts	338	11	P=@L(.POSX+K)	read	L	P=@L(.POSX+K)	retain full destination: no zero-high precondition or signed intermediate
+S1	contacts	338	25	Q=@H(.POSY+K)	read	H	Q=@H(.POSY+K)	retain full destination: no zero-high precondition or signed intermediate
+S1	contacts	340	6	%=@H(.LIVE+1)	read	H	%=@H(.LIVE+1)	retain condition/call/probe in ordinary 16-bit expression
+S1	contacts	341	22	@H=.LIVE+1,0	write	H	WL=9 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+S1	contacts	341	35	@=.EVENT,@(.EVENT)|8	write	Cell	@=.EVENT,@(.EVENT)|8	full Cell: preserve 16-bit access
+S1	contacts	341	44	@=.EVENT,@(.EVENT)|8	read	Cell	@=.EVENT,@(.EVENT)|8	full Cell: preserve 16-bit access
+S1	game	348	6	@=.PAD,P	write	Cell	@=.PAD,P	full Cell: preserve 16-bit access
+S1	game	348	15	@=.EVENT,0	write	Cell	@=.EVENT,0	full Cell: preserve 16-bit access
+S1	game	349	7	E=(P^@(.PREV))&P	read	Cell	E=(P^@(.PREV))&P	full Cell: preserve 16-bit access
+S1	game	350	2	@=.PREV,P	write	Cell	@=.PREV,P	full Cell: preserve 16-bit access
+S1	game	351	4	%=@(.PHASE)	read	Cell	%=@(.PHASE)	full Cell: preserve 16-bit access
+setup/cancel	setup/cancel	1	1	@L=.POSX+0,20	write	L	WL=1 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	2	1	@H=.POSY+0,20	write	H	WL=1 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	3	1	@L=.DIR+0,1	write	L	WL=8 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	4	1	@H=.LIVE+0,1	write	H	WL=8 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	5	1	@=.REM+0,0	write	Cell	@=.REM+0,0	full Cell: preserve 16-bit access
+setup/cancel	setup/cancel	6	1	@L=.POSX+1,84	write	L	WL=2 WH=84 @L=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	7	1	@H=.POSY+1,20	write	H	WL=2 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	8	1	@L=.DIR+1,1	write	L	WL=9 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	9	1	@H=.LIVE+1,0	write	H	WL=9 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	10	1	@=.REM+1,0	write	Cell	@=.REM+1,0	full Cell: preserve 16-bit access
+setup/cancel	setup/cancel	11	1	@L=.POSX+2,141	write	L	WL=3 WH=141 @L=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	12	1	@H=.POSY+2,20	write	H	WL=3 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	13	1	@L=.DIR+2,3	write	L	WL=10 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	14	1	@H=.LIVE+2,1	write	H	WL=10 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	15	1	@=.REM+2,9	write	Cell	@=.REM+2,9	full Cell: preserve 16-bit access
+setup/cancel	setup/cancel	16	1	@L=.POSX+3,228	write	L	WL=4 WH=228 @L=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	17	1	@H=.POSY+3,20	write	H	WL=4 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	18	1	@L=.DIR+3,3	write	L	WL=11 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	19	1	@H=.LIVE+3,0	write	H	WL=11 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	20	1	@=.REM+3,0	write	Cell	@=.REM+3,0	full Cell: preserve 16-bit access
+setup/cancel	setup/cancel	21	1	@L=.POSX+4,20	write	L	WL=5 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	22	1	@H=.POSY+4,52	write	H	WL=5 WH=52 @H=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	23	1	@L=.DIR+4,0	write	L	WL=12 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	24	1	@H=.LIVE+4,0	write	H	WL=12 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	25	1	@=.REM+4,0	write	Cell	@=.REM+4,0	full Cell: preserve 16-bit access
+setup/cancel	setup/cancel	26	1	@L=.POSX+5,0	write	L	WL=6 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	27	1	@H=.POSY+5,0	write	H	WL=6 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	28	1	@L=.DIR+5,0	write	L	WL=13 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	29	1	@H=.LIVE+5,0	write	H	WL=13 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	30	1	@L=.POSX+6,0	write	L	WL=7 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	31	1	@H=.POSY+6,0	write	H	WL=7 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	32	1	@L=.DIR+6,0	write	L	WL=14 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	33	1	@H=.LIVE+6,0	write	H	WL=14 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/cancel	setup/cancel	34	1	@=.SCORE,37	write	Cell	@=.SCORE,37	full Cell: preserve 16-bit access
+setup/cancel	setup/cancel	34	13	@=.PHASE,0	write	Cell	@=.PHASE,0	full Cell: preserve 16-bit access
+setup/cancel	setup/cancel	34	24	@=.PREV,0	write	Cell	@=.PREV,0	full Cell: preserve 16-bit access
+setup/cancel	setup/cancel	34	34	@=.PAD,0	write	Cell	@=.PAD,0	full Cell: preserve 16-bit access
+setup/cancel	setup/cancel	34	43	@=.EVENT,0	write	Cell	@=.EVENT,0	full Cell: preserve 16-bit access
+setup/heading-right	setup/heading-right	1	1	@L=.POSX+0,20	write	L	WL=1 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	2	1	@H=.POSY+0,20	write	H	WL=1 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	3	1	@L=.DIR+0,1	write	L	WL=8 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	4	1	@H=.LIVE+0,1	write	H	WL=8 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	5	1	@=.REM+0,0	write	Cell	@=.REM+0,0	full Cell: preserve 16-bit access
+setup/heading-right	setup/heading-right	6	1	@L=.POSX+1,84	write	L	WL=2 WH=84 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	7	1	@H=.POSY+1,20	write	H	WL=2 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	8	1	@L=.DIR+1,1	write	L	WL=9 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	9	1	@H=.LIVE+1,0	write	H	WL=9 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	10	1	@=.REM+1,0	write	Cell	@=.REM+1,0	full Cell: preserve 16-bit access
+setup/heading-right	setup/heading-right	11	1	@L=.POSX+2,141	write	L	WL=3 WH=141 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	12	1	@H=.POSY+2,20	write	H	WL=3 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	13	1	@L=.DIR+2,3	write	L	WL=10 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	14	1	@H=.LIVE+2,1	write	H	WL=10 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	15	1	@=.REM+2,9	write	Cell	@=.REM+2,9	full Cell: preserve 16-bit access
+setup/heading-right	setup/heading-right	16	1	@L=.POSX+3,228	write	L	WL=4 WH=228 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	17	1	@H=.POSY+3,20	write	H	WL=4 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	18	1	@L=.DIR+3,3	write	L	WL=11 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	19	1	@H=.LIVE+3,0	write	H	WL=11 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	20	1	@=.REM+3,0	write	Cell	@=.REM+3,0	full Cell: preserve 16-bit access
+setup/heading-right	setup/heading-right	21	1	@L=.POSX+4,20	write	L	WL=5 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	22	1	@H=.POSY+4,52	write	H	WL=5 WH=52 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	23	1	@L=.DIR+4,0	write	L	WL=12 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	24	1	@H=.LIVE+4,0	write	H	WL=12 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	25	1	@=.REM+4,0	write	Cell	@=.REM+4,0	full Cell: preserve 16-bit access
+setup/heading-right	setup/heading-right	26	1	@L=.POSX+5,0	write	L	WL=6 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	27	1	@H=.POSY+5,0	write	H	WL=6 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	28	1	@L=.DIR+5,0	write	L	WL=13 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	29	1	@H=.LIVE+5,0	write	H	WL=13 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	30	1	@L=.POSX+6,0	write	L	WL=7 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	31	1	@H=.POSY+6,0	write	H	WL=7 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	32	1	@L=.DIR+6,0	write	L	WL=14 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	33	1	@H=.LIVE+6,0	write	H	WL=14 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-right	setup/heading-right	34	1	@=.SCORE,37	write	Cell	@=.SCORE,37	full Cell: preserve 16-bit access
+setup/heading-right	setup/heading-right	34	13	@=.PHASE,0	write	Cell	@=.PHASE,0	full Cell: preserve 16-bit access
+setup/heading-right	setup/heading-right	34	24	@=.PREV,0	write	Cell	@=.PREV,0	full Cell: preserve 16-bit access
+setup/heading-right	setup/heading-right	34	34	@=.PAD,0	write	Cell	@=.PAD,0	full Cell: preserve 16-bit access
+setup/heading-right	setup/heading-right	34	43	@=.EVENT,0	write	Cell	@=.EVENT,0	full Cell: preserve 16-bit access
+setup/heading-down	setup/heading-down	1	1	@L=.POSX+0,20	write	L	WL=1 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	2	1	@H=.POSY+0,20	write	H	WL=1 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	3	1	@L=.DIR+0,2	write	L	WL=8 WH=2 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	4	1	@H=.LIVE+0,1	write	H	WL=8 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	5	1	@=.REM+0,0	write	Cell	@=.REM+0,0	full Cell: preserve 16-bit access
+setup/heading-down	setup/heading-down	6	1	@L=.POSX+1,84	write	L	WL=2 WH=84 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	7	1	@H=.POSY+1,20	write	H	WL=2 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	8	1	@L=.DIR+1,1	write	L	WL=9 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	9	1	@H=.LIVE+1,0	write	H	WL=9 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	10	1	@=.REM+1,0	write	Cell	@=.REM+1,0	full Cell: preserve 16-bit access
+setup/heading-down	setup/heading-down	11	1	@L=.POSX+2,141	write	L	WL=3 WH=141 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	12	1	@H=.POSY+2,20	write	H	WL=3 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	13	1	@L=.DIR+2,3	write	L	WL=10 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	14	1	@H=.LIVE+2,1	write	H	WL=10 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	15	1	@=.REM+2,9	write	Cell	@=.REM+2,9	full Cell: preserve 16-bit access
+setup/heading-down	setup/heading-down	16	1	@L=.POSX+3,228	write	L	WL=4 WH=228 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	17	1	@H=.POSY+3,20	write	H	WL=4 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	18	1	@L=.DIR+3,3	write	L	WL=11 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	19	1	@H=.LIVE+3,0	write	H	WL=11 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	20	1	@=.REM+3,0	write	Cell	@=.REM+3,0	full Cell: preserve 16-bit access
+setup/heading-down	setup/heading-down	21	1	@L=.POSX+4,20	write	L	WL=5 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	22	1	@H=.POSY+4,52	write	H	WL=5 WH=52 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	23	1	@L=.DIR+4,0	write	L	WL=12 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	24	1	@H=.LIVE+4,0	write	H	WL=12 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	25	1	@=.REM+4,0	write	Cell	@=.REM+4,0	full Cell: preserve 16-bit access
+setup/heading-down	setup/heading-down	26	1	@L=.POSX+5,0	write	L	WL=6 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	27	1	@H=.POSY+5,0	write	H	WL=6 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	28	1	@L=.DIR+5,0	write	L	WL=13 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	29	1	@H=.LIVE+5,0	write	H	WL=13 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	30	1	@L=.POSX+6,0	write	L	WL=7 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	31	1	@H=.POSY+6,0	write	H	WL=7 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	32	1	@L=.DIR+6,0	write	L	WL=14 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	33	1	@H=.LIVE+6,0	write	H	WL=14 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/heading-down	setup/heading-down	34	1	@=.SCORE,37	write	Cell	@=.SCORE,37	full Cell: preserve 16-bit access
+setup/heading-down	setup/heading-down	34	13	@=.PHASE,0	write	Cell	@=.PHASE,0	full Cell: preserve 16-bit access
+setup/heading-down	setup/heading-down	34	24	@=.PREV,0	write	Cell	@=.PREV,0	full Cell: preserve 16-bit access
+setup/heading-down	setup/heading-down	34	34	@=.PAD,0	write	Cell	@=.PAD,0	full Cell: preserve 16-bit access
+setup/heading-down	setup/heading-down	34	43	@=.EVENT,0	write	Cell	@=.EVENT,0	full Cell: preserve 16-bit access
+setup/horizontal-default	setup/horizontal-default	1	1	@L=.POSX+0,20	write	L	WL=1 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	2	1	@H=.POSY+0,20	write	H	WL=1 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	3	1	@L=.DIR+0,0	write	L	WL=8 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	4	1	@H=.LIVE+0,1	write	H	WL=8 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	5	1	@=.REM+0,0	write	Cell	@=.REM+0,0	full Cell: preserve 16-bit access
+setup/horizontal-default	setup/horizontal-default	6	1	@L=.POSX+1,84	write	L	WL=2 WH=84 @L=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	7	1	@H=.POSY+1,20	write	H	WL=2 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	8	1	@L=.DIR+1,1	write	L	WL=9 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	9	1	@H=.LIVE+1,0	write	H	WL=9 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	10	1	@=.REM+1,0	write	Cell	@=.REM+1,0	full Cell: preserve 16-bit access
+setup/horizontal-default	setup/horizontal-default	11	1	@L=.POSX+2,141	write	L	WL=3 WH=141 @L=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	12	1	@H=.POSY+2,20	write	H	WL=3 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	13	1	@L=.DIR+2,3	write	L	WL=10 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	14	1	@H=.LIVE+2,1	write	H	WL=10 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	15	1	@=.REM+2,9	write	Cell	@=.REM+2,9	full Cell: preserve 16-bit access
+setup/horizontal-default	setup/horizontal-default	16	1	@L=.POSX+3,228	write	L	WL=4 WH=228 @L=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	17	1	@H=.POSY+3,20	write	H	WL=4 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	18	1	@L=.DIR+3,3	write	L	WL=11 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	19	1	@H=.LIVE+3,0	write	H	WL=11 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	20	1	@=.REM+3,0	write	Cell	@=.REM+3,0	full Cell: preserve 16-bit access
+setup/horizontal-default	setup/horizontal-default	21	1	@L=.POSX+4,20	write	L	WL=5 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	22	1	@H=.POSY+4,52	write	H	WL=5 WH=52 @H=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	23	1	@L=.DIR+4,0	write	L	WL=12 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	24	1	@H=.LIVE+4,0	write	H	WL=12 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	25	1	@=.REM+4,0	write	Cell	@=.REM+4,0	full Cell: preserve 16-bit access
+setup/horizontal-default	setup/horizontal-default	26	1	@L=.POSX+5,0	write	L	WL=6 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	27	1	@H=.POSY+5,0	write	H	WL=6 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	28	1	@L=.DIR+5,0	write	L	WL=13 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	29	1	@H=.LIVE+5,0	write	H	WL=13 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	30	1	@L=.POSX+6,0	write	L	WL=7 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	31	1	@H=.POSY+6,0	write	H	WL=7 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	32	1	@L=.DIR+6,0	write	L	WL=14 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	33	1	@H=.LIVE+6,0	write	H	WL=14 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/horizontal-default	setup/horizontal-default	34	1	@=.SCORE,37	write	Cell	@=.SCORE,37	full Cell: preserve 16-bit access
+setup/horizontal-default	setup/horizontal-default	34	13	@=.PHASE,0	write	Cell	@=.PHASE,0	full Cell: preserve 16-bit access
+setup/horizontal-default	setup/horizontal-default	34	24	@=.PREV,0	write	Cell	@=.PREV,0	full Cell: preserve 16-bit access
+setup/horizontal-default	setup/horizontal-default	34	34	@=.PAD,0	write	Cell	@=.PAD,0	full Cell: preserve 16-bit access
+setup/horizontal-default	setup/horizontal-default	34	43	@=.EVENT,0	write	Cell	@=.EVENT,0	full Cell: preserve 16-bit access
+setup/outside-turn	setup/outside-turn	1	1	@L=.POSX+0,21	write	L	WL=1 WH=21 @L=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	2	1	@H=.POSY+0,20	write	H	WL=1 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	3	1	@L=.DIR+0,1	write	L	WL=8 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	4	1	@H=.LIVE+0,1	write	H	WL=8 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	5	1	@=.REM+0,0	write	Cell	@=.REM+0,0	full Cell: preserve 16-bit access
+setup/outside-turn	setup/outside-turn	6	1	@L=.POSX+1,84	write	L	WL=2 WH=84 @L=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	7	1	@H=.POSY+1,20	write	H	WL=2 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	8	1	@L=.DIR+1,1	write	L	WL=9 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	9	1	@H=.LIVE+1,0	write	H	WL=9 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	10	1	@=.REM+1,0	write	Cell	@=.REM+1,0	full Cell: preserve 16-bit access
+setup/outside-turn	setup/outside-turn	11	1	@L=.POSX+2,141	write	L	WL=3 WH=141 @L=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	12	1	@H=.POSY+2,20	write	H	WL=3 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	13	1	@L=.DIR+2,3	write	L	WL=10 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	14	1	@H=.LIVE+2,1	write	H	WL=10 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	15	1	@=.REM+2,9	write	Cell	@=.REM+2,9	full Cell: preserve 16-bit access
+setup/outside-turn	setup/outside-turn	16	1	@L=.POSX+3,228	write	L	WL=4 WH=228 @L=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	17	1	@H=.POSY+3,20	write	H	WL=4 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	18	1	@L=.DIR+3,3	write	L	WL=11 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	19	1	@H=.LIVE+3,0	write	H	WL=11 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	20	1	@=.REM+3,0	write	Cell	@=.REM+3,0	full Cell: preserve 16-bit access
+setup/outside-turn	setup/outside-turn	21	1	@L=.POSX+4,20	write	L	WL=5 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	22	1	@H=.POSY+4,52	write	H	WL=5 WH=52 @H=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	23	1	@L=.DIR+4,0	write	L	WL=12 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	24	1	@H=.LIVE+4,0	write	H	WL=12 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	25	1	@=.REM+4,0	write	Cell	@=.REM+4,0	full Cell: preserve 16-bit access
+setup/outside-turn	setup/outside-turn	26	1	@L=.POSX+5,0	write	L	WL=6 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	27	1	@H=.POSY+5,0	write	H	WL=6 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	28	1	@L=.DIR+5,0	write	L	WL=13 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	29	1	@H=.LIVE+5,0	write	H	WL=13 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	30	1	@L=.POSX+6,0	write	L	WL=7 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	31	1	@H=.POSY+6,0	write	H	WL=7 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	32	1	@L=.DIR+6,0	write	L	WL=14 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	33	1	@H=.LIVE+6,0	write	H	WL=14 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/outside-turn	setup/outside-turn	34	1	@=.SCORE,37	write	Cell	@=.SCORE,37	full Cell: preserve 16-bit access
+setup/outside-turn	setup/outside-turn	34	13	@=.PHASE,0	write	Cell	@=.PHASE,0	full Cell: preserve 16-bit access
+setup/outside-turn	setup/outside-turn	34	24	@=.PREV,0	write	Cell	@=.PREV,0	full Cell: preserve 16-bit access
+setup/outside-turn	setup/outside-turn	34	34	@=.PAD,0	write	Cell	@=.PAD,0	full Cell: preserve 16-bit access
+setup/outside-turn	setup/outside-turn	34	43	@=.EVENT,0	write	Cell	@=.EVENT,0	full Cell: preserve 16-bit access
+setup/reverse	setup/reverse	1	1	@L=.POSX+0,21	write	L	WL=1 WH=21 @L=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	2	1	@H=.POSY+0,20	write	H	WL=1 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	3	1	@L=.DIR+0,1	write	L	WL=8 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	4	1	@H=.LIVE+0,1	write	H	WL=8 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	5	1	@=.REM+0,0	write	Cell	@=.REM+0,0	full Cell: preserve 16-bit access
+setup/reverse	setup/reverse	6	1	@L=.POSX+1,84	write	L	WL=2 WH=84 @L=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	7	1	@H=.POSY+1,20	write	H	WL=2 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	8	1	@L=.DIR+1,1	write	L	WL=9 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	9	1	@H=.LIVE+1,0	write	H	WL=9 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	10	1	@=.REM+1,0	write	Cell	@=.REM+1,0	full Cell: preserve 16-bit access
+setup/reverse	setup/reverse	11	1	@L=.POSX+2,141	write	L	WL=3 WH=141 @L=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	12	1	@H=.POSY+2,20	write	H	WL=3 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	13	1	@L=.DIR+2,3	write	L	WL=10 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	14	1	@H=.LIVE+2,1	write	H	WL=10 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	15	1	@=.REM+2,9	write	Cell	@=.REM+2,9	full Cell: preserve 16-bit access
+setup/reverse	setup/reverse	16	1	@L=.POSX+3,228	write	L	WL=4 WH=228 @L=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	17	1	@H=.POSY+3,20	write	H	WL=4 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	18	1	@L=.DIR+3,3	write	L	WL=11 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	19	1	@H=.LIVE+3,0	write	H	WL=11 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	20	1	@=.REM+3,0	write	Cell	@=.REM+3,0	full Cell: preserve 16-bit access
+setup/reverse	setup/reverse	21	1	@L=.POSX+4,20	write	L	WL=5 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	22	1	@H=.POSY+4,52	write	H	WL=5 WH=52 @H=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	23	1	@L=.DIR+4,0	write	L	WL=12 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	24	1	@H=.LIVE+4,0	write	H	WL=12 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	25	1	@=.REM+4,0	write	Cell	@=.REM+4,0	full Cell: preserve 16-bit access
+setup/reverse	setup/reverse	26	1	@L=.POSX+5,0	write	L	WL=6 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	27	1	@H=.POSY+5,0	write	H	WL=6 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	28	1	@L=.DIR+5,0	write	L	WL=13 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	29	1	@H=.LIVE+5,0	write	H	WL=13 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	30	1	@L=.POSX+6,0	write	L	WL=7 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	31	1	@H=.POSY+6,0	write	H	WL=7 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	32	1	@L=.DIR+6,0	write	L	WL=14 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	33	1	@H=.LIVE+6,0	write	H	WL=14 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/reverse	setup/reverse	34	1	@=.SCORE,37	write	Cell	@=.SCORE,37	full Cell: preserve 16-bit access
+setup/reverse	setup/reverse	34	13	@=.PHASE,0	write	Cell	@=.PHASE,0	full Cell: preserve 16-bit access
+setup/reverse	setup/reverse	34	24	@=.PREV,0	write	Cell	@=.PREV,0	full Cell: preserve 16-bit access
+setup/reverse	setup/reverse	34	34	@=.PAD,0	write	Cell	@=.PAD,0	full Cell: preserve 16-bit access
+setup/reverse	setup/reverse	34	43	@=.EVENT,0	write	Cell	@=.EVENT,0	full Cell: preserve 16-bit access
+setup/edges	setup/edges	1	1	@L=.POSX+0,232	write	L	WL=1 WH=232 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	2	1	@H=.POSY+0,20	write	H	WL=1 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	3	1	@L=.DIR+0,1	write	L	WL=8 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	4	1	@H=.LIVE+0,1	write	H	WL=8 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	5	1	@=.REM+0,0	write	Cell	@=.REM+0,0	full Cell: preserve 16-bit access
+setup/edges	setup/edges	6	1	@L=.POSX+1,84	write	L	WL=2 WH=84 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	7	1	@H=.POSY+1,20	write	H	WL=2 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	8	1	@L=.DIR+1,1	write	L	WL=9 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	9	1	@H=.LIVE+1,0	write	H	WL=9 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	10	1	@=.REM+1,0	write	Cell	@=.REM+1,0	full Cell: preserve 16-bit access
+setup/edges	setup/edges	11	1	@L=.POSX+2,141	write	L	WL=3 WH=141 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	12	1	@H=.POSY+2,20	write	H	WL=3 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	13	1	@L=.DIR+2,3	write	L	WL=10 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	14	1	@H=.LIVE+2,1	write	H	WL=10 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	15	1	@=.REM+2,9	write	Cell	@=.REM+2,9	full Cell: preserve 16-bit access
+setup/edges	setup/edges	16	1	@L=.POSX+3,228	write	L	WL=4 WH=228 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	17	1	@H=.POSY+3,20	write	H	WL=4 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	18	1	@L=.DIR+3,3	write	L	WL=11 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	19	1	@H=.LIVE+3,0	write	H	WL=11 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	20	1	@=.REM+3,0	write	Cell	@=.REM+3,0	full Cell: preserve 16-bit access
+setup/edges	setup/edges	21	1	@L=.POSX+4,20	write	L	WL=5 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	22	1	@H=.POSY+4,52	write	H	WL=5 WH=52 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	23	1	@L=.DIR+4,0	write	L	WL=12 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	24	1	@H=.LIVE+4,0	write	H	WL=12 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	25	1	@=.REM+4,0	write	Cell	@=.REM+4,0	full Cell: preserve 16-bit access
+setup/edges	setup/edges	26	1	@L=.POSX+5,0	write	L	WL=6 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	27	1	@H=.POSY+5,0	write	H	WL=6 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	28	1	@L=.DIR+5,0	write	L	WL=13 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	29	1	@H=.LIVE+5,0	write	H	WL=13 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	30	1	@L=.POSX+6,0	write	L	WL=7 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	31	1	@H=.POSY+6,0	write	H	WL=7 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	32	1	@L=.DIR+6,0	write	L	WL=14 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	33	1	@H=.LIVE+6,0	write	H	WL=14 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edges	setup/edges	34	1	@=.SCORE,37	write	Cell	@=.SCORE,37	full Cell: preserve 16-bit access
+setup/edges	setup/edges	34	13	@=.PHASE,0	write	Cell	@=.PHASE,0	full Cell: preserve 16-bit access
+setup/edges	setup/edges	34	24	@=.PREV,0	write	Cell	@=.PREV,0	full Cell: preserve 16-bit access
+setup/edges	setup/edges	34	34	@=.PAD,0	write	Cell	@=.PAD,0	full Cell: preserve 16-bit access
+setup/edges	setup/edges	34	43	@=.EVENT,0	write	Cell	@=.EVENT,0	full Cell: preserve 16-bit access
+setup/last-hit	setup/last-hit	1	1	@L=.POSX+0,35	write	L	WL=1 WH=35 @L=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	2	1	@H=.POSY+0,20	write	H	WL=1 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	3	1	@L=.DIR+0,1	write	L	WL=8 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	4	1	@H=.LIVE+0,1	write	H	WL=8 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	5	1	@=.REM+0,0	write	Cell	@=.REM+0,0	full Cell: preserve 16-bit access
+setup/last-hit	setup/last-hit	6	1	@L=.POSX+1,84	write	L	WL=2 WH=84 @L=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	7	1	@H=.POSY+1,20	write	H	WL=2 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	8	1	@L=.DIR+1,1	write	L	WL=9 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	9	1	@H=.LIVE+1,0	write	H	WL=9 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	10	1	@=.REM+1,0	write	Cell	@=.REM+1,0	full Cell: preserve 16-bit access
+setup/last-hit	setup/last-hit	11	1	@L=.POSX+2,41	write	L	WL=3 WH=41 @L=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	12	1	@H=.POSY+2,20	write	H	WL=3 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	13	1	@L=.DIR+2,3	write	L	WL=10 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	14	1	@H=.LIVE+2,1	write	H	WL=10 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	15	1	@=.REM+2,5	write	Cell	@=.REM+2,5	full Cell: preserve 16-bit access
+setup/last-hit	setup/last-hit	16	1	@L=.POSX+3,228	write	L	WL=4 WH=228 @L=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	17	1	@H=.POSY+3,20	write	H	WL=4 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	18	1	@L=.DIR+3,3	write	L	WL=11 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	19	1	@H=.LIVE+3,0	write	H	WL=11 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	20	1	@=.REM+3,0	write	Cell	@=.REM+3,0	full Cell: preserve 16-bit access
+setup/last-hit	setup/last-hit	21	1	@L=.POSX+4,20	write	L	WL=5 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	22	1	@H=.POSY+4,52	write	H	WL=5 WH=52 @H=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	23	1	@L=.DIR+4,0	write	L	WL=12 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	24	1	@H=.LIVE+4,0	write	H	WL=12 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	25	1	@=.REM+4,0	write	Cell	@=.REM+4,0	full Cell: preserve 16-bit access
+setup/last-hit	setup/last-hit	26	1	@L=.POSX+5,38	write	L	WL=6 WH=38 @L=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	27	1	@H=.POSY+5,24	write	H	WL=6 WH=24 @H=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	28	1	@L=.DIR+5,1	write	L	WL=13 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	29	1	@H=.LIVE+5,1	write	H	WL=13 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	30	1	@L=.POSX+6,0	write	L	WL=7 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	31	1	@H=.POSY+6,0	write	H	WL=7 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	32	1	@L=.DIR+6,0	write	L	WL=14 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	33	1	@H=.LIVE+6,0	write	H	WL=14 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/last-hit	setup/last-hit	34	1	@=.SCORE,37	write	Cell	@=.SCORE,37	full Cell: preserve 16-bit access
+setup/last-hit	setup/last-hit	34	13	@=.PHASE,0	write	Cell	@=.PHASE,0	full Cell: preserve 16-bit access
+setup/last-hit	setup/last-hit	34	24	@=.PREV,0	write	Cell	@=.PREV,0	full Cell: preserve 16-bit access
+setup/last-hit	setup/last-hit	34	34	@=.PAD,0	write	Cell	@=.PAD,0	full Cell: preserve 16-bit access
+setup/last-hit	setup/last-hit	34	43	@=.EVENT,0	write	Cell	@=.EVENT,0	full Cell: preserve 16-bit access
+setup/death	setup/death	1	1	@L=.POSX+0,35	write	L	WL=1 WH=35 @L=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	2	1	@H=.POSY+0,20	write	H	WL=1 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	3	1	@L=.DIR+0,1	write	L	WL=8 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	4	1	@H=.LIVE+0,1	write	H	WL=8 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	5	1	@=.REM+0,0	write	Cell	@=.REM+0,0	full Cell: preserve 16-bit access
+setup/death	setup/death	6	1	@L=.POSX+1,84	write	L	WL=2 WH=84 @L=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	7	1	@H=.POSY+1,20	write	H	WL=2 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	8	1	@L=.DIR+1,1	write	L	WL=9 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	9	1	@H=.LIVE+1,0	write	H	WL=9 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	10	1	@=.REM+1,0	write	Cell	@=.REM+1,0	full Cell: preserve 16-bit access
+setup/death	setup/death	11	1	@L=.POSX+2,41	write	L	WL=3 WH=41 @L=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	12	1	@H=.POSY+2,20	write	H	WL=3 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	13	1	@L=.DIR+2,3	write	L	WL=10 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	14	1	@H=.LIVE+2,1	write	H	WL=10 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	15	1	@=.REM+2,5	write	Cell	@=.REM+2,5	full Cell: preserve 16-bit access
+setup/death	setup/death	16	1	@L=.POSX+3,228	write	L	WL=4 WH=228 @L=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	17	1	@H=.POSY+3,20	write	H	WL=4 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	18	1	@L=.DIR+3,3	write	L	WL=11 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	19	1	@H=.LIVE+3,0	write	H	WL=11 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	20	1	@=.REM+3,0	write	Cell	@=.REM+3,0	full Cell: preserve 16-bit access
+setup/death	setup/death	21	1	@L=.POSX+4,20	write	L	WL=5 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	22	1	@H=.POSY+4,52	write	H	WL=5 WH=52 @H=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	23	1	@L=.DIR+4,0	write	L	WL=12 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	24	1	@H=.LIVE+4,0	write	H	WL=12 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	25	1	@=.REM+4,0	write	Cell	@=.REM+4,0	full Cell: preserve 16-bit access
+setup/death	setup/death	26	1	@L=.POSX+5,0	write	L	WL=6 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	27	1	@H=.POSY+5,0	write	H	WL=6 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	28	1	@L=.DIR+5,0	write	L	WL=13 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	29	1	@H=.LIVE+5,0	write	H	WL=13 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	30	1	@L=.POSX+6,0	write	L	WL=7 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	31	1	@H=.POSY+6,0	write	H	WL=7 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	32	1	@L=.DIR+6,0	write	L	WL=14 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	33	1	@H=.LIVE+6,0	write	H	WL=14 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/death	setup/death	34	1	@=.SCORE,37	write	Cell	@=.SCORE,37	full Cell: preserve 16-bit access
+setup/death	setup/death	34	13	@=.PHASE,0	write	Cell	@=.PHASE,0	full Cell: preserve 16-bit access
+setup/death	setup/death	34	24	@=.PREV,0	write	Cell	@=.PREV,0	full Cell: preserve 16-bit access
+setup/death	setup/death	34	34	@=.PAD,0	write	Cell	@=.PAD,0	full Cell: preserve 16-bit access
+setup/death	setup/death	34	43	@=.EVENT,0	write	Cell	@=.EVENT,0	full Cell: preserve 16-bit access
+setup/edge-touch	setup/edge-touch	1	1	@L=.POSX+0,32	write	L	WL=1 WH=32 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	2	1	@H=.POSY+0,20	write	H	WL=1 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	3	1	@L=.DIR+0,1	write	L	WL=8 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	4	1	@H=.LIVE+0,1	write	H	WL=8 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	5	1	@=.REM+0,0	write	Cell	@=.REM+0,0	full Cell: preserve 16-bit access
+setup/edge-touch	setup/edge-touch	6	1	@L=.POSX+1,84	write	L	WL=2 WH=84 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	7	1	@H=.POSY+1,20	write	H	WL=2 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	8	1	@L=.DIR+1,1	write	L	WL=9 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	9	1	@H=.LIVE+1,0	write	H	WL=9 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	10	1	@=.REM+1,0	write	Cell	@=.REM+1,0	full Cell: preserve 16-bit access
+setup/edge-touch	setup/edge-touch	11	1	@L=.POSX+2,41	write	L	WL=3 WH=41 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	12	1	@H=.POSY+2,20	write	H	WL=3 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	13	1	@L=.DIR+2,3	write	L	WL=10 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	14	1	@H=.LIVE+2,1	write	H	WL=10 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	15	1	@=.REM+2,5	write	Cell	@=.REM+2,5	full Cell: preserve 16-bit access
+setup/edge-touch	setup/edge-touch	16	1	@L=.POSX+3,228	write	L	WL=4 WH=228 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	17	1	@H=.POSY+3,20	write	H	WL=4 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	18	1	@L=.DIR+3,3	write	L	WL=11 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	19	1	@H=.LIVE+3,0	write	H	WL=11 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	20	1	@=.REM+3,0	write	Cell	@=.REM+3,0	full Cell: preserve 16-bit access
+setup/edge-touch	setup/edge-touch	21	1	@L=.POSX+4,20	write	L	WL=5 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	22	1	@H=.POSY+4,52	write	H	WL=5 WH=52 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	23	1	@L=.DIR+4,0	write	L	WL=12 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	24	1	@H=.LIVE+4,0	write	H	WL=12 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	25	1	@=.REM+4,0	write	Cell	@=.REM+4,0	full Cell: preserve 16-bit access
+setup/edge-touch	setup/edge-touch	26	1	@L=.POSX+5,0	write	L	WL=6 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	27	1	@H=.POSY+5,0	write	H	WL=6 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	28	1	@L=.DIR+5,0	write	L	WL=13 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	29	1	@H=.LIVE+5,0	write	H	WL=13 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	30	1	@L=.POSX+6,0	write	L	WL=7 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	31	1	@H=.POSY+6,0	write	H	WL=7 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	32	1	@L=.DIR+6,0	write	L	WL=14 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	33	1	@H=.LIVE+6,0	write	H	WL=14 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/edge-touch	setup/edge-touch	34	1	@=.SCORE,37	write	Cell	@=.SCORE,37	full Cell: preserve 16-bit access
+setup/edge-touch	setup/edge-touch	34	13	@=.PHASE,0	write	Cell	@=.PHASE,0	full Cell: preserve 16-bit access
+setup/edge-touch	setup/edge-touch	34	24	@=.PREV,0	write	Cell	@=.PREV,0	full Cell: preserve 16-bit access
+setup/edge-touch	setup/edge-touch	34	34	@=.PAD,0	write	Cell	@=.PAD,0	full Cell: preserve 16-bit access
+setup/edge-touch	setup/edge-touch	34	43	@=.EVENT,0	write	Cell	@=.EVENT,0	full Cell: preserve 16-bit access
+setup/ally-hit	setup/ally-hit	1	1	@L=.POSX+0,20	write	L	WL=1 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	2	1	@H=.POSY+0,20	write	H	WL=1 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	3	1	@L=.DIR+0,1	write	L	WL=8 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	4	1	@H=.LIVE+0,1	write	H	WL=8 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	5	1	@=.REM+0,0	write	Cell	@=.REM+0,0	full Cell: preserve 16-bit access
+setup/ally-hit	setup/ally-hit	6	1	@L=.POSX+1,35	write	L	WL=2 WH=35 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	7	1	@H=.POSY+1,20	write	H	WL=2 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	8	1	@L=.DIR+1,3	write	L	WL=9 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	9	1	@H=.LIVE+1,1	write	H	WL=9 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	10	1	@=.REM+1,15	write	Cell	@=.REM+1,15	full Cell: preserve 16-bit access
+setup/ally-hit	setup/ally-hit	11	1	@L=.POSX+2,41	write	L	WL=3 WH=41 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	12	1	@H=.POSY+2,20	write	H	WL=3 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	13	1	@L=.DIR+2,3	write	L	WL=10 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	14	1	@H=.LIVE+2,1	write	H	WL=10 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	15	1	@=.REM+2,5	write	Cell	@=.REM+2,5	full Cell: preserve 16-bit access
+setup/ally-hit	setup/ally-hit	16	1	@L=.POSX+3,228	write	L	WL=4 WH=228 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	17	1	@H=.POSY+3,20	write	H	WL=4 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	18	1	@L=.DIR+3,3	write	L	WL=11 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	19	1	@H=.LIVE+3,0	write	H	WL=11 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	20	1	@=.REM+3,0	write	Cell	@=.REM+3,0	full Cell: preserve 16-bit access
+setup/ally-hit	setup/ally-hit	21	1	@L=.POSX+4,20	write	L	WL=5 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	22	1	@H=.POSY+4,52	write	H	WL=5 WH=52 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	23	1	@L=.DIR+4,0	write	L	WL=12 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	24	1	@H=.LIVE+4,0	write	H	WL=12 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	25	1	@=.REM+4,0	write	Cell	@=.REM+4,0	full Cell: preserve 16-bit access
+setup/ally-hit	setup/ally-hit	26	1	@L=.POSX+5,0	write	L	WL=6 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	27	1	@H=.POSY+5,0	write	H	WL=6 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	28	1	@L=.DIR+5,0	write	L	WL=13 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	29	1	@H=.LIVE+5,0	write	H	WL=13 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	30	1	@L=.POSX+6,0	write	L	WL=7 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	31	1	@H=.POSY+6,0	write	H	WL=7 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	32	1	@L=.DIR+6,0	write	L	WL=14 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	33	1	@H=.LIVE+6,0	write	H	WL=14 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-hit	setup/ally-hit	34	1	@=.SCORE,37	write	Cell	@=.SCORE,37	full Cell: preserve 16-bit access
+setup/ally-hit	setup/ally-hit	34	13	@=.PHASE,0	write	Cell	@=.PHASE,0	full Cell: preserve 16-bit access
+setup/ally-hit	setup/ally-hit	34	24	@=.PREV,0	write	Cell	@=.PREV,0	full Cell: preserve 16-bit access
+setup/ally-hit	setup/ally-hit	34	34	@=.PAD,0	write	Cell	@=.PAD,0	full Cell: preserve 16-bit access
+setup/ally-hit	setup/ally-hit	34	43	@=.EVENT,0	write	Cell	@=.EVENT,0	full Cell: preserve 16-bit access
+setup/ally-fire	setup/ally-fire	1	1	@L=.POSX+0,20	write	L	WL=1 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	2	1	@H=.POSY+0,20	write	H	WL=1 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	3	1	@L=.DIR+0,1	write	L	WL=8 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	4	1	@H=.LIVE+0,1	write	H	WL=8 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	5	1	@=.REM+0,0	write	Cell	@=.REM+0,0	full Cell: preserve 16-bit access
+setup/ally-fire	setup/ally-fire	6	1	@L=.POSX+1,85	write	L	WL=2 WH=85 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	7	1	@H=.POSY+1,20	write	H	WL=2 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	8	1	@L=.DIR+1,1	write	L	WL=9 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	9	1	@H=.LIVE+1,1	write	H	WL=9 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	10	1	@=.REM+1,15	write	Cell	@=.REM+1,15	full Cell: preserve 16-bit access
+setup/ally-fire	setup/ally-fire	11	1	@L=.POSX+2,141	write	L	WL=3 WH=141 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	12	1	@H=.POSY+2,20	write	H	WL=3 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	13	1	@L=.DIR+2,3	write	L	WL=10 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	14	1	@H=.LIVE+2,1	write	H	WL=10 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	15	1	@=.REM+2,9	write	Cell	@=.REM+2,9	full Cell: preserve 16-bit access
+setup/ally-fire	setup/ally-fire	16	1	@L=.POSX+3,228	write	L	WL=4 WH=228 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	17	1	@H=.POSY+3,20	write	H	WL=4 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	18	1	@L=.DIR+3,3	write	L	WL=11 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	19	1	@H=.LIVE+3,0	write	H	WL=11 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	20	1	@=.REM+3,0	write	Cell	@=.REM+3,0	full Cell: preserve 16-bit access
+setup/ally-fire	setup/ally-fire	21	1	@L=.POSX+4,20	write	L	WL=5 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	22	1	@H=.POSY+4,52	write	H	WL=5 WH=52 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	23	1	@L=.DIR+4,0	write	L	WL=12 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	24	1	@H=.LIVE+4,0	write	H	WL=12 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	25	1	@=.REM+4,0	write	Cell	@=.REM+4,0	full Cell: preserve 16-bit access
+setup/ally-fire	setup/ally-fire	26	1	@L=.POSX+5,0	write	L	WL=6 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	27	1	@H=.POSY+5,0	write	H	WL=6 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	28	1	@L=.DIR+5,0	write	L	WL=13 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	29	1	@H=.LIVE+5,0	write	H	WL=13 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	30	1	@L=.POSX+6,0	write	L	WL=7 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	31	1	@H=.POSY+6,0	write	H	WL=7 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	32	1	@L=.DIR+6,0	write	L	WL=14 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	33	1	@H=.LIVE+6,0	write	H	WL=14 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/ally-fire	setup/ally-fire	34	1	@=.SCORE,37	write	Cell	@=.SCORE,37	full Cell: preserve 16-bit access
+setup/ally-fire	setup/ally-fire	34	13	@=.PHASE,0	write	Cell	@=.PHASE,0	full Cell: preserve 16-bit access
+setup/ally-fire	setup/ally-fire	34	24	@=.PREV,0	write	Cell	@=.PREV,0	full Cell: preserve 16-bit access
+setup/ally-fire	setup/ally-fire	34	34	@=.PAD,0	write	Cell	@=.PAD,0	full Cell: preserve 16-bit access
+setup/ally-fire	setup/ally-fire	34	43	@=.EVENT,0	write	Cell	@=.EVENT,0	full Cell: preserve 16-bit access
+setup/restart	setup/restart	1	1	@L=.POSX+0,35	write	L	WL=1 WH=35 @L=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	2	1	@H=.POSY+0,20	write	H	WL=1 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	3	1	@L=.DIR+0,1	write	L	WL=8 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	4	1	@H=.LIVE+0,1	write	H	WL=8 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	5	1	@=.REM+0,0	write	Cell	@=.REM+0,0	full Cell: preserve 16-bit access
+setup/restart	setup/restart	6	1	@L=.POSX+1,84	write	L	WL=2 WH=84 @L=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	7	1	@H=.POSY+1,20	write	H	WL=2 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	8	1	@L=.DIR+1,1	write	L	WL=9 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	9	1	@H=.LIVE+1,0	write	H	WL=9 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	10	1	@=.REM+1,0	write	Cell	@=.REM+1,0	full Cell: preserve 16-bit access
+setup/restart	setup/restart	11	1	@L=.POSX+2,41	write	L	WL=3 WH=41 @L=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	12	1	@H=.POSY+2,20	write	H	WL=3 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	13	1	@L=.DIR+2,3	write	L	WL=10 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	14	1	@H=.LIVE+2,1	write	H	WL=10 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	15	1	@=.REM+2,5	write	Cell	@=.REM+2,5	full Cell: preserve 16-bit access
+setup/restart	setup/restart	16	1	@L=.POSX+3,228	write	L	WL=4 WH=228 @L=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	17	1	@H=.POSY+3,20	write	H	WL=4 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	18	1	@L=.DIR+3,3	write	L	WL=11 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	19	1	@H=.LIVE+3,0	write	H	WL=11 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	20	1	@=.REM+3,0	write	Cell	@=.REM+3,0	full Cell: preserve 16-bit access
+setup/restart	setup/restart	21	1	@L=.POSX+4,20	write	L	WL=5 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	22	1	@H=.POSY+4,52	write	H	WL=5 WH=52 @H=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	23	1	@L=.DIR+4,0	write	L	WL=12 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	24	1	@H=.LIVE+4,0	write	H	WL=12 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	25	1	@=.REM+4,0	write	Cell	@=.REM+4,0	full Cell: preserve 16-bit access
+setup/restart	setup/restart	26	1	@L=.POSX+5,38	write	L	WL=6 WH=38 @L=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	27	1	@H=.POSY+5,24	write	H	WL=6 WH=24 @H=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	28	1	@L=.DIR+5,1	write	L	WL=13 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	29	1	@H=.LIVE+5,1	write	H	WL=13 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	30	1	@L=.POSX+6,0	write	L	WL=7 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	31	1	@H=.POSY+6,0	write	H	WL=7 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	32	1	@L=.DIR+6,0	write	L	WL=14 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	33	1	@H=.LIVE+6,0	write	H	WL=14 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+setup/restart	setup/restart	34	1	@=.SCORE,37	write	Cell	@=.SCORE,37	full Cell: preserve 16-bit access
+setup/restart	setup/restart	34	13	@=.PHASE,2	write	Cell	@=.PHASE,2	full Cell: preserve 16-bit access
+setup/restart	setup/restart	34	24	@=.PREV,8	write	Cell	@=.PREV,8	full Cell: preserve 16-bit access
+setup/restart	setup/restart	34	34	@=.PAD,8	write	Cell	@=.PAD,8	full Cell: preserve 16-bit access
+setup/restart	setup/restart	34	43	@=.EVENT,0	write	Cell	@=.EVENT,0	full Cell: preserve 16-bit access
+setup/load	setup/load	1	1	@L=.POSX+0,20	write	L	WL=1 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	2	1	@H=.POSY+0,20	write	H	WL=1 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	3	1	@L=.DIR+0,1	write	L	WL=8 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	4	1	@H=.LIVE+0,1	write	H	WL=8 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	5	1	@=.REM+0,0	write	Cell	@=.REM+0,0	full Cell: preserve 16-bit access
+setup/load	setup/load	6	1	@L=.POSX+1,84	write	L	WL=2 WH=84 @L=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	7	1	@H=.POSY+1,20	write	H	WL=2 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	8	1	@L=.DIR+1,1	write	L	WL=9 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	9	1	@H=.LIVE+1,1	write	H	WL=9 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	10	1	@=.REM+1,0	write	Cell	@=.REM+1,0	full Cell: preserve 16-bit access
+setup/load	setup/load	11	1	@L=.POSX+2,148	write	L	WL=3 WH=148 @L=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	12	1	@H=.POSY+2,20	write	H	WL=3 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	13	1	@L=.DIR+2,3	write	L	WL=10 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	14	1	@H=.LIVE+2,1	write	H	WL=10 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	15	1	@=.REM+2,0	write	Cell	@=.REM+2,0	full Cell: preserve 16-bit access
+setup/load	setup/load	16	1	@L=.POSX+3,228	write	L	WL=4 WH=228 @L=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	17	1	@H=.POSY+3,20	write	H	WL=4 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	18	1	@L=.DIR+3,3	write	L	WL=11 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	19	1	@H=.LIVE+3,1	write	H	WL=11 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	20	1	@=.REM+3,0	write	Cell	@=.REM+3,0	full Cell: preserve 16-bit access
+setup/load	setup/load	21	1	@L=.POSX+4,20	write	L	WL=5 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	22	1	@H=.POSY+4,52	write	H	WL=5 WH=52 @H=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	23	1	@L=.DIR+4,0	write	L	WL=12 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	24	1	@H=.LIVE+4,1	write	H	WL=12 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	25	1	@=.REM+4,0	write	Cell	@=.REM+4,0	full Cell: preserve 16-bit access
+setup/load	setup/load	26	1	@L=.POSX+5,40	write	L	WL=6 WH=40 @L=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	27	1	@H=.POSY+5,24	write	H	WL=6 WH=24 @H=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	28	1	@L=.DIR+5,1	write	L	WL=13 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	29	1	@H=.LIVE+5,1	write	H	WL=13 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	30	1	@L=.POSX+6,100	write	L	WL=7 WH=100 @L=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	31	1	@H=.POSY+6,24	write	H	WL=7 WH=24 @H=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	32	1	@L=.DIR+6,1	write	L	WL=14 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	33	1	@H=.LIVE+6,1	write	H	WL=14 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+setup/load	setup/load	34	1	@=.SCORE,37	write	Cell	@=.SCORE,37	full Cell: preserve 16-bit access
+setup/load	setup/load	34	13	@=.PHASE,0	write	Cell	@=.PHASE,0	full Cell: preserve 16-bit access
+setup/load	setup/load	34	24	@=.PREV,0	write	Cell	@=.PREV,0	full Cell: preserve 16-bit access
+setup/load	setup/load	34	34	@=.PAD,0	write	Cell	@=.PAD,0	full Cell: preserve 16-bit access
+setup/load	setup/load	34	43	@=.EVENT,0	write	Cell	@=.EVENT,0	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	3	?=@(0)	read	Cell	?=@(0)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	16	?=@(1)	read	Cell	?=@(1)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	29	?=@(2)	read	Cell	?=@(2)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	42	?=@(3)	read	Cell	?=@(3)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	55	?=@(4)	read	Cell	?=@(4)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	68	?=@(5)	read	Cell	?=@(5)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	81	?=@(6)	read	Cell	?=@(6)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	94	?=@(7)	read	Cell	?=@(7)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	107	?=@(8)	read	Cell	?=@(8)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	120	?=@(9)	read	Cell	?=@(9)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	133	?=@(10)	read	Cell	?=@(10)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	147	?=@(11)	read	Cell	?=@(11)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	161	?=@(12)	read	Cell	?=@(12)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	175	?=@(13)	read	Cell	?=@(13)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	189	?=@(14)	read	Cell	?=@(14)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	203	?=@(15)	read	Cell	?=@(15)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	217	?=@(16)	read	Cell	?=@(16)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	231	?=@(17)	read	Cell	?=@(17)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	245	?=@(18)	read	Cell	?=@(18)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	259	?=@(19)	read	Cell	?=@(19)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	273	?=@(20)	read	Cell	?=@(20)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	287	?=@(21)	read	Cell	?=@(21)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	301	?=@(22)	read	Cell	?=@(22)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	315	?=@(23)	read	Cell	?=@(23)	full Cell: preserve 16-bit access
+oracle/cancel	oracle/cancel	3	329	?=@(24)	read	Cell	?=@(24)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	3	?=@(0)	read	Cell	?=@(0)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	16	?=@(1)	read	Cell	?=@(1)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	29	?=@(2)	read	Cell	?=@(2)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	42	?=@(3)	read	Cell	?=@(3)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	55	?=@(4)	read	Cell	?=@(4)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	68	?=@(5)	read	Cell	?=@(5)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	81	?=@(6)	read	Cell	?=@(6)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	94	?=@(7)	read	Cell	?=@(7)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	107	?=@(8)	read	Cell	?=@(8)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	120	?=@(9)	read	Cell	?=@(9)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	133	?=@(10)	read	Cell	?=@(10)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	147	?=@(11)	read	Cell	?=@(11)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	161	?=@(12)	read	Cell	?=@(12)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	175	?=@(13)	read	Cell	?=@(13)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	189	?=@(14)	read	Cell	?=@(14)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	203	?=@(15)	read	Cell	?=@(15)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	217	?=@(16)	read	Cell	?=@(16)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	231	?=@(17)	read	Cell	?=@(17)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	245	?=@(18)	read	Cell	?=@(18)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	259	?=@(19)	read	Cell	?=@(19)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	273	?=@(20)	read	Cell	?=@(20)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	287	?=@(21)	read	Cell	?=@(21)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	301	?=@(22)	read	Cell	?=@(22)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	315	?=@(23)	read	Cell	?=@(23)	full Cell: preserve 16-bit access
+oracle/heading-right	oracle/heading-right	3	329	?=@(24)	read	Cell	?=@(24)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	3	?=@(0)	read	Cell	?=@(0)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	16	?=@(1)	read	Cell	?=@(1)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	29	?=@(2)	read	Cell	?=@(2)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	42	?=@(3)	read	Cell	?=@(3)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	55	?=@(4)	read	Cell	?=@(4)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	68	?=@(5)	read	Cell	?=@(5)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	81	?=@(6)	read	Cell	?=@(6)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	94	?=@(7)	read	Cell	?=@(7)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	107	?=@(8)	read	Cell	?=@(8)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	120	?=@(9)	read	Cell	?=@(9)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	133	?=@(10)	read	Cell	?=@(10)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	147	?=@(11)	read	Cell	?=@(11)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	161	?=@(12)	read	Cell	?=@(12)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	175	?=@(13)	read	Cell	?=@(13)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	189	?=@(14)	read	Cell	?=@(14)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	203	?=@(15)	read	Cell	?=@(15)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	217	?=@(16)	read	Cell	?=@(16)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	231	?=@(17)	read	Cell	?=@(17)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	245	?=@(18)	read	Cell	?=@(18)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	259	?=@(19)	read	Cell	?=@(19)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	273	?=@(20)	read	Cell	?=@(20)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	287	?=@(21)	read	Cell	?=@(21)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	301	?=@(22)	read	Cell	?=@(22)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	315	?=@(23)	read	Cell	?=@(23)	full Cell: preserve 16-bit access
+oracle/heading-down	oracle/heading-down	3	329	?=@(24)	read	Cell	?=@(24)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	3	?=@(0)	read	Cell	?=@(0)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	16	?=@(1)	read	Cell	?=@(1)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	29	?=@(2)	read	Cell	?=@(2)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	42	?=@(3)	read	Cell	?=@(3)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	55	?=@(4)	read	Cell	?=@(4)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	68	?=@(5)	read	Cell	?=@(5)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	81	?=@(6)	read	Cell	?=@(6)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	94	?=@(7)	read	Cell	?=@(7)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	107	?=@(8)	read	Cell	?=@(8)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	120	?=@(9)	read	Cell	?=@(9)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	133	?=@(10)	read	Cell	?=@(10)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	147	?=@(11)	read	Cell	?=@(11)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	161	?=@(12)	read	Cell	?=@(12)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	175	?=@(13)	read	Cell	?=@(13)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	189	?=@(14)	read	Cell	?=@(14)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	203	?=@(15)	read	Cell	?=@(15)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	217	?=@(16)	read	Cell	?=@(16)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	231	?=@(17)	read	Cell	?=@(17)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	245	?=@(18)	read	Cell	?=@(18)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	259	?=@(19)	read	Cell	?=@(19)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	273	?=@(20)	read	Cell	?=@(20)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	287	?=@(21)	read	Cell	?=@(21)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	301	?=@(22)	read	Cell	?=@(22)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	315	?=@(23)	read	Cell	?=@(23)	full Cell: preserve 16-bit access
+oracle/horizontal-default	oracle/horizontal-default	3	329	?=@(24)	read	Cell	?=@(24)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	3	?=@(0)	read	Cell	?=@(0)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	16	?=@(1)	read	Cell	?=@(1)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	29	?=@(2)	read	Cell	?=@(2)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	42	?=@(3)	read	Cell	?=@(3)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	55	?=@(4)	read	Cell	?=@(4)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	68	?=@(5)	read	Cell	?=@(5)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	81	?=@(6)	read	Cell	?=@(6)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	94	?=@(7)	read	Cell	?=@(7)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	107	?=@(8)	read	Cell	?=@(8)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	120	?=@(9)	read	Cell	?=@(9)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	133	?=@(10)	read	Cell	?=@(10)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	147	?=@(11)	read	Cell	?=@(11)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	161	?=@(12)	read	Cell	?=@(12)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	175	?=@(13)	read	Cell	?=@(13)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	189	?=@(14)	read	Cell	?=@(14)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	203	?=@(15)	read	Cell	?=@(15)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	217	?=@(16)	read	Cell	?=@(16)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	231	?=@(17)	read	Cell	?=@(17)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	245	?=@(18)	read	Cell	?=@(18)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	259	?=@(19)	read	Cell	?=@(19)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	273	?=@(20)	read	Cell	?=@(20)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	287	?=@(21)	read	Cell	?=@(21)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	301	?=@(22)	read	Cell	?=@(22)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	315	?=@(23)	read	Cell	?=@(23)	full Cell: preserve 16-bit access
+oracle/outside-turn	oracle/outside-turn	3	329	?=@(24)	read	Cell	?=@(24)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	3	?=@(0)	read	Cell	?=@(0)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	16	?=@(1)	read	Cell	?=@(1)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	29	?=@(2)	read	Cell	?=@(2)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	42	?=@(3)	read	Cell	?=@(3)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	55	?=@(4)	read	Cell	?=@(4)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	68	?=@(5)	read	Cell	?=@(5)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	81	?=@(6)	read	Cell	?=@(6)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	94	?=@(7)	read	Cell	?=@(7)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	107	?=@(8)	read	Cell	?=@(8)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	120	?=@(9)	read	Cell	?=@(9)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	133	?=@(10)	read	Cell	?=@(10)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	147	?=@(11)	read	Cell	?=@(11)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	161	?=@(12)	read	Cell	?=@(12)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	175	?=@(13)	read	Cell	?=@(13)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	189	?=@(14)	read	Cell	?=@(14)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	203	?=@(15)	read	Cell	?=@(15)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	217	?=@(16)	read	Cell	?=@(16)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	231	?=@(17)	read	Cell	?=@(17)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	245	?=@(18)	read	Cell	?=@(18)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	259	?=@(19)	read	Cell	?=@(19)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	273	?=@(20)	read	Cell	?=@(20)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	287	?=@(21)	read	Cell	?=@(21)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	301	?=@(22)	read	Cell	?=@(22)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	315	?=@(23)	read	Cell	?=@(23)	full Cell: preserve 16-bit access
+oracle/reverse	oracle/reverse	3	329	?=@(24)	read	Cell	?=@(24)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	3	?=@(0)	read	Cell	?=@(0)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	16	?=@(1)	read	Cell	?=@(1)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	29	?=@(2)	read	Cell	?=@(2)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	42	?=@(3)	read	Cell	?=@(3)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	55	?=@(4)	read	Cell	?=@(4)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	68	?=@(5)	read	Cell	?=@(5)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	81	?=@(6)	read	Cell	?=@(6)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	94	?=@(7)	read	Cell	?=@(7)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	107	?=@(8)	read	Cell	?=@(8)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	120	?=@(9)	read	Cell	?=@(9)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	133	?=@(10)	read	Cell	?=@(10)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	147	?=@(11)	read	Cell	?=@(11)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	161	?=@(12)	read	Cell	?=@(12)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	175	?=@(13)	read	Cell	?=@(13)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	189	?=@(14)	read	Cell	?=@(14)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	203	?=@(15)	read	Cell	?=@(15)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	217	?=@(16)	read	Cell	?=@(16)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	231	?=@(17)	read	Cell	?=@(17)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	245	?=@(18)	read	Cell	?=@(18)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	259	?=@(19)	read	Cell	?=@(19)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	273	?=@(20)	read	Cell	?=@(20)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	287	?=@(21)	read	Cell	?=@(21)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	301	?=@(22)	read	Cell	?=@(22)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	315	?=@(23)	read	Cell	?=@(23)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	3	329	?=@(24)	read	Cell	?=@(24)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	3	?=@(0)	read	Cell	?=@(0)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	16	?=@(1)	read	Cell	?=@(1)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	29	?=@(2)	read	Cell	?=@(2)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	42	?=@(3)	read	Cell	?=@(3)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	55	?=@(4)	read	Cell	?=@(4)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	68	?=@(5)	read	Cell	?=@(5)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	81	?=@(6)	read	Cell	?=@(6)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	94	?=@(7)	read	Cell	?=@(7)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	107	?=@(8)	read	Cell	?=@(8)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	120	?=@(9)	read	Cell	?=@(9)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	133	?=@(10)	read	Cell	?=@(10)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	147	?=@(11)	read	Cell	?=@(11)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	161	?=@(12)	read	Cell	?=@(12)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	175	?=@(13)	read	Cell	?=@(13)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	189	?=@(14)	read	Cell	?=@(14)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	203	?=@(15)	read	Cell	?=@(15)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	217	?=@(16)	read	Cell	?=@(16)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	231	?=@(17)	read	Cell	?=@(17)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	245	?=@(18)	read	Cell	?=@(18)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	259	?=@(19)	read	Cell	?=@(19)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	273	?=@(20)	read	Cell	?=@(20)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	287	?=@(21)	read	Cell	?=@(21)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	301	?=@(22)	read	Cell	?=@(22)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	315	?=@(23)	read	Cell	?=@(23)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	6	329	?=@(24)	read	Cell	?=@(24)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	3	?=@(0)	read	Cell	?=@(0)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	16	?=@(1)	read	Cell	?=@(1)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	29	?=@(2)	read	Cell	?=@(2)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	42	?=@(3)	read	Cell	?=@(3)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	55	?=@(4)	read	Cell	?=@(4)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	68	?=@(5)	read	Cell	?=@(5)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	81	?=@(6)	read	Cell	?=@(6)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	94	?=@(7)	read	Cell	?=@(7)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	107	?=@(8)	read	Cell	?=@(8)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	120	?=@(9)	read	Cell	?=@(9)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	133	?=@(10)	read	Cell	?=@(10)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	147	?=@(11)	read	Cell	?=@(11)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	161	?=@(12)	read	Cell	?=@(12)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	175	?=@(13)	read	Cell	?=@(13)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	189	?=@(14)	read	Cell	?=@(14)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	203	?=@(15)	read	Cell	?=@(15)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	217	?=@(16)	read	Cell	?=@(16)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	231	?=@(17)	read	Cell	?=@(17)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	245	?=@(18)	read	Cell	?=@(18)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	259	?=@(19)	read	Cell	?=@(19)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	273	?=@(20)	read	Cell	?=@(20)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	287	?=@(21)	read	Cell	?=@(21)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	301	?=@(22)	read	Cell	?=@(22)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	315	?=@(23)	read	Cell	?=@(23)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	9	329	?=@(24)	read	Cell	?=@(24)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	3	?=@(0)	read	Cell	?=@(0)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	16	?=@(1)	read	Cell	?=@(1)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	29	?=@(2)	read	Cell	?=@(2)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	42	?=@(3)	read	Cell	?=@(3)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	55	?=@(4)	read	Cell	?=@(4)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	68	?=@(5)	read	Cell	?=@(5)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	81	?=@(6)	read	Cell	?=@(6)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	94	?=@(7)	read	Cell	?=@(7)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	107	?=@(8)	read	Cell	?=@(8)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	120	?=@(9)	read	Cell	?=@(9)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	133	?=@(10)	read	Cell	?=@(10)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	147	?=@(11)	read	Cell	?=@(11)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	161	?=@(12)	read	Cell	?=@(12)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	175	?=@(13)	read	Cell	?=@(13)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	189	?=@(14)	read	Cell	?=@(14)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	203	?=@(15)	read	Cell	?=@(15)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	217	?=@(16)	read	Cell	?=@(16)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	231	?=@(17)	read	Cell	?=@(17)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	245	?=@(18)	read	Cell	?=@(18)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	259	?=@(19)	read	Cell	?=@(19)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	273	?=@(20)	read	Cell	?=@(20)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	287	?=@(21)	read	Cell	?=@(21)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	301	?=@(22)	read	Cell	?=@(22)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	315	?=@(23)	read	Cell	?=@(23)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	12	329	?=@(24)	read	Cell	?=@(24)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	3	?=@(0)	read	Cell	?=@(0)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	16	?=@(1)	read	Cell	?=@(1)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	29	?=@(2)	read	Cell	?=@(2)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	42	?=@(3)	read	Cell	?=@(3)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	55	?=@(4)	read	Cell	?=@(4)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	68	?=@(5)	read	Cell	?=@(5)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	81	?=@(6)	read	Cell	?=@(6)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	94	?=@(7)	read	Cell	?=@(7)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	107	?=@(8)	read	Cell	?=@(8)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	120	?=@(9)	read	Cell	?=@(9)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	133	?=@(10)	read	Cell	?=@(10)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	147	?=@(11)	read	Cell	?=@(11)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	161	?=@(12)	read	Cell	?=@(12)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	175	?=@(13)	read	Cell	?=@(13)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	189	?=@(14)	read	Cell	?=@(14)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	203	?=@(15)	read	Cell	?=@(15)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	217	?=@(16)	read	Cell	?=@(16)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	231	?=@(17)	read	Cell	?=@(17)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	245	?=@(18)	read	Cell	?=@(18)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	259	?=@(19)	read	Cell	?=@(19)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	273	?=@(20)	read	Cell	?=@(20)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	287	?=@(21)	read	Cell	?=@(21)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	301	?=@(22)	read	Cell	?=@(22)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	315	?=@(23)	read	Cell	?=@(23)	full Cell: preserve 16-bit access
+oracle/edges	oracle/edges	15	329	?=@(24)	read	Cell	?=@(24)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	3	?=@(0)	read	Cell	?=@(0)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	16	?=@(1)	read	Cell	?=@(1)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	29	?=@(2)	read	Cell	?=@(2)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	42	?=@(3)	read	Cell	?=@(3)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	55	?=@(4)	read	Cell	?=@(4)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	68	?=@(5)	read	Cell	?=@(5)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	81	?=@(6)	read	Cell	?=@(6)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	94	?=@(7)	read	Cell	?=@(7)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	107	?=@(8)	read	Cell	?=@(8)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	120	?=@(9)	read	Cell	?=@(9)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	133	?=@(10)	read	Cell	?=@(10)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	147	?=@(11)	read	Cell	?=@(11)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	161	?=@(12)	read	Cell	?=@(12)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	175	?=@(13)	read	Cell	?=@(13)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	189	?=@(14)	read	Cell	?=@(14)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	203	?=@(15)	read	Cell	?=@(15)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	217	?=@(16)	read	Cell	?=@(16)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	231	?=@(17)	read	Cell	?=@(17)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	245	?=@(18)	read	Cell	?=@(18)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	259	?=@(19)	read	Cell	?=@(19)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	273	?=@(20)	read	Cell	?=@(20)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	287	?=@(21)	read	Cell	?=@(21)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	301	?=@(22)	read	Cell	?=@(22)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	315	?=@(23)	read	Cell	?=@(23)	full Cell: preserve 16-bit access
+oracle/last-hit	oracle/last-hit	3	329	?=@(24)	read	Cell	?=@(24)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	3	?=@(0)	read	Cell	?=@(0)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	16	?=@(1)	read	Cell	?=@(1)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	29	?=@(2)	read	Cell	?=@(2)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	42	?=@(3)	read	Cell	?=@(3)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	55	?=@(4)	read	Cell	?=@(4)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	68	?=@(5)	read	Cell	?=@(5)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	81	?=@(6)	read	Cell	?=@(6)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	94	?=@(7)	read	Cell	?=@(7)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	107	?=@(8)	read	Cell	?=@(8)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	120	?=@(9)	read	Cell	?=@(9)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	133	?=@(10)	read	Cell	?=@(10)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	147	?=@(11)	read	Cell	?=@(11)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	161	?=@(12)	read	Cell	?=@(12)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	175	?=@(13)	read	Cell	?=@(13)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	189	?=@(14)	read	Cell	?=@(14)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	203	?=@(15)	read	Cell	?=@(15)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	217	?=@(16)	read	Cell	?=@(16)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	231	?=@(17)	read	Cell	?=@(17)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	245	?=@(18)	read	Cell	?=@(18)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	259	?=@(19)	read	Cell	?=@(19)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	273	?=@(20)	read	Cell	?=@(20)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	287	?=@(21)	read	Cell	?=@(21)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	301	?=@(22)	read	Cell	?=@(22)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	315	?=@(23)	read	Cell	?=@(23)	full Cell: preserve 16-bit access
+oracle/death	oracle/death	3	329	?=@(24)	read	Cell	?=@(24)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	3	?=@(0)	read	Cell	?=@(0)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	16	?=@(1)	read	Cell	?=@(1)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	29	?=@(2)	read	Cell	?=@(2)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	42	?=@(3)	read	Cell	?=@(3)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	55	?=@(4)	read	Cell	?=@(4)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	68	?=@(5)	read	Cell	?=@(5)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	81	?=@(6)	read	Cell	?=@(6)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	94	?=@(7)	read	Cell	?=@(7)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	107	?=@(8)	read	Cell	?=@(8)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	120	?=@(9)	read	Cell	?=@(9)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	133	?=@(10)	read	Cell	?=@(10)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	147	?=@(11)	read	Cell	?=@(11)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	161	?=@(12)	read	Cell	?=@(12)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	175	?=@(13)	read	Cell	?=@(13)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	189	?=@(14)	read	Cell	?=@(14)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	203	?=@(15)	read	Cell	?=@(15)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	217	?=@(16)	read	Cell	?=@(16)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	231	?=@(17)	read	Cell	?=@(17)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	245	?=@(18)	read	Cell	?=@(18)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	259	?=@(19)	read	Cell	?=@(19)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	273	?=@(20)	read	Cell	?=@(20)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	287	?=@(21)	read	Cell	?=@(21)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	301	?=@(22)	read	Cell	?=@(22)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	315	?=@(23)	read	Cell	?=@(23)	full Cell: preserve 16-bit access
+oracle/edge-touch	oracle/edge-touch	3	329	?=@(24)	read	Cell	?=@(24)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	3	?=@(0)	read	Cell	?=@(0)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	16	?=@(1)	read	Cell	?=@(1)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	29	?=@(2)	read	Cell	?=@(2)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	42	?=@(3)	read	Cell	?=@(3)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	55	?=@(4)	read	Cell	?=@(4)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	68	?=@(5)	read	Cell	?=@(5)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	81	?=@(6)	read	Cell	?=@(6)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	94	?=@(7)	read	Cell	?=@(7)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	107	?=@(8)	read	Cell	?=@(8)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	120	?=@(9)	read	Cell	?=@(9)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	133	?=@(10)	read	Cell	?=@(10)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	147	?=@(11)	read	Cell	?=@(11)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	161	?=@(12)	read	Cell	?=@(12)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	175	?=@(13)	read	Cell	?=@(13)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	189	?=@(14)	read	Cell	?=@(14)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	203	?=@(15)	read	Cell	?=@(15)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	217	?=@(16)	read	Cell	?=@(16)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	231	?=@(17)	read	Cell	?=@(17)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	245	?=@(18)	read	Cell	?=@(18)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	259	?=@(19)	read	Cell	?=@(19)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	273	?=@(20)	read	Cell	?=@(20)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	287	?=@(21)	read	Cell	?=@(21)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	301	?=@(22)	read	Cell	?=@(22)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	315	?=@(23)	read	Cell	?=@(23)	full Cell: preserve 16-bit access
+oracle/ally-hit	oracle/ally-hit	3	329	?=@(24)	read	Cell	?=@(24)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	3	?=@(0)	read	Cell	?=@(0)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	16	?=@(1)	read	Cell	?=@(1)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	29	?=@(2)	read	Cell	?=@(2)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	42	?=@(3)	read	Cell	?=@(3)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	55	?=@(4)	read	Cell	?=@(4)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	68	?=@(5)	read	Cell	?=@(5)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	81	?=@(6)	read	Cell	?=@(6)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	94	?=@(7)	read	Cell	?=@(7)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	107	?=@(8)	read	Cell	?=@(8)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	120	?=@(9)	read	Cell	?=@(9)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	133	?=@(10)	read	Cell	?=@(10)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	147	?=@(11)	read	Cell	?=@(11)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	161	?=@(12)	read	Cell	?=@(12)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	175	?=@(13)	read	Cell	?=@(13)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	189	?=@(14)	read	Cell	?=@(14)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	203	?=@(15)	read	Cell	?=@(15)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	217	?=@(16)	read	Cell	?=@(16)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	231	?=@(17)	read	Cell	?=@(17)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	245	?=@(18)	read	Cell	?=@(18)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	259	?=@(19)	read	Cell	?=@(19)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	273	?=@(20)	read	Cell	?=@(20)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	287	?=@(21)	read	Cell	?=@(21)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	301	?=@(22)	read	Cell	?=@(22)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	315	?=@(23)	read	Cell	?=@(23)	full Cell: preserve 16-bit access
+oracle/ally-fire	oracle/ally-fire	3	329	?=@(24)	read	Cell	?=@(24)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	3	?=@(0)	read	Cell	?=@(0)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	16	?=@(1)	read	Cell	?=@(1)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	29	?=@(2)	read	Cell	?=@(2)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	42	?=@(3)	read	Cell	?=@(3)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	55	?=@(4)	read	Cell	?=@(4)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	68	?=@(5)	read	Cell	?=@(5)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	81	?=@(6)	read	Cell	?=@(6)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	94	?=@(7)	read	Cell	?=@(7)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	107	?=@(8)	read	Cell	?=@(8)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	120	?=@(9)	read	Cell	?=@(9)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	133	?=@(10)	read	Cell	?=@(10)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	147	?=@(11)	read	Cell	?=@(11)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	161	?=@(12)	read	Cell	?=@(12)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	175	?=@(13)	read	Cell	?=@(13)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	189	?=@(14)	read	Cell	?=@(14)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	203	?=@(15)	read	Cell	?=@(15)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	217	?=@(16)	read	Cell	?=@(16)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	231	?=@(17)	read	Cell	?=@(17)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	245	?=@(18)	read	Cell	?=@(18)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	259	?=@(19)	read	Cell	?=@(19)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	273	?=@(20)	read	Cell	?=@(20)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	287	?=@(21)	read	Cell	?=@(21)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	301	?=@(22)	read	Cell	?=@(22)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	315	?=@(23)	read	Cell	?=@(23)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	3	329	?=@(24)	read	Cell	?=@(24)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	3	?=@(0)	read	Cell	?=@(0)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	16	?=@(1)	read	Cell	?=@(1)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	29	?=@(2)	read	Cell	?=@(2)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	42	?=@(3)	read	Cell	?=@(3)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	55	?=@(4)	read	Cell	?=@(4)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	68	?=@(5)	read	Cell	?=@(5)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	81	?=@(6)	read	Cell	?=@(6)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	94	?=@(7)	read	Cell	?=@(7)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	107	?=@(8)	read	Cell	?=@(8)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	120	?=@(9)	read	Cell	?=@(9)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	133	?=@(10)	read	Cell	?=@(10)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	147	?=@(11)	read	Cell	?=@(11)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	161	?=@(12)	read	Cell	?=@(12)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	175	?=@(13)	read	Cell	?=@(13)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	189	?=@(14)	read	Cell	?=@(14)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	203	?=@(15)	read	Cell	?=@(15)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	217	?=@(16)	read	Cell	?=@(16)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	231	?=@(17)	read	Cell	?=@(17)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	245	?=@(18)	read	Cell	?=@(18)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	259	?=@(19)	read	Cell	?=@(19)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	273	?=@(20)	read	Cell	?=@(20)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	287	?=@(21)	read	Cell	?=@(21)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	301	?=@(22)	read	Cell	?=@(22)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	315	?=@(23)	read	Cell	?=@(23)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	6	329	?=@(24)	read	Cell	?=@(24)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	3	?=@(0)	read	Cell	?=@(0)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	16	?=@(1)	read	Cell	?=@(1)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	29	?=@(2)	read	Cell	?=@(2)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	42	?=@(3)	read	Cell	?=@(3)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	55	?=@(4)	read	Cell	?=@(4)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	68	?=@(5)	read	Cell	?=@(5)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	81	?=@(6)	read	Cell	?=@(6)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	94	?=@(7)	read	Cell	?=@(7)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	107	?=@(8)	read	Cell	?=@(8)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	120	?=@(9)	read	Cell	?=@(9)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	133	?=@(10)	read	Cell	?=@(10)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	147	?=@(11)	read	Cell	?=@(11)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	161	?=@(12)	read	Cell	?=@(12)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	175	?=@(13)	read	Cell	?=@(13)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	189	?=@(14)	read	Cell	?=@(14)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	203	?=@(15)	read	Cell	?=@(15)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	217	?=@(16)	read	Cell	?=@(16)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	231	?=@(17)	read	Cell	?=@(17)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	245	?=@(18)	read	Cell	?=@(18)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	259	?=@(19)	read	Cell	?=@(19)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	273	?=@(20)	read	Cell	?=@(20)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	287	?=@(21)	read	Cell	?=@(21)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	301	?=@(22)	read	Cell	?=@(22)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	315	?=@(23)	read	Cell	?=@(23)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	9	329	?=@(24)	read	Cell	?=@(24)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	3	?=@(0)	read	Cell	?=@(0)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	16	?=@(1)	read	Cell	?=@(1)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	29	?=@(2)	read	Cell	?=@(2)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	42	?=@(3)	read	Cell	?=@(3)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	55	?=@(4)	read	Cell	?=@(4)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	68	?=@(5)	read	Cell	?=@(5)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	81	?=@(6)	read	Cell	?=@(6)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	94	?=@(7)	read	Cell	?=@(7)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	107	?=@(8)	read	Cell	?=@(8)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	120	?=@(9)	read	Cell	?=@(9)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	133	?=@(10)	read	Cell	?=@(10)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	147	?=@(11)	read	Cell	?=@(11)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	161	?=@(12)	read	Cell	?=@(12)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	175	?=@(13)	read	Cell	?=@(13)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	189	?=@(14)	read	Cell	?=@(14)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	203	?=@(15)	read	Cell	?=@(15)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	217	?=@(16)	read	Cell	?=@(16)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	231	?=@(17)	read	Cell	?=@(17)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	245	?=@(18)	read	Cell	?=@(18)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	259	?=@(19)	read	Cell	?=@(19)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	273	?=@(20)	read	Cell	?=@(20)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	287	?=@(21)	read	Cell	?=@(21)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	301	?=@(22)	read	Cell	?=@(22)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	315	?=@(23)	read	Cell	?=@(23)	full Cell: preserve 16-bit access
+oracle/restart	oracle/restart	12	329	?=@(24)	read	Cell	?=@(24)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	3	?=@(0)	read	Cell	?=@(0)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	16	?=@(1)	read	Cell	?=@(1)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	29	?=@(2)	read	Cell	?=@(2)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	42	?=@(3)	read	Cell	?=@(3)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	55	?=@(4)	read	Cell	?=@(4)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	68	?=@(5)	read	Cell	?=@(5)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	81	?=@(6)	read	Cell	?=@(6)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	94	?=@(7)	read	Cell	?=@(7)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	107	?=@(8)	read	Cell	?=@(8)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	120	?=@(9)	read	Cell	?=@(9)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	133	?=@(10)	read	Cell	?=@(10)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	147	?=@(11)	read	Cell	?=@(11)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	161	?=@(12)	read	Cell	?=@(12)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	175	?=@(13)	read	Cell	?=@(13)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	189	?=@(14)	read	Cell	?=@(14)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	203	?=@(15)	read	Cell	?=@(15)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	217	?=@(16)	read	Cell	?=@(16)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	231	?=@(17)	read	Cell	?=@(17)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	245	?=@(18)	read	Cell	?=@(18)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	259	?=@(19)	read	Cell	?=@(19)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	273	?=@(20)	read	Cell	?=@(20)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	287	?=@(21)	read	Cell	?=@(21)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	301	?=@(22)	read	Cell	?=@(22)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	315	?=@(23)	read	Cell	?=@(23)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	3	329	?=@(24)	read	Cell	?=@(24)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	3	?=@(0)	read	Cell	?=@(0)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	16	?=@(1)	read	Cell	?=@(1)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	29	?=@(2)	read	Cell	?=@(2)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	42	?=@(3)	read	Cell	?=@(3)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	55	?=@(4)	read	Cell	?=@(4)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	68	?=@(5)	read	Cell	?=@(5)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	81	?=@(6)	read	Cell	?=@(6)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	94	?=@(7)	read	Cell	?=@(7)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	107	?=@(8)	read	Cell	?=@(8)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	120	?=@(9)	read	Cell	?=@(9)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	133	?=@(10)	read	Cell	?=@(10)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	147	?=@(11)	read	Cell	?=@(11)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	161	?=@(12)	read	Cell	?=@(12)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	175	?=@(13)	read	Cell	?=@(13)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	189	?=@(14)	read	Cell	?=@(14)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	203	?=@(15)	read	Cell	?=@(15)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	217	?=@(16)	read	Cell	?=@(16)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	231	?=@(17)	read	Cell	?=@(17)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	245	?=@(18)	read	Cell	?=@(18)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	259	?=@(19)	read	Cell	?=@(19)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	273	?=@(20)	read	Cell	?=@(20)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	287	?=@(21)	read	Cell	?=@(21)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	301	?=@(22)	read	Cell	?=@(22)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	315	?=@(23)	read	Cell	?=@(23)	full Cell: preserve 16-bit access
+oracle/load	oracle/load	6	329	?=@(24)	read	Cell	?=@(24)	full Cell: preserve 16-bit access
+oracle/synthetic	oracle/synthetic	2	3	?=@(.PHASE)	read	Cell	?=@(.PHASE)	full Cell: preserve 16-bit access
+oracle/synthetic	oracle/synthetic	2	21	?=@(.EVENT)	read	Cell	?=@(.EVENT)	full Cell: preserve 16-bit access
+extra/high-decide	extra/high-decide	1	17	@=.PAD,128	write	Cell	@=.PAD,128	full Cell: preserve 16-bit access
+extra/high-decide	extra/high-decide	1	28	@=.DIR,1	write	Cell	@=.DIR,1	full Cell: preserve 16-bit access
+extra/high-goal-setup	extra/high-goal-setup	1	1	@L=.POSX+0,20	write	L	WL=1 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	2	1	@H=.POSY+0,20	write	H	WL=1 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	3	1	@L=.DIR+0,1	write	L	WL=8 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	4	1	@H=.LIVE+0,1	write	H	WL=8 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	5	1	@=.REM+0,0	write	Cell	@=.REM+0,0	full Cell: preserve 16-bit access
+extra/high-goal-setup	extra/high-goal-setup	6	1	@L=.POSX+1,84	write	L	WL=2 WH=84 @L=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	7	1	@H=.POSY+1,20	write	H	WL=2 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	8	1	@L=.DIR+1,1	write	L	WL=9 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	9	1	@H=.LIVE+1,1	write	H	WL=9 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	10	1	@=.REM+1,0	write	Cell	@=.REM+1,0	full Cell: preserve 16-bit access
+extra/high-goal-setup	extra/high-goal-setup	11	1	@L=.POSX+2,148	write	L	WL=3 WH=148 @L=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	12	1	@H=.POSY+2,20	write	H	WL=3 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	13	1	@L=.DIR+2,3	write	L	WL=10 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	14	1	@H=.LIVE+2,1	write	H	WL=10 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	15	1	@=.REM+2,0	write	Cell	@=.REM+2,0	full Cell: preserve 16-bit access
+extra/high-goal-setup	extra/high-goal-setup	16	1	@L=.POSX+3,228	write	L	WL=4 WH=228 @L=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	17	1	@H=.POSY+3,20	write	H	WL=4 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	18	1	@L=.DIR+3,3	write	L	WL=11 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	19	1	@H=.LIVE+3,1	write	H	WL=11 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	20	1	@=.REM+3,0	write	Cell	@=.REM+3,0	full Cell: preserve 16-bit access
+extra/high-goal-setup	extra/high-goal-setup	21	1	@L=.POSX+4,20	write	L	WL=5 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	22	1	@H=.POSY+4,52	write	H	WL=5 WH=52 @H=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	23	1	@L=.DIR+4,0	write	L	WL=12 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	24	1	@H=.LIVE+4,1	write	H	WL=12 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	25	1	@=.REM+4,0	write	Cell	@=.REM+4,0	full Cell: preserve 16-bit access
+extra/high-goal-setup	extra/high-goal-setup	26	1	@L=.POSX+5,0	write	L	WL=6 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	27	1	@H=.POSY+5,0	write	H	WL=6 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	28	1	@L=.DIR+5,0	write	L	WL=13 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	29	1	@H=.LIVE+5,0	write	H	WL=13 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	30	1	@L=.POSX+6,0	write	L	WL=7 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	31	1	@H=.POSY+6,0	write	H	WL=7 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	32	1	@L=.DIR+6,0	write	L	WL=14 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	33	1	@H=.LIVE+6,0	write	H	WL=14 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+extra/high-goal-setup	extra/high-goal-setup	34	1	@=.SCORE,0	write	Cell	@=.SCORE,0	full Cell: preserve 16-bit access
+extra/high-goal-setup	extra/high-goal-setup	34	12	@=.PHASE,0	write	Cell	@=.PHASE,0	full Cell: preserve 16-bit access
+extra/high-goal-setup	extra/high-goal-setup	34	23	@=.PREV,0	write	Cell	@=.PREV,0	full Cell: preserve 16-bit access
+extra/high-goal-setup	extra/high-goal-setup	34	33	@=.PAD,0	write	Cell	@=.PAD,0	full Cell: preserve 16-bit access
+extra/high-goal-setup	extra/high-goal-setup	34	42	@=.EVENT,0	write	Cell	@=.EVENT,0	full Cell: preserve 16-bit access
+extra/high-goal	extra/high-goal	4	23	?=@L(.POSX+1)	read	L	?=@L(.POSX+1)	retain condition/call/probe in ordinary 16-bit expression
+extra/high-goal	extra/high-goal	4	43	?=@L(.DIR+1)	read	L	?=@L(.DIR+1)	retain condition/call/probe in ordinary 16-bit expression
+extra/high-advance	extra/high-advance	1	13	@H=.LIVE+5,1	write	H	WL=13 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+extra/high-advance	extra/high-advance	1	26	@L=.DIR+5,1	write	L	WL=13 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+extra/high-advance	extra/high-advance	2	1	@L=.POSX+5,40	write	L	WL=6 WH=40 @L=WL,WH	replace partial write; acquire index/value before store
+extra/high-advance	extra/high-advance	2	15	@H=.POSY+5,24	write	H	WL=6 WH=24 @H=WL,WH	replace partial write; acquire index/value before store
+extra/high-advance	extra/high-advance	5	13	?=@L(.POSX+5)	read	L	?=@L(.POSX+5)	retain condition/call/probe in ordinary 16-bit expression
+extra/high-advance	extra/high-advance	5	33	?=@H(.POSY+5)	read	H	?=@H(.POSY+5)	retain condition/call/probe in ordinary 16-bit expression
+extra/actor-poison-setup	extra/actor-poison-setup	1	1	@L=.POSX+0,36	write	L	WL=1 WH=36 @L=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	2	1	@H=.POSY+0,20	write	H	WL=1 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	3	1	@L=.DIR+0,1	write	L	WL=8 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	4	1	@H=.LIVE+0,1	write	H	WL=8 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	5	1	@=.REM+0,0	write	Cell	@=.REM+0,0	full Cell: preserve 16-bit access
+extra/actor-poison-setup	extra/actor-poison-setup	6	1	@L=.POSX+1,84	write	L	WL=2 WH=84 @L=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	7	1	@H=.POSY+1,20	write	H	WL=2 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	8	1	@L=.DIR+1,1	write	L	WL=9 WH=1 @L=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	9	1	@H=.LIVE+1,1	write	H	WL=9 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	10	1	@=.REM+1,0	write	Cell	@=.REM+1,0	full Cell: preserve 16-bit access
+extra/actor-poison-setup	extra/actor-poison-setup	11	1	@L=.POSX+2,148	write	L	WL=3 WH=148 @L=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	12	1	@H=.POSY+2,20	write	H	WL=3 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	13	1	@L=.DIR+2,3	write	L	WL=10 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	14	1	@H=.LIVE+2,1	write	H	WL=10 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	15	1	@=.REM+2,0	write	Cell	@=.REM+2,0	full Cell: preserve 16-bit access
+extra/actor-poison-setup	extra/actor-poison-setup	16	1	@L=.POSX+3,228	write	L	WL=4 WH=228 @L=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	17	1	@H=.POSY+3,20	write	H	WL=4 WH=20 @H=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	18	1	@L=.DIR+3,3	write	L	WL=11 WH=3 @L=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	19	1	@H=.LIVE+3,1	write	H	WL=11 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	20	1	@=.REM+3,0	write	Cell	@=.REM+3,0	full Cell: preserve 16-bit access
+extra/actor-poison-setup	extra/actor-poison-setup	21	1	@L=.POSX+4,20	write	L	WL=5 WH=20 @L=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	22	1	@H=.POSY+4,52	write	H	WL=5 WH=52 @H=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	23	1	@L=.DIR+4,0	write	L	WL=12 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	24	1	@H=.LIVE+4,1	write	H	WL=12 WH=1 @H=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	25	1	@=.REM+4,0	write	Cell	@=.REM+4,0	full Cell: preserve 16-bit access
+extra/actor-poison-setup	extra/actor-poison-setup	26	1	@L=.POSX+5,0	write	L	WL=6 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	27	1	@H=.POSY+5,0	write	H	WL=6 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	28	1	@L=.DIR+5,0	write	L	WL=13 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	29	1	@H=.LIVE+5,0	write	H	WL=13 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	30	1	@L=.POSX+6,0	write	L	WL=7 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	31	1	@H=.POSY+6,0	write	H	WL=7 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	32	1	@L=.DIR+6,0	write	L	WL=14 WH=0 @L=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	33	1	@H=.LIVE+6,0	write	H	WL=14 WH=0 @H=WL,WH	replace partial write; acquire index/value before store
+extra/actor-poison-setup	extra/actor-poison-setup	34	1	@=.SCORE,0	write	Cell	@=.SCORE,0	full Cell: preserve 16-bit access
+extra/actor-poison-setup	extra/actor-poison-setup	34	12	@=.PHASE,0	write	Cell	@=.PHASE,0	full Cell: preserve 16-bit access
+extra/actor-poison-setup	extra/actor-poison-setup	34	23	@=.PREV,0	write	Cell	@=.PREV,0	full Cell: preserve 16-bit access
+extra/actor-poison-setup	extra/actor-poison-setup	34	33	@=.PAD,0	write	Cell	@=.PAD,0	full Cell: preserve 16-bit access
+extra/actor-poison-setup	extra/actor-poison-setup	34	42	@=.EVENT,0	write	Cell	@=.EVENT,0	full Cell: preserve 16-bit access
