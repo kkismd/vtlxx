@@ -1,0 +1,3 @@
+phase,game,operand,comparison,pop,branch,proposed_old,model_same_page,page_uncertainty,proposed_visits,value_operand,value_compare,other,model_saving_min,model_saving_max
+normal,129672,35399,19558,9504,722,24918,669,37,76,0,0,64489,24212,24249
+peak,217714,58245,40088,16092,1258,37520,973,50,106,5920,2670,102031,36497,36547

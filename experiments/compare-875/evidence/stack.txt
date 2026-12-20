@@ -1,0 +1,6 @@
+depth 14 condition AL: status 0, stdout 'TE,14,13,12,11,10,9,8,7,6,5,4,3,2,1'
+depth 14 condition AL==1: status 0, stdout 'TE,14,13,12,11,10,9,8,7,6,5,4,3,2,1'
+depth 15 condition AL: status 0, stdout 'TE,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1'
+depth 15 condition AL==1: status 2, stdout ''
+depth 16 condition AL: status 2, stdout ''
+depth 16 condition AL==1: status 2, stdout ''

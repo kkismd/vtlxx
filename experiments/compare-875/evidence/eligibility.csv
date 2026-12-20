@@ -1,0 +1,93 @@
+id,source_class,S3,proposal,basis
+44.5,retain-wide,W<0,,unrestricted signed coordinates: negative/256 checks; V>=224 must reject high values too
+45.5,retain-wide,W>=256,,unrestricted signed coordinates: negative/256 checks; V>=224 must reject high values too
+46.5,retain-wide,V<0,,unrestricted signed coordinates: negative/256 checks; V>=224 must reject high values too
+47.5,retain-wide,V>=224,,unrestricted signed coordinates: negative/256 checks; V>=224 must reject high values too
+61.5,proposed,D==0,DL==0,"direction argument: decide 0..3; tile clobbers W/V/T, not D"
+64.7,existing-stack,~,,consumes producer result already on stack; no selector
+67.5,proposed,D==1,DL==1,"direction argument: decide 0..3; tile clobbers W/V/T, not D"
+70.7,existing-stack,~,,consumes producer result already on stack; no selector
+73.5,proposed,D==2,DL==2,"direction argument: decide 0..3; tile clobbers W/V/T, not D"
+76.7,existing-stack,~,,consumes producer result already on stack; no selector
+81.5,existing-stack,~,,consumes producer result already on stack; no selector
+84.5,proposed,S,SL,tile returns literal 0/1 on every exit; S=~
+95.5,existing-stack,~,,consumes producer result already on stack; no selector
+97.7,proposed,M==D,ML==DL,"choose passes literal direction 0..3; tile preserves M/D; choose full dir then DL xor 2, high stays zero"
+98.7,proposed,R>O,RL>OL,"full comparison result 0/1 then RL+2 or RL=1, hence 1..3; choose initializes full O=0; OL=RL only, best priority 0..3"
+109.21,value-only,J<(Y-8),,"signed midpoint value passed to option, not consumed by condition"
+110.21,value-only,I>(X+8),,"signed midpoint value passed to option, not consumed by condition"
+111.21,value-only,J>(Y+8),,"signed midpoint value passed to option, not consumed by condition"
+112.21,value-only,I<(X-8),,"signed midpoint value passed to option, not consumed by condition"
+128.5,unproven,H==0,,REM is loaded as a whole Cell; retaining the general whole-Cell input contract instead of relying on this fixture
+130.7,proposed,E==4,EL==4,choose returns initialized N=4 or option direction 0..3; interval E=C (zero-extended dir); reverse only changes EL
+134.7,proposed,G,GL,reverse flag passed as full literal 0 by actor; no call in interval before test
+138.5,proposed,E==0,EL==0,choose returns initialized N=4 or option direction 0..3; interval E=C (zero-extended dir); reverse only changes EL
+139.7,proposed,E==1,EL==1,choose returns initialized N=4 or option direction 0..3; interval E=C (zero-extended dir); reverse only changes EL
+140.9,proposed,E==2,EL==2,choose returns initialized N=4 or option direction 0..3; interval E=C (zero-extended dir); reverse only changes EL
+156.5,retain-expression,@H(.LIVE+L),,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+159.7,retain-wide,R<0,,signed differences or full Manhattan distance; U initial 512
+160.7,retain-wide,S<0,,signed differences or full Manhattan distance; U initial 512
+162.7,retain-wide,G<U,,signed differences or full Manhattan distance; U initial 512
+164.13,proposed,L<5,LL<5,"full L=2, LL+1 once per slot, tests 3..5; no calls"
+173.5,unproven,H==0,,REM is loaded as a whole Cell; retaining the general whole-Cell input contract instead of relying on this fixture
+174.7,proposed,K==1,KL==1,"actors full K=1, tests slots 1..4; nearest/step do not clobber K"
+176.9,proposed,E==7,EL==7,"nearest full E=7 or EL=LL (enemy slot 2..4), immediate use"
+182.5,proposed,G,GL,"step returns literal 0/1, popped whole before any call"
+195.5,retain-expression,@H(.LIVE+L),,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+197.7,proposed,A>=P,AL>=PL,"both fire/advance call hit only after tile returned true, which excluded X<0 and X>=256; tile preserves X; zero-extended saved enemy corner"
+197.16,retain-expression,A<(P+8),,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+197.28,proposed,B>=Q,BL>=QL,tile also checked 0<=Y<224 and preserved Y; point passed whole; zero-extended saved enemy corner
+197.37,retain-expression,B<(Q+8),,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+199.13,proposed,L<5,LL<5,"full L=2, LL+1 to 5, no calls; early success returns L unchanged"
+208.5,retain-expression,@H(.LIVE+K),,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+210.5,retain-expression,@H(.LIVE+J)==0,,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+213.5,proposed,G==0,GL==0,"whole return of tile (0/1) for ==0 or hit (2..4 or 7) for <5, immediately tested"
+216.5,proposed,G<5,GL<5,"whole return of tile (0/1) for ==0 or hit (2..4 or 7) for <5, immediately tested"
+220.5,retain-expression,@H(.LIVE+K)==0,,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+223.5,retain-expression,D&1,,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+223.13,proposed,D==1,DL==1,"zero-extended byte dir, preserved by tile/hit/impact"
+224.7,proposed,D==2,DL==2,"zero-extended byte dir, preserved by tile/hit/impact"
+227.5,proposed,G==0,GL==0,tile returns 0/1 or hit returns 2..4 or 7; popped whole immediately
+228.5,retain-expression,D&1,,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+230.5,proposed,G<5,GL<5,tile returns 0/1 or hit returns 2..4 or 7; popped whole immediately
+231.13,proposed,N,NL,"full N=2 followed by NL-1 exactly until zero, tile/hit/impact do not write N"
+235.13,existing-stack,~,,consumes producer result already on stack; no selector
+236.10,proposed,F,FL,"sight returns literal 0/1; full F=~; first fire may call hit/tile/impact, none writes F"
+281.2,retain-expression,(P&192)==128,,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+282.2,retain-expression,(P&192)==64,,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+283.2,retain-expression,(P&48)==16,,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+284.2,retain-expression,(P&48)==32,,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+285.2,proposed,D==Y,DL==YL,"zero-extended @L(.DIR), no intervening call; full Y=4 then YL=0/2, high remains 0"
+286.2,proposed,X<4,XL<4,"full X=4 then XL=1/3, high remains 0"
+291.2,proposed,Z==4,ZL==4,decide returns X/Y in 0..4
+292.2,retain-expression,(Z&1)!=(@L(.DIR)&1),,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+293.4,retain-expression,(@L(.POSX)&15)!=4,,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+294.4,retain-expression,(@H(.POSY)&15)!=4,,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+297.2,proposed,G,GL,move returns S=0/1; full G=~ then immediate test
+302.2,retain-expression,@H(.LIVE+K),,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+303.10,proposed,K<5,KL<5,full K=1 then KL+1 to 5; actor and transitive callees preserve K
+307.2,retain-expression,@H(.LIVE+1)==0,,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+310.2,retain-expression,@H(.LIVE+L),,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+312.4,retain-expression,D&1,,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+312.12,proposed,Q==B,QL==BL,zero-extended enemy Y; zero-extended ally Y
+313.6,proposed,D==1,DL==1,zero-extended direction byte; no calls
+313.15,proposed,P>A,PL>AL,zero-extended enemy X; zero-extended ally X
+313.33,proposed,P<A,PL<AL,zero-extended enemy X; zero-extended ally X
+314.10,proposed,P==A,PL==AL,zero-extended enemy X; zero-extended ally X
+315.6,proposed,D==2,DL==2,zero-extended direction byte; no calls
+315.15,proposed,Q>B,QL>BL,zero-extended enemy Y; zero-extended ally Y
+315.33,proposed,Q<B,QL<BL,zero-extended enemy Y; zero-extended ally Y
+318.10,proposed,L<5,LL<5,full L=2 then LL+1 to 5; no calls
+326.2,retain-expression,A<(P+8),,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+326.14,retain-expression,P<(A+8),,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+326.26,retain-expression,B<(Q+8),,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+326.38,retain-expression,Q<(B+8),,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+331.6,existing-stack,~,,consumes producer result already on stack; no selector
+332.2,proposed,E,EL,contacts passes F=1 or FL=0 with high zero; F preserved by overlap; synthetic noEnemies=1
+337.2,retain-expression,@H(.LIVE+K),,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+339.14,existing-stack,~,,consumes producer result already on stack; no selector
+340.4,retain-expression,@H(.LIVE+1),,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+341.16,existing-stack,~,,consumes producer result already on stack; no selector
+344.10,proposed,K<5,KL<5,"full K=2, KL+1 to 5; overlap only writes J/A/B"
+351.2,retain-expression,@(.PHASE),,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
+352.4,retain-expression,E&8,,"no direct selector shape; storage/mask/+8 intermediates remain full width, no extra prep proposed"
