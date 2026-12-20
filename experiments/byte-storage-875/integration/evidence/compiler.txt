@@ -1,0 +1,14 @@
+base 55d4d2fd33899dec17727fcec0f18bfa318d8b70
+013096cdc096aec7fe9b6cbd604f6329502fb1e31a78c6b886f54265e7add7c5  experiments/unified-byte-875/fixed/compiler.patch
+fab7338cc7bcb9a9b505b2417d195c826870c4f5cb4d1226d11d062272886fa7  experiments/unified-byte-875/ordinary/compiler.patch
+34dd684b935189b5b17493482270ac7d7be8795c63bae37d139e0614a5934110  experiments/byte-storage-875/read/compiler.patch
+e50ac9c83c47daa66bf2716629237e78ec9c6792e081a82ddd29eb750d8c64d1  experiments/byte-storage-875/write/compiler.patch
+1d01c3253b43cc3e1e31503e03b2c78cbce12eb6a0fb3e2a5d22f33f21563d86  experiments/unified-byte-875/evidence/S1.vtl
+4deb652f28a8af4aec9238c1f5be4d04301db47bbae6f7122068783b441704fd  experiments/byte-storage-875/evidence/S2.vtl
+9b1a99cae47de013a0c5abd09d993353541b4ab492ccfe901ce1b3a93f09249e  experiments/byte-storage-875/s3/evidence/S3.vtl
+a98add5d217da78e3add5cf397e0fe2dfb689a9c2f57799145938fd9456acfef  experiments/unified-byte-875/fixed/nes.vtl
+6c2fb7f2a993a1c57e9e502195b5ba4165d02953323758db4ee5dc14015e7d74  experiments/maze-game-872/game/nes.vtl
+C1 tree/6502 sorted source digest 44f888b3684113af9b3d9f3f8b36b8c06c936d4030b0a6b9b4cdec2e3cd4513d
+C1 rejected input 56ab3e764e19ecbe5df5fd283babe564cd8384e4246bfce292fb1c20618ecef8 native status 130, empty stdout; vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+C2 tree/6502 sorted source digest 31ad8fe99f28ee8f3e2b625f88799ae6a307a4baffe1b2ac8ccee1ab05977d75
+C2 rejected input b008ba1b5781c6477a477a4a01625a11d3ffca81324aa73063cdc2f2b6b5def2 native status 130, empty stdout; vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
