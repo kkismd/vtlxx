@@ -1,0 +1,52 @@
+base 55d4d2fd33899dec17727fcec0f18bfa318d8b70
+experiments/unified-byte-875/fixed/compiler.patch 013096cdc096aec7fe9b6cbd604f6329502fb1e31a78c6b886f54265e7add7c5
+experiments/unified-byte-875/ordinary/compiler.patch fab7338cc7bcb9a9b505b2417d195c826870c4f5cb4d1226d11d062272886fa7
+experiments/byte-storage-875/read/compiler.patch 34dd684b935189b5b17493482270ac7d7be8795c63bae37d139e0614a5934110
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+ca65 V2.18 - Git 5552824
+sim65 V2.18 - Git 5552824
+C1
+NES source=f06a686724fc8d1c4177ff14ad9a98f8802c1d90f0b17fc77e31721ae5706b3f ROM=ff92ee7303e4c277a046b7963308ed2bab58628d4c39f56e3d2c0587621a4879 reset=862f driver=a06b
+Mesen v0.1.0: RESET, driver, ordered result writes, linked registers, normal halt
+sim65 measurement image b7a9cb8f909ca62c8eb99b801292f17e184290b902012d8fa0303936c3463ff4
+raw.map (relative sources) 2a38a1f05df72d51bcb67bebdd4c9c952d33d889b7039c778e334b88b3ff9c21
+raw.lbl 7b2deb8d405a16a01704b93091cc2479c02fec1d64d8067ccfad6288fa0dc0f4
+raw.bin 63fed942cd9e1ce30009b6a6c0064b2c1f65e2a4160056cb71de0986079c6b16
+nes/cross.map (relative sources) dc6e6480b248812b562bacd90a073efb75a8f484b308405fee7abbe7b3dd8f71
+nes/cross.lbl ea163f19a93805dc777139b914f3892b4337099970565e0795dee5fd0d8bde67
+nes/cross.bin aae3201f5d4582feef87baa25a70eb1a33c262e5bf974153bbffd32259e337c4
+read
+NES source=043a07246abbfa020a97484b19f5fddf8ac9e374a041f2c06c264f306b879d66 ROM=219433cc39cb71d83f99d7a4a972824c88ef60fcb2870a62b340c15bf950819d reset=862f driver=a090
+NES TARGET_BSS 0300..050e storage 0300 owner 9ffb a4 23 b9 00 03 85 21 60
+NES TARGET_BSS 0300..050e storage 0300 owner a004 a4 22 b9 00 04 85 54 60
+NES TARGET_BSS 0300..050e storage 0300 owner a00d ad 00 03 85 25 60
+NES TARGET_BSS 0300..050e storage 0300 owner a014 ad ff 04 85 42 60
+Mesen v0.1.0: RESET, driver, ordered result writes, linked registers, normal halt
+sim65 measurement image 5003de5fab4d0254506aa4f5b022acbf3648fcaf575196ff2e27104c0adb95f4
+raw.map (relative sources) 51e7e632c4dba339df9aa20fe3e8f76f1add39bee1851faf246ec13a4b36248c
+raw.lbl 52b1658542b1ebdd86242b7db452f438c0ffcba299b72ade542d4bd8e7eee581
+raw.bin a40a97504efa41df38aec93bed317d4d1526b25c72a760fc16d4019dc3851fd6
+nes/cross.map (relative sources) d442a84a0e7666a85cde90c5843246a330dc1697042123397eecbe51980979ca
+nes/cross.lbl 305b4613b9e9f16485e6ed5248d8a96a73a670227e64f44e9af6ab0dc27cb3d9
+nes/cross.bin 7d08e63cdd16bd68a68ba1929ea4de977b15692eb478b809433f3270008f2414
+raw storage 94b1 regs 29 arena 3054
+raw p @L(BL) 60 a4 2b b9 b1 94 85 29 60
+raw p @L(255) 60 ad b0 95 85 29 60
+raw p,8 @L(BL) 60 a4 2b b9 b1 94 85 29 60
+raw p,8 @L(255) 60 ad b0 95 85 29 60
+p/completed status=0 output=b'CP42'
+p/unfinished status=130 output=b''
+p/transport/truncated status=129 output=b''
+p,8/completed status=0 output=b'CP42'
+p,8/unfinished status=130 output=b''
+p,8/transport/truncated status=129 output=b''
+p/free=2 status=132 backend+tail=01edededededed
+p,8/free=2 status=132 backend+tail=01edededededed
+p/free=3 status=132 backend+tail=01ededad0799ed
+p,8/free=3 status=132 backend+tail=01ededad0799ed
+p/free=4 status=132 backend+tail=01edededededed
+p,8/free=4 status=132 backend+tail=01edededededed
+p/free=5 status=132 backend+tail=01a423b90898ed
+p,8/free=5 status=132 backend+tail=01a423b90898ed
+seed guard 24: ordinary/fixed, selector/constant=4 expected outcomes
+seed guard 25: ordinary/fixed, selector/constant=4 expected outcomes

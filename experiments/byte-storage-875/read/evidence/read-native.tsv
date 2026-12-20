@@ -1,0 +1,71 @@
+case	source_sha256	status	stdout	diagnostic
+S2 IL=@L(WL)	4494a40106b6dd96351477c861c691eb9b38c889a37d49ad5414a5797e8f342e	0	'9017'	
+old/width/mask/whole	2cc0761288ffde05134e3eab5e928b9aa6e6e31b40a1a0d41dfa53984ae0b66a	0	'57,511,4774,255,166'	
+old/write/stack	3bcf71628f27259fdc5923f9160da4c9896c1d193c531e99822b435f0dc21128	0	'-84,10406,71'	
+equivalent16	e45504eecd3fdff2040ef304190bab6b4fedd5918a79ed5ade1baa6b97271a07	0	'-199,255,21743,9029,15103,13083,4774,-199,192'	
+ordinary/acceptance AL=@L(0)	d5d8c4da768f232abc9c90a31bcccf7c6810f372fa89569b8f2cc08b033f9ccc	0	'-90'	
+ordinary/acceptance AH=@H(.LAST)+1	0dfc6dc0044f6aa092cf13563cbbfe8b4c5771e9ffa6185237e44c211c3aa79d	0	'85'	
+fixed/acceptance AL=@L(0)	d84460f21160c04f2c5440761153052027854242764e096196312c6b553b776e	0	'-90'	
+fixed/acceptance AH=@H(.LAST)+1	90f9d70fdfd20b87aa9cf66fd29bcc0ced996a384f19294cad8728c97b4194bb	0	'85'	
+ordinary/AH=@H(AH)+1	2fe0213a85ef4aa69384636f1f0eb4f5838f51db762adc6f90ac36482b426080	0	'1815,1814,1813,1812,1811,1810,1809,1808,1807,1806,1805,1804,1803,1802,1801,1800,85,255,21743,9029,15103,13083,4774,-199'	
+ordinary/AL=@L(BL)	05434dcc930e5e894248c98cff879a9f45bb5e36fb25f8086e6d54416c9efc67	0	'1815,1814,1813,1812,1811,1810,1809,1808,1807,1806,1805,1804,1803,1802,1801,1800,-199,255,21743,9029,15103,13083,4774,-199'	
+ordinary/AL=@L(BH)	860da0e21deae6155c5759c75f4f0065d654036d74a76d1f3b2d861213f29242	0	'1815,1814,1813,1812,1811,1810,1809,1808,1807,1806,1805,1804,1803,1802,1801,1800,-90,255,21743,9029,15103,13083,4774,-199'	
+ordinary/BL=@H(BH)	b4a889e9998e3f7ece1f3ee36a5858af540cb09eb8d80ef42dc2b74fc3a60372	0	'1815,1814,1813,1812,1811,1810,1809,1808,1807,1806,1805,1804,1803,1802,1801,1800,-171,18,21743,9029,15103,13083,4774,-199'	
+ordinary/AL=@L(0)	abe6a1e618fc2d195492c957470968f2733b0dfdc5bc09410e5991d3f218f840	0	'1815,1814,1813,1812,1811,1810,1809,1808,1807,1806,1805,1804,1803,1802,1801,1800,-90,255,21743,9029,15103,13083,4774,-199'	
+ordinary/AL=@H(0)	e6b90453353f2b4d83d6c65d94074b861e52bd982bfcff87e9870392132f3f47	0	'1815,1814,1813,1812,1811,1810,1809,1808,1807,1806,1805,1804,1803,1802,1801,1800,-238,255,21743,9029,15103,13083,4774,-199'	
+ordinary/AL=@L($FF)	1386ffc5abf992bc6841c8fae4bd1490984121941cc5da5a6fe08cc8449b816a	0	'1815,1814,1813,1812,1811,1810,1809,1808,1807,1806,1805,1804,1803,1802,1801,1800,-199,255,21743,9029,15103,13083,4774,-199'	
+ordinary/AH=@H(.LAST)+1	f25680ca4bf91d3abec1c6c91940ccef54382b36911b4a49386d05abe2afb505	0	'1815,1814,1813,1812,1811,1810,1809,1808,1807,1806,1805,1804,1803,1802,1801,1800,85,255,21743,9029,15103,13083,4774,-199'	
+ordinary/IL=@L(BL)+1-2&63|128^1	825f38a442fa99475fb24d6bac9112002fd1af26ad972cba5c51719ef80a3cf8	0	'1815,1814,1813,1812,1811,1810,1809,1808,1807,1806,1805,1804,1803,1802,1801,1800,-171,255,21743,9145,15103,13083,4774,-199'	
+ordinary/reject @L(B)	fd555e67849bbbadf668d54d604f36b261ccb1145ddfb5e6ed4ff5618e7d4dd1	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+ordinary/reject @L()	6df1f8ae0803b745ad1c39f33491adfdab3a8a6798934d6c2e4b216073007d57	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+ordinary/reject @L(BL+1)	4e19d2df1c5844c6b0bb9e6b7b8dfd6fbaed086fddaebd23535fef2e1fea17a5	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+ordinary/reject @H(BL	da339454a71ec14d14ceca36a0de4755dbdc8d7a8e7f410168d9d3e048347738	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+ordinary/reject @L(BL),1	19020acee71ab0e5f8064a7cff3ebdeb8ccdedaf906ceaef2192da319706d278	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+ordinary/reject 1+@L(BL)	fbfc43664a5201fa0f040187c17b675996c9924143fcbce4d83c70a3d1afa074	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+ordinary/reject @H(~)	ba1a12cfb78eae4a663251c53c4b6e7406b0e2250008b67e0597343fe7910d4e	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+ordinary/reject @H((BH))	71914026b19f1cf8de3964c7911604e0030e76c57a6e851685922cd03718225f	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+ordinary/reject @H(B L)	5e9c4edc4b2cf2fb5387a176858edebb1ccc152ef3ea8c7f478b56056b588e40	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+ordinary/reject @L(BL,CL)	cbc8e0c9061000143a04198b7dd7e698d129969e4c98ed24db16c655b3eaf66b	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+ordinary/reject ~	40520b9fb190cea54ceb2d1c09fb3a1244e8d39043d80b3c3e04c9292e2bd059	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+ordinary/reject 1+@L(1)	ba36104cbe30e2aac8c1fdee479bfb05785f0549a03260b05e7bc6788309a4b5	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+ordinary/reject @L(.LAST+1)	f0f54f2083c1ae1b93b31b47d5c2c14be9e93367edcad3557d07692946ec19a6	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+ordinary/reject @L(.DATA)	74b966b01ba404c11f87392f8a1ad902d322d688ee444c11ea406aed7d20c3c7	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+ordinary/reject @L(.MISSING)	4b9012285c35bd13ae33b5d330f01d914182decdd92068a2f6f26f302fa0b4c5	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+ordinary/range -1	ccdd54d281effc48b5bf04a476ffb436c92dbcc96d70244daf3cce8355bb4d3a	131	''	vtlxx6502: 6502 compilation failed (frontend status 3): literal range error
+ordinary/range 256	799fe6a0ef5a040d192487517d33283dd7c5abf17a75870d3974e7a136bd4d09	131	''	vtlxx6502: 6502 compilation failed (frontend status 3): literal range error
+ordinary/range $FFFF	37122f1d2be494b6fb80e695296d9fd050b5dfe1ca85af0c63c36d5825772aec	131	''	vtlxx6502: 6502 compilation failed (frontend status 3): literal range error
+ordinary/range .BIG	01345b604106dd05a86d34036988e589ccc1480ef29bb3e629172c2925887dd5	131	''	vtlxx6502: 6502 compilation failed (frontend status 3): literal range error
+ordinary/range .NEG	e141475448fa01e4c34d08afed1bc72f0a41fb744739c951fac9b8b9f336318a	131	''	vtlxx6502: 6502 compilation failed (frontend status 3): literal range error
+fixed/AH=@H(AH)+1	d38c52ed23701c4b6d18dbc6235f956c1288db2b8abf2b74b5e1aa599dba7702	0	'1815,1814,1813,1812,1811,1810,1809,1808,1807,1806,1805,1804,1803,1802,1801,1800,85,255,21743,9029,15103,13083,4774,-199'	
+fixed/AL=@L(BL)	f79448a0f3347633c9c9c5783fbfda593b33b6d219639ae2877307e3b061618d	0	'1815,1814,1813,1812,1811,1810,1809,1808,1807,1806,1805,1804,1803,1802,1801,1800,-199,255,21743,9029,15103,13083,4774,-199'	
+fixed/AL=@L(BH)	b44116b5336a1a8a5e7f99b008cc9bf3cfe2142a8fe604698daac0aefacc8ed7	0	'1815,1814,1813,1812,1811,1810,1809,1808,1807,1806,1805,1804,1803,1802,1801,1800,-90,255,21743,9029,15103,13083,4774,-199'	
+fixed/BL=@H(BH)	8606fda2c90256c1b6730a8a6449260ce25bb3712f67cf3a50903f9546038773	0	'1815,1814,1813,1812,1811,1810,1809,1808,1807,1806,1805,1804,1803,1802,1801,1800,-171,18,21743,9029,15103,13083,4774,-199'	
+fixed/AL=@L(0)	2b72e8cf1dcf8cbfb2fd4d60d9577a6a8a4cd617a2df5355f4a1fa4f28d5ae01	0	'1815,1814,1813,1812,1811,1810,1809,1808,1807,1806,1805,1804,1803,1802,1801,1800,-90,255,21743,9029,15103,13083,4774,-199'	
+fixed/AL=@H(0)	68a74abf0ab1c6d062faaf726649332178f8b138566728f6692b5611c9c67366	0	'1815,1814,1813,1812,1811,1810,1809,1808,1807,1806,1805,1804,1803,1802,1801,1800,-238,255,21743,9029,15103,13083,4774,-199'	
+fixed/AL=@L($FF)	2db665b8cd1403cb689068e536bfbb7df3fcebbfbfec0230b71cda1fb73a7358	0	'1815,1814,1813,1812,1811,1810,1809,1808,1807,1806,1805,1804,1803,1802,1801,1800,-199,255,21743,9029,15103,13083,4774,-199'	
+fixed/AH=@H(.LAST)+1	3a8ef636886f998d248ba7b63955fec2a979f79d7f56ca026b8eb5fbbd181669	0	'1815,1814,1813,1812,1811,1810,1809,1808,1807,1806,1805,1804,1803,1802,1801,1800,85,255,21743,9029,15103,13083,4774,-199'	
+fixed/IL=@L(BL)+1-2&63|128^1	143a2854250faed7e04517a85770325dd45b2fff0f93aa8a539f5ffd5dc027fa	0	'1815,1814,1813,1812,1811,1810,1809,1808,1807,1806,1805,1804,1803,1802,1801,1800,-171,255,21743,9145,15103,13083,4774,-199'	
+fixed/reject @L(B)	7c28ac06f34b9d6821e3cf5899a73759c5525486eeee855219582a31f5c1bfaa	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+fixed/reject @L()	9f4ffd08cb317b28c7d670f364ac19d1e9599def07169a7fdb1bfa2e82393061	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+fixed/reject @L(BL+1)	3181c59f817be8755dc1b33fa90e33f245ca0f081b7d3320608bec4ec25ea3d4	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+fixed/reject @H(BL	4356838b5a858a2d52db02db8ce49f89ae27c42e35408dc391246e606458ee47	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+fixed/reject @L(BL),1	cb1fcb9707906f61be791efad2ec92d853a85fbc8c480a99ea0dc2f609deb697	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+fixed/reject 1+@L(BL)	8e78947cdef6db454b3fda34bbd87ff0ae217d20111229b5c561ec26e0be7f26	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+fixed/reject @H(~)	01fdc23b081f832e475d4262620a6194dacd03b63947be49aa9b7a2715bd35b1	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+fixed/reject @H((BH))	a5a2fe3a637b551a64e091f4b55ef09978f81860448b42f05f6fc5dda7a08ee5	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+fixed/reject @H(B L)	2865a51855800c198b4ddd15ee3c62f9917c6df69496da1ca103638bea18c63d	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+fixed/reject @L(BL,CL)	d372cd685c25d4704128c19672a4aab5bd8a2645e4a75a5ee3421ab701b63310	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+fixed/reject ~	c448ab53017f4ff732cd7a737f62c77f200eadf5b986e21ce0c9efa16c492f11	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+fixed/reject 1+@L(1)	35e705f5914e900d560e5c0cd0b980830761cbafceef7465057e5cab438e7182	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+fixed/reject @L(.LAST+1)	ac4a5f653f41bca060d22d018919cc6fcbb8547c273d2da191a7f51f751fd666	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+fixed/reject @L(.DATA)	e0892516251586b8e2d4f5ec066a3f39b54454b7739080e06e82091b0170a857	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+fixed/reject @L(.MISSING)	7b260dbfaf0cf1cabb65963ec941a4c3af95a697bab109417032e7ac65bda2cb	130	''	vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+fixed/range -1	a3273bb38339da07d3f0f7d4ef8f6c1fec09ed03b4d4b030a91115f180071c37	131	''	vtlxx6502: 6502 compilation failed (frontend status 3): literal range error
+fixed/range 256	3568fd83161aa2862c42dd8c4632edc51aa2fd6e77c514d12b413698cd819695	131	''	vtlxx6502: 6502 compilation failed (frontend status 3): literal range error
+fixed/range $FFFF	b5c35d7ec69c563cc7db8d39b3197473eef6a777c9aeb789f41f495f026d357e	131	''	vtlxx6502: 6502 compilation failed (frontend status 3): literal range error
+fixed/range .BIG	9cb71f943732630f492da393cf51722452ef2544cf33120383ccce921ff955e6	131	''	vtlxx6502: 6502 compilation failed (frontend status 3): literal range error
+fixed/range .NEG	3fce5f8ae8c8e08698af50c670fc314192907e6376ca343240f751708806e478	131	''	vtlxx6502: 6502 compilation failed (frontend status 3): literal range error
+fixed/constant-working	6d9120e86ad7d90a5d88f41acb2563eb1a148b938c5ba1d842c1eccea1ebdbb4	0	'14619'	
+candidate/equivalent16 control	be66e944d97e79f5d821da0707504016352963f4163ff026db46c1e1b67280aa	0	'-199,255,21743,9029,15103,13083,4774,-199,192'	
+fixed/working/other-target	ea70d03964aeaf1db157018e4d2ddf54da8f5f99b9235f706e0c1e3b333fc7aa	0	'-23013,-22955,166'	
+raw/ordinary+fixed-operand	5d0694ff2f59aa8e105f7eb59e47ce8a80afbd9f43b27363dad4426449d3b96a	0	'1'	
