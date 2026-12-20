@@ -1,0 +1,5 @@
+stage,update,net,wall,nmi,nmi_count,sample,frame,min_sp_hex,peak_cells,choose,tile,hit,source_bytes,game_bytes,shell_bytes,driver_bytes,table_bytes,arena_used,arena_reserved
+state,1,132603,132903,300,5,0,9,e1,8,4,22,4,9567,4173,191,88,480,5350,24576
+state,2,60400,60520,120,2,0,12,e9,8,0,6,4,9567,4173,191,88,480,5350,24576
+coords,1,81530,81710,180,3,0,7,e7,8,4,22,4,9504,3932,191,88,480,5109,24576
+coords,2,43989,44049,60,1,0,9,e7,8,0,6,4,9504,3932,191,88,480,5109,24576
