@@ -1,0 +1,95 @@
+--- S2.vtl
++++ S3.vtl
+@@ -178 +178 @@
+-        WL=1 IL=@L(WL) WL=1 JL=@H(WL)
++        IL=@L(1) JL=@H(1)
+@@ -202 +202 @@
+-; impact ( -- ): owner-private G=hit slot; WL/WH transfer scratch.
++; impact ( -- ): owner-private G=hit slot; WL transfer scratch.
+@@ -204 +204 @@
+-    @=.EVENT,@(.EVENT)|4 WL=GL+8 WH=0 @H=WL,WH @=.SCORE,@(.SCORE)+100
++    @=.EVENT,@(.EVENT)|4 WL=GL+8 @H=WL,0 @=.SCORE,@(.SCORE)+100
+@@ -216,3 +216,3 @@
+-    %=G<5 [ impact=() ] [ WL=KL+8 WH=1 @H=WL,WH ]
+-  ]
+-; advance ( -- ): K=5/6. Direct X/Y/D/N/G + WL/WH, transient point and steps.
++    %=G<5 [ impact=() ] [ WL=KL+8 @H=WL,1 ]
++  ]
++; advance ( -- ): K=5/6. Direct X/Y/D/N/G + WL, transient point and steps.
+@@ -227 +227 @@
+-    %=G==0 [ WL=KL+8 WH=0 @H=WL,WH #=() ]
++    %=G==0 [ WL=KL+8 @H=WL,0 #=() ]
+@@ -230 +230 @@
+-    %=G<5 [ WL=KL+8 WH=0 @H=WL,WH impact=() #=() ]
++    %=G<5 [ WL=KL+8 @H=WL,0 impact=() #=() ]
+@@ -242,4 +242,4 @@
+-WL=1 WH=20 @L=WL,WH
+-WL=1 WH=20 @H=WL,WH
+-WL=8 WH=1 @L=WL,WH
+-WL=8 WH=1 @H=WL,WH
++@L=1,20
++@H=1,20
++@L=8,1
++@H=8,1
+@@ -247,4 +247,4 @@
+-WL=2 WH=84 @L=WL,WH
+-WL=2 WH=20 @H=WL,WH
+-WL=9 WH=1 @L=WL,WH
+-WL=9 WH=1 @H=WL,WH
++@L=2,84
++@H=2,20
++@L=9,1
++@H=9,1
+@@ -252,4 +252,4 @@
+-WL=3 WH=148 @L=WL,WH
+-WL=3 WH=20 @H=WL,WH
+-WL=10 WH=3 @L=WL,WH
+-WL=10 WH=1 @H=WL,WH
++@L=3,148
++@H=3,20
++@L=10,3
++@H=10,1
+@@ -257,4 +257,4 @@
+-WL=4 WH=228 @L=WL,WH
+-WL=4 WH=20 @H=WL,WH
+-WL=11 WH=3 @L=WL,WH
+-WL=11 WH=1 @H=WL,WH
++@L=4,228
++@H=4,20
++@L=11,3
++@H=11,1
+@@ -262,4 +262,4 @@
+-WL=5 WH=20 @L=WL,WH
+-WL=5 WH=52 @H=WL,WH
+-WL=12 WH=0 @L=WL,WH
+-WL=12 WH=1 @H=WL,WH
++@L=5,20
++@H=5,52
++@L=12,0
++@H=12,1
+@@ -267,8 +267,8 @@
+-WL=6 WH=0 @L=WL,WH
+-WL=6 WH=0 @H=WL,WH
+-WL=13 WH=0 @L=WL,WH
+-WL=13 WH=0 @H=WL,WH
+-WL=7 WH=0 @L=WL,WH
+-WL=7 WH=0 @H=WL,WH
+-WL=14 WH=0 @L=WL,WH
+-WL=14 WH=0 @H=WL,WH
++@L=6,0
++@H=6,0
++@L=13,0
++@H=13,0
++@L=7,0
++@H=7,0
++@L=14,0
++@H=14,0
+@@ -297 +297 @@
+- %=G [ WL=1 @L=WL,AL WL=1 @H=WL,BL WL=8 @L=WL,ZL ]
++ %=G [ @L=1,AL @H=1,BL @L=8,ZL ]
+@@ -331 +331 @@
+- E=~ %=~ [ WL=8 WH=0 @H=WL,WH @=.PHASE,2 @=.EVENT,@(.EVENT)|16 #=() ]
++ E=~ %=~ [ @H=8,0 @=.PHASE,2 @=.EVENT,@(.EVENT)|16 #=() ]
+@@ -341 +341 @@
+-     overlap=1 %=~ [ WL=9 WH=0 @H=WL,WH @=.EVENT,@(.EVENT)|8 ]
++     overlap=1 %=~ [ @H=9,0 @=.EVENT,@(.EVENT)|8 ]
