@@ -1,0 +1,33 @@
+diff --git a/crates/vtlxx/tests/sim65_frontend.rs b/crates/vtlxx/tests/sim65_frontend.rs
+index fbbabd2..145d401 100644
+--- a/crates/vtlxx/tests/sim65_frontend.rs
++++ b/crates/vtlxx/tests/sim65_frontend.rs
+@@ -2790,9 +2790,26 @@ probe_publish:
+     jsr serial_out
+     jmp cc_publish
+ "#;
+-    for (body, status, want) in [("AL=1",0,b"CP42".as_slice()),("AL=1 Z=2",130,b"".as_slice())] {
+-        let src=format!("?=42 &=p,8 [ {body} ] p=()");
++    for (owner, body, status, want) in [
++        ("p,8","AL=1",0,b"CP42".as_slice()), ("p,8","AL=1 Z=2",130,b"".as_slice()),
++        ("p","AL=1",0,b"CP42".as_slice()), ("p","AL=1 AH=256",131,b"".as_slice()),
++    ] {
++        let src=format!("?=42 &={owner} [ {body} ] p=()");
+         let r=run_stack_probe(&src,&s);
+         assert_eq!((r.status.code(),r.stdout.as_slice()),(Some(status),want));
+     }
+ }
++
++#[test] #[ignore]
++fn ordinary_byte_guard() {
++    for entry in ["statement","byte_rhs","byte_arg","byte_cell","byte_number"] {
++        for (reported,status,output) in [(24,132,b"".as_slice()),(25,0,b"42".as_slice())] {
++            let s=stack_probe_basic();
++            let marker=format!("{entry}:\n    compile_stack_guard\n");
++            assert_eq!(s.matches(&marker).count(),1);
++            let compare=format!("{entry}:\n    ldx #{reported}\n    cpx #25\n    bcs :+\n    jmp compile_stack_exhausted\n:\n    compile_stack_guard\n");
++            let result=run_stack_probe("?=42 &=p [ AH=BL+1 ] p=()",&s.replace(&marker,&compare));
++            assert_eq!((result.status.code(),result.stdout.as_slice()),(Some(status),output));
++        }
++    }
++}

@@ -1,0 +1,98 @@
+base 8c632b2b3d01589c92782e00ba4be7482263ae9a
+C0 production = 32cf35adbca32630ea82fa139eb9e8e8d8265bc0
+C1 incremental patch fab7338cc7bcb9a9b505b2417d195c826870c4f5cb4d1226d11d062272886fa7
+
+C0
+common: ROM 0a372f598e86ca17a08e7a139c1e573f22f98412038f8700ccf2bb9ba22dad59 RESET=8641 driver=a054 result 1200,0012 writes 00,12,5a
+ordinary/0/empty: status=0 output='4609,16385,25413,2345,4386'
+ordinary/1/empty: status=0 output='16948,16450,25413,2345,4386'
+ordinary/2/empty: status=0 output='4608,16385,25413,2345,4386'
+ordinary/3/empty: status=0 output='4609,16638,25347,2345,4386'
+ordinary/4/empty: status=0 output='4610,16433,25413,2345,4386'
+legacy 256: status=0 output='42,0'
+legacy (AL+1)/2: status=0 output='42,2'
+legacy 1,2: status=0 output='42,2'
+legacy A: status=0 output='42,4'
+legacy (): status=0 output='42,19'
+legacy ~: status=0 output='42,19'
+storage stack/group/half: status=0 output='-21674,71,44,171'
+ordinary read still overflows: status=2 output='42' vtlxx6502: mos6502 guest exited with status 2
+sim65 measurement image sha256 e00f3f1a438d5e0062d9b5d366e1e0d8188af772a39931d781ba3f7c7927227b
+#883 fourteen source/initial register/stack checks passed
+
+fixed
+common: ROM 0a372f598e86ca17a08e7a139c1e573f22f98412038f8700ccf2bb9ba22dad59 RESET=8641 driver=a054 result 1200,0012 writes 00,12,5a
+
+C1
+common: ROM 3514c5b842455ae0ccdffb8825c190815a4612d1d960c3ac7db3a4fcb4c903d8 RESET=862f driver=a047 result 1200,0012 writes 00,12,5a
+raw: ROM abafb617b5de97bcb833d8bdc6c501f96b76ac5c82a148b607ad62b474fe86c6 RESET=862f driver=a0ad reads 611,610,610 twice; Z=0245, B=4501; marker 5a
+ordinary 9ffb / fixed a00c identical generated code: a4 23 b9 10 06 18 6d 10 06 18 6d 10 06 85 54 60
+formal NES ROM f4cc74e9748bb62137ab55366ccdc33a8154ce1fde1a8abc4753723016582a6e; source 9fe7a9582815f79ff088a1ebf37d2d62533eb5e62891bcf2b1d3c679a3f53e80
+sample 134 B incl RTS: a9 00 85 40 a9 01 8d 16 40 a9 00 8d 16 40 ad 16 40 29 01 85 21 ad 16 40 29 01 85 23 ad 16 40 29 01 85 25 ad 16 40 29 01 85 27 ad 16 40 29 01 85 29 ad 16 40 29 01 85 2b ad 16 40 29 01 85 2d ad 16 40 29 01 85 3f a5 3f 18 65 3f 05 2d 85 3f a5 3f 18 65 3f 05 2b 85 3f a5 3f 18 65 3f 05 29 85 3f a5 3f 18 65 3f 05 27 85 3f a5 3f 18 65 3f 05 25 85 3f a5 3f 18 65 3f 05 23 85 3f a5 3f 18 65 3f 05 21 85 3f 60
+none: poison=6d55 strobe=1,0 reads=8 serial=00 P=0000 argument=0000 A=00 sample(entry through RTS)=193
+a: poison=6d55 strobe=1,0 reads=8 serial=01 P=0001 argument=0001 A=01 sample(entry through RTS)=193
+right: poison=6d55 strobe=1,0 reads=8 serial=80 P=0080 argument=0080 A=80 sample(entry through RTS)=193
+ordinary/0/empty: status=0 output='4609,16385,25413,2345,4386'
+ordinary/0/empty-confirm: status=1 output='4609,16385,25413,2345,4386' vtlxx6502: mos6502 guest exited with status 1
+ordinary/0/full: status=0 output='4146,3889,3632,3375,3118,2861,2604,2347,2090,1833,1576,1319,1062,805,548,291,4609,16385,25413,2345,4386'
+ordinary/1/empty: status=0 output='16948,16450,25413,2345,4386'
+ordinary/1/empty-confirm: status=1 output='16948,16450,25413,2345,4386' vtlxx6502: mos6502 guest exited with status 1
+ordinary/1/full: status=0 output='4146,3889,3632,3375,3118,2861,2604,2347,2090,1833,1576,1319,1062,805,548,291,16948,16450,25413,2345,4386'
+ordinary/2/empty: status=0 output='4608,16385,25413,2345,4386'
+ordinary/2/empty-confirm: status=1 output='4608,16385,25413,2345,4386' vtlxx6502: mos6502 guest exited with status 1
+ordinary/2/full: status=0 output='4146,3889,3632,3375,3118,2861,2604,2347,2090,1833,1576,1319,1062,805,548,291,4608,16385,25413,2345,4386'
+ordinary/3/empty: status=0 output='4609,16638,25347,2345,4386'
+ordinary/3/empty-confirm: status=1 output='4609,16638,25347,2345,4386' vtlxx6502: mos6502 guest exited with status 1
+ordinary/3/full: status=0 output='4146,3889,3632,3375,3118,2861,2604,2347,2090,1833,1576,1319,1062,805,548,291,4609,16638,25347,2345,4386'
+ordinary/4/empty: status=0 output='4610,16433,25413,2345,4386'
+ordinary/4/empty-confirm: status=1 output='4610,16433,25413,2345,4386' vtlxx6502: mos6502 guest exited with status 1
+ordinary/4/full: status=0 output='4146,3889,3632,3375,3118,2861,2604,2347,2090,1833,1576,1319,1062,805,548,291,4610,16433,25413,2345,4386'
+fixed/0/empty: status=0 output='4609,16385,25413,2345,4386'
+fixed/0/empty-confirm: status=1 output='4609,16385,25413,2345,4386' vtlxx6502: mos6502 guest exited with status 1
+fixed/0/full: status=0 output='4146,3889,3632,3375,3118,2861,2604,2347,2090,1833,1576,1319,1062,805,548,291,4609,16385,25413,2345,4386'
+fixed/1/empty: status=0 output='16948,16450,25413,2345,4386'
+fixed/1/empty-confirm: status=1 output='16948,16450,25413,2345,4386' vtlxx6502: mos6502 guest exited with status 1
+fixed/1/full: status=0 output='4146,3889,3632,3375,3118,2861,2604,2347,2090,1833,1576,1319,1062,805,548,291,16948,16450,25413,2345,4386'
+fixed/2/empty: status=0 output='4608,16385,25413,2345,4386'
+fixed/2/empty-confirm: status=1 output='4608,16385,25413,2345,4386' vtlxx6502: mos6502 guest exited with status 1
+fixed/2/full: status=0 output='4146,3889,3632,3375,3118,2861,2604,2347,2090,1833,1576,1319,1062,805,548,291,4608,16385,25413,2345,4386'
+fixed/3/empty: status=0 output='4609,16638,25347,2345,4386'
+fixed/3/empty-confirm: status=1 output='4609,16638,25347,2345,4386' vtlxx6502: mos6502 guest exited with status 1
+fixed/3/full: status=0 output='4146,3889,3632,3375,3118,2861,2604,2347,2090,1833,1576,1319,1062,805,548,291,4609,16638,25347,2345,4386'
+fixed/4/empty: status=0 output='4610,16433,25413,2345,4386'
+fixed/4/empty-confirm: status=1 output='4610,16433,25413,2345,4386' vtlxx6502: mos6502 guest exited with status 1
+fixed/4/full: status=0 output='4146,3889,3632,3375,3118,2861,2604,2347,2090,1833,1576,1319,1062,805,548,291,4610,16433,25413,2345,4386'
+legacy 256: status=131 output='' vtlxx6502: 6502 compilation failed (frontend status 3): literal range error
+legacy (AL+1)/2: status=130 output='' vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+legacy 1,2: status=130 output='' vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+legacy A: status=130 output='' vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+legacy (): status=130 output='' vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+legacy ~: status=130 output='' vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+storage stack/group/half: status=0 output='-21674,71,44,171'
+ordinary read still overflows: status=2 output='42' vtlxx6502: mos6502 guest exited with status 2
+reject tilde after fixed: status=130 output='' vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+reject tilde after normal: status=130 output='' vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+reject indexed op: status=130 output='' vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+reject index high: status=130 output='' vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+reject mul: status=130 output='' vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+reject rem: status=130 output='' vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+reject div: status=130 output='' vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+reject cmp: status=130 output='' vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+reject call: status=130 output='' vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+reject bare: status=130 output='' vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+reject group: status=130 output='' vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+reject missing equal: status=130 output='' vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+reject named range: status=131 output='' vtlxx6502: 6502 compilation failed (frontend status 3): literal range error
+normal control/explicit seed: status=0 output='17718,17718,2373,9029'
+constant/left associate/fixed accumulator sharing: status=0 output='771,771'
+sim65 measurement image sha256 05625f7f0f3efa56457f91bdbf71e2df85315d0f78f6163f87970c625f505a27
+#883 fourteen source/initial register/stack checks passed
+sim65_frontend::byte_parser_stack_guard_checks_each_entry_at_boundary: 1 passed
+sim65_frontend::byte_procedure_emits_each_memory_access_in_source_order: 1 passed
+sim65_frontend::indexed_byte_source_emits_exact_templates_in_order: 1 passed
+sim65_frontend::byte_wait_source_traces_match_reference: 1 passed
+sim65_frontend::fixed_failed_owner: 1 passed
+sim65_backend::fixed_store_edges: 1 passed
+sim65_negative::byte_procedure_arena_failure_precedes_later_syntax_and_runtime: 1 passed
+fixed_failed_owner (#963 ordinary fixture): 1 passed
+ordinary_byte_guard (#963 ordinary fixture): 1 passed
