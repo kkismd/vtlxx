@@ -1,0 +1,19 @@
+#988: same C2 / fixed #985 source proposal
+baseline 55d4d2fd33899dec17727fcec0f18bfa318d8b70
+experiments/unified-byte-875/fixed/compiler.patch 013096cdc096aec7fe9b6cbd604f6329502fb1e31a78c6b886f54265e7add7c5
+experiments/unified-byte-875/ordinary/compiler.patch fab7338cc7bcb9a9b505b2417d195c826870c4f5cb4d1226d11d062272886fa7
+experiments/byte-storage-875/read/compiler.patch 34dd684b935189b5b17493482270ac7d7be8795c63bae37d139e0614a5934110
+experiments/byte-storage-875/write/compiler.patch e50ac9c83c47daa66bf2716629237e78ec9c6792e081a82ddd29eb750d8c64d1
+ca65 V2.18 - Git 5552824
+ld65 V2.18 - Git 5552824
+sim65 V2.18 - Git 5552824
+C2 sha256 4489f0d293b2fe3ef78a8252b277b0e660492397dcc61a652804269ef9a50f59
+S3 sha256 9b1a99cae47de013a0c5abd09d993353541b4ab492ccfe901ce1b3a93f09249e, 9266 bytes
+S4 sha256 c39cef7955cafb4d7cde91806d13ab6585a2ae3ff43a518f1a7950252ed3e20b, 9319 bytes
+C2 DL==0 depth=14 status=0 stdout='TE,14,13,12,11,10,9,8,7,6,5,4,3,2,1'
+C2 DL==0 depth=15 status=2 stdout=''
+C2 DL==0 depth=16 status=2 stdout=''
+C2 SL depth=14 status=0 stdout='TE,14,13,12,11,10,9,8,7,6,5,4,3,2,1'
+C2 SL depth=15 status=0 stdout='TE,15,14,13,12,11,10,9,8,7,6,5,4,3,2,1'
+C2 SL depth=16 status=2 stdout=''
+Each: 14 cases, 22 full updates (25 cells and stack prefix), synthetic phase=2,event=16.
