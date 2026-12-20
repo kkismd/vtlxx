@@ -1,0 +1,136 @@
+--- state.vtl
++++ coords.vtl
+@@ -44,4 +43,0 @@
+-    %=W<0 [ #=1 ]
+-    %=W>=256 [ #=1 ]
+-    %=V<0 [ #=1 ]
+-    %=V>=224 [ #=1 ]
+@@ -50,3 +45,0 @@
+-    #=()
+-  ^=1
+-    ~=0
+@@ -60 +53 @@
+-    P=X Q=Y
++    PL=XL QL=YL
+@@ -62,3 +55,3 @@
+-      Q=Q-1
+-      tile=P,Q
+-      %=~ [ tile=P+7,Q ] [ #=1 ]
++      %=YL==0 [ #=1 ]
++      QL=QL-1 tile=PL,QL
++      %=~ [ WL=PL+7 tile=WL,QL ] [ #=1 ]
+@@ -68,3 +61,3 @@
+-      P=P+1
+-      tile=P+7,Q
+-      %=~ [ tile=P+7,Q+7 ] [ #=1 ]
++      %=XL>247 [ #=1 ]
++      PL=PL+1 WL=PL+7 tile=WL,QL
++      %=~ [ WL=PL+7 VL=QL+7 tile=WL,VL ] [ #=1 ]
+@@ -74,3 +67,3 @@
+-      Q=Q+1
+-      tile=P,Q+7
+-      %=~ [ tile=P+7,Q+7 ] [ #=1 ]
++      %=YL>215 [ #=1 ]
++      QL=QL+1 VL=QL+7 tile=PL,VL
++      %=~ [ WL=PL+7 VL=QL+7 tile=WL,VL ] [ #=1 ]
+@@ -79,3 +72,3 @@
+-    P=P-1
+-    tile=P,Q
+-    %=~ [ tile=P,Q+7 ] [ #=1 ]
++    %=XL==0 [ #=1 ]
++    PL=PL-1 tile=PL,QL
++    %=~ [ VL=QL+7 tile=PL,VL ] [ #=1 ]
+@@ -84 +77 @@
+-    %=SL [ ~=P,Q,S #=() ]
++    %=SL [ ~=PL,QL,1 #=() ]
+@@ -86,2 +79 @@
+-    S=0
+-    ~=X,Y,S
++    ~=XL,YL,0
+@@ -102 +94 @@
+-; Direct X,Y,D,I,J,N,O; transitive also M,R,W,V,T. No storage reads/writes.
++; Direct X,Y,D,I,J,N,O,PL,QL,WL; option/tile add M,R,W,V,T. No storage.
+@@ -105 +97 @@
+-; iff the axial goal lies strictly beyond the midpoint (signed comparisons).
++; iff the axial goal lies strictly beyond the midpoint (valid byte coordinates).
+@@ -109,4 +101,16 @@
+-    option=X,Y-16,0,J<(Y-8)
+-    option=X+16,Y,1,I>(X+8)
+-    option=X,Y+16,2,J>(Y+8)
+-    option=X-16,Y,3,I<(X-8)
++    %=YL>=16 [
++      WL=YL-16 PL=YL-8 QL=0 %=JL<PL [ QL=1 ]
++      option=XL,WL,0,QL
++    ]
++    %=XL<=239 [
++      WL=XL+16 PL=XL+8 QL=0 %=IL>PL [ QL=1 ]
++      option=WL,YL,1,QL
++    ]
++    %=YL<=207 [
++      WL=YL+16 PL=YL+8 QL=0 %=JL>PL [ QL=1 ]
++      option=XL,WL,2,QL
++    ]
++    %=XL>=16 [
++      WL=XL-16 PL=XL-8 QL=0 %=IL<PL [ QL=1 ]
++      option=WL,YL,3,QL
++    ]
+@@ -118,8 +122,2 @@
+-; choose adds X,Y,D,N,O,M,R,W,V,T. Control move also clobbers X,Y,D,P,Q,S,W,V,T.
+-; During choose the LiveOut A,B,C,H is disjoint; I/J are explicit goal args
+-; and dead here after the call. E/F receive selected direction and new rem.
+-; At move, A,B,C,H,E,F remain live, disjoint from all transitive move writes.
+-; With one caller prefix: seven incoming args => 8, five choose args => 6,
+-; option args with the final midpoint comparison <= 7, tile after two pops <= 3;
+-; move <= 4 including prefix, five final values => 6. No additional spill.
+-; Result pops G/Q/P do not collide. No spill/restore; caller prefix is untouched.
++; choose adds X/Y/D/N/O/M/R/P/Q/W/V/T. Live A/B/C/H survive choice;
++; P/Q are defined afterwards. No move call or terrain probe mid-segment.
+@@ -129 +127 @@
+-      choose=A,B,C,I,J E=~
++      choose=AL,BL,CL,IL,JL E=~
+@@ -137,4 +135,4 @@
+-    P=A Q=B
+-    %=EL==0 [ Q=Q-1 ] [
+-      %=EL==1 [ P=P+1 ] [
+-        %=EL==2 [ Q=Q+1 ] [ P=P-1 ]
++    PL=AL QL=BL
++    %=EL==0 [ QL=QL-1 ] [
++      %=EL==1 [ PL=PL+1 ] [
++        %=EL==2 [ QL=QL+1 ] [ PL=PL-1 ]
+@@ -144 +142 @@
+-    ~=P,Q,E,F,1 #=()
++    ~=PL,QL,EL,FL,1 #=()
+@@ -146 +144 @@
+-    ~=A,B,C,H,0
++    ~=AL,BL,CL,HL,0
+@@ -212,2 +210,2 @@
+-    X=@L(.POSX+J)+4 Y=@H(.POSY+J)+4
+-    tile=X,Y G=~
++    WL=JL+1 XL=@L(WL)+4 YL=@H(WL)+4
++    tile=XL,YL G=~
+@@ -216 +214 @@
+-    hit=X,Y G=~
++    hit=XL,YL G=~
+@@ -222 +220 @@
+-    X=@L(.POSX+K) Y=@H(.POSY+K) WL=KL+8 DL=@L(WL) N=2
++    WL=KL+1 XL=@L(WL) YL=@H(WL) WL=KL+8 DL=@L(WL) N=2
+@@ -224,2 +222,4 @@
+-    WL=DL&1 %=WL [ %=DL==1 [ X=X+1 ] [ X=X-1 ] ] [
+-      %=DL==2 [ Y=Y+1 ] [ Y=Y-1 ]
++    WL=DL&1 %=WL [
++      %=DL==1 [ %=XL==255 [ #=2 ] XL=XL+1 ] [ %=XL==0 [ #=2 ] XL=XL-1 ]
++    ] [
++      %=DL==2 [ %=YL==223 [ #=2 ] YL=YL+1 ] [ %=YL==0 [ #=2 ] YL=YL-1 ]
+@@ -227,2 +227,2 @@
+-    tile=X,Y G=~
+-    %=GL==0 [ WL=KL+8 @H=WL,0 #=() ]
++    tile=XL,YL G=~
++    %=GL==0 [ #=2 ]
+@@ -230 +230 @@
+-    hit=X,Y G=~
++    hit=XL,YL G=~
+@@ -232 +232,3 @@
+-    NL=NL-1 %=NL [ #=1 ]
++    NL=NL-1 %=NL [ #=1 ] #=()
++  ^=2
++    WL=KL+8 @H=WL,0
