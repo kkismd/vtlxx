@@ -1,0 +1,165 @@
+diff --git a/crates/vtlxx/tests/fixtures/sim65/backend_probe.s b/crates/vtlxx/tests/fixtures/sim65/backend_probe.s
+index 62b03f8..fae5af5 100644
+--- a/crates/vtlxx/tests/fixtures/sim65/backend_probe.s
++++ b/crates/vtlxx/tests/fixtures/sim65/backend_probe.s
+@@ -7,7 +7,7 @@
+ .import cc_push_const, cc_call, cc_return, cc_jump, cc_jz
+ .import cc_load_reg, cc_store_reg, cc_load_reg_byte, cc_store_reg_byte
+ .import rt_load_reg_byte, rt_store_reg_byte
+-.import cc_byte_op, cc_byte_store_cell, cc_byte_operand, cc_byte_indexed, cc_byte_wait
++.import cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
+ .importzp rt_regs, rt_stack
+ .import cc_jump_placeholder, cc_jz_placeholder, cc_patch_here, cc_jump_to
+ .import cc_begin_owner, cc_complete_owner, cc_is_bound, cc_publish, cc_resolve
+@@ -116,6 +116,11 @@ _main:
+     beq :+
+     jmp bad
+ :
++.if TEST_CASE = 63
++    lda cc_arena+$5fff
++    cmp #$6d
++    jne bad
++.endif
+ .if TEST_CASE = 4 .or TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 8 .or TEST_CASE = 15 .or TEST_CASE = 16 .or TEST_CASE = 19 .or TEST_CASE = 20 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 31 .or TEST_CASE = 32 .or TEST_CASE = 33 .or TEST_CASE = 38 .or TEST_CASE = 40 .or TEST_CASE = 41 .or TEST_CASE = 48 .or TEST_CASE = 44 .or TEST_CASE = 45 .or TEST_CASE = 46 .or TEST_CASE = 49 .or TEST_CASE = 51 .or TEST_CASE = 52 .or TEST_CASE = 54 .or TEST_CASE = 55 .or TEST_CASE = 56 .or TEST_CASE = 57
+     lda phase
+     cmp #1
+@@ -1477,7 +1482,11 @@ probe_session:
+     jsr cc_begin_owner
+     jsr cc_complete_owner
+     lda #0
+-    jsr cc_byte_store_cell
++    sta cc_byte_operand
++    lda #1
++    sta cc_byte_operand+1
++    ldx #2
++    jsr cc_byte_op
+ .elseif TEST_CASE = 62
+     ; ADD immediate is three bytes: two free cannot fit prefix and operand.
+     jsr cc_begin_owner
+@@ -1489,28 +1498,48 @@ probe_session:
+     ldx #0
+     jsr cc_byte_op
+ .elseif TEST_CASE = 63
+-    ; Cell store reserves all six bytes together.
++    ; One free byte is insufficient.
++    lda #$6d
++    sta cc_arena+$5fff
+     jsr cc_begin_owner
+-    lda #<(cc_arena+$5ffb)
++    lda #<(cc_arena+$5fff)
+     sta cc_cursor
+-    lda #>(cc_arena+$5ffb)
++    lda #>(cc_arena+$5fff)
+     sta cc_cursor+1
+     lda #25
+-    jsr cc_byte_store_cell
++    sta cc_byte_operand
++    lda #1
++    sta cc_byte_operand+1
++    ldx #2
++    jsr cc_byte_op
+ .elseif TEST_CASE = 64
+     ; An invalid internal Cell index must fail rather than address outside Cells.
+     jsr cc_begin_owner
+     lda #26
+-    jsr cc_byte_store_cell
++    sta cc_byte_operand
++    lda #1
++    sta cc_byte_operand+1
++    ldx #2
++    jsr cc_byte_op
+  .elseif TEST_CASE = 65
+     ; Both templates fit exactly, without writing the byte after the arena.
+     jsr cc_begin_owner
+-    lda #<(cc_arena+$5ffa)
++    lda #<(cc_arena+$5ffe)
+     sta cc_cursor
+-    lda #>(cc_arena+$5ffa)
++    lda #>(cc_arena+$5ffe)
+     sta cc_cursor+1
+     lda #25
+-    jsr cc_byte_store_cell
++    sta cc_byte_operand
++    lda #1
++    sta cc_byte_operand+1
++    ldx #2
++    jsr cc_byte_op
++    lda cc_arena+$5ffe
++    cmp #$85
++    jne bad
++    lda cc_arena+$5fff
++    cmp #<(rt_regs+51)
++    jne bad
+     lda cc_cursor
+     cmp #<(cc_arena+$6000)
+     jne bad
+@@ -1538,7 +1567,7 @@ probe_session:
+     sta cc_byte_operand
+     lda #2
+     sta cc_byte_operand+1
+-    lda #0
++    lda #1
+     ldx #2
+     jsr cc_byte_op
+ .elseif TEST_CASE = 67
+diff --git a/crates/vtlxx/tests/sim65_backend.rs b/crates/vtlxx/tests/sim65_backend.rs
+index 97a7997..9c824c4 100644
+--- a/crates/vtlxx/tests/sim65_backend.rs
++++ b/crates/vtlxx/tests/sim65_backend.rs
+@@ -438,3 +438,6 @@ fn register_byte_templates_and_owner_contract() {
+         expect(case, b"K");
+     }
+ }
++
++#[test] #[ignore]
++fn fixed_store_edges(){for n in [61,63,64,65,66,68]{expect(n,b"K");}}
+diff --git a/crates/vtlxx/tests/sim65_frontend.rs b/crates/vtlxx/tests/sim65_frontend.rs
+index 77e4e13..fbbabd2 100644
+--- a/crates/vtlxx/tests/sim65_frontend.rs
++++ b/crates/vtlxx/tests/sim65_frontend.rs
+@@ -2024,10 +2024,10 @@ fn stack_fixture() -> String {
+ #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+ fn byte_parser_stack_guard_checks_each_entry_at_boundary() {
+     for source in [
+-        "?=42 &=p,8 [ ~=1+2 A=AL ] p=()",
+-        ".BASE:=-4096 ?=42 &=p,8 [ ~=:(.BASE,AL) :=(.BASE,ZL),~ ] p=()",
++        "?=42 &=p,8 [ ~=1+2 AL=AL ] p=()",
++        ".BASE:=-4096 ?=42 &=p,8 [ ~=:(.BASE,AL) :=(.BASE,ZL),~ ZH=~ ] p=()",
+     ] {
+-        for entry in ["byte_block", "byte_stmt", "byte_arg", "byte_number"] {
++        for entry in ["byte_block", "byte_stmt", "byte_rhs", "byte_cell", "byte_arg", "byte_number"] {
+             for observed in [24, 25] {
+                 let basic = stack_probe_basic();
+                 let marker = format!("{entry}:\n    compile_stack_guard\n");
+@@ -2768,3 +2768,31 @@ fn external_request_is_reset_between_successful_sessions_and_normal_entry() {
+     assert_eq!(output.status.code(), Some(0), "{output:?}");
+     assert_eq!(output.stdout, b"Z");
+ }
++
++#[test] #[ignore]
++fn fixed_failed_owner() {
++    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
++    let s = fs::read_to_string(root.join("6502/frontend/basic.s")).unwrap();
++    let m = "    jsr cc_complete_owner\n    ldx definition_length";
++    let p = "    jsr cc_publish\n";
++    assert_eq!((s.matches(m).count(),s.matches(p).count()),(1,1));
++    // Same-size call sites; preserve completion/publication results.
++    let s = s.replace(m,"    jsr probe_complete\n    ldx definition_length")
++             .replace(p,"    jsr probe_publish\n") + r#"
++.import serial_out
++.segment "CODE"
++probe_complete:
++    lda #'C'
++    jsr serial_out
++    jmp cc_complete_owner
++probe_publish:
++    lda #'P'
++    jsr serial_out
++    jmp cc_publish
++"#;
++    for (body, status, want) in [("AL=1",0,b"CP42".as_slice()),("AL=1 Z=2",130,b"".as_slice())] {
++        let src=format!("?=42 &=p,8 [ {body} ] p=()");
++        let r=run_stack_probe(&src,&s);
++        assert_eq!((r.status.code(),r.stdout.as_slice()),(Some(status),want));
++    }
++}

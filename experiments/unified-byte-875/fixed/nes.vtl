@@ -1,0 +1,17 @@
+; No NMI read of Cell/stack/scratch, no I/O transfer.
+&=notify,8 [ :=$0610,1 ]
+&=enable,8 [ :=$2000,128 ]
+; Only main writes stage marker. Witness actual writes, not initialization.
+&=begin,8 [ :=$0611,$A1 ]
+&=done,8 [ :=$0611,$B2 ]
+&=sync,8 [ :=$0610,0 *=$0610,1,1 :=$0611,$C3 ]
+; Standard NES pad: capture each D0 once in serial order. Pack from right
+; back to A, using only short-lived locals, never a second bus read.
+&=sample,8 [
+ PH=0
+ :=$4016,1 :=$4016,0
+ AL=:($4016)&1 BL=:($4016)&1 CL=:($4016)&1 DL=:($4016)&1
+ EL=:($4016)&1 FL=:($4016)&1 GL=:($4016)&1 PL=:($4016)&1
+ PL=PL+PL|GL PL=PL+PL|FL PL=PL+PL|EL PL=PL+PL|DL
+ PL=PL+PL|CL PL=PL+PL|BL PL=PL+PL|AL
+]
