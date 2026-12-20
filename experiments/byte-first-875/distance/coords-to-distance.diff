@@ -1,0 +1,62 @@
+--- coords.vtl
++++ distance.vtl
+@@ -152,11 +152,10 @@
+     E=7 U=512 L=2
+   ^=1
+     WL=LL+8 WH=@H(WL) %=WH [
+-      WL=LL+1 PL=@L(WL) QL=@H(WL) PH=0 QH=0
+-      R=P-A S=Q-B
+-      %=R<0 [ R=0-R ]
+-      %=S<0 [ S=0-S ]
+-      G=R+S
++      WL=LL+1 PL=@L(WL) QL=@H(WL)
++      %=PL>=AL [ RL=PL-AL ] [ RL=AL-PL ]
++      %=QL>=BL [ SL=QL-BL ] [ SL=BL-QL ]
++      G=RL+SL
+       %=G<U [ U=G EL=LL IL=PL JL=QL ]
+     ]
+     LL=LL+1 %=LL<5 [ #=1 ]
+@@ -166,7 +165,7 @@
+ ; K alone is LiveOut across step, and outside its transitive MayWrite.
+ ; Direct A/B/C/H/I/J/G + WL. Transitive nearest+step; K unchanged.
+   &=actor [
+-    WL=KL+1 AL=@L(WL) BL=@H(WL) AH=0 BH=0
++    WL=KL+1 AL=@L(WL) BL=@H(WL)
+     WL=KL+8 CL=@L(WL) WL=KL+15 HL=@L(WL)
+     IL=0 JL=0
+     %=HL==0 [
+@@ -192,8 +191,8 @@
+     B=~ A=~ L=2
+   ^=1
+     WL=LL+8 WH=@H(WL) %=WH [
+-      WL=LL+1 PL=@L(WL) QL=@H(WL) PH=0 QH=0
+-      %=AL>=PL [ %=A<(P+8) [ %=BL>=QL [ %=B<(Q+8) [ ~=L #=() ] ] ] ]
++      WL=LL+1 PL=@L(WL) QL=@H(WL)
++      %=AL>=PL [ RL=AL-PL %=RL<8 [ %=BL>=QL [ RL=BL-QL %=RL<8 [ ~=LL #=() ] ] ] ]
+     ]
+     LL=LL+1 %=LL<5 [ #=1 ]
+     ~=7
+@@ -325,8 +324,12 @@
+ ]
+ ; overlap (slot -- bool). P/Q enemy corner, K current enemy are live/caller-owned.
+ &=overlap [
+- J=~ A=@L(.POSX+J) B=@H(.POSY+J)
+- %=A<(P+8) [ %=P<(A+8) [ %=B<(Q+8) [ %=Q<(B+8) [ ~=1 #=() ] ] ] ]
++ J=~ WL=JL+1 AL=@L(WL) BL=@H(WL)
++ %=AL>=PL [ RL=AL-PL ] [ RL=PL-AL ]
++ %=RL<8 [
++   %=BL>=QL [ RL=BL-QL ] [ RL=QL-BL ]
++   %=RL<8 [ ~=1 #=() ]
++ ]
+  ~=0
+ ]
+ ; resolve (dead noEnemies --). No calls; synthetic (1,1) tests precedence.
+@@ -338,7 +341,7 @@
+  K=2 F=1 G=0
+ ^=1
+  WL=KL+8 WH=@H(WL) %=WH [
+-   FL=0 WL=KL+1 PL=@L(WL) QL=@H(WL) PH=0 QH=0
++   FL=0 WL=KL+1 PL=@L(WL) QL=@H(WL)
+    overlap=0 %=~ [ GL=1 ]
+    WH=@H(9) %=WH [
+      overlap=1 %=~ [ @H=9,0 WL=@L(.EVENT)|8 @L=.EVENT,WL ]

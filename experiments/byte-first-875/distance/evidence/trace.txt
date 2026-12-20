@@ -1,0 +1,20 @@
+coords
+BEFORE update=1 live=7 bulletX=40,100 NPCremaining=0
+EXACT update=1 wall=81710 nmi=180 count=3 net=81530
+HANDOFF 1 frame=7 start=77943 done=159671 publish=176377 interval=0 newNMI=4 bodyCPU=81530 nmiInBody=3 sample=0 minSP=e7 maxDepth=8 chooseCPU=29257 player=3990 actors=49227 sight=345 shots=12299 contacts=15453 move=1 actor=4 step=4 choose=4 tile=22 nearest=1 fire=1 advance=2 hit=4
+WAIT update=1 doneClearWall=18 delayNMI=0 clearPublishWall=16688 freshNMI=1
+BEFORE update=2 live=7 bulletX=42,102 NPCremaining=15
+EXACT update=2 wall=44049 nmi=60 count=1 net=43989
+HANDOFF 2 frame=9 start=176468 done=220535 publish=235943 interval=59566 newNMI=6 bodyCPU=43989 nmiInBody=1 sample=0 minSP=e7 maxDepth=8 chooseCPU=0 player=3990 actors=11686 sight=345 shots=12299 contacts=15453 move=1 actor=4 step=4 choose=0 tile=6 nearest=0 fire=1 advance=2 hit=4
+VTLXX_MAZE_GAME_COMPLETE
+WAIT update=2 doneClearWall=18 delayNMI=0 clearPublishWall=15390 freshNMI=1
+distance
+BEFORE update=1 live=7 bulletX=40,100 NPCremaining=0
+EXACT update=1 wall=61884 nmi=120 count=2 net=61764
+HANDOFF 1 frame=6 start=77943 done=139845 publish=146596 interval=0 newNMI=3 bodyCPU=61764 nmiInBody=2 sample=0 minSP=e7 maxDepth=8 chooseCPU=29257 player=3991 actors=44306 sight=345 shots=9876 contacts=3030 move=1 actor=4 step=4 choose=4 tile=22 nearest=1 fire=1 advance=2 hit=4
+WAIT update=1 doneClearWall=18 delayNMI=0 clearPublishWall=6733 freshNMI=1
+BEFORE update=2 live=7 bulletX=42,102 NPCremaining=15
+EXACT update=2 wall=29104 nmi=0 count=0 net=29104
+HANDOFF 2 frame=7 start=146687 done=175809 publish=176378 interval=29782 newNMI=4 bodyCPU=29104 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=3991 actors=11646 sight=345 shots=9876 contacts=3030 move=1 actor=4 step=4 choose=0 tile=6 nearest=0 fire=1 advance=2 hit=4
+VTLXX_MAZE_GAME_COMPLETE
+WAIT update=2 doneClearWall=18 delayNMI=0 clearPublishWall=551 freshNMI=1
