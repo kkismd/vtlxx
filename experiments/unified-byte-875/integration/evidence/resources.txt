@@ -1,0 +1,10 @@
+S0/C0 native sim65 FULL load.vtl SHA256/bytes/JSR/return/WINDOW cycles startSP minSP pre/peak/post value-depth RAM (uninitialized during compile): 98fdfde356f48ab9de7d3e65ba9eca0541e1ce0a1510ecd9d1fff17fe466933e 10594 023a 023d WINDOW 7285107 251 202 255 255 2
+S0/C0 normal body bytes 6481; arena used 8330; sample bytes 190
+S1/C0 native sim65 FULL load.vtl SHA256/bytes/JSR/return/WINDOW cycles startSP minSP pre/peak/post value-depth RAM (uninitialized during compile): f78c854eb774cb5d4754ae0bbcfc169f5e00eac2b8b4e36298ec979839b89399 10634 023a 023d WINDOW 7309372 251 202 255 255 2
+S1/C0 normal body bytes 6481; arena used 8330; sample bytes 190
+S1/C1 native sim65 FULL load.vtl SHA256/bytes/JSR/return/WINDOW cycles startSP minSP pre/peak/post value-depth RAM (uninitialized during compile): f78c854eb774cb5d4754ae0bbcfc169f5e00eac2b8b4e36298ec979839b89399 10634 023a 023d WINDOW 7294534 251 202 255 255 2
+S1/C1 normal body bytes 6239; arena used 8032; sample bytes 134
+S0/C1 native sim65 FULL load.vtl SHA256/bytes/JSR/return/WINDOW cycles startSP minSP pre/peak/post value-depth RAM (uninitialized during compile): 98fdfde356f48ab9de7d3e65ba9eca0541e1ce0a1510ecd9d1fff17fe466933e 10594 023a 023d WINDOW 7272982 251 202 255 255 2
+S0/C1 normal body bytes 6481; arena used 8274; sample bytes 134
+update 1: 25 sites executed 68 times; local measured savings 15952; whole savings 15928; other executed instructions/layout difference -24
+update 2: 25 sites executed 30 times; local measured savings 8006; whole savings 8001; other executed instructions/layout difference -5
