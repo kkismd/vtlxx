@@ -1,0 +1,38 @@
+base 68511b7e8fb331976fc3cfb5ffbe4ece426ed95a
+compiler.patch sha256 013096cdc096aec7fe9b6cbd604f6329502fb1e31a78c6b886f54265e7add7c5
+
+C0
+old whole store: status 0, output '86',
+ordinary16/pop: status 0, output '521,42',
+raw linked arena 0x2fb7 bytes 60 a9 56 85 29 a2 00 86 2a 60 ; preceding RTS | LDA #$56 | STORE | RTS
+formal NES ROM b9d88bd2cd10407b6ff7cae5b2b14160ff2fbc1c9728a51082ceff909ac05a51; source cfb7ae40207dd5e3d60e5e7464151a3b07d6e96fbfee6ca63809703143b430a8
+sample 190 B incl RTS: a9 01 8d 16 40 a9 00 8d 16 40 ad 16 40 29 01 85 21 a2 00 86 22 ad 16 40 29 01 85 23 a2 00 86 24 ad 16 40 29 01 85 25 a2 00 86 26 ad 16 40 29 01 85 27 a2 00 86 28 ad 16 40 29 01 85 29 a2 00 86 2a ad 16 40 29 01 85 2b a2 00 86 2c ad 16 40 29 01 85 2d a2 00 86 2e ad 16 40 29 01 85 3f a2 00 86 40 a5 3f 18 65 3f 05 2d 85 3f a2 00 86 40 a5 3f 18 65 3f 05 2b 85 3f a2 00 86 40 a5 3f 18 65 3f 05 29 85 3f a2 00 86 40 a5 3f 18 65 3f 05 27 85 3f a2 00 86 40 a5 3f 18 65 3f 05 25 85 3f a2 00 86 40 a5 3f 18 65 3f 05 23 85 3f a2 00 86 40 a5 3f 18 65 3f 05 21 85 3f a2 00 86 40 60
+none: poison=6d55 strobe=1,0 reads=8 serial=00 P=0000 argument=0000 A=00 sample(entry through RTS)=263
+a: poison=6d55 strobe=1,0 reads=8 serial=01 P=0001 argument=0001 A=01 sample(entry through RTS)=263
+right: poison=6d55 strobe=1,0 reads=8 serial=80 P=0080 argument=0080 A=80 sample(entry through RTS)=263
+
+C1
+old whole store: status 130, output '', vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+ordinary16/pop: status 0, output '521,42',
+copy/halves/overflow: status 0, output '4694,-21674,-21760,17185,99,42',
+edge/other cell/tilde/left-assoc: status 0, output '13401,22836,9473,4404,4951,99',
+fixed/indexed/wait raw: status 0, output '177,3,7,177,172,172',
+reject bare: status 130, output '', vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+reject selector: status 130, output '', vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+reject disjoint: status 130, output '', vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+reject unseeded: status 130, output '', vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+reject indexed after seed: status 130, output '', vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+reject indexed high: status 130, output '', vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+raw linked arena 0x2fae bytes 60 a9 56 85 29 60 ; preceding RTS | LDA #$56 | STORE | RTS
+formal NES ROM 0293a9b2ddf03f49e298fc477bdfd1d8cdd5272b19983ddbd4219021a43364b3; source 9fe7a9582815f79ff088a1ebf37d2d62533eb5e62891bcf2b1d3c679a3f53e80
+sample 134 B incl RTS: a9 00 85 40 a9 01 8d 16 40 a9 00 8d 16 40 ad 16 40 29 01 85 21 ad 16 40 29 01 85 23 ad 16 40 29 01 85 25 ad 16 40 29 01 85 27 ad 16 40 29 01 85 29 ad 16 40 29 01 85 2b ad 16 40 29 01 85 2d ad 16 40 29 01 85 3f a5 3f 18 65 3f 05 2d 85 3f a5 3f 18 65 3f 05 2b 85 3f a5 3f 18 65 3f 05 29 85 3f a5 3f 18 65 3f 05 27 85 3f a5 3f 18 65 3f 05 25 85 3f a5 3f 18 65 3f 05 23 85 3f a5 3f 18 65 3f 05 21 85 3f 60
+none: poison=6d55 strobe=1,0 reads=8 serial=00 P=0000 argument=0000 A=00 sample(entry through RTS)=193
+a: poison=6d55 strobe=1,0 reads=8 serial=01 P=0001 argument=0001 A=01 sample(entry through RTS)=193
+right: poison=6d55 strobe=1,0 reads=8 serial=80 P=0080 argument=0080 A=80 sample(entry through RTS)=193
+sim65_frontend::byte_parser_stack_guard_checks_each_entry_at_boundary: 1 passed
+sim65_frontend::byte_procedure_emits_each_memory_access_in_source_order: 1 passed
+sim65_frontend::indexed_byte_source_emits_exact_templates_in_order: 1 passed
+sim65_frontend::byte_wait_source_traces_match_reference: 1 passed
+sim65_frontend::fixed_failed_owner: 1 passed
+sim65_backend::fixed_store_edges: 1 passed
+sim65_negative::byte_procedure_arena_failure_precedes_later_syntax_and_runtime: 1 passed

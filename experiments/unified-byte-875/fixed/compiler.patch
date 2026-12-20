@@ -1,0 +1,253 @@
+diff --git a/crates/vtlxx/6502/compiler/emitter.s b/crates/vtlxx/6502/compiler/emitter.s
+index 4d51871..a7b480a 100644
+--- a/crates/vtlxx/6502/compiler/emitter.s
++++ b/crates/vtlxx/6502/compiler/emitter.s
+@@ -9,7 +9,7 @@
+ .export cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
+ .export cc_static_reset, cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
+ .export cc_static_start, cc_static_length
+-.export cc_byte_op, cc_byte_store_cell, cc_byte_operand, cc_byte_indexed, cc_byte_wait
++.export cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
+ .import cc_reserve, cc_write_byte_raw, cc_emit_byte, cc_mark, cc_patch, cc_track_patch
+ .import rt_push, rt_pop_condition, rt_load_reg, rt_store_reg, rt_print_bytes
+ .import rt_load_reg_byte, rt_store_reg_byte
+@@ -153,9 +153,6 @@ cc_byte_op:
+ :
+     cmp #2
+     bne @not_cell
+-    lda em_index
+-    cmp #1
+-    beq byte_bad
+     lda em_word
+     cmp #26
+     bcs byte_bad
+@@ -272,34 +269,6 @@ cc_byte_indexed:
+     lda em_word+1
+     jmp cc_write_byte_raw
+ 
+-; A=Cell index 0..25. STA low; LDX #0; STX high preserves A.
+-cc_byte_store_cell:
+-    sta em_index
+-    jsr owner_require_active
+-    lda em_index
+-    cmp #26
+-    bcs byte_bad
+-    asl a
+-    clc
+-    adc #<rt_regs
+-    sta em_word
+-    lda #6
+-    jsr cc_reserve
+-    lda #$85
+-    jsr cc_write_byte_raw
+-    lda em_word
+-    jsr cc_write_byte_raw
+-    lda #$a2
+-    jsr cc_write_byte_raw
+-    lda #0
+-    jsr cc_write_byte_raw
+-    lda #$86
+-    jsr cc_write_byte_raw
+-    lda em_word
+-    clc
+-    adc #1
+-    jmp cc_write_byte_raw
+-
+ .ifdef NES_CROSS
+   .ifdef NES_CROSS_HOST
+     .segment "HOST_RODATA"
+diff --git a/crates/vtlxx/6502/frontend/basic.s b/crates/vtlxx/6502/frontend/basic.s
+index 15c8687..cc30378 100644
+--- a/crates/vtlxx/6502/frontend/basic.s
++++ b/crates/vtlxx/6502/frontend/basic.s
+@@ -16,7 +16,7 @@
+ .import cc_name, cc_name_len
+ .import cc_push_const, cc_call, cc_load_reg, cc_store_reg
+ .import cc_load_reg_byte, cc_store_reg_byte
+-.import cc_byte_op, cc_byte_store_cell, cc_byte_operand, cc_byte_indexed, cc_byte_wait
++.import cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
+ .import cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
+ .import cc_static_start, cc_static_length
+ .import cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
+@@ -120,12 +120,12 @@ constant_accumulator: .res 2
+ constant_operator: .res 1
+ byte_mode: .res 1
+ byte_initialized: .res 1
+-byte_target: .res 1
++byte_target: .res 1 ; Cell index, or literal ~ / :
+ byte_address: .res 2
+ byte_operation: .res 1
+ ; Destination survives the entire RHS; index_temp survives reader calls only.
+ byte_indexed_target: .res 1
+-byte_target_index: .res 1
++byte_target_index: .res 1 ; raw indexed destination or Cell destination selector
+ byte_index_temp: .res 1
+ ; Caller input is independent of the source and parser scratch. On successful
+ ; external compilation only, fe_external_entry is valid until the next session.
+@@ -1784,12 +1784,15 @@ byte_stmt:
+     beq @target_ok
+     cmp #':'
+     beq @target_ok
+-    cmp #'A'
+-    jcc syntax_error
+-    cmp #'Z'+1
+-    jcs syntax_error
++    jsr byte_cell
++    lda cc_byte_operand
++    sta byte_target
++    lda cc_byte_operand+1
++    sta byte_target_index
++    jmp @equal
+ @target_ok:
+     jsr take
++@equal:
+     lda #'='
+     jsr byte_expect
+     lda byte_target
+@@ -1821,34 +1824,10 @@ byte_stmt:
+     jsr byte_expect
+ @expression:
+     jsr byte_require_input
+-    lda look_byte
+-    cmp #'~'
+-    bne @seed
+     lda byte_initialized
+-    jeq syntax_error
+-    jsr take
+-    jmp @operators
+-@seed:
+-    lda #0
+-    sta byte_operation
+-    jsr byte_arg
++    jsr byte_rhs
+     lda #1
+     sta byte_initialized
+-@operators:
+-    compile_stack_guard
+-    jsr peek
+-    lda look_state
+-    cmp #1
+-    bne @end
+-    lda look_byte
+-    ldx #4
+-@find:
+-    cmp byte_operator_chars,x
+-    beq @operator
+-    dex
+-    bpl @find
+-@end:
+-    jsr statement_end
+     lda byte_target
+     cmp #'~'
+     beq @done
+@@ -1867,12 +1846,49 @@ byte_stmt:
+     lda #1
+     tax
+     jmp cc_byte_op
+-@cell_store:
+-    sec
+-    sbc #'A'
+-    jmp cc_byte_store_cell
+ @done:
+     rts
++@cell_store:
++    ldx byte_target_index
++; Private frontend call: A=resolved Cell, X=selector (0=L, 1=H).
++; A later caller can use this without owning any fixed-body parser scratch.
++byte_store_half:
++    sta cc_byte_operand
++    stx cc_byte_operand+1
++    ldx #2
++    lda #1
++    jmp cc_byte_op
++
++; Caller has required one input byte; A != 0 authorizes a ~ seed here.
++; Returns after validating the expression ending. No fixed-body state access.
++byte_rhs:
++    compile_stack_guard
++    ldx look_byte
++    cpx #'~'
++    bne @seed
++    cmp #0
++    jeq syntax_error
++    jsr take
++    jmp @operators
++@seed:
++    lda #0
++    sta byte_operation
++    jsr byte_arg
++@operators:
++    compile_stack_guard
++    jsr peek
++    lda look_state
++    cmp #1
++    bne @end
++    lda look_byte
++    ldx #4
++@find:
++    cmp byte_operator_chars,x
++    beq @operator
++    dex
++    bpl @find
++@end:
++    jmp statement_end
+ @operator:
+     lda byte_operator_codes,x
+     sta byte_operation
+@@ -1931,23 +1947,7 @@ byte_arg:
+     bcc @immediate
+     cmp #'Z'+1
+     bcs @immediate
+-    sec
+-    sbc #'A'
+-    sta cc_byte_operand
+-    jsr take
+-    jsr byte_require_input
+-    lda look_byte
+-    cmp #'H'
+-    beq @high
+-    cmp #'L'
+-    jne syntax_error
+-    lda #0
+-    beq @selector
+-@high:
+-    lda #1
+-@selector:
+-    sta cc_byte_operand+1
+-    jsr take
++    jsr byte_cell
+     ldx #2
+     bne @emit
+ @read:
+@@ -1989,6 +1989,31 @@ byte_arg:
+     lda byte_operation
+     jmp cc_byte_op
+ 
++; Read an adjacent Cell and mandatory selector. Inputs: look_byte and A=name.
++byte_cell:
++    compile_stack_guard
++    cmp #'A'
++    jcc syntax_error
++    cmp #'Z'+1
++    jcs syntax_error
++    sec
++    sbc #'A'
++    sta cc_byte_operand
++    jsr take
++    jsr byte_require_input
++    lda look_byte
++    cmp #'H'
++    beq @high
++    cmp #'L'
++    jne syntax_error
++    lda #0
++    beq @selector
++@high:
++    lda #1
++@selector:
++    sta cc_byte_operand+1
++    jmp take
++
+ ; Parse an adjacent A-Z followed by L; return its zero-based Cell number in X.
+ byte_index:
+     jsr byte_require_input
