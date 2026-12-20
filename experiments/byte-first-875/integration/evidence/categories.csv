@@ -1,0 +1,13 @@
+variant,update,category,cycles
+S4,1,condition,70546
+S4,1,value,8590
+S4,1,other,102031
+S4,2,condition,40934
+S4,2,value,0
+S4,2,other,64489
+C,1,condition,6002
+C,1,value,0
+C,1,other,55762
+C,2,condition,3248
+C,2,value,0
+C,2,other,25856
