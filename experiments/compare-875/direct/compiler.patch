@@ -1,0 +1,374 @@
+diff --git a/crates/vtlxx/6502/compiler/emitter.s b/crates/vtlxx/6502/compiler/emitter.s
+index 39a2eb7..0a1b8f9 100644
+--- a/crates/vtlxx/6502/compiler/emitter.s
++++ b/crates/vtlxx/6502/compiler/emitter.s
+@@ -10,7 +10,7 @@
+ .export cc_static_reset, cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
+ .export cc_static_start, cc_static_length
+ .export cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait, cc_byte_storage_read
+-.export cc_byte_storage_write
++.export cc_byte_condition, cc_byte_storage_write
+ .import rt_storage
+ .import cc_reserve, cc_write_byte_raw, cc_emit_byte, cc_mark, cc_patch, cc_track_patch
+ .import rt_push, rt_pop_condition, rt_load_reg, rt_store_reg, rt_print_bytes
+@@ -58,6 +58,7 @@ cc_byte_operand: .res 2
+ .endif
+ ; Immediate opcode bases; STORE immediate is rejected before selection.
+ byte_base: .byte $a9, $89, $29, $09, $49, $69, $e9
++cond_branch: .byte $f0,$d0,$90,$b0,$90,$b0
+ 
+ .ifdef NES_CROSS
+   .ifdef NES_CROSS_HOST
+@@ -735,6 +736,7 @@ cc_jz_placeholder:
+     lda #0
+     tax
+     jsr cc_jz
++track_em_patch:
+     lda em_patch
+     ldx em_patch+1
+     jsr cc_track_patch
+@@ -742,6 +744,79 @@ cc_jz_placeholder:
+     ldx em_patch+1
+     rts
+ 
++; A=condition tag (0 truth,1==,2!=,3<,4>=,5>,6<=), X=lhs byte
++; offset; cc_byte_operand carries resolved RHS (index/half or literal/$ff).
++; cc_cursor still points to the JMP operand after the opcode write.
++cc_byte_condition:
++    sta em_index
++    txa
++    clc
++    adc #<rt_regs
++    sta em_word
++    jsr owner_require_active
++    ldx em_index
++    beq @single
++    lda #9
++    jsr cc_reserve
++    lda cc_byte_operand+1
++    cmp #$ff
++    beq @immediate
++    ldx cc_byte_operand
++    jsr storage_selector
++    sta cc_byte_operand
++    lda #$a5
++    bne @rhs_op
++@immediate:
++    lda #$a9
++@rhs_op:
++    sta em_word+1               ; RHS load opcode (CMP differs by $60)
++    ldx em_index
++    cpx #5
++    bcc @forward
++    jsr cc_write_byte_raw
++    lda cc_byte_operand
++    jsr cc_write_byte_raw
++    lda #$c5
++    jsr cc_write_byte_raw
++    lda em_word
++    jmp @right
++@forward:
++    lda #$a5
++    jsr cc_write_byte_raw
++    lda em_word
++    jsr cc_write_byte_raw
++    lda em_word+1
++    eor #$60
++    jsr cc_write_byte_raw
++    lda cc_byte_operand
++@right:
++    jsr cc_write_byte_raw
++    ldx em_index
++    lda cond_branch-1,x
++    jmp @branch
++@single:
++    lda #7
++    jsr cc_reserve
++    lda #$a5
++    jsr cc_write_byte_raw
++    lda em_word
++    jsr cc_write_byte_raw
++    lda #$d0
++@branch:
++    jsr cc_write_byte_raw
++    lda #3
++    jsr cc_write_byte_raw
++    lda #$4c
++    jsr cc_write_byte_raw
++    lda cc_cursor
++    sta em_patch
++    lda cc_cursor+1
++    sta em_patch+1
++    lda #0
++    jsr cc_write_byte_raw
++    jsr cc_write_byte_raw
++    jmp track_em_patch
++
+ cc_patch_here:
+     sta em_patch
+     stx em_patch+1
+diff --git a/crates/vtlxx/6502/frontend/basic.s b/crates/vtlxx/6502/frontend/basic.s
+index 710077c..7c9a376 100644
+--- a/crates/vtlxx/6502/frontend/basic.s
++++ b/crates/vtlxx/6502/frontend/basic.s
+@@ -22,7 +22,7 @@
+ .import cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
+ .import rt_init, rt_load_storage, rt_store_storage
+ .import rt_load_storage_low, rt_load_storage_high
+-.import cc_byte_storage_write
++.import cc_byte_condition, cc_byte_storage_write
+ .import rt_peek, rt_poke
+ .import rt_add, rt_sub, rt_mul, rt_div, rt_rem
+ .import rt_and, rt_or, rt_xor
+@@ -86,10 +86,12 @@ constant_ptr = zp_phase + 38
+ .else
+   .segment "RODATA"
+ .endif
+-operator_chars: .byte '+','-','*','/','%','<','>','&','|','^'
+-operator_low:   .byte <rt_add,<rt_sub,<rt_mul,<rt_div,<rt_rem,<rt_lt,<rt_gt,<rt_and,<rt_or,<rt_xor
+-operator_high:  .byte >rt_add,>rt_sub,>rt_mul,>rt_div,>rt_rem,>rt_lt,>rt_gt,>rt_and,>rt_or,>rt_xor
++operator_chars: .byte '+','-','*','/','%','&','|','^'
++operator_low:   .byte <rt_add,<rt_sub,<rt_mul,<rt_div,<rt_rem,<rt_and,<rt_or,<rt_xor
++operator_high:  .byte >rt_add,>rt_sub,>rt_mul,>rt_div,>rt_rem,>rt_and,>rt_or,>rt_xor
+ operator_count = * - operator_high
++cmp_low:  .byte <rt_eq,<rt_ne,<rt_lt,<rt_ge,<rt_gt,<rt_le
++cmp_high: .byte >rt_eq,>rt_ne,>rt_lt,>rt_ge,>rt_gt,>rt_le
+ 
+ .ifdef NES_CROSS
+   .ifdef NES_CROSS_HOST
+@@ -776,6 +778,36 @@ statement:
+     jeq @condition_empty
+     cmp #'~'
+     beq @condition_stack
++    cmp #'A'
++    bcc @condition_expr
++    cmp #'Z'+1
++    bcs @condition_expr
++    compile_stack_guard
++    sec
++    sbc #'A'
++    sta byte_target
++    jsr take
++    jsr peek
++    lda look_state
++    cmp #3
++    jeq source_error
++    cmp #1
++    bne @whole_cond
++    lda look_byte
++    cmp #'H'
++    beq @byte_cond
++    cmp #'L'
++    bne @whole_cond
++@byte_cond:
++    jsr byte_cond
++    jmp @condition_frame
++@whole_cond:
++    ldx byte_target
++    jsr cc_load_reg
++    lda #1
++    jsr operand
++    jmp @condition_ready
++@condition_expr:
+     lda #0
+     jsr operand
+     jmp @condition_ready
+@@ -788,6 +820,7 @@ statement:
+ @condition_ready:
+     jsr statement_end
+     jsr cc_jz_placeholder
++@condition_frame:
+     sta patch_scratch
+     stx patch_scratch+1
+     lda structured_depth
+@@ -1967,6 +2000,39 @@ byte_storage_plane:
+     sta byte_operation
+     jmp take
+ 
++; Ordinary explicit condition, not part of fixed-body initialization.
++; byte_target/byte_operation survive RHS decoding; byte_mode only controls
++; error classification while reading numbers/names. No emit until validated.
++byte_cond:
++    compile_stack_guard
++    ldx byte_target
++    stx cc_byte_operand
++    jsr byte_half
++    lda byte_target
++    asl a
++    ora cc_byte_operand+1
++    sta byte_target
++    inc byte_mode
++    lda #0
++    sta byte_operation
++    jsr peek
++    lda look_state
++    cmp #1
++    bne @end
++    lda look_byte
++    jsr comparison_start
++    bcc @end
++    jsr comparison_tag
++    sty byte_operation
++    jsr byte_storage_operand
++    jsr peek
++@end:
++    jsr statement_end
++    dec byte_mode
++    ldx byte_target
++    lda byte_operation
++    jmp cc_byte_condition
++
+ byte_storage_operand:
+     compile_stack_guard
+     jsr byte_require_input
+@@ -2051,6 +2117,7 @@ byte_cell:
+     jsr take
+     jsr byte_require_input
+     lda look_byte
++byte_half:
+     cmp #'H'
+     beq @high
+     cmp #'L'
+@@ -2607,14 +2674,13 @@ parse_literal:
+ ; Built-in binary role resolution. Composite comparison consumes two bytes.
+ operator:
+     lda look_byte
+-    cmp #'='
+-    beq @equal
+-    cmp #'!'
+-    beq @not_equal
+-    cmp #'<'
+-    beq @less
+-    cmp #'>'
+-    beq @greater
++    jsr comparison_start
++    bcc @arithmetic
++    jsr comparison_tag
++    lda cmp_low-1,y
++    ldx cmp_high-1,y
++    rts
++@arithmetic:
+     ldx #0
+ @find:
+     cmp operator_chars,x
+@@ -2630,71 +2696,68 @@ operator:
+     lda operator_low,y
+     ldx operator_high,y
+     rts
+-@equal:
+-    lda #<rt_eq
+-    ldx #>rt_eq
+-    jmp @double
+-@not_equal:
+-    lda #<rt_ne
+-    ldx #>rt_ne
+-@double:
+-    pha
+-    txa
+-    pha
++; Carry set for the four comparison initials, preserving A.
++comparison_start:
++    cmp #'='
++    beq @yes
++    cmp #'!'
++    beq @yes
++    cmp #'<'
++    beq @yes
++    cmp #'>'
++    beq @yes
++    clc
++    rts
++@yes:
++    sec
++    rts
++
++; Y returns 1=eq,2=ne,3=lt,4=ge,5=gt,6=le. Same scanner for both paths.
++comparison_tag:
++    compile_stack_guard
++    ldx #1
++    cmp #'='
++    beq @double
++    inx
++    cmp #'!'
++    beq @double
++    ldx #3
++    cmp #'<'
++    beq @optional
++    ldx #5
++@optional:
++    stx operator_index
+     jsr take
+     jsr peek
+     lda look_state
+     cmp #1
+-    bne @bad_double
++    bne @return
+     lda look_byte
+     cmp #'='
+-    bne @bad_double
++    bne @return
+     jsr take
+-    pla
+-    tax
+-    pla
++    lda #9
++    sec
++    sbc operator_index           ; lt -> le; gt -> ge
++    tay
+     rts
+-@bad_double:
+-    pla
+-    pla
+-    jmp syntax_error
+-@less:
+-    lda #0
+-    sta operator_index
+-    lda #<rt_lt
+-    ldx #>rt_lt
+-    jmp @optional_equal
+-@greater:
+-    lda #1
+-    sta operator_index
+-    lda #<rt_gt
+-    ldx #>rt_gt
+-@optional_equal:
+-    pha
+-    txa
+-    pha
++@double:
++    stx operator_index
+     jsr take
+     jsr peek
++    lda look_state
++    cmp #3
++    bne :+
++    lda byte_mode
++    jne source_error
++:
+     lda look_state
+     cmp #1
+-    bne @single
++    jne syntax_error
+     lda look_byte
+     cmp #'='
+-    bne @single
++    jne syntax_error
+     jsr take
+-    pla
+-    pla
+-    lda operator_index
+-    bne @greater_equal
+-    lda #<rt_le
+-    ldx #>rt_le
+-    rts
+-@greater_equal:
+-    lda #<rt_ge
+-    ldx #>rt_ge
+-    rts
+-@single:
+-    pla
+-    tax
+-    pla
++@return:
++    ldy operator_index
+     rts
