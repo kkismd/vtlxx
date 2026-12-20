@@ -1,0 +1,124 @@
+--- S4.vtl
++++ state.vtl
+@@ -152 +152 @@
+-; Direct MayWrite L,U,E,P,Q,R,S,G,I,J. No calls/writes to storage.
++; Direct MayWrite L,U,E,P,Q,R,S,G,I,J,W. No calls/writes to storage.
+@@ -156,2 +156,2 @@
+-    %=@H(.LIVE+L) [
+-      P=@L(.POSX+L) Q=@H(.POSY+L)
++    WL=LL+8 WH=@H(WL) %=WH [
++      WL=LL+1 PL=@L(WL) QL=@H(WL) PH=0 QH=0
+@@ -171,3 +171,4 @@
+-    A=@L(.POSX+K) B=@H(.POSY+K) C=@L(.DIR+K) H=@(.REM+K)
+-    I=0 J=0
+-    %=H==0 [
++    WL=KL+1 AL=@L(WL) BL=@H(WL) AH=0 BH=0
++    WL=KL+8 CL=@L(WL) WL=KL+15 HL=@L(WL)
++    IL=0 JL=0
++    %=HL==0 [
+@@ -181 +182 @@
+-    step=A,B,C,H,I,J,0 G=~ H=~ C=~ B=~ A=~
++    step=AL,BL,CL,HL,IL,JL,0 G=~ H=~ C=~ B=~ A=~
+@@ -183 +184 @@
+-      WL=KL+1 @L=WL,AL WL=KL+1 @H=WL,BL WL=KL+8 @L=WL,CL @=.REM+K,H
++      WL=KL+1 @L=WL,AL @H=WL,BL WL=KL+8 @L=WL,CL WL=KL+15 @L=WL,HL
+@@ -195,2 +196,2 @@
+-    %=@H(.LIVE+L) [
+-      P=@L(.POSX+L) Q=@H(.POSY+L)
++    WL=LL+8 WH=@H(WL) %=WH [
++      WL=LL+1 PL=@L(WL) QL=@H(WL) PH=0 QH=0
+@@ -204 +205 @@
+-    @=.EVENT,@(.EVENT)|4 WL=GL+8 @H=WL,0 @=.SCORE,@(.SCORE)+100
++    WL=@L(.EVENT)|4 @L=.EVENT,WL WL=GL+8 @H=WL,0 @=.SCORE,@(.SCORE)+100
+@@ -208,3 +209,3 @@
+-    %=@H(.LIVE+K) [ #=() ]
+-    J=K-5
+-    %=@H(.LIVE+J)==0 [ #=() ]
++    WL=KL+8 WH=@H(WL) %=WH [ #=() ]
++    JL=KL-5 JH=0
++    WL=JL+8 WH=@H(WL) %=WH==0 [ #=() ]
+@@ -214 +215 @@
+-    @=.EVENT,@(.EVENT)|(K-4) WL=KL+1 @L=WL,XL WL=KL+1 @H=WL,YL WL=JL+8 WH=@L(WL) WL=KL+8 @L=WL,WH
++    WL=KL-4 WH=@L(.EVENT)|WL @L=.EVENT,WH WL=KL+1 @L=WL,XL @H=WL,YL WL=JL+8 WH=@L(WL) WL=KL+8 @L=WL,WH
+@@ -218 +219 @@
+-; advance ( -- ): K=5/6. Direct X/Y/D/N/G + WL, transient point and steps.
++; advance ( -- ): K=5/6. Direct X/Y/D/N/G + WL/WH, transient point and steps.
+@@ -220,2 +221,2 @@
+-    %=@H(.LIVE+K)==0 [ #=() ]
+-    X=@L(.POSX+K) Y=@H(.POSY+K) D=@L(.DIR+K) N=2
++    WL=KL+8 WH=@H(WL) %=WH==0 [ #=() ]
++    X=@L(.POSX+K) Y=@H(.POSY+K) WL=KL+8 DL=@L(WL) N=2
+@@ -223 +224 @@
+-    %=D&1 [ %=DL==1 [ X=X+1 ] [ X=X-1 ] ] [
++    WL=DL&1 %=WL [ %=DL==1 [ X=X+1 ] [ X=X-1 ] ] [
+@@ -228 +229 @@
+-    %=D&1 [ WL=KL+1 @L=WL,XL ] [ WL=KL+1 @H=WL,YL ]
++    WL=DL&1 %=WL [ WL=KL+1 @L=WL,XL ] [ WL=KL+1 @H=WL,YL ]
+@@ -280,8 +281,8 @@
+- P=@(.PAD) D=@L(.DIR) X=4 Y=4
+- %=(P&192)==128 [ XL=1 ]
+- %=(P&192)==64 [ XL=3 ]
+- %=(P&48)==16 [ YL=0 ]
+- %=(P&48)==32 [ YL=2 ]
+- %=DL==YL [ ~=Y #=() ]
+- %=XL<4 [ ~=X #=() ]
+- ~=Y
++ PL=@L(.PAD) DL=@L(.DIR) XL=4 YL=4
++ WL=PL&192 %=WL==128 [ XL=1 ]
++ %=WL==64 [ XL=3 ]
++ WL=PL&48 %=WL==16 [ YL=0 ]
++ %=WL==32 [ YL=2 ]
++ %=DL==YL [ ~=YL #=() ]
++ %=XL<4 [ ~=XL #=() ]
++ ~=YL
+@@ -292,3 +293,3 @@
+- %=(Z&1)!=(@L(.DIR)&1) [
+-   %=(@L(.POSX)&15)!=4 [ #=() ]
+-   %=(@H(.POSY)&15)!=4 [ #=() ]
++ WL=ZL&1 WH=@L(8)&1 %=WL!=WH [
++   WL=@L(1)&15 %=WL!=4 [ #=() ]
++   WL=@H(1)&15 %=WL!=4 [ #=() ]
+@@ -302 +303 @@
+- %=@H(.LIVE+K) [ actor=() ]
++ WL=KL+8 WH=@H(WL) %=WH [ actor=() ]
+@@ -307,2 +308,2 @@
+- %=@H(.LIVE+1)==0 [ ~=0 #=() ]
+- A=@L(.POSX+1) B=@H(.POSY+1) D=@L(.DIR+1) L=2
++ WH=@H(9) %=WH==0 [ ~=0 #=() ]
++ AL=@L(2) BL=@H(2) DL=@L(9) L=2
+@@ -310,3 +311,3 @@
+- %=@H(.LIVE+L) [
+-   P=@L(.POSX+L) Q=@H(.POSY+L)
+-   %=D&1 [ %=QL==BL [
++ WL=LL+8 WH=@H(WL) %=WH [
++   WL=LL+1 PL=@L(WL) QL=@H(WL)
++   WL=DL&1 %=WL [ %=QL==BL [
+@@ -331,2 +332,2 @@
+- E=~ %=~ [ @H=8,0 @=.PHASE,2 @=.EVENT,@(.EVENT)|16 #=() ]
+- %=EL [ @=.PHASE,1 @=.EVENT,@(.EVENT)|32 ]
++ E=~ %=~ [ @H=8,0 @L=.PHASE,2 WL=@L(.EVENT)|16 @L=.EVENT,WL #=() ]
++ %=EL [ @L=.PHASE,1 WL=@L(.EVENT)|32 @L=.EVENT,WL ]
+@@ -337,2 +338,2 @@
+- %=@H(.LIVE+K) [
+-   FL=0 P=@L(.POSX+K) Q=@H(.POSY+K)
++ WL=KL+8 WH=@H(WL) %=WH [
++   FL=0 WL=KL+1 PL=@L(WL) QL=@H(WL) PH=0 QH=0
+@@ -340,2 +341,2 @@
+-   %=@H(.LIVE+1) [
+-     overlap=1 %=~ [ @H=9,0 @=.EVENT,@(.EVENT)|8 ]
++   WH=@H(9) %=WH [
++     overlap=1 %=~ [ @H=9,0 WL=@L(.EVENT)|8 @L=.EVENT,WL ]
+@@ -348,5 +349,5 @@
+- P=~ @=.PAD,P @=.EVENT,0
+- E=(P^@(.PREV))&P
+- @=.PREV,P
+- %=@(.PHASE) [
+-   %=E&8 [ restart=() ] #=()
++ P=~ @L=.PAD,PL @L=.EVENT,0
++ WL=@L(.PREV) EL=PL^WL&PL
++ @L=.PREV,PL
++ WL=@L(.PHASE) %=WL [
++   WL=EL&8 %=WL [ restart=() ] #=()
+@@ -355 +356 @@
+- ~=E&1
++ WL=EL&1 ~=WL
