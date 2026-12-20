@@ -1,0 +1,22 @@
+C1 rejected minimal: ?=42 IL=@L(1) ; native 130, empty stdout: vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+C2 rejected minimal: ?=42 @L=1+0,AL ; native 130, empty stdout: vtlxx6502: 6502 compilation failed (frontend status 2): syntax error
+C0/S1 same 14-case 22-update sim oracle + synthetic; load sim source f78c854eb774cb5d4754ae0bbcfc169f5e00eac2b8b4e36298ec979839b89399; image 5835c5f419b22f70334236c087d26a1a6ebd60857dba43b5960bfd31e20e10b6
+C0/S1 formal cost only, C0 original shell 6c2fb7f2a993a1c57e9e502195b5ba4165d02953323758db4ee5dc14015e7d74, input 26ea7804caff84f8e68167d911a3795320134eca7034225c763dd3d99f5138b9, ROM 1cb66c004603725fb84befa7baa2ce04a157770442e20fd40f8b8e3e80f0c40f, actual cross 03338abf0cfea634e715a431a772f84983067267e95dc6bb3347094f5725a967
+BEFORE update=1 live=7 bulletX=40,100 NPCremaining=0
+EXACT update=1 wall=243224 nmi=480 count=8 net=242744
+HANDOFF 1 frame=13 start=89395 done=332637 publish=355063 interval=0 newNMI=9 bodyCPU=242744 nmiInBody=8 sample=0 minSP=df maxDepth=8 chooseCPU=78772 player=14852 actors=136866 sight=4756 shots=61764 contacts=22621 move=1 actor=4 step=4 choose=4 tile=22 nearest=1 fire=1 advance=2 hit=4
+WAIT update=1 doneClearWall=18 delayNMI=0 clearPublishWall=22408 freshNMI=1
+BEFORE update=2 live=7 bulletX=42,102 NPCremaining=15
+EXACT update=2 wall=145778 nmi=240 count=4 net=145538
+HANDOFF 2 frame=18 start=355154 done=500950 publish=503972 interval=148909 newNMI=14 bodyCPU=145538 nmiInBody=4 sample=0 minSP=e3 maxDepth=8 chooseCPU=0 player=14852 actors=39660 sight=4756 shots=61764 contacts=22621 move=1 actor=4 step=4 choose=0 tile=6 nearest=0 fire=1 advance=2 hit=4
+WAIT update=2 doneClearWall=18 delayNMI=0 clearPublishWall=3004 freshNMI=1
+C0/S3 same 14-case 22-update sim oracle + synthetic; load sim source f80fa134bfaad3eabee5d51e0f7f73c98c42f02f03cd47f50a705e4f19550f95; image 5835c5f419b22f70334236c087d26a1a6ebd60857dba43b5960bfd31e20e10b6
+C0/S3 formal cost only, C0 original shell 6c2fb7f2a993a1c57e9e502195b5ba4165d02953323758db4ee5dc14015e7d74, input 25dc843ef5c2da240ac6a04fc2dcf7ebb4b637aa235eb71c930df11ff733fccd, ROM 018ef25e54c064a3ca15fec9c699f312caefebb85883e15e8a65d7e821d1682a, actual cross 03338abf0cfea634e715a431a772f84983067267e95dc6bb3347094f5725a967
+BEFORE update=1 live=7 bulletX=40,100 NPCremaining=0
+EXACT update=1 wall=244565 nmi=540 count=9 net=244025
+HANDOFF 1 frame=13 start=83795 done=328378 publish=355061 interval=0 newNMI=10 bodyCPU=244025 nmiInBody=9 sample=0 minSP=e5 maxDepth=8 chooseCPU=78772 player=14801 actors=137838 sight=4756 shots=62124 contacts=22621 move=1 actor=4 step=4 choose=4 tile=22 nearest=1 fire=1 advance=2 hit=4
+WAIT update=1 doneClearWall=18 delayNMI=0 clearPublishWall=26665 freshNMI=1
+BEFORE update=2 live=7 bulletX=42,102 NPCremaining=15
+EXACT update=2 wall=147167 nmi=240 count=4 net=146927
+HANDOFF 2 frame=18 start=355152 done=502337 publish=503973 interval=148912 newNMI=15 bodyCPU=146927 nmiInBody=4 sample=0 minSP=e5 maxDepth=8 chooseCPU=0 player=14801 actors=40740 sight=4756 shots=62124 contacts=22621 move=1 actor=4 step=4 choose=0 tile=6 nearest=0 fire=1 advance=2 hit=4
+WAIT update=2 doneClearWall=18 delayNMI=0 clearPublishWall=1618 freshNMI=1

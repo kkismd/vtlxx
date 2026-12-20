@@ -1,0 +1,314 @@
+C1/S1 native
+Modules list:
+-------------
+0.o:
+    ENTRY             Offs=000000  Size=000011  Align=00001  Fill=0000
+1.o:
+    CODE              Offs=000000  Size=0013DB  Align=00001  Fill=0000
+    RODATA            Offs=000000  Size=00001E  Align=00001  Fill=0000
+    BSS               Offs=000000  Size=000C1F  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000000  Size=000003  Align=00001  Fill=0000
+2.o:
+    CODE              Offs=0013DB  Size=00003D  Align=00001  Fill=0000
+3.o:
+    CODE              Offs=001418  Size=00000B  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000003  Size=000002  Align=00001  Fill=0000
+4.o:
+    CODE              Offs=001423  Size=0000F5  Align=00001  Fill=0000
+    BSS               Offs=000C1F  Size=006062  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000005  Size=000001  Align=00001  Fill=0000
+5.o:
+    CODE              Offs=001518  Size=0003B2  Align=00001  Fill=0000
+    RODATA            Offs=00001E  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=006C81  Size=000010  Align=00001  Fill=0000
+6.o:
+    CODE              Offs=0018CA  Size=00017B  Align=00001  Fill=0000
+    BSS               Offs=006C91  Size=000120  Align=00001  Fill=0000
+7.o:
+    CODE              Offs=001A45  Size=0000C0  Align=00001  Fill=0000
+    BSS               Offs=006DB1  Size=0002CB  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000006  Size=000002  Align=00001  Fill=0000
+8.o:
+    ZEROPAGE          Offs=000008  Size=000064  Align=00001  Fill=0000
+9.o:
+    CODE              Offs=001B05  Size=0001DE  Align=00001  Fill=0000
+    BSS               Offs=00707C  Size=000202  Align=00001  Fill=0000
+10.o:
+    CODE              Offs=001CE3  Size=00022C  Align=00001  Fill=0000
+    RODATA            Offs=000028  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=00727E  Size=000003  Align=00001  Fill=0000
+11.o:
+    CODE              Offs=001F0F  Size=00020C  Align=00001  Fill=0000
+    BSS               Offs=007281  Size=00000A  Align=00001  Fill=0000
+12.o:
+    CODE              Offs=00211B  Size=000023  Align=00001  Fill=0000
+
+
+Segment list:
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+ZEROPAGE              000000  00006B  00006C  00001
+ENTRY                 000200  000210  000011  00001
+CODE                  000211  00234E  00213E  00001
+RODATA                00234F  002380  000032  00001
+BSS                   002381  00960B  00728B  00001
+C1/S1 NES
+Modules list:
+-------------
+0.o:
+    ZEROPAGE          Offs=000000  Size=000064  Align=00001  Fill=0000
+1.o:
+    HOST_ENTRY        Offs=000000  Size=00004E  Align=00001  Fill=0000
+    HOST_BSS          Offs=000000  Size=000007  Align=00001  Fill=0000
+    HOST_CODE         Offs=000000  Size=000017  Align=00001  Fill=0000
+2.o:
+    ZEROPAGE          Offs=000064  Size=000003  Align=00001  Fill=0000
+    HOST_RODATA       Offs=000000  Size=00001E  Align=00001  Fill=0000
+    HOST_BSS          Offs=000007  Size=000C1F  Align=00001  Fill=0000
+    HOST_CODE         Offs=000017  Size=0013DB  Align=00001  Fill=0000
+3.o:
+    HOST_CODE         Offs=0013F2  Size=00003D  Align=00001  Fill=0000
+4.o:
+    ZEROPAGE          Offs=000067  Size=000002  Align=00001  Fill=0000
+    HOST_CODE         Offs=00142F  Size=00000B  Align=00001  Fill=0000
+5.o:
+    ZEROPAGE          Offs=000069  Size=000001  Align=00001  Fill=0000
+    HOST_BSS          Offs=000C26  Size=000062  Align=00001  Fill=0000
+    ARENA             Offs=000000  Size=006000  Align=00001  Fill=0000
+    HOST_CODE         Offs=00143A  Size=0000F5  Align=00001  Fill=0000
+6.o:
+    HOST_BSS          Offs=000C88  Size=000010  Align=00001  Fill=0000
+    HOST_RODATA       Offs=00001E  Size=00000A  Align=00001  Fill=0000
+    HOST_CODE         Offs=00152F  Size=0003B2  Align=00001  Fill=0000
+7.o:
+    HOST_BSS          Offs=000C98  Size=000120  Align=00001  Fill=0000
+    HOST_CODE         Offs=0018E1  Size=00017B  Align=00001  Fill=0000
+8.o:
+    ZEROPAGE          Offs=00006A  Size=000002  Align=00001  Fill=0000
+    HOST_BSS          Offs=000DB8  Size=0002CB  Align=00001  Fill=0000
+    HOST_CODE         Offs=001A5C  Size=0000C0  Align=00001  Fill=0000
+9.o:
+    TARGET_BSS        Offs=000000  Size=000202  Align=00001  Fill=0000
+    TARGET_CODE       Offs=000000  Size=0001DE  Align=00001  Fill=0000
+10.o:
+    TARGET_BSS        Offs=000202  Size=000003  Align=00001  Fill=0000
+    TARGET_RODATA     Offs=000000  Size=00000A  Align=00001  Fill=0000
+    TARGET_CODE       Offs=0001DE  Size=00022C  Align=00001  Fill=0000
+11.o:
+    TARGET_BSS        Offs=000205  Size=00000A  Align=00001  Fill=0000
+    TARGET_CODE       Offs=00040A  Size=00020C  Align=00001  Fill=0000
+12.o:
+    TARGET_CODE       Offs=000616  Size=000019  Align=00001  Fill=0000
+13.o:
+    TARGET_CODE       Offs=00062F  Size=000055  Align=00001  Fill=0000
+14.o:
+    TARGET_CODE       Offs=000684  Size=000014  Align=00001  Fill=0000
+15.o:
+    TARGET_CODE       Offs=000698  Size=000001  Align=00001  Fill=0000
+
+
+Segment list:
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+ZEROPAGE              000000  00006B  00006C  00001
+TARGET_BSS            000300  00050E  00020F  00001
+HOST_ENTRY            000800  00084D  00004E  00001
+HOST_CODE             00084E  002369  001B1C  00001
+HOST_RODATA           00236A  002391  000028  00001
+HOST_BSS              002392  003414  001083  00001
+TARGET_CODE           008000  008698  000699  00001
+TARGET_RODATA         008699  0086A2  00000A  00001
+ARENA                 009FFA  00FFF9  006000  00001
+C2/S3 native
+Modules list:
+-------------
+0.o:
+    ENTRY             Offs=000000  Size=000011  Align=00001  Fill=0000
+1.o:
+    CODE              Offs=000000  Size=001445  Align=00001  Fill=0000
+    RODATA            Offs=000000  Size=00001E  Align=00001  Fill=0000
+    BSS               Offs=000000  Size=000C1F  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000000  Size=000003  Align=00001  Fill=0000
+2.o:
+    CODE              Offs=001445  Size=00003D  Align=00001  Fill=0000
+3.o:
+    CODE              Offs=001482  Size=00000B  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000003  Size=000002  Align=00001  Fill=0000
+4.o:
+    CODE              Offs=00148D  Size=0000F5  Align=00001  Fill=0000
+    BSS               Offs=000C1F  Size=006062  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000005  Size=000001  Align=00001  Fill=0000
+5.o:
+    CODE              Offs=001582  Size=000483  Align=00001  Fill=0000
+    RODATA            Offs=00001E  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=006C81  Size=000010  Align=00001  Fill=0000
+6.o:
+    CODE              Offs=001A05  Size=00017B  Align=00001  Fill=0000
+    BSS               Offs=006C91  Size=000120  Align=00001  Fill=0000
+7.o:
+    CODE              Offs=001B80  Size=0000C0  Align=00001  Fill=0000
+    BSS               Offs=006DB1  Size=0002CB  Align=00001  Fill=0000
+    ZEROPAGE          Offs=000006  Size=000002  Align=00001  Fill=0000
+8.o:
+    ZEROPAGE          Offs=000008  Size=000064  Align=00001  Fill=0000
+9.o:
+    CODE              Offs=001C40  Size=0001C0  Align=00001  Fill=0000
+    BSS               Offs=00707C  Size=000202  Align=00001  Fill=0000
+10.o:
+    CODE              Offs=001E00  Size=00022C  Align=00001  Fill=0000
+    RODATA            Offs=000028  Size=00000A  Align=00001  Fill=0000
+    BSS               Offs=00727E  Size=000003  Align=00001  Fill=0000
+11.o:
+    CODE              Offs=00202C  Size=00020C  Align=00001  Fill=0000
+    BSS               Offs=007281  Size=00000A  Align=00001  Fill=0000
+12.o:
+    CODE              Offs=002238  Size=000023  Align=00001  Fill=0000
+
+
+Segment list:
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+ZEROPAGE              000000  00006B  00006C  00001
+ENTRY                 000200  000210  000011  00001
+CODE                  000211  00246B  00225B  00001
+RODATA                00246C  00249D  000032  00001
+BSS                   00249E  009728  00728B  00001
+C2/S3 NES
+Modules list:
+-------------
+0.o:
+    ZEROPAGE          Offs=000000  Size=000064  Align=00001  Fill=0000
+1.o:
+    HOST_ENTRY        Offs=000000  Size=00004E  Align=00001  Fill=0000
+    HOST_BSS          Offs=000000  Size=000007  Align=00001  Fill=0000
+    HOST_CODE         Offs=000000  Size=000017  Align=00001  Fill=0000
+2.o:
+    ZEROPAGE          Offs=000064  Size=000003  Align=00001  Fill=0000
+    HOST_RODATA       Offs=000000  Size=00001E  Align=00001  Fill=0000
+    HOST_BSS          Offs=000007  Size=000C1F  Align=00001  Fill=0000
+    HOST_CODE         Offs=000017  Size=001445  Align=00001  Fill=0000
+3.o:
+    HOST_CODE         Offs=00145C  Size=00003D  Align=00001  Fill=0000
+4.o:
+    ZEROPAGE          Offs=000067  Size=000002  Align=00001  Fill=0000
+    HOST_CODE         Offs=001499  Size=00000B  Align=00001  Fill=0000
+5.o:
+    ZEROPAGE          Offs=000069  Size=000001  Align=00001  Fill=0000
+    HOST_BSS          Offs=000C26  Size=000062  Align=00001  Fill=0000
+    ARENA             Offs=000000  Size=006000  Align=00001  Fill=0000
+    HOST_CODE         Offs=0014A4  Size=0000F5  Align=00001  Fill=0000
+6.o:
+    HOST_BSS          Offs=000C88  Size=000010  Align=00001  Fill=0000
+    HOST_RODATA       Offs=00001E  Size=00000A  Align=00001  Fill=0000
+    HOST_CODE         Offs=001599  Size=000483  Align=00001  Fill=0000
+7.o:
+    HOST_BSS          Offs=000C98  Size=000120  Align=00001  Fill=0000
+    HOST_CODE         Offs=001A1C  Size=00017B  Align=00001  Fill=0000
+8.o:
+    ZEROPAGE          Offs=00006A  Size=000002  Align=00001  Fill=0000
+    HOST_BSS          Offs=000DB8  Size=0002CB  Align=00001  Fill=0000
+    HOST_CODE         Offs=001B97  Size=0000C0  Align=00001  Fill=0000
+9.o:
+    TARGET_BSS        Offs=000000  Size=000202  Align=00001  Fill=0000
+    TARGET_CODE       Offs=000000  Size=0001C0  Align=00001  Fill=0000
+10.o:
+    TARGET_BSS        Offs=000202  Size=000003  Align=00001  Fill=0000
+    TARGET_RODATA     Offs=000000  Size=00000A  Align=00001  Fill=0000
+    TARGET_CODE       Offs=0001C0  Size=00022C  Align=00001  Fill=0000
+11.o:
+    TARGET_BSS        Offs=000205  Size=00000A  Align=00001  Fill=0000
+    TARGET_CODE       Offs=0003EC  Size=00020C  Align=00001  Fill=0000
+12.o:
+    TARGET_CODE       Offs=0005F8  Size=000019  Align=00001  Fill=0000
+13.o:
+    TARGET_CODE       Offs=000611  Size=000055  Align=00001  Fill=0000
+14.o:
+    TARGET_CODE       Offs=000666  Size=000014  Align=00001  Fill=0000
+15.o:
+    TARGET_CODE       Offs=00067A  Size=000001  Align=00001  Fill=0000
+
+
+Segment list:
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+ZEROPAGE              000000  00006B  00006C  00001
+TARGET_BSS            000300  00050E  00020F  00001
+HOST_ENTRY            000800  00084D  00004E  00001
+HOST_CODE             00084E  0024A4  001C57  00001
+HOST_RODATA           0024A5  0024CC  000028  00001
+HOST_BSS              0024CD  00354F  001083  00001
+TARGET_CODE           008000  00867A  00067B  00001
+TARGET_RODATA         00867B  008684  00000A  00001
+ARENA                 009FFA  00FFF9  006000  00001
+C2/S2 NES
+Modules list:
+-------------
+0.o:
+    ZEROPAGE          Offs=000000  Size=000064  Align=00001  Fill=0000
+1.o:
+    HOST_ENTRY        Offs=000000  Size=00004E  Align=00001  Fill=0000
+    HOST_BSS          Offs=000000  Size=000007  Align=00001  Fill=0000
+    HOST_CODE         Offs=000000  Size=000017  Align=00001  Fill=0000
+2.o:
+    ZEROPAGE          Offs=000064  Size=000003  Align=00001  Fill=0000
+    HOST_RODATA       Offs=000000  Size=00001E  Align=00001  Fill=0000
+    HOST_BSS          Offs=000007  Size=000C1F  Align=00001  Fill=0000
+    HOST_CODE         Offs=000017  Size=001445  Align=00001  Fill=0000
+3.o:
+    HOST_CODE         Offs=00145C  Size=00003D  Align=00001  Fill=0000
+4.o:
+    ZEROPAGE          Offs=000067  Size=000002  Align=00001  Fill=0000
+    HOST_CODE         Offs=001499  Size=00000B  Align=00001  Fill=0000
+5.o:
+    ZEROPAGE          Offs=000069  Size=000001  Align=00001  Fill=0000
+    HOST_BSS          Offs=000C26  Size=000062  Align=00001  Fill=0000
+    ARENA             Offs=000000  Size=006000  Align=00001  Fill=0000
+    HOST_CODE         Offs=0014A4  Size=0000F5  Align=00001  Fill=0000
+6.o:
+    HOST_BSS          Offs=000C88  Size=000010  Align=00001  Fill=0000
+    HOST_RODATA       Offs=00001E  Size=00000A  Align=00001  Fill=0000
+    HOST_CODE         Offs=001599  Size=000483  Align=00001  Fill=0000
+7.o:
+    HOST_BSS          Offs=000C98  Size=000120  Align=00001  Fill=0000
+    HOST_CODE         Offs=001A1C  Size=00017B  Align=00001  Fill=0000
+8.o:
+    ZEROPAGE          Offs=00006A  Size=000002  Align=00001  Fill=0000
+    HOST_BSS          Offs=000DB8  Size=0002CB  Align=00001  Fill=0000
+    HOST_CODE         Offs=001B97  Size=0000C0  Align=00001  Fill=0000
+9.o:
+    TARGET_BSS        Offs=000000  Size=000202  Align=00001  Fill=0000
+    TARGET_CODE       Offs=000000  Size=0001C0  Align=00001  Fill=0000
+10.o:
+    TARGET_BSS        Offs=000202  Size=000003  Align=00001  Fill=0000
+    TARGET_RODATA     Offs=000000  Size=00000A  Align=00001  Fill=0000
+    TARGET_CODE       Offs=0001C0  Size=00022C  Align=00001  Fill=0000
+11.o:
+    TARGET_BSS        Offs=000205  Size=00000A  Align=00001  Fill=0000
+    TARGET_CODE       Offs=0003EC  Size=00020C  Align=00001  Fill=0000
+12.o:
+    TARGET_CODE       Offs=0005F8  Size=000019  Align=00001  Fill=0000
+13.o:
+    TARGET_CODE       Offs=000611  Size=000055  Align=00001  Fill=0000
+14.o:
+    TARGET_CODE       Offs=000666  Size=000014  Align=00001  Fill=0000
+15.o:
+    TARGET_CODE       Offs=00067A  Size=000001  Align=00001  Fill=0000
+
+
+Segment list:
+-------------
+Name                   Start     End    Size  Align
+----------------------------------------------------
+ZEROPAGE              000000  00006B  00006C  00001
+TARGET_BSS            000300  00050E  00020F  00001
+HOST_ENTRY            000800  00084D  00004E  00001
+HOST_CODE             00084E  0024A4  001C57  00001
+HOST_RODATA           0024A5  0024CC  000028  00001
+HOST_BSS              0024CD  00354F  001083  00001
+TARGET_CODE           008000  00867A  00067B  00001
+TARGET_RODATA         00867B  008684  00000A  00001
+ARENA                 009FFA  00FFF9  006000  00001
