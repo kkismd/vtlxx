@@ -1,0 +1,358 @@
+  .POSX := 1
+  .POSY := 1
+  .DIR := 8
+  .LIVE := 8
+  .REM := 15
+  .MAZE := [
+    0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+    0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0
+    0 1 0 0 0 1 0 0 0 1 0 0 0 0 1 0
+    0 1 1 1 0 1 1 1 0 1 1 1 1 0 1 0
+    0 1 0 0 0 1 0 0 0 1 0 0 0 0 1 0
+    0 1 0 1 1 1 0 1 1 1 0 1 1 1 1 0
+    0 1 0 0 0 0 0 0 0 0 0 0 0 0 1 0
+    0 1 1 1 1 1 0 1 1 1 1 1 1 0 1 0
+    0 1 0 0 0 1 0 0 0 1 0 0 0 0 1 0
+    0 1 1 1 0 1 1 1 0 1 1 1 1 0 1 0
+    0 1 0 0 0 1 0 0 0 1 0 0 0 0 1 0
+    0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0
+    0 1 0 0 0 0 0 0 0 0 0 0 0 0 1 0
+    0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+  ]
+  .XCOL := [
+    0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+    1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+    2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+    3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3
+    4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4
+    5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5
+    6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6
+    7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7
+    8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+    9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9
+    10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+    11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11
+    12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12
+    13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13
+    14 14 14 14 14 14 14 14 14 14 14 14 14 14 14 14
+    15 15 15 15 15 15 15 15 15 15 15 15 15 15 15 15
+  ]
+
+  &=tile [
+    V=~
+    W=~
+    %=W<0 [ #=1 ]
+    %=W>=256 [ #=1 ]
+    %=V<0 [ #=1 ]
+    %=V>=224 [ #=1 ]
+    T=(V&240)+.XCOL(W)
+    ~=.MAZE(T)
+    #=()
+  ^=1
+    ~=0
+  ]
+; ( x y dir -- x' y' success ). 0=up, 1=right, 2=down, 3=left (valid input).
+; Direct MayWrite D/Y/X/P/Q/S; tile also clobbers W/V/T. No @ reads/writes.
+; X/Y = original, P/Q = candidate top-left, never a probe point.
+; No tile clobber overlaps the live original/candidate or decision.
+  &=move [
+    D=~ Y=~ X=~
+    P=X Q=Y
+    %=D==0 [
+      Q=Q-1
+      tile=P,Q
+      %=~ [ tile=P+7,Q ] [ #=1 ]
+      #=2
+    ]
+    %=D==1 [
+      P=P+1
+      tile=P+7,Q
+      %=~ [ tile=P+7,Q+7 ] [ #=1 ]
+      #=2
+    ]
+    %=D==2 [
+      Q=Q+1
+      tile=P,Q+7
+      %=~ [ tile=P+7,Q+7 ] [ #=1 ]
+      #=2
+    ]
+    P=P-1
+    tile=P,Q
+    %=~ [ tile=P,Q+7 ] [ #=1 ]
+  ^=2
+    S=~
+    %=S [ ~=P,Q,S #=() ]
+  ^=1
+    S=0
+    ~=X,Y,S
+  ]
+; option (px py direction reduces --). Private work of choose, no storage.
+; Direct M,R,N,O; transitive also tile W,V,T. N/O = best dir/priority,
+; D = reverse dir, read only here. tile consumes the two remaining arguments;
+; M,R,D,N,O and choose's X,Y,I,J stay live in disjoint Cells. No spills.
+  &=option [
+    R=~ M=~ tile=()
+    %=~ [
+      RL=RL+2
+      %=M==D [ RL=1 ]
+      %=R>O [ NL=ML OL=RL ]
+    ]
+  ]
+; choose (x y dir gx gy -- selected). Inputs legal center, screen target.
+; Direct X,Y,D,I,J,N,O; transitive also M,R,W,V,T. No storage reads/writes.
+; All four option calls preserve X,Y,D,I,J; only intended N/O updates live
+; across calls. First of equal priority wins. An adjacent center is closer
+; iff the axial goal lies strictly beyond the midpoint (signed comparisons).
+  &=choose [
+    J=~ I=~ D=~ Y=~ X=~
+    DL=DL^2 N=4 O=0
+    option=X,Y-16,0,J<(Y-8)
+    option=X+16,Y,1,I>(X+8)
+    option=X,Y+16,2,J>(Y+8)
+    option=X-16,Y,3,I<(X-8)
+    ~=N
+  ]
+; step (x y dir rem gx gy reverse -- x' y' dir' rem' moved).
+; Starts on a legal center with rem=0 or inside a previously certified segment.
+; Direct A,B,C,H,I,J,G,E,F,P,Q. Never reads or writes game storage.
+; choose adds X,Y,D,N,O,M,R,W,V,T. Control move also clobbers X,Y,D,P,Q,S,W,V,T.
+; During choose the LiveOut A,B,C,H is disjoint; I/J are explicit goal args
+; and dead here after the call. E/F receive selected direction and new rem.
+; At move, A,B,C,H,E,F remain live, disjoint from all transitive move writes.
+; With one caller prefix: seven incoming args => 8, five choose args => 6,
+; option args with the final midpoint comparison <= 7, tile after two pops <= 3;
+; move <= 4 including prefix, five final values => 6. No additional spill.
+; Result pops G/Q/P do not collide. No spill/restore; caller prefix is untouched.
+  &=step [
+    G=~ J=~ I=~ H=~ C=~ B=~ A=~
+    %=H==0 [
+      choose=A,B,C,I,J E=~
+      %=E==4 [ #=1 ]
+      F=15
+    ] [
+      E=C F=H-1
+      %=G [ EL=CL^2 FL=15-HL ]
+    ]
+    ; BEGIN confirmed 1px step
+    P=A Q=B
+    %=E==0 [ Q=Q-1 ] [
+      %=E==1 [ P=P+1 ] [
+        %=E==2 [ Q=Q+1 ] [ P=P-1 ]
+      ]
+    ]
+    ; END confirmed 1px step
+    ~=P,Q,E,F,1 #=()
+  ^=1
+    ~=A,B,C,H,0
+  ]
+; Independent-Cell source; packed rendering changes only the five base
+; constants and @ / @L / @H access sigils. 0 player, 1 ally, 2..4 enemies.
+; nearest ( -- ): ally position in A/B. Reads only active flags, then live XY.
+; Owner-private outputs E=winning slot (7=none), I/J=goal when E!=7.
+; Direct MayWrite L,U,E,P,Q,R,S,G,I,J. No calls/writes to storage.
+  &=nearest [
+    E=7 U=512 L=2
+  ^=1
+    %=@H(.LIVE+L) [
+      P=@L(.POSX+L) Q=@H(.POSY+L)
+      R=P-A S=Q-B
+      %=R<0 [ R=0-R ]
+      %=S<0 [ S=0-S ]
+      G=R+S
+      %=G<U [ U=G EL=LL IL=PL JL=QL ]
+    ]
+    LL=LL+1 %=L<5 [ #=1 ]
+  ]
+; actor ( -- ): K=active NPC. A/B/C/H are an ephemeral snapshot of K.
+; nearest preserves A/B/C/H/K. I/J are stacked for step, not needed after;
+; K alone is LiveOut across step, and outside its transitive MayWrite.
+; Direct A/B/C/H/I/J/G + WL. Transitive nearest+step; K unchanged.
+  &=actor [
+    A=@L(.POSX+K) B=@H(.POSY+K) C=@L(.DIR+K) H=@(.REM+K)
+    I=0 J=0
+    %=H==0 [
+      %=K==1 [
+        nearest=()
+        %=E==7 [ #=() ]
+      ] [
+        IL=@L(1) JL=@H(1)
+      ]
+    ]
+    step=A,B,C,H,I,J,0 G=~ H=~ C=~ B=~ A=~
+    %=G [
+      WL=KL+1 @L=WL,AL WL=KL+1 @H=WL,BL WL=KL+8 @L=WL,CL @=.REM+K,H
+    ]
+  ]
+.SCORE := 20
+.PAD := 21
+.PREV := 22
+.PHASE := 23
+.EVENT := 24
+; hit (x y -- enemy slot | 7). Read-only. A/B=point, L=enemy, P/Q=corner.
+  &=hit [
+    B=~ A=~ L=2
+  ^=1
+    %=@H(.LIVE+L) [
+      P=@L(.POSX+L) Q=@H(.POSY+L)
+      %=A>=P [ %=A<(P+8) [ %=B>=Q [ %=B<(Q+8) [ ~=L #=() ] ] ] ]
+    ]
+    LL=LL+1 %=L<5 [ #=1 ]
+    ~=7
+  ]
+; impact ( -- ): owner-private G=hit slot; WL transfer scratch.
+  &=impact [
+    @=.EVENT,@(.EVENT)|4 WL=GL+8 @H=WL,0 @=.SCORE,@(.SCORE)+100
+  ]
+; fire ( -- ): K=5/6; direct J,X,Y,G + WL/WH. Transitive tile/hit/impact.
+  &=fire [
+    %=@H(.LIVE+K) [ #=() ]
+    J=K-5
+    %=@H(.LIVE+J)==0 [ #=() ]
+    X=@L(.POSX+J)+4 Y=@H(.POSY+J)+4
+    tile=X,Y G=~
+    %=G==0 [ #=() ]
+    @=.EVENT,@(.EVENT)|(K-4) WL=KL+1 @L=WL,XL WL=KL+1 @H=WL,YL WL=JL+8 WH=@L(WL) WL=KL+8 @L=WL,WH
+    hit=X,Y G=~
+    %=G<5 [ impact=() ] [ WL=KL+8 @H=WL,1 ]
+  ]
+; advance ( -- ): K=5/6. Direct X/Y/D/N/G + WL, transient point and steps.
+  &=advance [
+    %=@H(.LIVE+K)==0 [ #=() ]
+    X=@L(.POSX+K) Y=@H(.POSY+K) D=@L(.DIR+K) N=2
+  ^=1
+    %=D&1 [ %=D==1 [ X=X+1 ] [ X=X-1 ] ] [
+      %=D==2 [ Y=Y+1 ] [ Y=Y-1 ]
+    ]
+    tile=X,Y G=~
+    %=G==0 [ WL=KL+8 @H=WL,0 #=() ]
+    %=D&1 [ WL=KL+1 @L=WL,XL ] [ WL=KL+1 @H=WL,YL ]
+    hit=X,Y G=~
+    %=G<5 [ WL=KL+8 @H=WL,0 impact=() #=() ]
+    NL=NL-1 %=N [ #=1 ]
+  ]
+; shots (fire0 fire1 -- ). Fire requests are independent booleans. Direct K,F.
+  &=shots [
+    F=~ K=5 %=~ [ fire=() ]
+    KL=6 %=F [ fire=() ]
+    KL=5 advance=()
+    KL=6 advance=()
+  ]
+
+&=restart [
+@L=1,20
+@H=1,20
+@L=8,1
+@H=8,1
+@=.REM+0,0
+@L=2,84
+@H=2,20
+@L=9,1
+@H=9,1
+@=.REM+1,0
+@L=3,148
+@H=3,20
+@L=10,3
+@H=10,1
+@=.REM+2,0
+@L=4,228
+@H=4,20
+@L=11,3
+@H=11,1
+@=.REM+3,0
+@L=5,20
+@H=5,52
+@L=12,0
+@H=12,1
+@=.REM+4,0
+@L=6,0
+@H=6,0
+@L=13,0
+@H=13,0
+@L=7,0
+@H=7,0
+@L=14,0
+@H=14,0
+@=.SCORE,0 @=.PHASE,0
+]
+; Normal update begins with one captured pad on stack. All lasting state is @.
+; decide ( -- direction or 4). Only currently requested directions eligible.
+&=decide [
+ P=@(.PAD) D=@L(.DIR) X=4 Y=4
+ %=(P&192)==128 [ XL=1 ]
+ %=(P&192)==64 [ XL=3 ]
+ %=(P&48)==16 [ YL=0 ]
+ %=(P&48)==32 [ YL=2 ]
+ %=D==Y [ ~=Y #=() ]
+ %=X<4 [ ~=X #=() ]
+ ~=Y
+]
+&=player [
+ decide=() Z=~
+ %=Z==4 [ #=() ]
+ %=(Z&1)!=(@L(.DIR)&1) [
+   %=(@L(.POSX)&15)!=4 [ #=() ]
+   %=(@H(.POSY)&15)!=4 [ #=() ]
+ ]
+ move=@L(.POSX),@H(.POSY),Z G=~ B=~ A=~
+ %=G [ @L=1,AL @H=1,BL @L=8,ZL ]
+]
+&=actors [
+ K=1
+^=1
+ %=@H(.LIVE+K) [ actor=() ]
+ KL=KL+1 %=K<5 [ #=1 ]
+]
+; sight ( -- bool), scan after all actors moved. No state writes.
+&=sight [
+ %=@H(.LIVE+1)==0 [ ~=0 #=() ]
+ A=@L(.POSX+1) B=@H(.POSY+1) D=@L(.DIR+1) L=2
+^=1
+ %=@H(.LIVE+L) [
+   P=@L(.POSX+L) Q=@H(.POSY+L)
+   %=D&1 [ %=Q==B [
+     %=D==1 [ %=P>A [ #=2 ] ] [ %=P<A [ #=2 ] ]
+   ] ] [ %=P==A [
+     %=D==2 [ %=Q>B [ #=2 ] ] [ %=Q<B [ #=2 ] ]
+   ] ]
+ ]
+ LL=LL+1 %=L<5 [ #=1 ]
+ ~=0 #=()
+^=2
+ ~=1
+]
+; overlap (slot -- bool). P/Q enemy corner, K current enemy are live/caller-owned.
+&=overlap [
+ J=~ A=@L(.POSX+J) B=@H(.POSY+J)
+ %=A<(P+8) [ %=P<(A+8) [ %=B<(Q+8) [ %=Q<(B+8) [ ~=1 #=() ] ] ] ]
+ ~=0
+]
+; resolve (dead noEnemies --). No calls; synthetic (1,1) tests precedence.
+&=resolve [
+ E=~ %=~ [ @H=8,0 @=.PHASE,2 @=.EVENT,@(.EVENT)|16 #=() ]
+ %=E [ @=.PHASE,1 @=.EVENT,@(.EVENT)|32 ]
+]
+&=contacts [
+ K=2 F=1 G=0
+^=1
+ %=@H(.LIVE+K) [
+   FL=0 P=@L(.POSX+K) Q=@H(.POSY+K)
+   overlap=0 %=~ [ GL=1 ]
+   %=@H(.LIVE+1) [
+     overlap=1 %=~ [ @H=9,0 @=.EVENT,@(.EVENT)|8 ]
+   ]
+ ]
+ KL=KL+1 %=K<5 [ #=1 ]
+ resolve=G,F
+]
+&=game [
+ P=~ @=.PAD,P @=.EVENT,0
+ E=(P^@(.PREV))&P
+ @=.PREV,P
+ %=@(.PHASE) [
+   %=E&8 [ restart=() ] #=()
+ ]
+ ; Save fire edge beneath all calls; no A-Z value survives the update.
+ ~=E&1
+ player=() actors=() sight=() shots=() contacts=()
+]
+

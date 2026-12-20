@@ -1,0 +1,11 @@
+baseline 55d4d2fd33899dec17727fcec0f18bfa318d8b70
+Python 3.12.16
+ca65 V2.18 - Git 5552824
+ld65 V2.18 - Git 5552824
+sim65 V2.18 - Git 5552824
+experiments/unified-byte-875/fixed/compiler.patch 013096cdc096aec7fe9b6cbd604f6329502fb1e31a78c6b886f54265e7add7c5
+experiments/unified-byte-875/ordinary/compiler.patch fab7338cc7bcb9a9b505b2417d195c826870c4f5cb4d1226d11d062272886fa7
+experiments/byte-storage-875/read/compiler.patch 34dd684b935189b5b17493482270ac7d7be8795c63bae37d139e0614a5934110
+experiments/byte-storage-875/write/compiler.patch e50ac9c83c47daa66bf2716629237e78ec9c6792e081a82ddd29eb750d8c64d1
+C0 sha256 5835c5f419b22f70334236c087d26a1a6ebd60857dba43b5960bfd31e20e10b6
+C2 sha256 4489f0d293b2fe3ef78a8252b277b0e660492397dcc61a652804269ef9a50f59
