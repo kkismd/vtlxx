@@ -1,0 +1,1 @@
+196 isolated unsigned true/false routing checks passed (sim65); cycles in templates.csv are static, not game measurements.

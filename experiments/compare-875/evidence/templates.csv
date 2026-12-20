@@ -1,0 +1,14 @@
+op,rhs,order,branch,bytes,true_no_cross,false,true_cross
+nonzero,single,"lhs,rhs",bne,7,6,8,7
+==,immediate,"lhs,rhs",beq,9,8,10,9
+==,selector,"lhs,rhs",beq,9,9,11,10
+!=,immediate,"lhs,rhs",bne,9,8,10,9
+!=,selector,"lhs,rhs",bne,9,9,11,10
+<,immediate,"lhs,rhs",bcc,9,8,10,9
+<,selector,"lhs,rhs",bcc,9,9,11,10
+>=,immediate,"lhs,rhs",bcs,9,8,10,9
+>=,selector,"lhs,rhs",bcs,9,9,11,10
+>,immediate,"rhs,lhs",bcc,9,8,10,9
+>,selector,"rhs,lhs",bcc,9,9,11,10
+<=,immediate,"rhs,lhs",bcs,9,8,10,9
+<=,selector,"rhs,lhs",bcs,9,9,11,10
