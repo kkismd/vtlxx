@@ -1,0 +1,270 @@
+diff --git a/crates/vtlxx/6502/compiler/emitter.s b/crates/vtlxx/6502/compiler/emitter.s
+index 2d8e37b..b006d98 100644
+--- a/crates/vtlxx/6502/compiler/emitter.s
++++ b/crates/vtlxx/6502/compiler/emitter.s
+@@ -18,7 +18,8 @@
+ .import rt_read_static
+ .importzp rt_lhs, rt_rhs
+ .importzp rt_regs
+-.import owner_require_active
++.import owner_require_active, rt_const_store_guard
++.export cc_store_const
+ .importzp cc_status, cc_arg, cc_cursor
+
+ .importzp zp_phase
+@@ -627,6 +628,46 @@ cc_load_reg:
+     jmp cc_indexed_call
+ .endif
+
++; A/X = resolved raw16, Y = ordinary target Cell index 0..25.
++; Preserve the old 7+5-byte capacity boundary, including subsequent RTS.
++cc_store_const:
++    sta em_word
++    stx em_word+1
++    sty em_index
++    jsr owner_require_active
++    lda em_index
++    asl a
++    clc
++    adc #<rt_regs
++    sta em_index
++    lda #12
++    jsr cc_reserve
++    lda #$20                 ; JSR shared target-side depth check
++    jsr cc_write_byte_raw
++    lda #<rt_const_store_guard
++    jsr cc_write_byte_raw
++    lda #>rt_const_store_guard
++    jsr cc_write_byte_raw
++    lda #$a9                 ; LDA #low
++    jsr cc_write_byte_raw
++    lda em_word
++    jsr cc_write_byte_raw
++    lda #$85                 ; STA zp(dstLow)
++    jsr cc_write_byte_raw
++    lda em_index
++    jsr cc_write_byte_raw
++    lda #$a9                 ; LDA #high
++    jsr cc_write_byte_raw
++    lda em_word+1
++    jsr cc_write_byte_raw
++    lda #$8d                 ; force three-byte STA abs(dstHigh)
++    jsr cc_write_byte_raw
++    inc em_index
++    lda em_index
++    jsr cc_write_byte_raw
++    lda #$00                 ; same linked ZP Cell, absolute encoding
++    jmp cc_write_byte_raw
++
+ cc_store_reg:
+     lda #<rt_store_reg
+     ldy #>rt_store_reg
+diff --git a/crates/vtlxx/6502/frontend/basic.s b/crates/vtlxx/6502/frontend/basic.s
+index 7c9a376..2b20e99 100644
+--- a/crates/vtlxx/6502/frontend/basic.s
++++ b/crates/vtlxx/6502/frontend/basic.s
+@@ -15,6 +15,7 @@
+ .import cc_is_bound, cc_publish, cc_resolve
+ .import cc_name, cc_name_len
+ .import cc_push_const, cc_call, cc_load_reg, cc_store_reg
++.import cc_store_const
+ .import cc_load_reg_byte
+ .import cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait, cc_byte_storage_read
+ .import cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
+@@ -47,11 +48,28 @@
+ :
+ .endmacro
+
++; A = already-cached byte. No reader action or diagnostic.
++.macro statement_separator is_separator
++    cmp #' '
++    beq is_separator
++    cmp #9
++    beq is_separator
++    cmp #10
++    beq is_separator
++    cmp #13
++    beq is_separator
++    cmp #';'
++    beq is_separator
++.endmacro
++
+ .importzp zp_phase
+ .segment "ZEROPAGE"
+
+ look_state = zp_phase + 0        ; 0 empty, 1 byte, 2 frame end, 3 transport error
+ look_byte = zp_phase + 1
++; C3 leaves the former byte-write tag slot unused. Live only while compiling
++; the very first atom of an ordinary word assignment. 2 = statement emitted.
++initial_const = zp_phase + 2
+ target_index = zp_phase + 11
+ nesting = zp_phase + 12
+ structured_depth = zp_phase + 13
+@@ -466,6 +484,8 @@ scan_write_name_tail:
+
+ statement:
+     compile_stack_guard
++    lda #0
++    sta initial_const
+     lda look_byte
+     sta target_index
+     jsr take
+@@ -703,9 +723,20 @@ statement:
+     lda #1
+     bne @operand
+ @value:
++    lda target_index
++    cmp #'A'
++    bcc @value_operand
++    cmp #'Z'+1
++    bcs @value_operand
++    lda #1
++    sta initial_const
++@value_operand:
+     lda #0
+ @operand:
+     jsr operand
++    lda initial_const
++    cmp #2
++    jeq @done
+ @operands_ready:
+ @comma:
+     jsr peek
+@@ -1676,16 +1707,8 @@ statement_end:
+     cmp #2
+     beq @ok
+     lda look_byte
+-    cmp #' '
+-    beq @ok
+-    cmp #9
+-    beq @ok
+-    cmp #10
+-    beq @ok
+-    cmp #13
+-    beq @ok
+-    cmp #';'
+-    jne syntax_error
++    statement_separator @ok
++    jmp syntax_error
+ @ok:
+     rts
+
+@@ -2158,6 +2181,11 @@ operand:
+     bne @operators
+     compile_stack_guard
+     jsr value
++    lda initial_const
++    cmp #2
++    beq @done
++    lda #0
++    sta initial_const
+ @operators:
+     compile_stack_guard
+     jsr peek
+@@ -2274,10 +2302,10 @@ value:
+     jeq syntax_error
+ @named_integer:
+     jsr constant_load_value
+-    lda literal
+-    ldx literal+1
+-    jmp cc_push_const
++    jmp emit_integer_atom
+ @named_data:
++    lda #0
++    sta initial_const
+     lda look_state
+     cmp #1
+     jne syntax_error
+@@ -2319,6 +2347,8 @@ value:
+     cmp #':'
+     jne syntax_error
+ @applied_start:
++    ldx #0
++    stx initial_const      ; preserve the applied-read sigil in A
+     ; This frame owns its selection until its operand list is complete.
+     ; A nested static-data or applied read uses a different nesting slot.
+     jsr enter_nesting
+@@ -2408,9 +2438,7 @@ value:
+     jmp cc_call
+ @literal:
+     jsr parse_literal
+-    lda literal
+-    ldx literal+1
+-    jmp cc_push_const
++    jmp emit_integer_atom
+ @read_char:
+     jsr take
+     jsr peek
+@@ -2422,9 +2450,7 @@ value:
+     jsr hex_digit
+     bcc @input
+     jsr parse_hex
+-    lda literal
+-    ldx literal+1
+-    jmp cc_push_const
++    jmp emit_integer_atom
+ @input:
+     lda #<rt_read_char
+     ldx #>rt_read_char
+@@ -2440,6 +2466,8 @@ value:
+     ldx #>rt_read_entropy
+     jmp cc_call
+ @group:
++    lda #0
++    sta initial_const
+     jsr take
+     jsr enter_nesting
+     lda #0
+@@ -2450,6 +2478,33 @@ value:
+ @done:
+     rts
+
++; Only called at the three old integer push points. Do not read or diagnose
++; before the old push on fallback (notably cached transport after a name).
++emit_integer_atom:
++    lda initial_const
++    beq @push
++    lda look_state
++    cmp #2
++    beq @direct
++    cmp #1
++    bne @push
++    lda look_byte
++    statement_separator @direct
++@push:
++    lda literal
++    ldx literal+1
++    jmp cc_push_const
++@direct:
++    lda #2
++    sta initial_const
++    lda target_index
++    sec
++    sbc #'A'
++    tay
++    lda literal
++    ldx literal+1
++    jmp cc_store_const
++
+ ; Character literal reader, entered by a long branch from value: with the
+ ; opening quote as the lookahead byte. 'c' is exactly one printable ASCII
+ ; byte other than ' itself between single quotes, with no escape syntax
+diff --git a/crates/vtlxx/6502/runtime/state.s b/crates/vtlxx/6502/runtime/state.s
+index d86ea9c..e67dd51 100644
+--- a/crates/vtlxx/6502/runtime/state.s
++++ b/crates/vtlxx/6502/runtime/state.s
+@@ -356,3 +356,14 @@ name:
+
+ LOAD_STORAGE_BYTE rt_load_storage_low, 0
+ LOAD_STORAGE_BYTE rt_load_storage_high, 256
++
++; Compatibility check for ordinary direct constant assignment. Keep the
++; legacy first-push failure before any write and do not change the stack.
++.export rt_const_store_guard
++rt_const_store_guard:
++    lda rt_depth
++    cmp #16
++    bcc @ok
++    jmp rt_overflow
++@ok:
++    rts

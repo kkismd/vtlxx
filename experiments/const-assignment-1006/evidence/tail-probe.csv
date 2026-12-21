@@ -1,0 +1,12 @@
+variant,active,available,status,backend,published,observed_tail
+base,1,6,132,1,0,edededededededededededededededed
+base,1,7,132,1,0,edededededededededa93ca2a520b720
+base,1,11,132,1,0,edededededa93ca2a520b720edededed
+base,1,12,132,1,0,ededededa93ca2a520b720a219203021
+base,1,13,0,0,1,edededa93ca2a520b720a21920302160
+const,0,13,132,3,0,edededededededededededededededed
+const,1,6,132,1,0,edededededededededededededededed
+const,1,7,132,1,0,edededededededededededededededed
+const,1,11,132,1,0,edededededededededededededededed
+const,1,12,132,1,0,edededed200823a93c855ba9a58d5c00
+const,1,13,0,0,1,ededed200823a93c855ba9a58d5c0060
