@@ -1,0 +1,17 @@
+variant,update,section,cycles
+A,2,jsr,36
+A,2,body,256
+A,2,rts,36
+A,2,outside,10540
+A,1,jsr,132
+A,1,body,941
+A,1,rts,132
+A,1,outside,15325
+B,2,jsr,36
+B,2,body,256
+B,2,rts,36
+B,2,outside,10540
+B,1,jsr,36
+B,1,body,941
+B,1,rts,36
+B,1,outside,15325
