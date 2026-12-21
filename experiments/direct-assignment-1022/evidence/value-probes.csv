@@ -1,0 +1,83 @@
+variant,statement,initial_depth,exit,code_or_output
+base,A=$B23F,0,0,206522a93f8529a9b28d2a0060
+base,A=$B23F,15,0,206522a93f8529a9b28d2a0060
+base,A=$B23F,16,2,206522a93f8529a9b28d2a0060
+base,Z=-32768,0,0,206522a900855ba9808d5c0060
+base,Z=-32768,15,0,206522a900855ba9808d5c0060
+base,Z=-32768,16,2,206522a900855ba9808d5c0060
+base,A=32767,0,0,206522a9ff8529a97f8d2a0060
+base,A=32767,15,0,206522a9ff8529a97f8d2a0060
+base,A=32767,16,2,206522a9ff8529a97f8d2a0060
+base,Z=.NUM,0,0,206522a931855ba9ae8d5c0060
+base,Z=.NUM,15,0,206522a931855ba9ae8d5c0060
+base,Z=.NUM,16,2,206522a931855ba9ae8d5c0060
+base,A=A,0,0,a529a62a20c620a200203f2160
+base,A=A,15,0,a529a62a20c620a200203f2160
+base,A=A,16,2,a529a62a20c620a200203f2160
+base,A=Z,0,0,a55ba65c20c620a200203f2160
+base,A=Z,15,0,a55ba65c20c620a200203f2160
+base,A=Z,16,2,a55ba65c20c620a200203f2160
+base,Z=A,0,0,a529a62a20c620a219203f2160
+base,Z=A,15,0,a529a62a20c620a219203f2160
+base,Z=A,16,2,a529a62a20c620a219203f2160
+base,Z=Z,0,0,a55ba65c20c620a219203f2160
+base,Z=Z,15,0,a55ba65c20c620a219203f2160
+base,Z=Z,16,2,a55ba65c20c620a219203f2160
+base,A=B+1,16,2,real push
+base,"A=1,2",16,2,real push
+base,A=BL,16,2,real push
+base,A=~,0,1,
+base,A=(),0,130,
+base,"B=9 A=B,1 ?=A ?=~",0,0,3139
+base,A=$ABCD A=AH ?=A,0,0,313731
+base,B=$ABCD A=BL ?=A,0,0,323035
+base,A=$1201 AL=AL AH=AL ?=A,0,0,323537
+base,AL=B,0,130,
+base,A=B],0,130,
+base,B=9 A=(B) ?=A,0,0,39
+base,B=9 A=B; comment\n?=A,0,0,39
+base,B=9 A=B	?=A,0,0,39
+base,B=9 A=B,0,0,
+base,B=9 A=B+B ?=A,0,0,3138
+base,A=B+?,0,130,
+direct,A=$B23F,0,0,a93f8529a9b2852a60
+direct,A=$B23F,15,0,a93f8529a9b2852a60
+direct,A=$B23F,16,0,a93f8529a9b2852a60
+direct,Z=-32768,0,0,a900855ba980855c60
+direct,Z=-32768,15,0,a900855ba980855c60
+direct,Z=-32768,16,0,a900855ba980855c60
+direct,A=32767,0,0,a9ff8529a97f852a60
+direct,A=32767,15,0,a9ff8529a97f852a60
+direct,A=32767,16,0,a9ff8529a97f852a60
+direct,Z=.NUM,0,0,a931855ba9ae855c60
+direct,Z=.NUM,15,0,a931855ba9ae855c60
+direct,Z=.NUM,16,0,a931855ba9ae855c60
+direct,A=A,0,0,a529a62a8529862a60
+direct,A=A,15,0,a529a62a8529862a60
+direct,A=A,16,0,a529a62a8529862a60
+direct,A=Z,0,0,a55ba65c8529862a60
+direct,A=Z,15,0,a55ba65c8529862a60
+direct,A=Z,16,0,a55ba65c8529862a60
+direct,Z=A,0,0,a529a62a855b865c60
+direct,Z=A,15,0,a529a62a855b865c60
+direct,Z=A,16,0,a529a62a855b865c60
+direct,Z=Z,0,0,a55ba65c855b865c60
+direct,Z=Z,15,0,a55ba65c855b865c60
+direct,Z=Z,16,0,a55ba65c855b865c60
+direct,A=B+1,16,2,real push
+direct,"A=1,2",16,2,real push
+direct,A=BL,16,2,real push
+direct,A=~,0,1,
+direct,A=(),0,130,
+direct,"B=9 A=B,1 ?=A ?=~",0,0,3139
+direct,A=$ABCD A=AH ?=A,0,0,313731
+direct,B=$ABCD A=BL ?=A,0,0,323035
+direct,A=$1201 AL=AL AH=AL ?=A,0,0,323537
+direct,AL=B,0,130,
+direct,A=B],0,130,
+direct,B=9 A=(B) ?=A,0,0,39
+direct,B=9 A=B; comment\n?=A,0,0,39
+direct,B=9 A=B	?=A,0,0,39
+direct,B=9 A=B,0,0,
+direct,B=9 A=B+B ?=A,0,0,3138
+direct,A=B+?,0,130,

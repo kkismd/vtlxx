@@ -1,0 +1,7 @@
+87b1a6e05dc69d8663ed9bbc75db6b880ca5af61
+Python 3.12.16
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+rustc 1.100.1 (20ddd0171 2026-11-25)
+ca65 V2.18 - Git 5552824
+ld65 V2.18 - Git 5552824
+sim65 V2.18 - Git 5552824
