@@ -1,0 +1,20 @@
+--- a/crates/vtlxx/6502/runtime/state.s
++++ b/crates/vtlxx/6502/runtime/state.s
+@@ -170,10 +170,11 @@
+ rt_store_reg:
+-    stx rt_index
+-    jsr rt_need_one
+-    lda rt_index
+-    asl a
+-    tax
+-    lda rt_depth
++    txa
++    asl a
++    tax
++    lda rt_depth
++    bne @present
++    jmp rt_underflow
++@present:
+     sec
+     sbc #1
+     asl a

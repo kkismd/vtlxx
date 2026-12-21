@@ -1,0 +1,18 @@
+--- a/crates/vtlxx/6502/runtime/state.s
++++ b/crates/vtlxx/6502/runtime/state.s
+@@ -86,12 +86,10 @@
+     jmp rt_overflow
+ @space:
+     pha
++    tya
++    asl a
++    tay
+     txa
+-    pha
+-    tya
+-    asl a
+-    tay
+-    pla
+     sta rt_stack+1,y
+     pla
+     sta rt_stack,y
