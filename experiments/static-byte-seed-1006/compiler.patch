@@ -1,0 +1,202 @@
+diff --git a/crates/vtlxx/6502/compiler/emitter.s b/crates/vtlxx/6502/compiler/emitter.s
+index 287ab2e..8baf2bc 100644
+--- a/crates/vtlxx/6502/compiler/emitter.s
++++ b/crates/vtlxx/6502/compiler/emitter.s
+@@ -10,7 +10,7 @@ DIRECT_BYTE = 1
+ .export cc_jump_placeholder, cc_jz_placeholder, cc_patch_here, cc_jump_to
+ .export cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
+ .export cc_static_reset, cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
+-.export cc_static_start, cc_static_length
++.export cc_static_start, cc_static_length, cc_byte_static
+ .export cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait, cc_byte_storage_read
+ .export cc_byte_condition, cc_byte_storage_write
+ .import rt_storage
+@@ -483,6 +483,85 @@ cc_static_finish:
+     lda #3
+     jmp session_backend_error
+ 
++; Byte-expression seed. The frontend provides the finished payload and the
++; #977 index encoding (Cell/half or literal/$ff). Generated code uses A/Y
++; only. Reserve one whole template before emitting its first opcode.
++cc_byte_static:
++    jsr owner_require_active
++    lda cc_static_length
++    ora cc_static_length+1
++    beq @bounds
++    lda cc_byte_operand+1
++    cmp #$ff
++    bne @selector
++
++    ldx cc_byte_operand
++    lda cc_static_length+1
++    bne @fixed
++    cpx cc_static_length
++    bcs @bounds
++@fixed:
++    lda #3
++    jsr cc_reserve
++    lda #$ad                    ; LDA payload+index
++    jsr cc_write_byte_raw
++    clc
++    lda cc_static_start
++    adc cc_byte_operand
++    sta em_word
++    lda cc_static_start+1
++    adc #0
++    sta em_word+1
++    jmp @address
++@bounds:
++    lda #3
++    jsr cc_reserve
++    lda #$4c
++    jsr cc_write_byte_raw
++    lda #<rt_static_bounds
++    jsr cc_write_byte_raw
++    lda #>rt_static_bounds
++    jmp cc_write_byte_raw
++@selector:
++    ldx cc_byte_operand
++    jsr storage_selector
++    sta em_index
++    lda #5                     ; LDY zp / LDA abs,Y
++    ldx cc_static_length+1
++    bne @reserve
++    lda #12                    ; also CPY #len / BCC / JMP bounds
++@reserve:
++    jsr cc_reserve
++    lda #$a4
++    jsr cc_write_byte_raw
++    lda em_index
++    jsr cc_write_byte_raw
++    lda cc_static_length+1
++    bne @load
++    lda #$c0
++    jsr cc_write_byte_raw
++    lda cc_static_length
++    jsr cc_write_byte_raw
++    ldx #0
++@copy:
++    lda static_low_check,x
++    jsr cc_write_byte_raw
++    inx
++    cpx #static_low_end-static_low_check
++    bne @copy
++@load:
++    lda #$b9
++    jsr cc_write_byte_raw
++    lda cc_static_start
++    sta em_word
++    lda cc_static_start+1
++    sta em_word+1
++@address:
++    lda em_word
++    jsr cc_write_byte_raw
++    lda em_word+1
++    jmp cc_write_byte_raw
++
+ ; Caller sets cc_static_start and cc_static_length to a finished payload.
+ ; A resolved table of 1..256 bytes needs no 16-bit indirect pointer.
+ ; Keep the real index push and replace its top only after all checks.
+diff --git a/crates/vtlxx/6502/frontend/basic.s b/crates/vtlxx/6502/frontend/basic.s
+index 2d0676c..88c2da5 100644
+--- a/crates/vtlxx/6502/frontend/basic.s
++++ b/crates/vtlxx/6502/frontend/basic.s
+@@ -20,7 +20,7 @@
+ .import cc_load_reg_byte
+ .import cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait, cc_byte_storage_read
+ .import cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
+-.import cc_static_start, cc_static_length
++.import cc_static_start, cc_static_length, cc_byte_static
+ .import cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
+ .import rt_init, rt_load_storage, rt_store_storage
+ .import rt_load_storage_low, rt_load_storage_high
+@@ -1694,6 +1694,22 @@ constant_kind:
+     lda (constant_ptr),y
+     rts
+ 
++; Copy an already resolved static binding to the emitter. No reader access.
++static_fields:
++    ldy #18
++    lda (constant_ptr),y
++    sta cc_static_start
++    iny
++    lda (constant_ptr),y
++    sta cc_static_start+1
++    iny
++    lda (constant_ptr),y
++    sta cc_static_length
++    iny
++    lda (constant_ptr),y
++    sta cc_static_length+1
++    rts
++
+ ; Convert constant_slot to a full 16-bit address. Entry offsets are 22 bytes;
+ ; repeated pointer increments avoid truncating offsets above 255 into Y.
+ constant_address:
+@@ -1925,6 +1941,11 @@ byte_rhs:
+     jsr byte_storage_seed
+     jmp @operators
+ @ordinary_seed:
++    cpx #'.'
++    bne @other
++    jsr byte_named_seed
++    jmp @operators
++@other:
+     lda #0
+     sta byte_operation
+     jsr byte_arg
+@@ -1991,6 +2012,34 @@ byte_wait_stmt:
+ byte_operator_chars: .byte '+','-','&','|','^'
+ byte_operator_codes: .byte 5,6,2,3,4
+ 
++; The leading dot selects a typed name exactly once. Resolve the outer
++; payload before reading a possible named subscript (which reuses the slot).
++byte_named_seed:
++    compile_stack_guard
++    jsr take
++    jsr scan_constant_name
++    jsr constant_find
++    jcc syntax_error
++    jsr constant_kind
++    bne @table
++    jsr constant_load_value
++    lda literal+1
++    jne literal_error
++    lda literal
++    sta cc_byte_operand
++    lda #0
++    tax
++    jmp cc_byte_op
++@table:
++    ; constant_kind already established constant_ptr.
++    jsr static_fields
++    lda #'('
++    jsr byte_expect
++    jsr byte_storage_operand
++    lda #')'
++    jsr byte_expect
++    jmp cc_byte_static
++
+ ; Only a seed accepts typed storage. No operand or target scratch stays live
+ ; here except the plane and the resolved index for this one emitter call.
+ byte_storage_seed:
+@@ -2405,18 +2454,7 @@ value:
+     sta constant_slot
+     dec nesting
+     jsr constant_address
+-    ldy #18
+-    lda (constant_ptr),y
+-    sta cc_static_start
+-    iny
+-    lda (constant_ptr),y
+-    sta cc_static_start+1
+-    iny
+-    lda (constant_ptr),y
+-    sta cc_static_length
+-    iny
+-    lda (constant_ptr),y
+-    sta cc_static_length+1
++    jsr static_fields
+     jmp cc_static_read
+ @applied:
+     cmp #'@'
