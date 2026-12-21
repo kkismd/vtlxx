@@ -1,0 +1,16 @@
+variant,update,owner,category,old_pc,pc,opcode,visits,baseline,measured,saved,reason
+word,1,actor,condition,a7e7,a7fb,d0,4,12,16,-4,taken=4;page-cross=0->1
+word,1,fire,condition,a8fd,a911,d0,1,4,3,1,taken=1;page-cross=1->0
+word,1,decide,condition,acfc,ad10,90,1,4,3,1,taken=1;page-cross=1->0
+word,2,actor,condition,a7e7,a7fb,d0,4,12,16,-4,taken=4;page-cross=0->1
+word,2,fire,condition,a8fd,a911,d0,1,4,3,1,taken=1;page-cross=1->0
+word,2,decide,condition,acfc,ad10,90,1,4,3,1,taken=1;page-cross=1->0
+byte,1,option,condition,a3d4,a3fc,d0,16,43,54,-11,taken=11;page-cross=0->1
+byte,1,fire,condition,a8fd,a969,d0,1,4,3,1,taken=1;page-cross=1->0
+byte,1,decide,condition,acfc,ad7a,90,1,4,3,1,taken=1;page-cross=1->0
+byte,2,fire,condition,a8fd,a969,d0,1,4,3,1,taken=1;page-cross=1->0
+byte,2,decide,condition,acfc,ad7a,90,1,4,3,1,taken=1;page-cross=1->0
+both,1,fire,condition,a8fd,a97d,d0,1,4,3,1,taken=1;page-cross=1->0
+both,1,decide,condition,acfc,ad8e,90,1,4,3,1,taken=1;page-cross=1->0
+both,2,fire,condition,a8fd,a97d,d0,1,4,3,1,taken=1;page-cross=1->0
+both,2,decide,condition,acfc,ad8e,90,1,4,3,1,taken=1;page-cross=1->0
