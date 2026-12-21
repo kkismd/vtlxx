@@ -1,0 +1,321 @@
+diff --git a/crates/vtlxx/6502/compiler/arena.s b/crates/vtlxx/6502/compiler/arena.s
+index 3ceb310..102f7f6 100644
+--- a/crates/vtlxx/6502/compiler/arena.s
++++ b/crates/vtlxx/6502/compiler/arena.s
+@@ -4,7 +4,7 @@
+ 
+ .export cc_arena_reset, cc_mark, cc_emit_byte, cc_patch
+ .export cc_patch_reset, cc_track_patch, cc_freeze
+-.export cc_reserve, cc_write_byte_raw
++.export cc_reserve, cc_write_byte_raw, cc_has_sub_room
+ .export cc_arena, cc_patch_table
+ .exportzp cc_status, cc_arg, cc_cursor, cc_pending_count
+ 
+@@ -76,6 +76,25 @@ cc_mark:
+     ldx cc_cursor+1
+     rts
+ 
++; Nonfatal probe for the actual subtraction length. Comparing against
++; the exclusive arena end minus 14 excludes any cursor+14 overflow too.
++; Carry set if the whole template fits. Clobbers A and flags only.
++cc_has_sub_room:
++    lda cc_cursor+1
++    cmp #>(cc_arena_end-14)
++    bcc @fits
++    bne @short
++    lda cc_cursor
++    cmp #<(cc_arena_end-14)
++    beq @fits
++    bcc @fits
++@short:
++    clc
++    rts
++@fits:
++    sec
++    rts
++
+ ; A = required code byte count (1..255). No cursor mutation on failure.
+ cc_reserve:
+     sta cc_reserve_count
+diff --git a/crates/vtlxx/6502/compiler/emitter.s b/crates/vtlxx/6502/compiler/emitter.s
+index 1ea8da8..40440fb 100644
+--- a/crates/vtlxx/6502/compiler/emitter.s
++++ b/crates/vtlxx/6502/compiler/emitter.s
+@@ -22,6 +22,8 @@ DIRECT_BYTE = 1
+ .importzp rt_regs
+ .import owner_require_active
+ .export cc_store_const, cc_copy_cell
++.export cc_sub_candidate, cc_sub_const, cc_sub_source
++.import cc_has_sub_room
+ .importzp cc_status, cc_arg, cc_cursor
+ 
+ .importzp zp_phase
+@@ -49,6 +51,7 @@ static_active: .res 1
+ static_byte: .res 1
+ ; Input word is owned by the caller until entry; copied before nested calls.
+ cc_byte_operand: .res 2
++cc_sub_source = cc_byte_operand ; only live after the pure RHS resolves, until cc_sub_const
+ 
+ .ifdef NES_CROSS
+   .ifdef NES_CROSS_HOST
+@@ -690,6 +693,59 @@ direct_destination:
+     lda #8
+     jmp cc_reserve
+ 
++; At the original whole-cell load point: check owner before querying room.
++; C=1 iff usable; X still holds source index, no emit, no cursor mutation.
++cc_sub_candidate:
++    jsr owner_require_active
++    jmp cc_has_sub_room
++
++; A/X = raw16 constant, Y = destination index, cc_sub_source = source
++; index (both indices resolved by frontend, 0..25). The caller's input
++; scratch is dead after copy. Clobbers A/X/Y, flags, compile-only
++; em_word/em_patch/em_index and usual arena scratch. No runtime helper.
++cc_sub_const:
++    sta em_word
++    stx em_word+1
++    sty em_index
++    jsr owner_require_active
++    lda cc_sub_source
++    asl a
++    clc
++    adc #<rt_regs
++    sta em_patch
++    lda em_index
++    asl a
++    clc
++    adc #<rt_regs
++    sta em_index
++    lda #14
++    jsr cc_reserve
++.macro emit_opcode op
++    lda #op
++    jsr cc_write_byte_raw
++.endmacro
++.macro emit_operand arg
++    lda arg
++    jsr cc_write_byte_raw
++.endmacro
++    emit_opcode $a5          ; LDA zp(srcLo)
++    emit_operand em_patch
++    emit_opcode $38          ; SEC
++    emit_opcode $e9          ; SBC #nLo
++    emit_operand em_word
++    emit_opcode $aa          ; TAX (preserve borrow)
++    emit_opcode $a5          ; LDA zp(srcHi) (preserve borrow)
++    inc em_patch
++    emit_operand em_patch
++    emit_opcode $e9          ; SBC #nHi
++    emit_operand em_word+1
++    emit_opcode $86          ; STX zp(dstLo)
++    emit_operand em_index
++    emit_opcode $85          ; STA zp(dstHi)
++    inc em_index
++    lda em_index
++    jmp cc_write_byte_raw
++
+ cc_store_reg:
+     lda #<rt_store_reg
+     ldy #>rt_store_reg
+diff --git a/crates/vtlxx/6502/frontend/basic.s b/crates/vtlxx/6502/frontend/basic.s
+index 3ec8233..2d0676c 100644
+--- a/crates/vtlxx/6502/frontend/basic.s
++++ b/crates/vtlxx/6502/frontend/basic.s
+@@ -16,6 +16,7 @@
+ .import cc_name, cc_name_len
+ .import cc_push_const, cc_call, cc_load_reg, cc_store_reg
+ .import cc_store_const, cc_copy_cell
++.import cc_sub_candidate, cc_sub_const, cc_sub_source
+ .import cc_load_reg_byte
+ .import cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait, cc_byte_storage_read
+ .import cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
+@@ -62,10 +63,8 @@
+     beq is_separator
+ .endmacro
+ 
+- ; Accept only the cached statement terminator at the first ordinary atom.
+-.macro single_assignment fallback
+-    lda initial_assignment
+-    beq fallback
++; Accept only the cached statement terminator; do not fill or diagnose it.
++.macro cached_statement_end fallback
+     lda look_state
+     cmp #2
+     beq :+
+@@ -74,7 +73,11 @@
+     lda look_byte
+     statement_separator :+
+     jmp fallback
+-:   lda #2
++:
++.endmacro
++
++.macro mark_direct_assignment
++    lda #2
+     sta initial_assignment
+     lda target_index
+     sec
+@@ -88,7 +91,8 @@
+ look_state = zp_phase + 0        ; 0 empty, 1 byte, 2 frame end, 3 transport error
+ look_byte = zp_phase + 1
+ ; C3 leaves the former byte-write tag slot unused. Live only while compiling
+-; the very first atom of an ordinary word assignment. 2 = statement emitted.
++; first atom of an ordinary word assignment. 0 = disabled, 1 = initial,
++; 2 = fully emitted, $80+index = deferred left Cell for the next RHS.
+ initial_assignment = zp_phase + 2
+ target_index = zp_phase + 11
+ nesting = zp_phase + 12
+@@ -2204,6 +2208,8 @@ operand:
+     lda initial_assignment
+     cmp #2
+     beq @done
++    lda initial_assignment
++    bmi @operators              ; one deferred left Cell, with cached '-'
+     lda #0
+     sta initial_assignment
+ @operators:
+@@ -2237,6 +2243,9 @@ operand:
+     pla
+     tax
+     pla
++    ldy initial_assignment
++    cpy #2
++    beq @done                   ; direct subtraction consumed the statement
+     jsr cc_call
+     jmp @operators
+ @done:
+@@ -2250,6 +2259,25 @@ value:
+     jeq source_error
+     cmp #1
+     jne syntax_error
++    ; Only the integer readers (decimal, hex, named) may defer the left
++    ; emit past this point. The dual-use $ and . paths flush on noninteger
++    ; results, before emitting any code or starting a nested operand.
++    lda initial_assignment
++    bpl @select
++    lda look_byte
++    cmp #'$'
++    beq @select
++    cmp #'.'
++    beq @select
++    cmp #'-'
++    beq @select
++    cmp #'0'
++    bcc @prefill
++    cmp #'9'+1
++    bcc @select
++@prefill:
++    jsr flush_sub_left
++@select:
+     lda look_byte
+     cmp #'('
+     jeq @group
+@@ -2269,7 +2297,7 @@ value:
+     cmp #'-'
+     jeq @literal
+     cmp #'.'
+-    beq @named
++    jeq @named
+     cmp #'A'
+     jcc @applied
+     cmp #'Z'+1
+@@ -2302,13 +2330,33 @@ value:
+     tax
+     jmp cc_load_reg_byte
+ @whole_reg:
+-    single_assignment @read_reg
++    lda initial_assignment
++    cmp #1
++    bne @read_reg
++    lda look_state
++    cmp #1
++    bne @try_copy
++    lda look_byte
++    cmp #'-'
++    bne @try_copy
++    pla
++    tax
++    jsr cc_sub_candidate         ; no reader or cursor change
++    bcc @emit_old_load           ; insufficient 14 B: original 7 B now
++    txa
++    ora #$80
++    sta initial_assignment
++    rts
++@try_copy:
++    cached_statement_end @read_reg
++    mark_direct_assignment
+     pla
+     tax
+     jmp cc_copy_cell
+ @read_reg:
+     pla
+     tax
++@emit_old_load:
+     jmp cc_load_reg
+ @named:
+     jsr take
+@@ -2329,6 +2377,10 @@ value:
+     jsr constant_load_value
+     jmp emit_integer_atom
+ @named_data:
++    lda initial_assignment
++    bpl :+
++    jsr flush_sub_left
++:
+     lda #0
+     sta initial_assignment
+     lda look_state
+@@ -2477,6 +2529,10 @@ value:
+     jsr parse_hex
+     jmp emit_integer_atom
+ @input:
++    lda initial_assignment
++    bpl :+
++    jsr flush_sub_left
++:
+     lda #<rt_read_char
+     ldx #>rt_read_char
+     jmp cc_call
+@@ -2506,15 +2562,40 @@ value:
+ ; Only called at the three old integer push points. Do not read or diagnose
+ ; before the old push on fallback (notably cached transport after a name).
+ emit_integer_atom:
+-    single_assignment @push
++    lda initial_assignment
++    beq @push
++    cached_statement_end @fallback
++    lda initial_assignment
++    bmi @subtract
++    mark_direct_assignment
+     lda literal
+     ldx literal+1
+     jmp cc_store_const
++@subtract:
++    and #$1f
++    sta cc_sub_source
++    mark_direct_assignment
++    lda literal
++    ldx literal+1
++    jmp cc_sub_const
++@fallback:
++    lda initial_assignment
++    bpl @push
++    jsr flush_sub_left
+ @push:
+     lda literal
+     ldx literal+1
+     jmp cc_push_const
+ 
++; Rejoin with all existing reader state intact, once per deferred Cell.
++flush_sub_left:
++    lda initial_assignment
++    and #$1f
++    tax
++    lda #0
++    sta initial_assignment
++    jmp cc_load_reg
++
+ ; Character literal reader, entered by a long branch from value: with the
+ ; opening quote as the lookahead byte. 'c' is exactly one printable ASCII
+ ; byte other than ' itself between single quotes, with no escape syntax
