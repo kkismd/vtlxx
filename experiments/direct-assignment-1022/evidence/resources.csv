@@ -1,0 +1,3 @@
+variant,game_bytes,shell_bytes,driver_bytes,arena_used,arena_capacity,rom_size,cost_sha
+base,3879,191,88,5056,24576,40976,b1bb2eeb41cca118277823ac9e7cd389ac4d5259c5d5a7f711ed817da9d21a86
+direct,3815,191,88,4992,24576,40976,c3507d74b7869265566b272fb32c2078968f4b151d31c5320e19d71684495c7c

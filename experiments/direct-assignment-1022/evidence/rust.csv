@@ -1,0 +1,4 @@
+source,rust_exit,output,error
+B=$7A21 A=B ?=A,0,31265,
+"~=17,29 Z=$1234 B=Z Z=Z A=B+1 ?=A ?="","" ?=~ ?="","" ?=~",0,"4661,29,17",
+A=~,1,,VTLXX error: Runtime(StackUnderflow)
