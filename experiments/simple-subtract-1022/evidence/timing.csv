@@ -1,0 +1,13 @@
+variant,mode,update,wall,nmi,nmi_count,net,min_SP,max_depth,done_clear,delay_nmis,clear_publish,fresh_nmis
+base,cost,1,49755,120,2,49635,e7,8,18,0,19050,1
+base,cost,2,23090,0,0,23090,eb,8,18,0,6570,1
+base,pad,1,49755,120,2,49635,e1,8,18,0,18738,1
+base,pad,2,23090,0,0,23090,eb,8,18,0,6258,1
+base,late,1,49755,120,2,49635,e7,8,255565,8,1746,1
+base,late,2,23090,0,0,23090,eb,8,255625,9,18990,1
+subtract,cost,1,49755,120,2,49635,e7,8,18,0,19053,1
+subtract,cost,2,21954,0,0,21954,eb,8,18,0,7701,1
+subtract,pad,1,49755,120,2,49635,e1,8,18,0,18734,1
+subtract,pad,2,21954,0,0,21954,eb,8,18,0,7393,1
+subtract,late,1,49755,120,2,49635,e7,8,255565,8,1750,1
+subtract,late,2,21954,0,0,21954,eb,8,255625,9,20120,1

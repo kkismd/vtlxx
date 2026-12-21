@@ -1,0 +1,9 @@
+1f1027460cc642bcc5de034ad92c9dc6b5eec948
+cc65 upstream V2.19 (Git 555282497c3ecf8b313d87d5973093af19c35bd5)
+Mesen Agent v0.1.0
+Python 3.12.16
+cargo 1.100.1 (3acc79c0c 2026-11-05)
+rustc 1.100.1 (20ddd0171 2026-11-25)
+ca65 V2.18 - Git 5552824
+ld65 V2.18 - Git 5552824
+sim65 V2.18 - Git 5552824

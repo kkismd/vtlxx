@@ -1,0 +1,7 @@
+source,rust_exit,output,error
+B=$0100 A=B-1 ?=A,0,255,
+A=0 A=A-1 ?=A,0,-1,
+Z=$8000 Z=Z-1 ?=Z,0,32767,
+".NUM := $12FE\n~=17,29 Z=$9202 A=Z-.NUM ?=A ?="","" ?=~ ?="","" ?=~",0,"32516,29,17",
+"~=17,29 B=$7FFF Z=B--1 ?=Z ?="","" ?=~ ?="","" ?=~",0,"-32768,29,17",
+A=~,1,,VTLXX error: Runtime(StackUnderflow)
