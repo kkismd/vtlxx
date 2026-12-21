@@ -1,0 +1,24 @@
+8bec33e791d7f947e5748d4d067040eeb4eb6868ed889b758c00a00c236437d3  A/both/probes/raw-link/native.bin
+2b15494e1d56b7514dadb1646551cbc5c98aaf6f5498ad5220af8d6952edb4d0  A/both/sim/correctness.prg
+8a8f368e498390769eb34faa5f1d15b48811f0571271a44448542f78d99f46f1  A/both/nes/cost/cross.bin
+05a12828e99fa0443d1a4527d75a1302ed1deb42928aca6e328a396cf7989cd3  A/both/tree/crates/vtlxx/6502/frontend/basic.s
+d9bb1626e7c51ba94d1de8338d0a9a1be7a774a7878adecef7a34d8d97b0b835  A/both/tree/crates/vtlxx/6502/compiler/emitter.s
+e62603a72f8ce629fec8340e9ab80d5ea76577f831ce517e5fac9a74facb93fc  A/both/tree/crates/vtlxx/6502/runtime/state.s
+8bec33e791d7f947e5748d4d067040eeb4eb6868ed889b758c00a00c236437d3  B/both/probes/raw-link/native.bin
+2b15494e1d56b7514dadb1646551cbc5c98aaf6f5498ad5220af8d6952edb4d0  B/both/sim/correctness.prg
+8a8f368e498390769eb34faa5f1d15b48811f0571271a44448542f78d99f46f1  B/both/nes/cost/cross.bin
+05a12828e99fa0443d1a4527d75a1302ed1deb42928aca6e328a396cf7989cd3  B/both/tree/crates/vtlxx/6502/frontend/basic.s
+d9bb1626e7c51ba94d1de8338d0a9a1be7a774a7878adecef7a34d8d97b0b835  B/both/tree/crates/vtlxx/6502/compiler/emitter.s
+e62603a72f8ce629fec8340e9ab80d5ea76577f831ce517e5fac9a74facb93fc  B/both/tree/crates/vtlxx/6502/runtime/state.s
+eff892f9797f70c5145f88b6941a588eff8d0457a5cb9c4b6877bd715baea1eb  experiments/byte-first-875/distance/distance.vtl
+c46f9f3528572db0a61b1c65aa279acc54fe7f8d00b65e45c93229d411b6b63b  experiments/maze-game-872/terrain/maze.txt
+b8f438293d50a3f8382a2e50be2c00307cc3ebe2ebdd1b3fb745e6b6f6962732  experiments/static-byte-read-1006/compiler.patch
+29a973e789a43d15e895d38142d01fb19d2f9c5f897b5b61473ec917ec8256a2  experiments/static-byte-read-1006/evidence/roms.csv
+95bcda9d4ff6428937183093386d993649c2d740273871ced78217d3d8f234d0  MESEN_AGENT
+bff3c1d31a4b5ae5322b075330eccb3e78e96050d7a4e593c02804d8f1de7ae2  MESEN_ARCHIVE
+ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796  python3 Python 3.12.16
+f5feea24962b670205ff7e8d9d465e4a2444f8e5b741beb063d3060d09c40f7f  cargo cargo 1.100.1 (3acc79c0c 2026-11-05)
+4b5fa0c9e8728ad557ac46724cfeee63b8e5849dd3c3e93f9f21ff32967730df  rustc rustc 1.100.1 (20ddd0171 2026-11-25)
+55bc7e09bc71c29a2f03fa62e899d458e178defb8d860ce1e6ae3cc064ede8cd  ca65 ca65 V2.18 - Git 5552824
+621776737a1915b1b0a3f0cf7665f394e2d86537d1c9efd6a113f124d298952e  ld65 ld65 V2.18 - Git 5552824
+46b1c1855d379e03c4c49a84ab23e9104fc1a40ac2609bc4d0f42a7e329c1edc  sim65 sim65 V2.18 - Git 5552824
