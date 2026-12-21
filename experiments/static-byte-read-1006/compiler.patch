@@ -1,0 +1,103 @@
+--- a/crates/vtlxx/6502/compiler/emitter.s
++++ b/crates/vtlxx/6502/compiler/emitter.s
+@@ -18,5 +18,6 @@
+ .import rt_push, rt_pop_condition, rt_load_reg, rt_store_reg, rt_print_bytes
+ .import rt_load_reg_byte
+-.import rt_read_static
++.import rt_read_static, rt_static_bounds, rt_underflow
++.importzp rt_depth, rt_stack
+ .importzp rt_lhs, rt_rhs
+ .importzp rt_regs
+@@ -484,6 +485,54 @@
+
+ ; Caller sets cc_static_start and cc_static_length to a finished payload.
+-; Emit four immediate stores followed by the bounds-checked helper call.
++; A resolved table of 1..256 bytes needs no 16-bit indirect pointer.
++; Keep the real index push and replace its top only after all checks.
+ cc_static_read:
++    jsr owner_require_active
++    lda cc_static_length+1
++    beq @short
++    cmp #1
++    bne @generic
++    lda cc_static_length
++    bne @generic
++    lda #25
++    bne @inline
++@short:
++    lda cc_static_length
++    beq @generic
++    lda #32
++@inline:
++    jsr cc_reserve
++    ldx #0
++@copy:
++    lda static_top_check,x
++    jsr cc_write_byte_raw
++    inx
++    cpx #static_top_end-static_top_check
++    bne @copy
++    lda cc_static_length
++    beq @read
++    lda #$c0                    ; CPY #length
++    jsr cc_write_byte_raw
++    lda cc_static_length
++    jsr cc_write_byte_raw
++    ldx #0
++@range:
++    lda static_low_check,x
++    jsr cc_write_byte_raw
++    inx
++    cpx #static_low_end-static_low_check
++    bne @range
++@read:
++    lda #$b9                    ; LDA actual payload,Y
++    jsr cc_write_byte_raw
++    lda cc_static_start
++    jsr cc_write_byte_raw
++    lda cc_static_start+1
++    jsr cc_write_byte_raw
++    lda #$95                    ; STA zp,X (high byte already zero)
++    jsr cc_write_byte_raw
++    lda #<rt_stack
++    jmp cc_write_byte_raw
++@generic:
+     lda #19
+     jsr cc_reserve
+@@ -511,4 +560,28 @@
+ @done:
+     rts
++
++; Copied instruction bytes, never called. Relocations name the linked runtime
++; (TARGET, not HOST, in the cross compiler). Relative jumps are local.
++static_top_check:
++    ldx z:rt_depth
++    bne :+
++    jmp rt_underflow
++:   dex
++    txa
++    asl a
++    tax
++    lda z:rt_stack+1,x
++    beq :+
++    jmp rt_static_bounds
++:   ldy z:rt_stack,x
++static_top_end:
++static_low_check:
++    bcc :+
++    jmp rt_static_bounds
++:
++static_low_end:
++.assert static_top_end-static_top_check+5 = 25, error, "static read size"
++.assert 25+2+static_low_end-static_low_check = 32, error, "short read size"
++.assert rt_stack+31 <= $ff, lderror, "value stack must fit zero page"
+
+ ; Stream bytes into code arena chunks, with a tracked jump over each payload.
+--- a/crates/vtlxx/6502/runtime/state.s
++++ b/crates/vtlxx/6502/runtime/state.s
+@@ -330,4 +330,5 @@
+     lda #6
+     jmp halt
++.export rt_static_bounds        ; internal experiment link target, no new routine
+ rt_static_bounds:
+ .ifdef RT_TEST_PROBE

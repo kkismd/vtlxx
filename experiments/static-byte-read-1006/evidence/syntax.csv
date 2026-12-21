@@ -1,0 +1,45 @@
+variant,source_or_case,status,output_or_reason
+base,".OUT := [77 128 255]
+.IN := [2]
+&=f [ ~=.OUT(.IN(0)) ]
+f=() ?=~",0,255
+base,".XX := [128 255]
+?=.XX(0) ?="","" ?=.XX(1)",0,"128,255"
+base,".XX := [19 53]
+?=.XX($)",0,53
+base,input before bounds,7,"prefix=29,index=81"
+base,".DATA := [1]
+A=.DATA",66,truncated=0
+base,".NUM := 1
+A=.NUM(0)",66,truncated=0
+base,A=.BAD(0),66,truncated=0
+base,".DATA := [1]
+A=.DATA(0",66,truncated=0
+base,".DATA := [1]
+A=.DATA(",65,truncated=1
+base,".DATA := [1]
+A=.DATA(0",65,truncated=1
+base,".DATA := [1]
+A=.DATA($FFFFF)",67,truncated=0
+inline,".OUT := [77 128 255]
+.IN := [2]
+&=f [ ~=.OUT(.IN(0)) ]
+f=() ?=~",0,255
+inline,".XX := [128 255]
+?=.XX(0) ?="","" ?=.XX(1)",0,"128,255"
+inline,".XX := [19 53]
+?=.XX($)",0,53
+inline,input before bounds,7,"prefix=29,index=81"
+inline,".DATA := [1]
+A=.DATA",66,truncated=0
+inline,".NUM := 1
+A=.NUM(0)",66,truncated=0
+inline,A=.BAD(0),66,truncated=0
+inline,".DATA := [1]
+A=.DATA(0",66,truncated=0
+inline,".DATA := [1]
+A=.DATA(",65,truncated=1
+inline,".DATA := [1]
+A=.DATA(0",65,truncated=1
+inline,".DATA := [1]
+A=.DATA($FFFFF)",67,truncated=0

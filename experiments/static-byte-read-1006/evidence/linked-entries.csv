@@ -1,0 +1,41 @@
+build,role,symbol_or_listing,address_and_code
+native,emitter,relocatable listing,"static_top_check:
+000330r 1  A6 rr            ldx z:rt_depth
+000332r 1  D0 03            bne :+
+000334r 1  4C rr rr         jmp rt_underflow
+000337r 1  CA           :   dex
+000338r 1  8A               txa
+000339r 1  0A               asl a
+00033Ar 1  AA               tax
+00033Br 1  B5 rr            lda z:rt_stack+1,x
+00033Dr 1  F0 03            beq :+
+00033Fr 1  4C rr rr         jmp rt_static_bounds
+000342r 1  B4 rr        :   ldy z:rt_stack,x
+000344r 1               static_top_end:
+000344r 1               static_low_check:
+000344r 1  90 03            bcc :+
+000346r 1  4C rr rr         jmp rt_static_bounds
+000349r 1               :
+000349r 1"
+native,runtime,rt_underflow,23bb a9014c6428
+native,runtime,rt_static_bounds,23d9 a9074c6428
+nes,emitter,relocatable listing,"static_top_check:
+000330r 1  A6 rr            ldx z:rt_depth
+000332r 1  D0 03            bne :+
+000334r 1  4C rr rr         jmp rt_underflow
+000337r 1  CA           :   dex
+000338r 1  8A               txa
+000339r 1  0A               asl a
+00033Ar 1  AA               tax
+00033Br 1  B5 rr            lda z:rt_stack+1,x
+00033Dr 1  F0 03            beq :+
+00033Fr 1  4C rr rr         jmp rt_static_bounds
+000342r 1  B4 rr        :   ldy z:rt_stack,x
+000344r 1               static_top_end:
+000344r 1               static_low_check:
+000344r 1  90 03            bcc :+
+000346r 1  4C rr rr         jmp rt_static_bounds
+000349r 1               :
+000349r 1"
+nes,runtime,rt_underflow,8166 a9014c0286
+nes,runtime,rt_static_bounds,8184 a9074c0286
