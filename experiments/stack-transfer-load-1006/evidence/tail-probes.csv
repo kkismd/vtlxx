@@ -1,0 +1,11 @@
+byte,active,index,available,status,backend,published,observed_tail
+0,0,0,6,132,3,0,edededededededed
+0,1,25,6,132,1,0,edededededededed
+0,1,25,7,132,1,0,eda55ba65c208020
+0,1,25,8,0,0,1,a55ba65c20802060
+1,0,0,6,132,3,0,edededededededed
+1,1,51,6,132,1,0,edededededededed
+1,1,51,7,132,1,0,eda55ca200208020
+1,1,51,8,0,0,1,a55ca20020802060
+1,1,52,6,132,3,0,edededededededed
+1,0,255,6,132,3,0,edededededededed

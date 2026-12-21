@@ -1,0 +1,72 @@
+--- a/crates/vtlxx/6502/compiler/emitter.s
++++ b/crates/vtlxx/6502/compiler/emitter.s
+@@ -609,9 +609,23 @@
+ ; X = fixed register index 0..25. The backend owns the LDX immediate and
+ ; helper-call encoding; source classification stays in the frontend.
+ cc_load_reg:
++.ifdef DIRECT_WORD
++    stx em_index
++    jsr owner_require_active
++    lda em_index
++    asl a                  ; fixed Cell number -> low physical offset
++    clc
++    adc #<rt_regs
++    tax
++    clc
++    adc #1                 ; adjacent high byte in target zero page
++    ldy #$a6               ; LDX zp
++    jmp emit_direct_load
++.else
+     lda #<rt_load_reg
+     ldy #>rt_load_reg
+     jmp cc_indexed_call
++.endif
+
+ cc_store_reg:
+     lda #<rt_store_reg
+@@ -622,10 +636,44 @@
+ ; scratch. Save X before owner validation (which clobbers A), then select
+ ; the helper after validation; cc_indexed_call reserves the entire template.
+ cc_load_reg_byte:
+-    jsr cc_check_reg_byte
++    jsr cc_check_reg_byte  ; owner first, then 0..51; returns original X
++.ifdef DIRECT_BYTE
++    txa
++    clc
++    adc #<rt_regs
++    tax
++    lda #0                 ; zero-extend the selected physical byte
++    ldy #$a2               ; LDX immediate
++    jmp emit_direct_load
++.else
+     lda #<rt_load_reg_byte
+     ldy #>rt_load_reg_byte
+     jmp cc_indexed_call
++.endif
++
++.if .defined(DIRECT_WORD) .or .defined(DIRECT_BYTE)
++; X=target zp operand, Y=LDX opcode, A=LDX operand. Caller checked owner.
++emit_direct_load:
++    stx em_index
++    sty em_word
++    sta em_word+1
++    lda #7
++    jsr cc_reserve         ; fatal capacity failure does not return
++    lda #$a5               ; LDA zp
++    jsr cc_write_byte_raw
++    lda em_index
++    jsr cc_write_byte_raw
++    lda em_word
++    jsr cc_write_byte_raw
++    lda em_word+1
++    jsr cc_write_byte_raw
++    lda #$20               ; JSR target rt_push (including its capacity guard)
++    jsr cc_write_byte_raw
++    lda #<rt_push
++    jsr cc_write_byte_raw
++    lda #>rt_push
++    jmp cc_write_byte_raw
++.endif
+
+ cc_check_reg_byte:
+     stx em_index
