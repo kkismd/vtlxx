@@ -1,0 +1,4 @@
+update,owner,A_pc,B_pc,opcode,visits,A_cycles,B_cycles
+1,nearest,a719,a6fd,d0,3,7,8
+1,advance,aa16,a9fc,f0,4,12,16
+2,advance,aa16,a9fc,f0,4,12,16
