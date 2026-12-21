@@ -1,0 +1,61 @@
+fixed,case,status
+False,.UNDEF(0),66
+False,.NUM(0),66
+False,.DATA,66
+False,.DATA(W),66
+False,.DATA(),66
+False,.DATA(~),66
+False,.DATA(0+1),66
+False,".DATA(0,1)",66
+False,.DATA((0)),66
+False,".DATA(0),1",66
+False,.DATA(.DATA),66
+False,.DATA(.XX),66
+False,1+.DATA(0),66
+False,.DATA(256),67
+False,.DATA(-1),67
+False,.DATA(.NEG),67
+False,.DATA(0,66
+False,.DATA(0)+,66
+False,.DATA(3)+~,66
+False,"&=f [ AL=.LATER(0) ] .LATER:=[8]
+f=()",66
+False,.NUM:=171 &=f [ AL=.NUM+1 ]  f=() ?=AL,0
+True,.UNDEF(0),66
+True,.NUM(0),66
+True,.DATA,66
+True,.DATA(W),66
+True,.DATA(),66
+True,.DATA(~),66
+True,.DATA(0+1),66
+True,".DATA(0,1)",66
+True,.DATA((0)),66
+True,".DATA(0),1",66
+True,.DATA(.DATA),66
+True,.DATA(.XX),66
+True,1+.DATA(0),66
+True,.DATA(256),67
+True,.DATA(-1),67
+True,.DATA(.NEG),67
+True,.DATA(0,66
+True,.DATA(0)+,66
+True,.DATA(3)+~,66
+True,"&=f,8 [ AL=.LATER(0) ] .LATER:=[8]
+f=()",66
+True,".NUM:=171 &=f,8 [ AL=.NUM+1 ]  f=() ?=AL",0
+control,".DATA:=[128]
+&=p,8 [ AL=~ ] p=()",66
+control,".DATA:=[128]
+&=p,8 [ ~=.DATA(0) AH=~ ] p=() ?=AH",0
+control,".DATA:=[128]
+&=p,8 [ AL=.DATA(0) AH=~ ] p=() ?=A",0
+control,".DATA:=[128]
+AL=~",66
+control,".DATA:=[128]
+?=42 AL=.DATA(1)+~",66
+control,".DATA:=[128]
+@=0,$31A4 @L=0,7 AL=@L(0) %=AL==7 [ AH=3 ] ?=A",0
+control,".DATA:=[128]
+A=.DATA(0) ?=A",0
+control,".DATA:=[128]
+~=4611,4874,5137,5400,5663,5926,6189,6452,6715,6978,7241,7504,7767,8030,8293,8556 A=.DATA(0)",2
