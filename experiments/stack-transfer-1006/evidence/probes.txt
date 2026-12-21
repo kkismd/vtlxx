@@ -1,0 +1,28 @@
+base
+runtime_stack_16 0 status=0 stdout='15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0'
+runtime_overflow 0 status=2 stdout=''
+runtime_probe 2 status=2 stdout='K'
+runtime_probe 6 status=1 stdout='K'
+full 1 status=0 stdout='K'
+full 2 status=1 stdout='K'
+push
+runtime_stack_16 0 status=0 stdout='15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0'
+runtime_overflow 0 status=2 stdout=''
+runtime_probe 2 status=2 stdout='K'
+runtime_probe 6 status=1 stdout='K'
+full 1 status=0 stdout='K'
+full 2 status=1 stdout='K'
+store
+runtime_stack_16 0 status=0 stdout='15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0'
+runtime_overflow 0 status=2 stdout=''
+runtime_probe 2 status=2 stdout='K'
+runtime_probe 6 status=1 stdout='K'
+full 1 status=0 stdout='K'
+full 2 status=1 stdout='K'
+both
+runtime_stack_16 0 status=0 stdout='15,14,13,12,11,10,9,8,7,6,5,4,3,2,1,0'
+runtime_overflow 0 status=2 stdout=''
+runtime_probe 2 status=2 stdout='K'
+runtime_probe 6 status=1 stdout='K'
+full 1 status=0 stdout='K'
+full 2 status=1 stdout='K'

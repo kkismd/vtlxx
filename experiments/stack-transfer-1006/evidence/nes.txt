@@ -1,0 +1,414 @@
+base cancel
+want={{0,5140,5204,5260,5348,13332,0,0,257,1,259,3,0,0,0,0,0,8,0,0,37,192,192,0,0}}
+RESET 8611 -> driver b2ba
+CLEAR update 1 frame 3 old=0 postworkNMIs=0
+NMI 1 frame 4 PC 8666
+RTI 1 frame 4 PC 8673 cycles 60
+HANDOFF 1 frame=4 start=77943 done=83361 publish=87043 interval=0 newNMI=1 bodyCPU=5400 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=275 actors=3175 sight=88 shots=383 contacts=1263 move=0 actor=1 step=1 choose=0 tile=0 nearest=0 fire=0 advance=2 hit=0
+VTLXX_MAZE_GAME_COMPLETE
+base heading-right
+want={{0,5141,5204,5260,5348,13332,0,0,257,1,259,3,0,0,0,0,0,8,0,0,37,160,160,0,0}}
+RESET 8611 -> driver b2ba
+NMI 1 frame 4 PC 8666
+RTI 1 frame 4 PC 8673 cycles 60
+CLEAR update 1 frame 4 old=1 postworkNMIs=0
+NMI 2 frame 5 PC 8666
+RTI 2 frame 5 PC 8673 cycles 60
+HANDOFF 1 frame=5 start=77943 done=87140 publish=116815 interval=0 newNMI=2 bodyCPU=9119 nmiInBody=1 sample=0 minSP=e9 maxDepth=8 chooseCPU=0 player=3994 actors=3175 sight=88 shots=383 contacts=1263 move=1 actor=1 step=1 choose=0 tile=2 nearest=0 fire=0 advance=2 hit=0
+VTLXX_MAZE_GAME_COMPLETE
+base heading-down
+want={{0,5396,5204,5260,5348,13332,0,0,258,1,259,3,0,0,0,0,0,8,0,0,37,160,160,0,0}}
+RESET 8611 -> driver b2ba
+NMI 1 frame 4 PC 8666
+RTI 1 frame 4 PC 8673 cycles 60
+CLEAR update 1 frame 4 old=1 postworkNMIs=0
+NMI 2 frame 5 PC 8666
+RTI 2 frame 5 PC 8673 cycles 60
+HANDOFF 1 frame=5 start=77943 done=87139 publish=116814 interval=0 newNMI=2 bodyCPU=9118 nmiInBody=1 sample=0 minSP=e9 maxDepth=8 chooseCPU=0 player=3993 actors=3175 sight=88 shots=383 contacts=1263 move=1 actor=1 step=1 choose=0 tile=2 nearest=0 fire=0 advance=2 hit=0
+VTLXX_MAZE_GAME_COMPLETE
+base horizontal-default
+want={{0,5141,5204,5260,5348,13332,0,0,257,1,259,3,0,0,0,0,0,8,0,0,37,160,160,0,0}}
+RESET 8611 -> driver b2ba
+NMI 1 frame 4 PC 8666
+RTI 1 frame 4 PC 8673 cycles 60
+CLEAR update 1 frame 4 old=1 postworkNMIs=0
+NMI 2 frame 5 PC 8666
+RTI 2 frame 5 PC 8673 cycles 60
+HANDOFF 1 frame=5 start=77943 done=87176 publish=116818 interval=0 newNMI=2 bodyCPU=9155 nmiInBody=1 sample=0 minSP=e9 maxDepth=8 chooseCPU=0 player=4030 actors=3175 sight=88 shots=383 contacts=1263 move=1 actor=1 step=1 choose=0 tile=2 nearest=0 fire=0 advance=2 hit=0
+VTLXX_MAZE_GAME_COMPLETE
+base outside-turn
+want={{0,5141,5204,5260,5348,13332,0,0,257,1,259,3,0,0,0,0,0,8,0,0,37,32,32,0,0}}
+RESET 8611 -> driver b2ba
+CLEAR update 1 frame 3 old=0 postworkNMIs=0
+NMI 1 frame 4 PC 8666
+RTI 1 frame 4 PC 8673 cycles 60
+HANDOFF 1 frame=4 start=77943 done=83409 publish=87036 interval=0 newNMI=1 bodyCPU=5448 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=323 actors=3175 sight=88 shots=383 contacts=1263 move=0 actor=1 step=1 choose=0 tile=0 nearest=0 fire=0 advance=2 hit=0
+VTLXX_MAZE_GAME_COMPLETE
+base reverse
+want={{0,5140,5204,5260,5348,13332,0,0,259,1,259,3,0,0,0,0,0,8,0,0,37,64,64,0,0}}
+RESET 8611 -> driver b2ba
+NMI 1 frame 4 PC 8666
+RTI 1 frame 4 PC 8673 cycles 60
+CLEAR update 1 frame 4 old=1 postworkNMIs=0
+NMI 2 frame 5 PC 8666
+RTI 2 frame 5 PC 8673 cycles 60
+HANDOFF 1 frame=5 start=77943 done=87126 publish=116823 interval=0 newNMI=2 bodyCPU=9105 nmiInBody=1 sample=0 minSP=e9 maxDepth=8 chooseCPU=0 player=3980 actors=3175 sight=88 shots=383 contacts=1263 move=1 actor=1 step=1 choose=0 tile=2 nearest=0 fire=0 advance=2 hit=0
+VTLXX_MAZE_GAME_COMPLETE
+base edges
+want={{0,5352,5204,5260,5348,13332,6382,0,257,1,259,3,0,257,0,0,0,8,0,0,37,1,1,0,1},{0,5352,5204,5259,5348,13332,6383,0,257,1,259,3,0,1,0,0,0,7,0,0,37,1,1,0,0},{0,5352,5204,5258,5348,13332,6383,0,257,1,259,3,0,1,0,0,0,6,0,0,37,1,1,0,0},{0,5352,5204,5257,5348,13332,6383,0,257,1,259,3,0,1,0,0,0,5,0,0,37,0,0,0,0},{0,5352,5204,5256,5348,13332,6382,0,257,1,259,3,0,257,0,0,0,4,0,0,37,1,1,0,1}}
+RESET 8611 -> driver b2e2
+NMI 1 frame 4 PC 8666
+RTI 1 frame 4 PC 8673 cycles 60
+CLEAR update 1 frame 4 old=1 postworkNMIs=0
+NMI 2 frame 5 PC 8666
+RTI 2 frame 5 PC 8673 cycles 60
+HANDOFF 1 frame=5 start=77943 done=90323 publish=116819 interval=0 newNMI=2 bodyCPU=12302 nmiInBody=1 sample=0 minSP=e7 maxDepth=8 chooseCPU=0 player=275 actors=3175 sight=88 shots=7284 contacts=1264 move=0 actor=1 step=1 choose=0 tile=3 nearest=0 fire=1 advance=2 hit=3
+CLEAR update 2 frame 5 old=1 postworkNMIs=0
+HANDOFF 2 frame=6 start=116910 done=126086 publish=146598 interval=29779 newNMI=3 bodyCPU=9158 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=275 actors=3175 sight=88 shots=4140 contacts=1264 move=0 actor=1 step=1 choose=0 tile=2 nearest=0 fire=0 advance=2 hit=1
+CLEAR update 3 frame 6 old=1 postworkNMIs=0
+HANDOFF 3 frame=7 start=146689 done=152108 publish=176382 interval=29784 newNMI=4 bodyCPU=5401 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=275 actors=3175 sight=88 shots=383 contacts=1264 move=0 actor=1 step=1 choose=0 tile=0 nearest=0 fire=0 advance=2 hit=0
+CLEAR update 4 frame 7 old=1 postworkNMIs=0
+HANDOFF 4 frame=8 start=176473 done=181892 publish=206166 interval=29784 newNMI=5 bodyCPU=5401 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=275 actors=3175 sight=88 shots=383 contacts=1264 move=0 actor=1 step=1 choose=0 tile=0 nearest=0 fire=0 advance=2 hit=0
+CLEAR update 5 frame 8 old=1 postworkNMIs=0
+HANDOFF 5 frame=9 start=206257 done=218577 publish=235943 interval=29777 newNMI=6 bodyCPU=12302 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=275 actors=3175 sight=88 shots=7284 contacts=1264 move=0 actor=1 step=1 choose=0 tile=3 nearest=0 fire=1 advance=2 hit=3
+VTLXX_MAZE_GAME_COMPLETE
+base last-hit
+want={{0,5155,5204,5160,5348,13332,6184,0,257,1,3,3,0,1,0,0,0,4,0,0,137,0,0,1,36}}
+RESET 8611 -> driver b2ba
+NMI 1 frame 4 PC 8666
+RTI 1 frame 4 PC 8673 cycles 60
+CLEAR update 1 frame 4 old=1 postworkNMIs=0
+NMI 2 frame 5 PC 8666
+RTI 2 frame 5 PC 8673 cycles 60
+HANDOFF 1 frame=5 start=77943 done=88070 publish=116821 interval=0 newNMI=2 bodyCPU=10049 nmiInBody=1 sample=0 minSP=e5 maxDepth=8 chooseCPU=0 player=275 actors=3175 sight=88 shots=5389 contacts=906 move=0 actor=1 step=1 choose=0 tile=2 nearest=0 fire=0 advance=2 hit=2
+VTLXX_MAZE_GAME_COMPLETE
+base death
+want={{0,5155,5204,5160,5348,13332,0,0,1,1,259,3,0,0,0,0,0,4,0,0,37,0,0,2,16}}
+RESET 8611 -> driver b2dc
+synthetic dead=1 empty=1 -> phase=2 event=16
+CLEAR update 1 frame 3 old=0 postworkNMIs=0
+NMI 1 frame 4 PC 8666
+RTI 1 frame 4 PC 8673 cycles 60
+HANDOFF 1 frame=4 start=78451 done=83919 publish=87040 interval=0 newNMI=1 bodyCPU=5450 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=275 actors=3175 sight=88 shots=383 contacts=1313 move=0 actor=1 step=1 choose=0 tile=0 nearest=0 fire=0 advance=2 hit=0
+VTLXX_MAZE_GAME_COMPLETE
+base edge-touch
+want={{0,5152,5204,5160,5348,13332,0,0,257,1,259,3,0,0,0,0,0,4,0,0,37,0,0,0,0}}
+RESET 8611 -> driver b2ba
+CLEAR update 1 frame 3 old=0 postworkNMIs=0
+NMI 1 frame 4 PC 8666
+RTI 1 frame 4 PC 8673 cycles 60
+HANDOFF 1 frame=4 start=77943 done=83361 publish=87043 interval=0 newNMI=1 bodyCPU=5400 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=275 actors=3175 sight=88 shots=383 contacts=1263 move=0 actor=1 step=1 choose=0 tile=0 nearest=0 fire=0 advance=2 hit=0
+VTLXX_MAZE_GAME_COMPLETE
+base ally-hit
+want={{0,5140,5154,5160,5348,13332,0,0,257,3,259,3,0,0,0,0,14,4,0,0,37,0,0,0,8}}
+RESET 8611 -> driver b2ba
+NMI 1 frame 4 PC 8666
+RTI 1 frame 4 PC 8673 cycles 60
+CLEAR update 1 frame 4 old=1 postworkNMIs=1
+NMI 2 frame 5 PC 8666
+RTI 2 frame 5 PC 8673 cycles 60
+HANDOFF 1 frame=5 start=77943 done=86949 publish=116816 interval=0 newNMI=2 bodyCPU=8988 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=275 actors=6008 sight=467 shots=383 contacts=1639 move=0 actor=2 step=2 choose=0 tile=0 nearest=0 fire=0 advance=2 hit=0
+VTLXX_MAZE_GAME_COMPLETE
+base ally-fire
+want={{0,5140,5206,5260,5348,13332,0,6236,257,257,259,3,0,0,257,0,14,8,0,0,37,0,0,0,2}}
+RESET 8611 -> driver b2ba
+NMI 1 frame 4 PC 8666
+RTI 1 frame 4 PC 8673 cycles 60
+CLEAR update 1 frame 4 old=1 postworkNMIs=0
+NMI 2 frame 5 PC 8666
+RTI 2 frame 5 PC 8673 cycles 60
+HANDOFF 1 frame=5 start=77943 done=93673 publish=116814 interval=0 newNMI=2 bodyCPU=15652 nmiInBody=1 sample=0 minSP=e5 maxDepth=8 chooseCPU=0 player=275 actors=5999 sight=345 shots=7227 contacts=1590 move=0 actor=2 step=2 choose=0 tile=3 nearest=0 fire=1 advance=2 hit=3
+VTLXX_MAZE_GAME_COMPLETE
+base restart
+want={{0,5155,5204,5161,5348,13332,6182,0,257,1,259,3,0,257,0,0,0,5,0,0,37,8,8,2,0},{0,5155,5204,5161,5348,13332,6182,0,257,1,259,3,0,257,0,0,0,5,0,0,37,0,0,2,0},{0,5140,5204,5268,5348,13332,0,0,257,257,259,259,256,0,0,0,0,0,0,0,0,9,9,0,0},{0,5140,5205,5267,5347,13076,0,6235,257,257,259,259,256,0,257,0,15,15,15,15,0,1,1,0,2}}
+RESET 8611 -> driver b2d8
+CLEAR update 1 frame 3 old=0 postworkNMIs=0
+NMI 1 frame 4 PC 8666
+RTI 1 frame 4 PC 8673 cycles 60
+HANDOFF 1 frame=4 start=77943 done=78115 publish=87033 interval=0 newNMI=1 bodyCPU=154 nmiInBody=0 sample=0 minSP=f3 maxDepth=1 chooseCPU=0 player=0 actors=0 sight=0 shots=0 contacts=0 move=0 actor=0 step=0 choose=0 tile=0 nearest=0 fire=0 advance=0 hit=0
+CLEAR update 2 frame 4 old=1 postworkNMIs=0
+NMI 2 frame 5 PC 8666
+RTI 2 frame 5 PC 8673 cycles 60
+HANDOFF 2 frame=5 start=87124 done=87296 publish=116817 interval=29784 newNMI=2 bodyCPU=154 nmiInBody=0 sample=0 minSP=f3 maxDepth=1 chooseCPU=0 player=0 actors=0 sight=0 shots=0 contacts=0 move=0 actor=0 step=0 choose=0 tile=0 nearest=0 fire=0 advance=0 hit=0
+CLEAR update 3 frame 5 old=1 postworkNMIs=0
+HANDOFF 3 frame=6 start=116908 done=119833 publish=146604 interval=29787 newNMI=3 bodyCPU=2907 nmiInBody=0 sample=0 minSP=f1 maxDepth=2 chooseCPU=0 player=0 actors=0 sight=0 shots=0 contacts=0 move=0 actor=0 step=0 choose=0 tile=0 nearest=0 fire=0 advance=0 hit=0
+CLEAR update 4 frame 7 old=1 postworkNMIs=0
+HANDOFF 4 frame=8 start=146695 done=202463 publish=206156 interval=59552 newNMI=5 bodyCPU=55690 nmiInBody=1 sample=0 minSP=df maxDepth=8 chooseCPU=29257 player=275 actors=44306 sight=345 shots=7518 contacts=3030 move=0 actor=4 step=4 choose=4 tile=19 nearest=1 fire=1 advance=2 hit=3
+VTLXX_MAZE_GAME_COMPLETE
+base load
+want={{0,5141,5205,5267,5347,13076,6186,6246,257,257,259,259,256,257,257,0,15,15,15,15,37,128,128,0,0},{0,5142,5206,5266,5346,12820,6188,6248,257,257,259,259,256,257,257,0,14,14,14,14,37,128,128,0,0}}
+RESET 8611 -> driver b2c4
+NMI 1 frame 4 PC 8666
+RTI 1 frame 4 PC 8673 cycles 60
+NMI 2 frame 5 PC 8666
+RTI 2 frame 5 PC 8673 cycles 60
+CLEAR update 1 frame 5 old=1 postworkNMIs=0
+HANDOFF 1 frame=6 start=77943 done=139845 publish=146596 interval=0 newNMI=3 bodyCPU=61764 nmiInBody=2 sample=0 minSP=e7 maxDepth=8 chooseCPU=29257 player=3991 actors=44306 sight=345 shots=9876 contacts=3030 move=1 actor=4 step=4 choose=4 tile=22 nearest=1 fire=1 advance=2 hit=4
+CLEAR update 2 frame 6 old=1 postworkNMIs=0
+HANDOFF 2 frame=7 start=146687 done=175809 publish=176378 interval=29782 newNMI=4 bodyCPU=29104 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=3991 actors=11646 sight=345 shots=9876 contacts=3030 move=1 actor=4 step=4 choose=0 tile=6 nearest=0 fire=1 advance=2 hit=4
+VTLXX_MAZE_GAME_COMPLETE
+base boot
+want={{0,5141,5205,5267,5347,13076,0,6235,257,257,259,259,256,0,257,0,15,15,15,15,0,128,128,0,2},{0,5142,5206,5266,5346,12820,0,6237,257,257,259,259,256,0,257,0,14,14,14,14,0,128,128,0,0}}
+RESET 8611 -> driver b168
+PAD 1 strobe 1,0 reads=8 snapshot=80
+NMI 1 frame 4 PC 8666
+RTI 1 frame 4 PC 8673 cycles 60
+NMI 2 frame 5 PC 8666
+RTI 2 frame 5 PC 8673 cycles 60
+CLEAR update 1 frame 5 old=1 postworkNMIs=0
+HANDOFF 1 frame=6 start=77621 done=137165 publish=146600 interval=0 newNMI=3 bodyCPU=59406 nmiInBody=2 sample=193 minSP=e5 maxDepth=8 chooseCPU=29257 player=3991 actors=44306 sight=345 shots=7518 contacts=3030 move=1 actor=4 step=4 choose=4 tile=21 nearest=1 fire=1 advance=2 hit=3
+PAD 2 strobe 1,0 reads=8 snapshot=80
+CLEAR update 2 frame 6 old=1 postworkNMIs=0
+HANDOFF 2 frame=7 start=147035 done=171429 publish=176376 interval=29776 newNMI=4 bodyCPU=24376 nmiInBody=0 sample=193 minSP=eb maxDepth=8 chooseCPU=0 player=3991 actors=11646 sight=345 shots=5148 contacts=3030 move=1 actor=4 step=4 choose=0 tile=4 nearest=0 fire=1 advance=2 hit=2
+VTLXX_MAZE_GAME_COMPLETE
+base cost
+want={{0,5141,5205,5267,5347,13076,6186,6246,257,257,259,259,256,257,257,0,15,15,15,15,37,128,128,0,0},{0,5142,5206,5266,5346,12820,6188,6248,257,257,259,259,256,257,257,0,14,14,14,14,37,128,128,0,0}}
+RESET 8611 -> driver b2c4
+NMI 1 frame 4 PC 8666
+RTI 1 frame 4 PC 8673 cycles 60
+NMI 2 frame 5 PC 8666
+RTI 2 frame 5 PC 8673 cycles 60
+CLEAR update 1 frame 5 old=1 postworkNMIs=0
+HANDOFF 1 frame=6 start=77943 done=139845 publish=146596 interval=0 newNMI=3 bodyCPU=61764 nmiInBody=2 sample=0 minSP=e7 maxDepth=8 chooseCPU=29257 player=3991 actors=44306 sight=345 shots=9876 contacts=3030 move=1 actor=4 step=4 choose=4 tile=22 nearest=1 fire=1 advance=2 hit=4
+CLEAR update 2 frame 6 old=1 postworkNMIs=0
+HANDOFF 2 frame=7 start=146687 done=175809 publish=176378 interval=29782 newNMI=4 bodyCPU=29104 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=3991 actors=11646 sight=345 shots=9876 contacts=3030 move=1 actor=4 step=4 choose=0 tile=6 nearest=0 fire=1 advance=2 hit=4
+VTLXX_MAZE_GAME_COMPLETE
+base pad
+want={{0,5141,5205,5267,5347,13076,6186,6246,257,257,259,259,256,257,257,0,15,15,15,15,37,128,128,0,0},{0,5142,5206,5266,5346,12820,6188,6248,257,257,259,259,256,257,257,0,14,14,14,14,37,128,128,0,0}}
+RESET 8611 -> driver b2cd
+PAD 1 strobe 1,0 reads=8 snapshot=80
+NMI 1 frame 4 PC 8666
+RTI 1 frame 4 PC 8673 cycles 60
+NMI 2 frame 5 PC 8666
+RTI 2 frame 5 PC 8673 cycles 60
+CLEAR update 1 frame 5 old=1 postworkNMIs=0
+HANDOFF 1 frame=6 start=78284 done=140186 publish=146596 interval=0 newNMI=3 bodyCPU=61764 nmiInBody=2 sample=193 minSP=e7 maxDepth=8 chooseCPU=29257 player=3991 actors=44306 sight=345 shots=9876 contacts=3030 move=1 actor=4 step=4 choose=4 tile=22 nearest=1 fire=1 advance=2 hit=4
+PAD 2 strobe 1,0 reads=8 snapshot=80
+CLEAR update 2 frame 6 old=1 postworkNMIs=0
+HANDOFF 2 frame=7 start=147031 done=176153 publish=176381 interval=29785 newNMI=4 bodyCPU=29104 nmiInBody=0 sample=193 minSP=eb maxDepth=8 chooseCPU=0 player=3991 actors=11646 sight=345 shots=9876 contacts=3030 move=1 actor=4 step=4 choose=0 tile=6 nearest=0 fire=1 advance=2 hit=4
+VTLXX_MAZE_GAME_COMPLETE
+base late
+want={{0,5141,5205,5267,5347,13076,6186,6246,257,257,259,259,256,257,257,0,15,15,15,15,37,128,128,0,0},{0,5142,5206,5266,5346,12820,6188,6248,257,257,259,259,256,257,257,0,14,14,14,14,37,128,128,0,0}}
+RESET 8611 -> driver b2fe
+NMI 1 frame 4 PC 8666
+RTI 1 frame 4 PC 8673 cycles 60
+NMI 2 frame 5 PC 8666
+RTI 2 frame 5 PC 8673 cycles 60
+CLEAR update 1 frame 15 old=1 postworkNMIs=10
+HANDOFF 1 frame=16 start=77943 done=139845 publish=444401 interval=0 newNMI=13 bodyCPU=61764 nmiInBody=2 sample=0 minSP=e7 maxDepth=8 chooseCPU=29257 player=3991 actors=44306 sight=345 shots=9876 contacts=3030 move=1 actor=4 step=4 choose=4 tile=22 nearest=1 fire=1 advance=2 hit=4
+CLEAR update 2 frame 26 old=1 postworkNMIs=10
+HANDOFF 2 frame=27 start=444492 done=473614 publish=771999 interval=327598 newNMI=24 bodyCPU=29104 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=3991 actors=11646 sight=345 shots=9876 contacts=3030 move=1 actor=4 step=4 choose=0 tile=6 nearest=0 fire=1 advance=2 hit=4
+VTLXX_MAZE_GAME_COMPLETE
+push cost
+want={{0,5141,5205,5267,5347,13076,6186,6246,257,257,259,259,256,257,257,0,15,15,15,15,37,128,128,0,0},{0,5142,5206,5266,5346,12820,6188,6248,257,257,259,259,256,257,257,0,14,14,14,14,37,128,128,0,0}}
+RESET 860f -> driver b2c4
+NMI 1 frame 4 PC 8664
+RTI 1 frame 4 PC 8671 cycles 60
+NMI 2 frame 5 PC 8664
+RTI 2 frame 5 PC 8671 cycles 60
+CLEAR update 1 frame 5 old=1 postworkNMIs=0
+HANDOFF 1 frame=6 start=77761 done=137430 publish=146601 interval=0 newNMI=3 bodyCPU=59531 nmiInBody=2 sample=0 minSP=e3 maxDepth=8 chooseCPU=28277 player=3858 actors=42647 sight=331 shots=9575 contacts=2911 move=1 actor=4 step=4 choose=4 tile=22 nearest=1 fire=1 advance=2 hit=4
+CLEAR update 2 frame 6 old=1 postworkNMIs=0
+HANDOFF 2 frame=7 start=146685 done=174750 publish=176375 interval=29774 newNMI=4 bodyCPU=28047 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=3858 actors=11163 sight=331 shots=9575 contacts=2911 move=1 actor=4 step=4 choose=0 tile=6 nearest=0 fire=1 advance=2 hit=4
+VTLXX_MAZE_GAME_COMPLETE
+store cost
+want={{0,5141,5205,5267,5347,13076,6186,6246,257,257,259,259,256,257,257,0,15,15,15,15,37,128,128,0,0},{0,5142,5206,5266,5346,12820,6188,6248,257,257,259,259,256,257,257,0,14,14,14,14,37,128,128,0,0}}
+RESET 8610 -> driver b2c4
+NMI 1 frame 4 PC 8665
+RTI 1 frame 4 PC 8672 cycles 60
+NMI 2 frame 5 PC 8665
+RTI 2 frame 5 PC 8672 cycles 60
+CLEAR update 1 frame 5 old=1 postworkNMIs=0
+HANDOFF 1 frame=6 start=77943 done=135399 publish=146605 interval=0 newNMI=3 bodyCPU=57318 nmiInBody=2 sample=0 minSP=e0 maxDepth=8 chooseCPU=27205 player=3725 actors=41038 sight=326 shots=9192 contacts=2840 move=1 actor=4 step=4 choose=4 tile=22 nearest=1 fire=1 advance=2 hit=4
+CLEAR update 2 frame 6 old=1 postworkNMIs=0
+HANDOFF 2 frame=7 start=146696 done=173557 publish=176381 interval=29776 newNMI=4 bodyCPU=26843 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=3725 actors=10563 sight=326 shots=9192 contacts=2840 move=1 actor=4 step=4 choose=0 tile=6 nearest=0 fire=1 advance=2 hit=4
+VTLXX_MAZE_GAME_COMPLETE
+both cancel
+want={{0,5140,5204,5260,5348,13332,0,0,257,1,259,3,0,0,0,0,0,8,0,0,37,192,192,0,0}}
+RESET 860e -> driver b2ba
+CLEAR update 1 frame 3 old=0 postworkNMIs=0
+NMI 1 frame 4 PC 8663
+RTI 1 frame 4 PC 8670 cycles 60
+HANDOFF 1 frame=4 start=77761 done=82520 publish=87038 interval=0 newNMI=1 bodyCPU=4741 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=249 actors=2764 sight=81 shots=338 contacts=1119 move=0 actor=1 step=1 choose=0 tile=0 nearest=0 fire=0 advance=2 hit=0
+VTLXX_MAZE_GAME_COMPLETE
+both heading-right
+want={{0,5141,5204,5260,5348,13332,0,0,257,1,259,3,0,0,0,0,0,8,0,0,37,160,160,0,0}}
+RESET 860e -> driver b2ba
+CLEAR update 1 frame 3 old=0 postworkNMIs=0
+NMI 1 frame 4 PC 8663
+RTI 1 frame 4 PC 8670 cycles 60
+HANDOFF 1 frame=4 start=77761 done=85866 publish=87040 interval=0 newNMI=1 bodyCPU=8087 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=3595 actors=2764 sight=81 shots=338 contacts=1119 move=1 actor=1 step=1 choose=0 tile=2 nearest=0 fire=0 advance=2 hit=0
+VTLXX_MAZE_GAME_COMPLETE
+both heading-down
+want={{0,5396,5204,5260,5348,13332,0,0,258,1,259,3,0,0,0,0,0,8,0,0,37,160,160,0,0}}
+RESET 860e -> driver b2ba
+CLEAR update 1 frame 3 old=0 postworkNMIs=0
+NMI 1 frame 4 PC 8663
+RTI 1 frame 4 PC 8670 cycles 60
+HANDOFF 1 frame=4 start=77761 done=85865 publish=87039 interval=0 newNMI=1 bodyCPU=8086 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=3594 actors=2764 sight=81 shots=338 contacts=1119 move=1 actor=1 step=1 choose=0 tile=2 nearest=0 fire=0 advance=2 hit=0
+VTLXX_MAZE_GAME_COMPLETE
+both horizontal-default
+want={{0,5141,5204,5260,5348,13332,0,0,257,1,259,3,0,0,0,0,0,8,0,0,37,160,160,0,0}}
+RESET 860e -> driver b2ba
+CLEAR update 1 frame 3 old=0 postworkNMIs=0
+NMI 1 frame 4 PC 8663
+RTI 1 frame 4 PC 8670 cycles 60
+HANDOFF 1 frame=4 start=77761 done=85902 publish=87043 interval=0 newNMI=1 bodyCPU=8123 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=3631 actors=2764 sight=81 shots=338 contacts=1119 move=1 actor=1 step=1 choose=0 tile=2 nearest=0 fire=0 advance=2 hit=0
+VTLXX_MAZE_GAME_COMPLETE
+both outside-turn
+want={{0,5141,5204,5260,5348,13332,0,0,257,1,259,3,0,0,0,0,0,8,0,0,37,32,32,0,0}}
+RESET 860e -> driver b2ba
+CLEAR update 1 frame 3 old=0 postworkNMIs=0
+NMI 1 frame 4 PC 8663
+RTI 1 frame 4 PC 8670 cycles 60
+HANDOFF 1 frame=4 start=77761 done=82568 publish=87042 interval=0 newNMI=1 bodyCPU=4789 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=297 actors=2764 sight=81 shots=338 contacts=1119 move=0 actor=1 step=1 choose=0 tile=0 nearest=0 fire=0 advance=2 hit=0
+VTLXX_MAZE_GAME_COMPLETE
+both reverse
+want={{0,5140,5204,5260,5348,13332,0,0,259,1,259,3,0,0,0,0,0,8,0,0,37,64,64,0,0}}
+RESET 860e -> driver b2ba
+CLEAR update 1 frame 3 old=0 postworkNMIs=0
+NMI 1 frame 4 PC 8663
+RTI 1 frame 4 PC 8670 cycles 60
+HANDOFF 1 frame=4 start=77761 done=85852 publish=87037 interval=0 newNMI=1 bodyCPU=8073 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=3581 actors=2764 sight=81 shots=338 contacts=1119 move=1 actor=1 step=1 choose=0 tile=2 nearest=0 fire=0 advance=2 hit=0
+VTLXX_MAZE_GAME_COMPLETE
+both edges
+want={{0,5352,5204,5260,5348,13332,6382,0,257,1,259,3,0,257,0,0,0,8,0,0,37,1,1,0,1},{0,5352,5204,5259,5348,13332,6383,0,257,1,259,3,0,1,0,0,0,7,0,0,37,1,1,0,0},{0,5352,5204,5258,5348,13332,6383,0,257,1,259,3,0,1,0,0,0,6,0,0,37,1,1,0,0},{0,5352,5204,5257,5348,13332,6383,0,257,1,259,3,0,1,0,0,0,5,0,0,37,0,0,0,0},{0,5352,5204,5256,5348,13332,6382,0,257,1,259,3,0,257,0,0,0,4,0,0,37,1,1,0,1}}
+RESET 860e -> driver b2e2
+NMI 1 frame 4 PC 8663
+RTI 1 frame 4 PC 8670 cycles 60
+CLEAR update 1 frame 4 old=1 postworkNMIs=0
+NMI 2 frame 5 PC 8663
+RTI 2 frame 5 PC 8670 cycles 60
+HANDOFF 1 frame=5 start=77761 done=88790 publish=116815 interval=0 newNMI=2 bodyCPU=10951 nmiInBody=1 sample=0 minSP=e9 maxDepth=8 chooseCPU=0 player=249 actors=2764 sight=81 shots=6547 contacts=1120 move=0 actor=1 step=1 choose=0 tile=3 nearest=0 fire=1 advance=2 hit=3
+CLEAR update 2 frame 5 old=1 postworkNMIs=0
+HANDOFF 2 frame=6 start=116899 done=125050 publish=146596 interval=29781 newNMI=3 bodyCPU=8133 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=249 actors=2764 sight=81 shots=3729 contacts=1120 move=0 actor=1 step=1 choose=0 tile=2 nearest=0 fire=0 advance=2 hit=1
+CLEAR update 3 frame 6 old=1 postworkNMIs=0
+HANDOFF 3 frame=7 start=146680 done=151440 publish=176385 interval=29789 newNMI=4 bodyCPU=4742 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=249 actors=2764 sight=81 shots=338 contacts=1120 move=0 actor=1 step=1 choose=0 tile=0 nearest=0 fire=0 advance=2 hit=0
+CLEAR update 4 frame 7 old=1 postworkNMIs=0
+HANDOFF 4 frame=8 start=176469 done=181229 publish=206163 interval=29778 newNMI=5 bodyCPU=4742 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=249 actors=2764 sight=81 shots=338 contacts=1120 move=0 actor=1 step=1 choose=0 tile=0 nearest=0 fire=0 advance=2 hit=0
+CLEAR update 5 frame 8 old=1 postworkNMIs=0
+HANDOFF 5 frame=9 start=206247 done=217216 publish=235946 interval=29783 newNMI=6 bodyCPU=10951 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=249 actors=2764 sight=81 shots=6547 contacts=1120 move=0 actor=1 step=1 choose=0 tile=3 nearest=0 fire=1 advance=2 hit=3
+VTLXX_MAZE_GAME_COMPLETE
+both last-hit
+want={{0,5155,5204,5160,5348,13332,6184,0,257,1,3,3,0,1,0,0,0,4,0,0,137,0,0,1,36}}
+RESET 860e -> driver b2ba
+CLEAR update 1 frame 3 old=0 postworkNMIs=0
+NMI 1 frame 4 PC 8663
+RTI 1 frame 4 PC 8670 cycles 60
+HANDOFF 1 frame=4 start=77761 done=86711 publish=87038 interval=0 newNMI=1 bodyCPU=8932 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=249 actors=2764 sight=81 shots=4853 contacts=795 move=0 actor=1 step=1 choose=0 tile=2 nearest=0 fire=0 advance=2 hit=2
+VTLXX_MAZE_GAME_COMPLETE
+both death
+want={{0,5155,5204,5160,5348,13332,0,0,1,1,259,3,0,0,0,0,0,4,0,0,37,0,0,2,16}}
+RESET 860e -> driver b2dc
+synthetic dead=1 empty=1 -> phase=2 event=16
+CLEAR update 1 frame 3 old=0 postworkNMIs=0
+NMI 1 frame 4 PC 8663
+RTI 1 frame 4 PC 8670 cycles 60
+HANDOFF 1 frame=4 start=78222 done=83031 publish=87043 interval=0 newNMI=1 bodyCPU=4791 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=249 actors=2764 sight=81 shots=338 contacts=1169 move=0 actor=1 step=1 choose=0 tile=0 nearest=0 fire=0 advance=2 hit=0
+VTLXX_MAZE_GAME_COMPLETE
+both edge-touch
+want={{0,5152,5204,5160,5348,13332,0,0,257,1,259,3,0,0,0,0,0,4,0,0,37,0,0,0,0}}
+RESET 860e -> driver b2ba
+CLEAR update 1 frame 3 old=0 postworkNMIs=0
+NMI 1 frame 4 PC 8663
+RTI 1 frame 4 PC 8670 cycles 60
+HANDOFF 1 frame=4 start=77761 done=82520 publish=87038 interval=0 newNMI=1 bodyCPU=4741 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=249 actors=2764 sight=81 shots=338 contacts=1119 move=0 actor=1 step=1 choose=0 tile=0 nearest=0 fire=0 advance=2 hit=0
+VTLXX_MAZE_GAME_COMPLETE
+both ally-hit
+want={{0,5140,5154,5160,5348,13332,0,0,257,3,259,3,0,0,0,0,14,4,0,0,37,0,0,0,8}}
+RESET 860e -> driver b2ba
+CLEAR update 1 frame 3 old=0 postworkNMIs=0
+NMI 1 frame 4 PC 8663
+RTI 1 frame 4 PC 8670 cycles 60
+HANDOFF 1 frame=4 start=77761 done=85664 publish=87036 interval=0 newNMI=1 bodyCPU=7885 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=249 actors=5212 sight=434 shots=338 contacts=1462 move=0 actor=2 step=2 choose=0 tile=0 nearest=0 fire=0 advance=2 hit=0
+VTLXX_MAZE_GAME_COMPLETE
+both ally-fire
+want={{0,5140,5206,5260,5348,13332,0,6236,257,257,259,3,0,0,257,0,14,8,0,0,37,0,0,0,2}}
+RESET 860e -> driver b2ba
+NMI 1 frame 4 PC 8663
+RTI 1 frame 4 PC 8670 cycles 60
+CLEAR update 1 frame 4 old=1 postworkNMIs=0
+NMI 2 frame 5 PC 8663
+RTI 2 frame 5 PC 8670 cycles 60
+HANDOFF 1 frame=5 start=77761 done=91696 publish=116817 interval=0 newNMI=2 bodyCPU=13857 nmiInBody=1 sample=0 minSP=e7 maxDepth=8 chooseCPU=0 player=249 actors=5203 sight=312 shots=6490 contacts=1413 move=0 actor=2 step=2 choose=0 tile=3 nearest=0 fire=1 advance=2 hit=3
+VTLXX_MAZE_GAME_COMPLETE
+both restart
+want={{0,5155,5204,5161,5348,13332,6182,0,257,1,259,3,0,257,0,0,0,5,0,0,37,8,8,2,0},{0,5155,5204,5161,5348,13332,6182,0,257,1,259,3,0,257,0,0,0,5,0,0,37,0,0,2,0},{0,5140,5204,5268,5348,13332,0,0,257,257,259,259,256,0,0,0,0,0,0,0,0,9,9,0,0},{0,5140,5205,5267,5347,13076,0,6235,257,257,259,259,256,0,257,0,15,15,15,15,0,1,1,0,2}}
+RESET 860e -> driver b2d8
+CLEAR update 1 frame 3 old=0 postworkNMIs=0
+NMI 1 frame 4 PC 8663
+RTI 1 frame 4 PC 8670 cycles 60
+HANDOFF 1 frame=4 start=77761 done=77914 publish=87041 interval=0 newNMI=1 bodyCPU=135 nmiInBody=0 sample=0 minSP=f5 maxDepth=1 chooseCPU=0 player=0 actors=0 sight=0 shots=0 contacts=0 move=0 actor=0 step=0 choose=0 tile=0 nearest=0 fire=0 advance=0 hit=0
+CLEAR update 2 frame 4 old=1 postworkNMIs=0
+NMI 2 frame 5 PC 8663
+RTI 2 frame 5 PC 8670 cycles 60
+HANDOFF 2 frame=5 start=87125 done=87278 publish=116821 interval=29780 newNMI=2 bodyCPU=135 nmiInBody=0 sample=0 minSP=f5 maxDepth=1 chooseCPU=0 player=0 actors=0 sight=0 shots=0 contacts=0 move=0 actor=0 step=0 choose=0 tile=0 nearest=0 fire=0 advance=0 hit=0
+CLEAR update 3 frame 5 old=1 postworkNMIs=0
+HANDOFF 3 frame=6 start=116905 done=119678 publish=146603 interval=29782 newNMI=3 bodyCPU=2755 nmiInBody=0 sample=0 minSP=f1 maxDepth=2 chooseCPU=0 player=0 actors=0 sight=0 shots=0 contacts=0 move=0 actor=0 step=0 choose=0 tile=0 nearest=0 fire=0 advance=0 hit=0
+CLEAR update 4 frame 7 old=1 postworkNMIs=0
+HANDOFF 4 frame=8 start=146687 done=196397 publish=206162 interval=59559 newNMI=5 bodyCPU=49632 nmiInBody=1 sample=0 minSP=e0 maxDepth=8 chooseCPU=26225 player=249 actors=39379 sight=312 shots=6781 contacts=2721 move=0 actor=4 step=4 choose=4 tile=19 nearest=1 fire=1 advance=2 hit=3
+VTLXX_MAZE_GAME_COMPLETE
+both load
+want={{0,5141,5205,5267,5347,13076,6186,6246,257,257,259,259,256,257,257,0,15,15,15,15,37,128,128,0,0},{0,5142,5206,5266,5346,12820,6188,6248,257,257,259,259,256,257,257,0,14,14,14,14,37,128,128,0,0}}
+RESET 860e -> driver b2c4
+NMI 1 frame 4 PC 8663
+RTI 1 frame 4 PC 8670 cycles 60
+NMI 2 frame 5 PC 8663
+RTI 2 frame 5 PC 8670 cycles 60
+CLEAR update 1 frame 5 old=1 postworkNMIs=0
+HANDOFF 1 frame=6 start=77761 done=132984 publish=146599 interval=0 newNMI=3 bodyCPU=55085 nmiInBody=2 sample=0 minSP=e0 maxDepth=8 chooseCPU=26225 player=3592 actors=39379 sight=312 shots=8891 contacts=2721 move=1 actor=4 step=4 choose=4 tile=22 nearest=1 fire=1 advance=2 hit=4
+CLEAR update 2 frame 6 old=1 postworkNMIs=0
+HANDOFF 2 frame=7 start=146683 done=172487 publish=176378 interval=29779 newNMI=4 bodyCPU=25786 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=3592 actors=10080 sight=312 shots=8891 contacts=2721 move=1 actor=4 step=4 choose=0 tile=6 nearest=0 fire=1 advance=2 hit=4
+VTLXX_MAZE_GAME_COMPLETE
+both boot
+want={{0,5141,5205,5267,5347,13076,0,6235,257,257,259,259,256,0,257,0,15,15,15,15,0,128,128,0,2},{0,5142,5206,5266,5346,12820,0,6237,257,257,259,259,256,0,257,0,14,14,14,14,0,128,128,0,0}}
+RESET 860e -> driver b168
+PAD 1 strobe 1,0 reads=8 snapshot=80
+NMI 1 frame 4 PC 8663
+RTI 1 frame 4 PC 8670 cycles 60
+NMI 2 frame 5 PC 8663
+RTI 2 frame 5 PC 8670 cycles 60
+CLEAR update 1 frame 5 old=1 postworkNMIs=0
+HANDOFF 1 frame=6 start=77474 done=130587 publish=146600 interval=0 newNMI=3 bodyCPU=52975 nmiInBody=2 sample=193 minSP=e1 maxDepth=8 chooseCPU=26225 player=3592 actors=39379 sight=312 shots=6781 contacts=2721 move=1 actor=4 step=4 choose=4 tile=21 nearest=1 fire=1 advance=2 hit=3
+PAD 2 strobe 1,0 reads=8 snapshot=80
+CLEAR update 2 frame 6 old=1 postworkNMIs=0
+HANDOFF 2 frame=7 start=147021 done=168567 publish=176385 interval=29785 newNMI=4 bodyCPU=21528 nmiInBody=0 sample=193 minSP=eb maxDepth=8 chooseCPU=0 player=3592 actors=10080 sight=312 shots=4633 contacts=2721 move=1 actor=4 step=4 choose=0 tile=4 nearest=0 fire=1 advance=2 hit=2
+VTLXX_MAZE_GAME_COMPLETE
+both cost
+want={{0,5141,5205,5267,5347,13076,6186,6246,257,257,259,259,256,257,257,0,15,15,15,15,37,128,128,0,0},{0,5142,5206,5266,5346,12820,6188,6248,257,257,259,259,256,257,257,0,14,14,14,14,37,128,128,0,0}}
+RESET 860e -> driver b2c4
+NMI 1 frame 4 PC 8663
+RTI 1 frame 4 PC 8670 cycles 60
+NMI 2 frame 5 PC 8663
+RTI 2 frame 5 PC 8670 cycles 60
+CLEAR update 1 frame 5 old=1 postworkNMIs=0
+HANDOFF 1 frame=6 start=77761 done=132984 publish=146599 interval=0 newNMI=3 bodyCPU=55085 nmiInBody=2 sample=0 minSP=e0 maxDepth=8 chooseCPU=26225 player=3592 actors=39379 sight=312 shots=8891 contacts=2721 move=1 actor=4 step=4 choose=4 tile=22 nearest=1 fire=1 advance=2 hit=4
+CLEAR update 2 frame 6 old=1 postworkNMIs=0
+HANDOFF 2 frame=7 start=146683 done=172487 publish=176378 interval=29779 newNMI=4 bodyCPU=25786 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=3592 actors=10080 sight=312 shots=8891 contacts=2721 move=1 actor=4 step=4 choose=0 tile=6 nearest=0 fire=1 advance=2 hit=4
+VTLXX_MAZE_GAME_COMPLETE
+both pad
+want={{0,5141,5205,5267,5347,13076,6186,6246,257,257,259,259,256,257,257,0,15,15,15,15,37,128,128,0,0},{0,5142,5206,5266,5346,12820,6188,6248,257,257,259,259,256,257,257,0,14,14,14,14,37,128,128,0,0}}
+RESET 860e -> driver b2cd
+PAD 1 strobe 1,0 reads=8 snapshot=80
+NMI 1 frame 4 PC 8663
+RTI 1 frame 4 PC 8670 cycles 60
+NMI 2 frame 5 PC 8663
+RTI 2 frame 5 PC 8670 cycles 60
+CLEAR update 1 frame 5 old=1 postworkNMIs=0
+HANDOFF 1 frame=6 start=78095 done=133318 publish=146603 interval=0 newNMI=3 bodyCPU=55085 nmiInBody=2 sample=193 minSP=e3 maxDepth=8 chooseCPU=26225 player=3592 actors=39379 sight=312 shots=8891 contacts=2721 move=1 actor=4 step=4 choose=4 tile=22 nearest=1 fire=1 advance=2 hit=4
+PAD 2 strobe 1,0 reads=8 snapshot=80
+CLEAR update 2 frame 6 old=1 postworkNMIs=0
+HANDOFF 2 frame=7 start=147024 done=172828 publish=176378 interval=29775 newNMI=4 bodyCPU=25786 nmiInBody=0 sample=193 minSP=eb maxDepth=8 chooseCPU=0 player=3592 actors=10080 sight=312 shots=8891 contacts=2721 move=1 actor=4 step=4 choose=0 tile=6 nearest=0 fire=1 advance=2 hit=4
+VTLXX_MAZE_GAME_COMPLETE
+both late
+want={{0,5141,5205,5267,5347,13076,6186,6246,257,257,259,259,256,257,257,0,15,15,15,15,37,128,128,0,0},{0,5142,5206,5266,5346,12820,6188,6248,257,257,259,259,256,257,257,0,14,14,14,14,37,128,128,0,0}}
+RESET 860e -> driver b2fe
+NMI 1 frame 4 PC 8663
+RTI 1 frame 4 PC 8670 cycles 60
+NMI 2 frame 5 PC 8663
+RTI 2 frame 5 PC 8670 cycles 60
+CLEAR update 1 frame 14 old=1 postworkNMIs=9
+HANDOFF 1 frame=15 start=77761 done=132984 publish=414625 interval=0 newNMI=12 bodyCPU=55085 nmiInBody=2 sample=0 minSP=e0 maxDepth=8 chooseCPU=26225 player=3592 actors=39379 sight=312 shots=8891 contacts=2721 move=1 actor=4 step=4 choose=4 tile=22 nearest=1 fire=1 advance=2 hit=4
+CLEAR update 2 frame 25 old=1 postworkNMIs=10
+HANDOFF 2 frame=26 start=414709 done=440513 publish=742212 interval=327587 newNMI=23 bodyCPU=25786 nmiInBody=0 sample=0 minSP=eb maxDepth=8 chooseCPU=0 player=3592 actors=10080 sight=312 shots=8891 contacts=2721 move=1 actor=4 step=4 choose=0 tile=6 nearest=0 fire=1 advance=2 hit=4
+VTLXX_MAZE_GAME_COMPLETE
