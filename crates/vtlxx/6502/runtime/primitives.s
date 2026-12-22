@@ -4,7 +4,7 @@
 .export rt_print_char, rt_print_number, rt_print_bytes, rt_read_char, rt_try_read_char, rt_read_entropy
 .import rt_need_one, rt_overflow, rt_input_failure, rt_push, rt_entropy_unavailable
 .import serial_in, serial_try_in, serial_out, entropy16
-.importzp rt_depth, rt_stack, rt_input_eof
+.importzp rt_depth, rt_stack_lo, rt_stack_hi, rt_input_eof
 .import rt_rng_state
 
 .importzp zp_phase
@@ -188,12 +188,8 @@ rt_read_entropy:
 
 rt_print_char:
     jsr rt_need_one
-    lda rt_depth
-    sec
-    sbc #1
-    asl a
-    tax
-    lda rt_stack,x
+    ldx rt_depth
+    lda rt_stack_lo-1,x
     jsr serial_out
     dec rt_depth
     rts
@@ -218,14 +214,10 @@ rt_print_bytes:
 
 rt_print_number:
     jsr rt_need_one
-    lda rt_depth
-    sec
-    sbc #1
-    asl a
-    tax
-    lda rt_stack,x
+    ldx rt_depth
+    lda rt_stack_lo-1,x
     sta number_low
-    lda rt_stack+1,x
+    lda rt_stack_hi-1,x
     sta number_high
     bpl @magnitude_ready
     lda #'-'

@@ -2,7 +2,7 @@
 .macpack longbranch
 .export _main, rt_test_probe
 .import rt_init, rt_push, rt_load_reg_byte, rt_store_reg_byte, serial_out, halt
-.importzp rt_depth, rt_stack, rt_regs
+.importzp rt_depth, rt_stack_lo, rt_stack_hi, rt_regs
 .include "runtime_macros.inc"
 
 .segment "BSS"
@@ -32,9 +32,9 @@ _main:
     jne bad
     lda index
     eor #$a5
-    cmp rt_stack+2
+    cmp rt_stack_lo+1
     jne bad
-    lda rt_stack+3
+    lda rt_stack_hi+1
     jne bad
     ; Observe the selected byte before the following store can mask damage.
     ldx index
@@ -45,18 +45,18 @@ _main:
     ; Write a different low byte with a nonzero high byte.
     lda index
     eor #$5a
-    sta rt_stack+2
+    sta rt_stack_lo+1
     lda #$ff
-    sta rt_stack+3
+    sta rt_stack_hi+1
     ldx index
     jsr rt_store_reg_byte
     lda rt_depth
     cmp #1
     jne bad
-    lda rt_stack
+    lda rt_stack_lo
     cmp #$34
     jne bad
-    lda rt_stack+1
+    lda rt_stack_hi
     cmp #$12
     jne bad
     ldx #51
@@ -99,10 +99,10 @@ _main:
     lda rt_depth
     cmp #16
     jne bad
-    lda rt_stack+30
+    lda rt_stack_lo+15
     cmp #255
     jne bad
-    lda rt_stack+31
+    lda rt_stack_hi+15
     jne bad
     ldx #0
     jsr rt_store_reg_byte
@@ -112,15 +112,13 @@ _main:
     lda rt_regs
     cmp #255
     jne bad
-    ldx #28
+    ldx #14
 @stack:
     txa
-    lsr a
-    cmp rt_stack,x
+    cmp rt_stack_lo,x
     jne bad
-    lda rt_stack+1,x
+    lda rt_stack_hi,x
     jne bad
-    dex
     dex
     bpl @stack
     lda #'K'
@@ -152,15 +150,13 @@ rt_test_probe:
     lda rt_depth
     cmp #16
     jne bad
-    ldx #30
+    ldx #15
 @stack:
     txa
-    lsr a
-    cmp rt_stack,x
+    cmp rt_stack_lo,x
     jne bad
-    lda rt_stack+1,x
+    lda rt_stack_hi,x
     jne bad
-    dex
     dex
     bpl @stack
 .elseif TEST_CASE = 3

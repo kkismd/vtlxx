@@ -1,5 +1,6 @@
 """Run ROMs built by the integration test's exact vtlxx6502 executable."""
 import hashlib
+import json
 import os
 from pathlib import Path
 import re
@@ -96,9 +97,15 @@ def main():
             mutate("bad-dma", [(dma + 1, b"\x03")], "DMA page or duplicate")
             ppu = instruction(bytes.fromhex("a9018d0720"))
             mutate("missing-ppu", [(ppu + 2, bytes([0xea] * 3))], "PPU transfer")
-            assert data[at(0xff00):at(0xff00) + 11] == bytes([0xff] * 11)
-            # Omit the 67th NMI's first write, within the observation window.
-            one_frame = bytes.fromhex("ad0506c943f005a9018d072060")
+            # Calibrate only the fault injection against the healthy ROM: startup
+            # cost can move NMI enable. The assertion window below stays fixed.
+            events = [json.loads(line) for line in (output / "stdout.jsonl").read_text(encoding="utf-8").splitlines()]
+            log = next(event["text"] for event in events if event["event"] == "lua_log")
+            enabled, = re.findall(r"^enable frame=(\d+) ", log, re.MULTILINE)
+            ordinal = 104 - int(enabled)
+            assert 1 <= ordinal <= 255
+            one_frame = bytes.fromhex("ad0506c9") + bytes([ordinal]) + bytes.fromhex("f005a9018d072060")
+            assert data[at(0xff00):at(0xff00) + len(one_frame)] == bytes([0xff] * len(one_frame))
             mutate("one-frame-missing-ppu", [(ppu + 2, bytes.fromhex("2000ff")),
                                             (at(0xff00), one_frame)], r"wrong value frame 10[0-7]\b")
             delay = bytes.fromhex("a203a0ff88d0fdcad0f860")

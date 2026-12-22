@@ -5,7 +5,7 @@
 .import rt_load_storage, rt_store_storage
 .import rt_load_storage_low, rt_load_storage_high
 .import rt_store_storage_low, rt_store_storage_high
-.importzp rt_depth, rt_stack
+.importzp rt_depth, rt_stack_lo, rt_stack_hi
 
 .macro REQUIRE location, expected
     lda location
@@ -29,26 +29,26 @@ _main:
     PUSH $ffff             ; alias 255, zero-extended high read
     jsr rt_load_storage_high
     REQUIRE rt_depth, 2
-    REQUIRE rt_stack+2, $ab
-    REQUIRE rt_stack+3, 0
+    REQUIRE rt_stack_lo+1, $ab
+    REQUIRE rt_stack_hi+1, 0
     PUSH $0100             ; alias zero; store only low eight bits
     PUSH $01ff
     jsr rt_store_storage_low
     REQUIRE rt_depth, 2
     PUSH $0000
     jsr rt_load_storage
-    REQUIRE rt_stack+4, $ff
-    REQUIRE rt_stack+5, $12
+    REQUIRE rt_stack_lo+2, $ff
+    REQUIRE rt_stack_hi+2, $12
     PUSH $00ff
     PUSH $0100
     jsr rt_store_storage_high
     REQUIRE rt_depth, 3
     PUSH $ffff
     jsr rt_load_storage
-    REQUIRE rt_stack+6, $cd
-    REQUIRE rt_stack+7, 0
-    REQUIRE rt_stack, $57
-    REQUIRE rt_stack+1, $13
+    REQUIRE rt_stack_lo+3, $cd
+    REQUIRE rt_stack_hi+3, 0
+    REQUIRE rt_stack_lo, $57
+    REQUIRE rt_stack_hi, $13
 
     ; Independent examples. Keep one sentinel below each operation.
     jsr rt_init
@@ -56,13 +56,13 @@ _main:
     PUSH 128
     jsr rt_load_storage_low
     REQUIRE rt_depth, 2
-    REQUIRE rt_stack+2, 0
-    REQUIRE rt_stack+3, 0
+    REQUIRE rt_stack_lo+1, 0
+    REQUIRE rt_stack_hi+1, 0
     dec rt_depth
     PUSH 128
     jsr rt_load_storage_high
-    REQUIRE rt_stack+2, 0
-    REQUIRE rt_stack+3, 0
+    REQUIRE rt_stack_lo+1, 0
+    REQUIRE rt_stack_hi+1, 0
     dec rt_depth
 
     ; Set adjacent cells via ordinary whole-cell storage.
@@ -79,19 +79,19 @@ _main:
     PUSH $017f              ; low-byte address 127, upper byte nonzero
     jsr rt_load_storage_low
     REQUIRE rt_depth, 2
-    REQUIRE rt_stack+2, $34
-    REQUIRE rt_stack+3, 0
+    REQUIRE rt_stack_lo+1, $34
+    REQUIRE rt_stack_hi+1, 0
     dec rt_depth
     PUSH 128
     jsr rt_load_storage_high
     REQUIRE rt_depth, 2
-    REQUIRE rt_stack+2, $ab
-    REQUIRE rt_stack+3, 0
+    REQUIRE rt_stack_lo+1, $ab
+    REQUIRE rt_stack_hi+1, 0
     dec rt_depth
     PUSH 257                ; alias 1
     jsr rt_load_storage_low
-    REQUIRE rt_stack+2, $78
-    REQUIRE rt_stack+3, 0
+    REQUIRE rt_stack_lo+1, $78
+    REQUIRE rt_stack_hi+1, 0
     dec rt_depth
 
     ; Four independently observed writes, including both high-bit values.
@@ -101,8 +101,8 @@ _main:
     REQUIRE rt_depth, 1
     PUSH 127
     jsr rt_load_storage
-    REQUIRE rt_stack+2, $00
-    REQUIRE rt_stack+3, $12
+    REQUIRE rt_stack_lo+1, $00
+    REQUIRE rt_stack_hi+1, $12
     dec rt_depth
 
     PUSH 128
@@ -111,13 +111,13 @@ _main:
     REQUIRE rt_depth, 1
     PUSH 128
     jsr rt_load_storage
-    REQUIRE rt_stack+2, $cd
-    REQUIRE rt_stack+3, $ff
+    REQUIRE rt_stack_lo+1, $cd
+    REQUIRE rt_stack_hi+1, $ff
     dec rt_depth
     PUSH 127                ; adjacent cell survived the write at 128
     jsr rt_load_storage
-    REQUIRE rt_stack+2, $00
-    REQUIRE rt_stack+3, $12
+    REQUIRE rt_stack_lo+1, $00
+    REQUIRE rt_stack_hi+1, $12
     dec rt_depth
 
     PUSH 257                ; alias 1; preserve existing low byte
@@ -126,8 +126,8 @@ _main:
     REQUIRE rt_depth, 1
     PUSH 1
     jsr rt_load_storage
-    REQUIRE rt_stack+2, $78
-    REQUIRE rt_stack+3, $00
+    REQUIRE rt_stack_lo+1, $78
+    REQUIRE rt_stack_hi+1, $00
     dec rt_depth
 
     PUSH 127
@@ -136,18 +136,18 @@ _main:
     REQUIRE rt_depth, 1
     PUSH 127
     jsr rt_load_storage
-    REQUIRE rt_stack+2, $ff
-    REQUIRE rt_stack+3, $12
+    REQUIRE rt_stack_lo+1, $ff
+    REQUIRE rt_stack_hi+1, $12
     dec rt_depth
     ; The write at 127 must not alter its adjacent cell 128.
     PUSH 128
     jsr rt_load_storage
-    REQUIRE rt_stack+2, $cd
-    REQUIRE rt_stack+3, $ff
+    REQUIRE rt_stack_lo+1, $cd
+    REQUIRE rt_stack_hi+1, $ff
     dec rt_depth
     REQUIRE rt_depth, 1
-    REQUIRE rt_stack, $57
-    REQUIRE rt_stack+1, $13
+    REQUIRE rt_stack_lo, $57
+    REQUIRE rt_stack_hi, $13
 
     ; Read replaces the index at full depth, leaving all 15 lower cells.
     jsr rt_init
@@ -160,10 +160,10 @@ _main:
     PUSH 128
     jsr rt_load_storage_high
     REQUIRE rt_depth, 16
-    REQUIRE rt_stack+30, $ab
-    REQUIRE rt_stack+31, 0
+    REQUIRE rt_stack_lo+15, $ab
+    REQUIRE rt_stack_hi+15, 0
     .repeat 15, I
-        REQUIRE rt_stack+(2*I), I
-        REQUIRE rt_stack+(2*I)+1, $12
+        REQUIRE rt_stack_lo+I, I
+        REQUIRE rt_stack_hi+I, $12
     .endrepeat
     DONE

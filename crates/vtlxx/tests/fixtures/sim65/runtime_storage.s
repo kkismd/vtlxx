@@ -3,7 +3,7 @@
 .export _main
 .import rt_init, rt_push, rt_load_storage, rt_store_storage
 .import rt_load_reg, rt_store_reg, halt
-.importzp rt_depth, rt_stack, rt_input_eof
+.importzp rt_depth, rt_stack_lo, rt_stack_hi, rt_input_eof
 .include "runtime_macros.inc"
 
 .segment "BSS"
@@ -49,11 +49,11 @@ _main:
     lda rt_depth
     cmp #2
     jne @fail
-    lda rt_stack+2
+    lda rt_stack_lo+1
     eor #$a5
     cmp index
     jne @fail
-    lda rt_stack+3
+    lda rt_stack_hi+1
     cmp index
     jne @fail
     dec rt_depth
@@ -63,45 +63,45 @@ _main:
     ; High index bits are ignored: -1=255, 256=0, 257=1.
     PUSH -1
     jsr rt_load_storage
-    lda rt_stack+2
+    lda rt_stack_lo+1
     cmp #$5a
     jne @fail
-    lda rt_stack+3
+    lda rt_stack_hi+1
     cmp #$ff
     jne @fail
     dec rt_depth
     PUSH 256
     jsr rt_load_storage
-    lda rt_stack+2
+    lda rt_stack_lo+1
     cmp #$a5
     jne @fail
-    lda rt_stack+3
+    lda rt_stack_hi+1
     jne @fail
     dec rt_depth
     PUSH 257
     jsr rt_load_storage
-    lda rt_stack+2
+    lda rt_stack_lo+1
     cmp #$a4
     jne @fail
-    lda rt_stack+3
+    lda rt_stack_hi+1
     cmp #1
     jne @fail
     dec rt_depth
     ldx #7
     jsr rt_load_reg
-    lda rt_stack+2
+    lda rt_stack_lo+1
     cmp #<5678
     jne @fail
-    lda rt_stack+3
+    lda rt_stack_hi+1
     cmp #>5678
     jne @fail
     lda rt_input_eof
     cmp #1
     jne @fail
-    lda rt_stack
+    lda rt_stack_lo
     cmp #<1234
     jne @fail
-    lda rt_stack+1
+    lda rt_stack_hi
     cmp #>1234
     jne @fail
 
@@ -117,28 +117,28 @@ _main:
     jsr rt_store_storage
     PUSH 255
     jsr rt_load_storage
-    lda rt_stack+4
+    lda rt_stack_lo+2
     cmp #<1111
     jne @fail
-    lda rt_stack+5
+    lda rt_stack_hi+2
     cmp #>1111
     jne @fail
     dec rt_depth
     PUSH 0
     jsr rt_load_storage
-    lda rt_stack+4
+    lda rt_stack_lo+2
     cmp #<2222
     jne @fail
-    lda rt_stack+5
+    lda rt_stack_hi+2
     cmp #>2222
     jne @fail
     dec rt_depth
     PUSH 1
     jsr rt_load_storage
-    lda rt_stack+4
+    lda rt_stack_lo+2
     cmp #<3333
     jne @fail
-    lda rt_stack+5
+    lda rt_stack_hi+2
     cmp #>3333
     jne @fail
 
@@ -151,8 +151,8 @@ _main:
     ldx #0
     jsr rt_push
     jsr rt_load_storage
-    lda rt_stack
-    ora rt_stack+1
+    lda rt_stack_lo
+    ora rt_stack_hi
     jne @fail
     dec rt_depth
     inc index
