@@ -2,7 +2,7 @@
 .macpack longbranch
 .export _main, rt_test_probe
 .import rt_init, rt_push, rt_peek, rt_poke, serial_out, halt
-.importzp rt_depth, rt_stack
+.importzp rt_depth, rt_stack_lo, rt_stack_hi
 .include "runtime_macros.inc"
 
 .segment "BSS"
@@ -50,10 +50,10 @@ _main:
     cmp #2
     jne bad
     ldx index
-    lda rt_stack+2
+    lda rt_stack_lo+1
     cmp values_lo,x
     jne bad
-    lda rt_stack+3
+    lda rt_stack_hi+1
     jne bad
     dec rt_depth
     jsr check_guards
@@ -84,10 +84,10 @@ rt_test_probe:
     lda rt_depth
     cmp #1
     jne bad
-    lda rt_stack
+    lda rt_stack_lo
     cmp #<target
     jne bad
-    lda rt_stack+1
+    lda rt_stack_hi
     cmp #>target
     jne bad
 .else
@@ -108,10 +108,10 @@ rt_test_probe:
     rts
 
 check_guards:
-    lda rt_stack
+    lda rt_stack_lo
     cmp #$34
     jne bad
-    lda rt_stack+1
+    lda rt_stack_hi
     cmp #$12
     jne bad
     lda guard_before

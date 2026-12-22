@@ -4,7 +4,7 @@
 .export _main, rt_test_probe
 .import rt_init, rt_push, rt_add, rt_div, rt_rem, rt_store_storage, rt_store_reg, rt_read_char, rt_try_read_char, rt_read_entropy
 .import entropy_test_calls
-.importzp rt_depth, rt_stack, rt_regs
+.importzp rt_depth, rt_stack_lo, rt_stack_hi, rt_regs
 .import rt_storage
 .import rt_rng_state
 .import serial_in, serial_out, halt
@@ -123,10 +123,10 @@ rt_test_probe:
     lda rt_depth
     cmp #1
     bne @bad
-    lda rt_stack
+    lda rt_stack_lo
     cmp #$34
     bne @bad
-    lda rt_stack+1
+    lda rt_stack_hi
     cmp #$12
     bne @bad
 .elseif TEST_CASE = 2
@@ -136,37 +136,35 @@ rt_test_probe:
     ldx #0
 @cell:
     txa
-    lsr a
-    cmp rt_stack,x
+    cmp rt_stack_lo,x
     bne @bad
-    lda rt_stack+1,x
+    lda rt_stack_hi,x
     bne @bad
     inx
-    inx
-    cpx #32
+    cpx #16
     bne @cell
 .elseif TEST_CASE = 3 .or TEST_CASE = 4
     lda rt_depth
     cmp #2
     bne @bad
-    lda rt_stack
+    lda rt_stack_lo
     cmp #$f9
     bne @bad
-    lda rt_stack+1
+    lda rt_stack_hi
     cmp #$ff
     bne @bad
-    lda rt_stack+2
+    lda rt_stack_lo+1
     bne @bad
-    lda rt_stack+3
+    lda rt_stack_hi+1
     bne @bad
 .elseif TEST_CASE = 5
     lda rt_depth
     cmp #1
     bne @bad
-    lda rt_stack
+    lda rt_stack_lo
     cmp #42
     bne @bad
-    lda rt_stack+1
+    lda rt_stack_hi
     bne @bad
 .elseif TEST_CASE = 6
     lda rt_depth
@@ -178,14 +176,12 @@ rt_test_probe:
     ldx #0
 @input_stack:
     txa
-    lsr a
-    cmp rt_stack,x
+    cmp rt_stack_lo,x
     bne @bad
-    lda rt_stack+1,x
+    lda rt_stack_hi,x
     bne @bad
     inx
-    inx
-    cpx #32
+    cpx #16
     bne @input_stack
 .if TEST_CASE = 7
     jsr serial_in
@@ -226,23 +222,21 @@ rt_test_probe:
     ldx #0
 @full:
     txa
-    lsr a
-    cmp rt_stack,x
+    cmp rt_stack_lo,x
     bne @bad
-    lda rt_stack+1,x
+    lda rt_stack_hi,x
     bne @bad
     inx
-    inx
-    cpx #32
+    cpx #16
     bne @full
 .elseif TEST_CASE = 9
     lda rt_depth
     cmp #1
     bne @bad
-    lda rt_stack
+    lda rt_stack_lo
     cmp #$34
     bne @bad
-    lda rt_stack+1
+    lda rt_stack_hi
     cmp #$12
     bne @bad
     lda entropy_test_calls
@@ -296,14 +290,12 @@ rt_test_probe:
     ldx #0
 @full_initialized:
     txa
-    lsr a
-    cmp rt_stack,x
+    cmp rt_stack_lo,x
     bne @bad
-    lda rt_stack+1,x
+    lda rt_stack_hi,x
     bne @bad
     inx
-    inx
-    cpx #32
+    cpx #16
     bne @full_initialized
 .elseif TEST_CASE = 11
     lda rt_depth
@@ -312,22 +304,22 @@ rt_test_probe:
     lda entropy_test_calls
     cmp #1
     bne @bad
-    lda rt_stack
+    lda rt_stack_lo
     cmp #$34
     bne @bad
-    lda rt_stack+1
+    lda rt_stack_hi
     cmp #$12
     bne @bad
-    lda rt_stack+2
+    lda rt_stack_lo+1
     cmp #$c0
     bne @bad
-    lda rt_stack+3
+    lda rt_stack_hi+1
     cmp #$40
     bne @bad
-    lda rt_stack+4
+    lda rt_stack_lo+2
     cmp #$10
     bne @bad
-    lda rt_stack+5
+    lda rt_stack_hi+2
     cmp #$30
     bne @bad
     lda rt_rng_state
@@ -346,10 +338,10 @@ rt_test_probe:
     lda rt_depth
     cmp #1
     bne @bad
-    lda rt_stack
+    lda rt_stack_lo
     cmp #$c0
     bne @bad
-    lda rt_stack+1
+    lda rt_stack_hi
     cmp #$40
     bne @bad
     lda entropy_test_calls

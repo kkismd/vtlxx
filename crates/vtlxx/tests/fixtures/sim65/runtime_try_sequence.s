@@ -3,7 +3,7 @@
 .import rt_init, rt_read_char, rt_try_read_char
 .import script_try_calls, script_cursor
 .import serial_out, halt
-.importzp rt_depth, rt_stack, rt_input_eof
+.importzp rt_depth, rt_stack_lo, rt_stack_hi, rt_input_eof
 
 .segment "RODATA"
 test_input_events:
@@ -27,35 +27,35 @@ _main:
     lda rt_depth
     cmp #7
     bne @bad
-    lda rt_stack
-    ora rt_stack+1
-    ora rt_stack+2
-    ora rt_stack+3
-    ora rt_stack+5
-    ora rt_stack+7
+    lda rt_stack_lo
+    ora rt_stack_hi
+    ora rt_stack_lo+1
+    ora rt_stack_hi+1
+    ora rt_stack_hi+2
+    ora rt_stack_hi+3
     bne @bad
-    lda rt_stack+4
+    lda rt_stack_lo+2
     cmp #127
     bne @bad
-    lda rt_stack+6
+    lda rt_stack_lo+3
     cmp #255
     bne @bad
-    lda rt_stack+8
+    lda rt_stack_lo+4
     cmp #$ff
     bne @bad
-    lda rt_stack+9
+    lda rt_stack_hi+4
     cmp #$ff
     bne @bad
-    lda rt_stack+10
+    lda rt_stack_lo+5
     cmp #$ff
     bne @bad
-    lda rt_stack+11
+    lda rt_stack_hi+5
     cmp #$ff
     bne @bad
-    lda rt_stack+12
+    lda rt_stack_lo+6
     cmp #$ff
     bne @bad
-    lda rt_stack+13
+    lda rt_stack_hi+6
     cmp #$ff
     bne @bad
     lda rt_input_eof

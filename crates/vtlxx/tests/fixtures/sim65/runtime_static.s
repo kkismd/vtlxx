@@ -3,7 +3,7 @@
 .export _main, rt_test_probe
 .import rt_init, rt_push, rt_read_static, serial_out, halt
 .import rt_storage
-.importzp rt_depth, rt_stack, rt_lhs, rt_rhs, rt_input_eof, rt_regs
+.importzp rt_depth, rt_stack_lo, rt_stack_hi, rt_lhs, rt_rhs, rt_input_eof, rt_regs
 
 .segment "RODATA"
 data:
@@ -59,14 +59,14 @@ _main:
     lda rt_depth
     cmp #2
     jne @bad
-    lda rt_stack+2
+    lda rt_stack_lo+1
 .if TEST_CASE = 1
     cmp #$80
 .else
     cmp #$ff
 .endif
     jne @bad
-    lda rt_stack+3
+    lda rt_stack_hi+1
     jne @bad
     jsr check_common
     lda #'K'
@@ -90,22 +90,22 @@ rt_test_probe:
     cmp #2
     jne @probe_bad
 .if TEST_CASE = 3
-    lda rt_stack+2
+    lda rt_stack_lo+1
     cmp #$ff
     jne @probe_bad
-    lda rt_stack+3
+    lda rt_stack_hi+1
     cmp #$ff
     jne @probe_bad
 .elseif TEST_CASE = 4 .or TEST_CASE = 5
-    lda rt_stack+2
+    lda rt_stack_lo+1
     cmp #TEST_CASE-3
     jne @probe_bad
-    lda rt_stack+3
+    lda rt_stack_hi+1
     cmp #1
     jne @probe_bad
 .else
-    lda rt_stack+2
-    ora rt_stack+3
+    lda rt_stack_lo+1
+    ora rt_stack_hi+1
     jne @probe_bad
 .endif
     jsr check_common
@@ -119,10 +119,10 @@ rt_test_probe:
     rts
 
 check_common:
-    lda rt_stack
+    lda rt_stack_lo
     cmp #$34
     jne check_bad
-    lda rt_stack+1
+    lda rt_stack_hi
     cmp #$12
     jne check_bad
     jsr check_state

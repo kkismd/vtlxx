@@ -2,7 +2,7 @@
 .export _main, rt_test_probe, test_input_events, test_input_end
 .import rt_init, rt_push, rt_try_read_char
 .import script_try_calls, serial_out, halt
-.importzp rt_depth, rt_stack, rt_input_eof
+.importzp rt_depth, rt_stack_lo, rt_stack_hi, rt_input_eof
 
 .segment "RODATA"
 test_input_events:
@@ -25,19 +25,17 @@ _main:
     ldx #0
 @prefix:
     txa
-    lsr a
-    cmp rt_stack,x
+    cmp rt_stack_lo,x
     bne @bad
-    lda rt_stack+1,x
+    lda rt_stack_hi,x
     bne @bad
     inx
-    inx
-    cpx #30
+    cpx #15
     bne @prefix
-    lda rt_stack+30
+    lda rt_stack_lo+15
     cmp #65
     bne @bad
-    lda rt_stack+31
+    lda rt_stack_hi+15
     bne @bad
     lda script_try_calls
     cmp #1
@@ -84,14 +82,12 @@ rt_test_probe:
     ldx #0
 @probe_prefix:
     txa
-    lsr a
-    cmp rt_stack,x
+    cmp rt_stack_lo,x
     bne @probe_bad
-    lda rt_stack+1,x
+    lda rt_stack_hi,x
     bne @probe_bad
     inx
-    inx
-    cpx #32
+    cpx #16
     bne @probe_prefix
     lda #'K'
     jsr serial_out

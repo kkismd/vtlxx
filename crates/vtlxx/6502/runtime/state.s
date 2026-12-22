@@ -1,4 +1,4 @@
-; EC07 target-private runtime state. Cells are little-endian signed 16-bit words.
+; EC07 target-private runtime state. Cells are signed 16-bit values; the private value stack has separate byte planes.
 .setcpu "6502"
 
 .export rt_init, rt_push, rt_pop_condition, rt_load_reg, rt_store_reg
@@ -11,7 +11,7 @@
 .export rt_need_one, rt_need_two, rt_commit_binary
 .export rt_underflow, rt_overflow, rt_div_zero, rt_rem_zero, rt_entropy_unavailable, rt_input_failure
 .export rt_rng_state
-.exportzp rt_depth, rt_stack, rt_lhs, rt_rhs, rt_result, rt_regs
+.exportzp rt_depth, rt_stack_lo, rt_stack_hi, rt_lhs, rt_rhs, rt_result, rt_regs
 .exportzp rt_input_eof
 .import halt
 .ifdef ENTROPY16_TEST
@@ -23,12 +23,16 @@
 
 .importzp zp_phase
 rt_depth = zp_phase + 0
-rt_stack = zp_phase + 1
+; Runtime-only aliases of the shared phase. Nonempty top is plane-1+depth.
+rt_stack_lo = zp_phase + 1
+rt_stack_hi = zp_phase + 17
+.assert rt_stack_lo >= 1, lderror, "stack plane-1 must not wrap"
+.assert zp_phase + 99 <= $ff, lderror, "shared phase must fit in zero page"
 rt_regs = zp_phase + 33
 rt_lhs = zp_phase + 85
 rt_rhs = zp_phase + 87
 rt_result = zp_phase + 89
-rt_index = zp_phase + 91
+rt_index = zp_phase + 91       ; reserved; no store_reg spill
 rt_input_eof = zp_phase + 92
 
 .ifdef NES_CROSS
@@ -85,16 +89,8 @@ rt_push:
     bcc @space
     jmp rt_overflow
 @space:
-    pha
-    txa
-    pha
-    tya
-    asl a
-    tay
-    pla
-    sta rt_stack+1,y
-    pla
-    sta rt_stack,y
+    stx z:rt_stack_hi,y
+    sta a:rt_stack_lo,y
     inc rt_depth
     rts
 
@@ -102,14 +98,10 @@ rt_push:
 ; Keep the condition's bytes intact until the underflow check succeeds.
 rt_pop_condition:
     jsr rt_need_one
-    lda rt_depth
-    sec
-    sbc #1
-    asl a
-    tay
+    ldx rt_depth
     dec rt_depth
-    lda rt_stack,y
-    ora rt_stack+1,y
+    lda rt_stack_lo-1,x
+    ora rt_stack_hi-1,x
     rts
 
 rt_need_one:
@@ -121,37 +113,29 @@ rt_need_one:
 
 ; Keep the committed stack untouched until a helper has computed its result.
 rt_need_two:
-    lda rt_depth
-    cmp #2
+    ldx rt_depth
+    cpx #2
     bcs @present
     jmp rt_underflow
 @present:
-    sec
-    sbc #2
-    asl a
-    tay
-    lda rt_stack,y
+    dex                     ; depth-1: rhs slot
+    lda rt_stack_lo-1,x
     sta rt_lhs
-    lda rt_stack+1,y
+    lda rt_stack_hi-1,x
     sta rt_lhs+1
-    iny
-    iny
-    lda rt_stack,y
+    lda rt_stack_lo,x
     sta rt_rhs
-    lda rt_stack+1,y
+    lda rt_stack_hi,x
     sta rt_rhs+1
     rts
 
 rt_commit_binary:
-    lda rt_depth
-    sec
-    sbc #2
-    asl a
-    tay
+    ldx rt_depth
+    dex
     lda rt_result
-    sta rt_stack,y
+    sta rt_stack_lo-1,x
     lda rt_result+1
-    sta rt_stack+1,y
+    sta rt_stack_hi-1,x
     dec rt_depth
     rts
 
@@ -168,19 +152,14 @@ rt_load_reg:
     jmp rt_push
 
 rt_store_reg:
-    stx rt_index
-    jsr rt_need_one
-    lda rt_index
+    jsr rt_need_one          ; preserves register number in X
+    txa
     asl a
     tax
-    lda rt_depth
-    sec
-    sbc #1
-    asl a
-    tay
-    lda rt_stack,y
+    ldy rt_depth
+    lda rt_stack_lo-1,y
     sta rt_regs,x
-    lda rt_stack+1,y
+    lda rt_stack_hi-1,y
     sta rt_regs+1,x
     dec rt_depth
     rts
@@ -194,12 +173,8 @@ rt_load_reg_byte:
 
 rt_store_reg_byte:
     jsr rt_need_one
-    lda rt_depth
-    sec
-    sbc #1
-    asl a
-    tay
-    lda rt_stack,y
+    ldy rt_depth
+    lda rt_stack_lo-1,y
     sta rt_regs,x
     dec rt_depth
     rts
@@ -207,17 +182,13 @@ rt_store_reg_byte:
 ; The low eight address bits select one of 256 Cells.
 rt_load_storage:
     jsr rt_need_one
-    lda rt_depth
-    sec
-    sbc #1
-    asl a
-    tay
-    lda rt_stack,y
+    ldy rt_depth
+    lda rt_stack_lo-1,y
     tax
     lda rt_storage,x
-    sta rt_stack,y
+    sta rt_stack_lo-1,y
     lda rt_storage+256,x
-    sta rt_stack+1,y
+    sta rt_stack_hi-1,y
     rts
 
 rt_store_storage:
@@ -236,27 +207,16 @@ rt_store_storage:
 ; live range is confined to this call, as with the arithmetic helpers.
 rt_peek:
     jsr rt_need_one
-    lda rt_depth
-    sec
-    sbc #1
-    asl a
-    tay
-    lda rt_stack,y
+    ldx rt_depth
+    lda rt_stack_lo-1,x
     sta rt_lhs
-    lda rt_stack+1,y
+    lda rt_stack_hi-1,x
     sta rt_lhs+1
     ldy #0
     lda (rt_lhs),y
-    pha
-    lda rt_depth
-    sec
-    sbc #1
-    asl a
-    tay
-    pla
-    sta rt_stack,y
+    sta rt_stack_lo-1,x
     lda #0
-    sta rt_stack+1,y
+    sta rt_stack_hi-1,x
     rts
 
 rt_poke:
@@ -272,39 +232,28 @@ rt_poke:
 ; Replace the signed index on top with an unsigned byte only after validation.
 rt_read_static:
     jsr rt_need_one
-    lda rt_depth
-    sec
-    sbc #1
-    asl a
-    tay
-    lda rt_stack+1,y
+    ldx rt_depth
+    lda rt_stack_hi-1,x
     bmi @bounds
     cmp rt_rhs+1
     bcc @valid
     bne @bounds
-    lda rt_stack,y
+    lda rt_stack_lo-1,x
     cmp rt_rhs
     bcs @bounds
 @valid:
     clc
     lda rt_lhs
-    adc rt_stack,y
+    adc rt_stack_lo-1,x
     sta rt_result
     lda rt_lhs+1
-    adc rt_stack+1,y
+    adc rt_stack_hi-1,x
     sta rt_result+1
     ldy #0
     lda (rt_result),y
-    pha
-    lda rt_depth
-    sec
-    sbc #1
-    asl a
-    tay
-    pla
-    sta rt_stack,y
+    sta rt_stack_lo-1,x
     lda #0
-    sta rt_stack+1,y
+    sta rt_stack_hi-1,x
     rts
 @bounds:
     jmp rt_static_bounds
@@ -357,17 +306,13 @@ rt_static_bounds:
 .macro LOAD_STORAGE_BYTE name, offset
 name:
     jsr rt_need_one
-    lda rt_depth
-    sec
-    sbc #1
-    asl a
-    tay
-    lda rt_stack,y
+    ldy rt_depth
+    lda rt_stack_lo-1,y
     tax
     lda rt_storage+offset,x
-    sta rt_stack,y
+    sta rt_stack_lo-1,y
     lda #0
-    sta rt_stack+1,y
+    sta rt_stack_hi-1,y
     rts
 .endmacro
 

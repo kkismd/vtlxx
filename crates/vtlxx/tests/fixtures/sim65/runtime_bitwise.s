@@ -2,7 +2,7 @@
 .setcpu "6502"
 .export _main
 .import rt_init, rt_push, rt_and, rt_or, rt_xor, serial_out, halt
-.importzp rt_depth, rt_stack
+.importzp rt_depth, rt_stack_lo, rt_stack_hi
 .include "runtime_macros.inc"
 
 .macro CHECK op, lhs, rhs, result
@@ -10,7 +10,7 @@
     PUSH $1234
     PUSH lhs
     PUSH rhs
-    ; Stack indexing requires binary mode; the bitwise result ignores carry.
+    ; Use the runtime binary-mode contract and exercise both carry inputs.
     cld
 .if (rhs) & 1
     sec
@@ -70,39 +70,38 @@ _main:
     jmp halt
 
 check_result:
-    cmp rt_stack+2
+    cmp rt_stack_lo+1
     bne bad
-    cpx rt_stack+3
+    cpx rt_stack_hi+1
     bne bad
     lda rt_depth
     cmp #2
     bne bad
-    lda rt_stack
+    lda rt_stack_lo
     cmp #$34
     bne bad
-    lda rt_stack+1
+    lda rt_stack_hi
     cmp #$12
     bne bad
     rts
 check_full_result:
-    cmp rt_stack+28
+    cmp rt_stack_lo+14
     bne bad
-    cpx rt_stack+29
+    cpx rt_stack_hi+14
     bne bad
     lda rt_depth
     cmp #15
     bne bad
     ldy #0
 @check_lower:
-    lda rt_stack,y
+    lda rt_stack_lo,y
     cmp #$34
     bne bad
-    iny
-    lda rt_stack,y
+    lda rt_stack_hi,y
     cmp #$12
     bne bad
     iny
-    cpy #28
+    cpy #14
     bne @check_lower
     rts
 bad:

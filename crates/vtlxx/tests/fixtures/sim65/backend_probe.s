@@ -8,7 +8,7 @@
 .import cc_load_reg, cc_store_reg, cc_load_reg_byte, cc_store_reg_byte
 .import rt_load_reg_byte, rt_store_reg_byte
 .import cc_byte_op, cc_byte_store_cell, cc_byte_operand, cc_byte_indexed, cc_byte_wait
-.importzp rt_regs, rt_stack
+.importzp rt_regs, rt_stack_lo, rt_stack_hi
 .import cc_jump_placeholder, cc_jz_placeholder, cc_patch_here, cc_jump_to
 .import cc_begin_owner, cc_complete_owner, cc_is_bound, cc_publish, cc_resolve
 .import cc_define_label, cc_label_jump
@@ -1429,10 +1429,10 @@ probe_session:
     lda rt_depth
     cmp #1
     jne bad
-    lda rt_stack
+    lda rt_stack_lo
     cmp #$55
     jne bad
-    lda rt_stack+1
+    lda rt_stack_hi
     cmp #$a6
     jne bad
     lda #3
@@ -1458,10 +1458,10 @@ probe_session:
     lda rt_regs+49
     cmp #$aa
     jne bad
-    lda rt_stack
+    lda rt_stack_lo
     cmp #$55
     jne bad
-    lda rt_stack+1
+    lda rt_stack_hi
     cmp #$a6
     jne bad
     lda rt_depth
@@ -1946,10 +1946,10 @@ probe_session:
     lda rt_depth
     cmp #1
     jne bad
-    lda rt_stack
+    lda rt_stack_lo
     cmp #$55
     jne bad
-    lda rt_stack+1
+    lda rt_stack_hi
     cmp #$a6
     jne bad
 .elseif TEST_CASE = 83
@@ -2081,16 +2081,16 @@ probe_session:
     lda rt_depth
     cmp #2
     jne bad
-    lda rt_stack
+    lda rt_stack_lo
     cmp #$73
     jne bad
-    lda rt_stack+1
+    lda rt_stack_hi
     cmp #$91
     jne bad
-    lda rt_stack+2
+    lda rt_stack_lo+1
     cmp #$42
     jne bad
-    lda rt_stack+3
+    lda rt_stack_hi+1
     jne bad
 .elseif TEST_CASE = 94
     ldx #0
