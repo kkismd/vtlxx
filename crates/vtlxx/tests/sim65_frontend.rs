@@ -1367,7 +1367,10 @@ fn ordinary_selector_deep_expression_preserves_stack_guard() {
 fn ordinary_selector_emits_resolved_offsets_before_store() {
     assert_procedure_bytes(
         b"&=p [ AH=BL A=B ]",
-        "$A2,2,$20,<rt_load_reg_byte,>rt_load_reg_byte,$A2,1,$20,<rt_store_reg_byte,>rt_store_reg_byte,$A2,1,$20,<rt_load_reg,>rt_load_reg,$A2,0,$20,<rt_store_reg,>rt_store_reg,$60",
+        concat!(
+            "$A5,<(rt_regs+2),$A2,0,$20,<rt_push,>rt_push,$A2,1,$20,<rt_store_reg_byte,>rt_store_reg_byte,",
+            "$A5,<(rt_regs+2),$A6,<(rt_regs+3),$20,<rt_push,>rt_push,$A2,0,$20,<rt_store_reg,>rt_store_reg,$60",
+        ),
     );
 }
 
@@ -1396,7 +1399,8 @@ fn assert_procedure_bytes(source: &[u8], expected: &str) {
     );
     let basic = format!(
         "{basic}\n\
-         .import rt_load_reg_byte, rt_store_reg_byte, rt_load_reg, rt_store_reg, rt_push\n\
+         .importzp rt_regs\n\
+         .import rt_store_reg_byte, rt_store_reg, rt_push\n\
          .segment \"ZEROPAGE\"\n\
          probe_selector_ptr: .res 2\n\
          .segment \"RODATA\"\n\

@@ -88,6 +88,9 @@ fn build_and_run(case: u8) -> Result<Output, String> {
         if index == 0 {
             args.extend([OsStr::new("-D"), OsStr::new(&case_define)]);
         }
+        if matches!(case, 113 | 114) && source.ends_with("runtime/state.s") {
+            args.extend([OsStr::new("-D"), OsStr::new("RT_TEST_PROBE=1")]);
+        }
         args.extend([source.as_os_str(), OsStr::new("-o"), object.as_os_str()]);
         let output = run_tool("ca65", "assemble", &args)?;
         require_success("assemble", "ca65", &output)?;
@@ -436,5 +439,18 @@ fn byte_wait_address_boundaries() {
 fn register_byte_templates_and_owner_contract() {
     for case in 92..=102 {
         expect(case, b"K");
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn ordinary_cell_load_capacity_and_runtime_stack_contract() {
+    for case in 103..=112 {
+        expect(case, b"K");
+    }
+    for case in [113, 114] {
+        let output = build_and_run(case).unwrap();
+        assert_eq!(output.status.code(), Some(2), "case {case}: {output:?}");
+        assert_eq!(output.stdout, b"P", "case {case}: {output:?}");
     }
 }
