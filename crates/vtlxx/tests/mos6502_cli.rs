@@ -715,13 +715,18 @@ fn game_1024_batch_matches_reference() {
     assert_eq!(reference.stdout, native.stdout);
 }
 
+// Repeat one move/restart sequence so this finite session exceeds the batch
+// default even with directly generated Cell reads. Both input modes run
+// exactly the same commands, with the same seed.
+const CYCLE_LIMIT_GAME_INPUT: &[u8] = b"hJkLrhJkLrQ";
+
 #[test]
 #[cfg(target_os = "linux")]
 #[ignore = "requires ca65 and ld65; run with --ignored"]
 fn cycle_defaults_and_explicit_limits_apply_to_finite_workload() {
     let temp = TestDir::new();
     let input = temp.0.join("1024-input.bin");
-    fs::write(&input, b"hJkLrQ").unwrap();
+    fs::write(&input, CYCLE_LIMIT_GAME_INPUT).unwrap();
     let source = concat!(env!("CARGO_MANIFEST_DIR"), "/examples/1024.vtl");
     let mut outputs = Vec::new();
     for (interactive, limit) in [
@@ -742,7 +747,7 @@ fn cycle_defaults_and_explicit_limits_apply_to_finite_workload() {
         }
         outputs.push(output_with_input_and_deadline(
             &mut command,
-            interactive.then_some(&b"hJkLrQ"[..]),
+            interactive.then_some(CYCLE_LIMIT_GAME_INPUT),
         ));
     }
     assert_eq!(outputs[0].status.code(), Some(126), "{:?}", outputs[0]);
@@ -758,7 +763,7 @@ fn cycle_defaults_and_explicit_limits_apply_to_finite_workload() {
 fn batch_cycle_defaults_and_explicit_limit_apply_to_finite_workload() {
     let temp = TestDir::new();
     let input = temp.0.join("1024-input.bin");
-    fs::write(&input, b"hJkLrQ").unwrap();
+    fs::write(&input, CYCLE_LIMIT_GAME_INPUT).unwrap();
     let source = concat!(env!("CARGO_MANIFEST_DIR"), "/examples/1024.vtl");
     let run = |limit: Option<&str>| {
         let mut command = cli();
