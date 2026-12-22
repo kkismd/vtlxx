@@ -1,0 +1,369 @@
+diff --git a/crates/vtlxx/6502/compiler/emitter.s b/crates/vtlxx/6502/compiler/emitter.s
+index 853ea97..181cffd 100644
+--- a/crates/vtlxx/6502/compiler/emitter.s
++++ b/crates/vtlxx/6502/compiler/emitter.s
+@@ -16,7 +16,7 @@
+ .import rt_push, rt_pop_condition, rt_load_reg, rt_store_reg, rt_print_bytes
+ .import rt_load_reg_byte
+ .import rt_read_static, rt_static_bounds, rt_underflow
+-.importzp rt_depth, rt_stack
++.importzp rt_depth, rt_stack_lo, rt_stack_hi
+ .importzp rt_lhs, rt_rhs
+ .importzp rt_regs
+ .import owner_require_active
+@@ -571,12 +571,12 @@ cc_static_read:
+     bne @generic
+     lda cc_static_length
+     bne @generic
+-    lda #25
++    lda #22
+     bne @inline
+ @short:
+     lda cc_static_length
+     beq @generic
+-    lda #32
++    lda #29
+ @inline:
+     jsr cc_reserve
+     ldx #0
+@@ -608,7 +608,7 @@ cc_static_read:
+     jsr cc_write_byte_raw
+     lda #$95                    ; STA zp,X (high byte already zero)
+     jsr cc_write_byte_raw
+-    lda #<rt_stack
++    lda #<rt_stack_lo
+     jmp cc_write_byte_raw
+ @generic:
+     lda #19
+@@ -644,22 +644,19 @@ static_top_check:
+     bne :+
+     jmp rt_underflow
+ :   dex
+-    txa
+-    asl a
+-    tax
+-    lda z:rt_stack+1,x
++    lda z:rt_stack_hi,x
+     beq :+
+     jmp rt_static_bounds
+-:   ldy z:rt_stack,x
++:   ldy z:rt_stack_lo,x
+ static_top_end:
+ static_low_check:
+     bcc :+
+     jmp rt_static_bounds
+ :
+ static_low_end:
+-.assert static_top_end-static_top_check+5 = 25, error, "static read size"
+-.assert 25+2+static_low_end-static_low_check = 32, error, "short read size"
+-.assert rt_stack+31 <= $ff, lderror, "value stack must fit zero page"
++.assert static_top_end-static_top_check+5 = 22, error, "static read size"
++.assert 22+2+static_low_end-static_low_check = 29, error, "short read size"
++.assert rt_stack_hi+15 <= $ff, lderror, "value stack must fit zero page"
+ 
+ ; Stream bytes into code arena chunks, with a tracked jump over each payload.
+ ; An empty literal emits nothing. State is private to this sequential emitter.
+diff --git a/crates/vtlxx/6502/runtime/primitives.s b/crates/vtlxx/6502/runtime/primitives.s
+index 7185537..a15957d 100644
+--- a/crates/vtlxx/6502/runtime/primitives.s
++++ b/crates/vtlxx/6502/runtime/primitives.s
+@@ -4,7 +4,7 @@
+ .export rt_print_char, rt_print_number, rt_print_bytes, rt_read_char, rt_try_read_char, rt_read_entropy
+ .import rt_need_one, rt_overflow, rt_input_failure, rt_push, rt_entropy_unavailable
+ .import serial_in, serial_try_in, serial_out, entropy16
+-.importzp rt_depth, rt_stack, rt_input_eof
++.importzp rt_depth, rt_stack_lo, rt_stack_hi, rt_input_eof
+ .import rt_rng_state
+ 
+ .importzp zp_phase
+@@ -188,12 +188,9 @@ rt_read_entropy:
+ 
+ rt_print_char:
+     jsr rt_need_one
+-    lda rt_depth
+-    sec
+-    sbc #1
+-    asl a
+-    tax
+-    lda rt_stack,x
++    ldx rt_depth
++    dex
++    lda rt_stack_lo,x
+     jsr serial_out
+     dec rt_depth
+     rts
+@@ -218,14 +215,11 @@ rt_print_bytes:
+ 
+ rt_print_number:
+     jsr rt_need_one
+-    lda rt_depth
+-    sec
+-    sbc #1
+-    asl a
+-    tax
+-    lda rt_stack,x
++    ldx rt_depth
++    dex
++    lda rt_stack_lo,x
+     sta number_low
+-    lda rt_stack+1,x
++    lda rt_stack_hi,x
+     sta number_high
+     bpl @magnitude_ready
+     lda #'-'
+diff --git a/crates/vtlxx/6502/runtime/state.s b/crates/vtlxx/6502/runtime/state.s
+index 022cad8..2604b32 100644
+--- a/crates/vtlxx/6502/runtime/state.s
++++ b/crates/vtlxx/6502/runtime/state.s
+@@ -11,6 +11,7 @@
+ .export rt_underflow, rt_overflow, rt_div_zero, rt_rem_zero, rt_entropy_unavailable, rt_input_failure
+ .export rt_rng_state
+ .exportzp rt_depth, rt_stack, rt_lhs, rt_rhs, rt_result, rt_regs
++.exportzp rt_stack_lo, rt_stack_hi
+ .exportzp rt_input_eof
+ .import halt
+ .ifdef ENTROPY16_TEST
+@@ -22,7 +23,11 @@
+ 
+ .importzp zp_phase
+ rt_depth = zp_phase + 0
+-rt_stack = zp_phase + 1
++rt_stack = zp_phase + 1          ; private base of the whole 32-byte area
++rt_stack_lo = rt_stack
++rt_stack_hi = rt_stack_lo + 16
++.assert rt_stack_lo >= 1, lderror, "indexed base minus one must not wrap"
++.assert rt_stack_hi+15 <= $ff, lderror, "stack planes must fit zero page"
+ rt_regs = zp_phase + 33
+ rt_lhs = zp_phase + 85
+ rt_rhs = zp_phase + 87
+@@ -82,14 +87,8 @@ rt_push:
+     bcc @space
+     jmp rt_overflow
+ @space:
+-    pha
+-    tya
+-    asl a
+-    tay
+-    txa
+-    sta rt_stack+1,y
+-    pla
+-    sta rt_stack,y
++    stx z:rt_stack_hi,y
++    sta a:rt_stack_lo,y
+     inc rt_depth
+     rts
+ 
+@@ -97,14 +96,10 @@ rt_push:
+ ; Keep the condition's bytes intact until the underflow check succeeds.
+ rt_pop_condition:
+     jsr rt_need_one
+-    lda rt_depth
+-    sec
+-    sbc #1
+-    asl a
+-    tay
++    ldy rt_depth
+     dec rt_depth
+-    lda rt_stack,y
+-    ora rt_stack+1,y
++    lda rt_stack_lo-1,y
++    ora rt_stack_hi-1,y
+     rts
+ 
+ rt_need_one:
+@@ -116,37 +111,29 @@ rt_need_one:
+ 
+ ; Keep the committed stack untouched until a helper has computed its result.
+ rt_need_two:
+-    lda rt_depth
+-    cmp #2
++    ldy rt_depth
++    cpy #2
+     bcs @present
+     jmp rt_underflow
+ @present:
+-    sec
+-    sbc #2
+-    asl a
+-    tay
+-    lda rt_stack,y
++    dey
++    lda rt_stack_lo-1,y
+     sta rt_lhs
+-    lda rt_stack+1,y
++    lda rt_stack_hi-1,y
+     sta rt_lhs+1
+-    iny
+-    iny
+-    lda rt_stack,y
++    lda rt_stack_lo,y
+     sta rt_rhs
+-    lda rt_stack+1,y
++    lda rt_stack_hi,y
+     sta rt_rhs+1
+     rts
+ 
+ rt_commit_binary:
+-    lda rt_depth
+-    sec
+-    sbc #2
+-    asl a
+-    tay
++    ldy rt_depth
++    dey
+     lda rt_result
+-    sta rt_stack,y
++    sta rt_stack_lo-1,y
+     lda rt_result+1
+-    sta rt_stack+1,y
++    sta rt_stack_hi-1,y
+     dec rt_depth
+     rts
+ 
+@@ -166,17 +153,13 @@ rt_store_reg:
+     txa
+     asl a
+     tax
+-    lda rt_depth
++    ldy rt_depth
+     bne @present
+     jmp rt_underflow
+ @present:
+-    sec
+-    sbc #1
+-    asl a
+-    tay
+-    lda rt_stack,y
++    lda rt_stack_lo-1,y
+     sta rt_regs,x
+-    lda rt_stack+1,y
++    lda rt_stack_hi-1,y
+     sta rt_regs+1,x
+     dec rt_depth
+     rts
+@@ -191,17 +174,13 @@ rt_load_reg_byte:
+ ; The low eight address bits select one of 256 Cells.
+ rt_load_storage:
+     jsr rt_need_one
+-    lda rt_depth
+-    sec
+-    sbc #1
+-    asl a
+-    tay
+-    lda rt_stack,y
++    ldy rt_depth
++    lda rt_stack_lo-1,y
+     tax
+     lda rt_storage,x
+-    sta rt_stack,y
++    sta rt_stack_lo-1,y
+     lda rt_storage+256,x
+-    sta rt_stack+1,y
++    sta rt_stack_hi-1,y
+     rts
+ 
+ rt_store_storage:
+@@ -220,27 +199,17 @@ rt_store_storage:
+ ; live range is confined to this call, as with the arithmetic helpers.
+ rt_peek:
+     jsr rt_need_one
+-    lda rt_depth
+-    sec
+-    sbc #1
+-    asl a
+-    tay
+-    lda rt_stack,y
++    ldy rt_depth
++    lda rt_stack_lo-1,y
+     sta rt_lhs
+-    lda rt_stack+1,y
++    lda rt_stack_hi-1,y
+     sta rt_lhs+1
+     ldy #0
+     lda (rt_lhs),y
+-    pha
+-    lda rt_depth
+-    sec
+-    sbc #1
+-    asl a
+-    tay
+-    pla
+-    sta rt_stack,y
++    ldy rt_depth
++    sta rt_stack_lo-1,y
+     lda #0
+-    sta rt_stack+1,y
++    sta rt_stack_hi-1,y
+     rts
+ 
+ rt_poke:
+@@ -256,39 +225,29 @@ rt_poke:
+ ; Replace the signed index on top with an unsigned byte only after validation.
+ rt_read_static:
+     jsr rt_need_one
+-    lda rt_depth
+-    sec
+-    sbc #1
+-    asl a
+-    tay
+-    lda rt_stack+1,y
++    ldy rt_depth
++    lda rt_stack_hi-1,y
+     bmi @bounds
+     cmp rt_rhs+1
+     bcc @valid
+     bne @bounds
+-    lda rt_stack,y
++    lda rt_stack_lo-1,y
+     cmp rt_rhs
+     bcs @bounds
+ @valid:
+     clc
+     lda rt_lhs
+-    adc rt_stack,y
++    adc rt_stack_lo-1,y
+     sta rt_result
+     lda rt_lhs+1
+-    adc rt_stack+1,y
++    adc rt_stack_hi-1,y
+     sta rt_result+1
+     ldy #0
+     lda (rt_result),y
+-    pha
+-    lda rt_depth
+-    sec
+-    sbc #1
+-    asl a
+-    tay
+-    pla
+-    sta rt_stack,y
++    ldy rt_depth
++    sta rt_stack_lo-1,y
+     lda #0
+-    sta rt_stack+1,y
++    sta rt_stack_hi-1,y
+     rts
+ @bounds:
+     jmp rt_static_bounds
+@@ -341,17 +300,13 @@ rt_static_bounds:
+ .macro LOAD_STORAGE_BYTE name, offset
+ name:
+     jsr rt_need_one
+-    lda rt_depth
+-    sec
+-    sbc #1
+-    asl a
+-    tay
+-    lda rt_stack,y
++    ldy rt_depth
++    lda rt_stack_lo-1,y
+     tax
+     lda rt_storage+offset,x
+-    sta rt_stack,y
++    sta rt_stack_lo-1,y
+     lda #0
+-    sta rt_stack+1,y
++    sta rt_stack_hi-1,y
+     rts
+ .endmacro
+ 
