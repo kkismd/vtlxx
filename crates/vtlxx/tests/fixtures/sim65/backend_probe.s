@@ -285,15 +285,12 @@ probe_session:
     ; Three emitted bytes: low operand address + 2 = current cursor.
     sec
     sbc patch
-    cmp #2
-    beq :+
-    jmp bad
-:
+    tay                     ; preserve low result without changing borrow
     txa
     sbc patch+1
-    beq :+
-    jmp bad
-:
+    jne bad
+    cpy #2
+    jne bad
     ; A field beginning at the cursor is outside the emitted range.
     lda #1
     sta phase
@@ -2041,13 +2038,10 @@ probe_session:
     jne @reg_byte
     ; 104 calls must reserve exactly 520 bytes.
     lda cc_cursor
-    sec
-    sbc #<cc_arena
-    cmp #<520
+    cmp #<(cc_arena + 520)
     jne bad
     lda cc_cursor+1
-    sbc #>cc_arena
-    cmp #>520
+    cmp #>(cc_arena + 520)
     jne bad
 .elseif TEST_CASE = 93
     ; The compile/runtime overlay is initialized only after completion.
