@@ -16,6 +16,7 @@
 .import cc_name, cc_name_len
 .import cc_push_const, cc_call, cc_load_reg, cc_store_reg
 .import cc_load_reg_byte, cc_store_reg_byte
+.import cc_store_const, cc_copy_cell
 .import cc_byte_op, cc_byte_store_cell, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .import cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
 .import cc_static_start, cc_static_length
@@ -53,6 +54,7 @@
 look_state = zp_phase + 0        ; 0 empty, 1 byte, 2 frame end, 3 transport error
 look_byte = zp_phase + 1
 byte_write = zp_phase + 2       ; 0 ordinary, 1..52 fixed Cell, 53/54 storage L/H
+assignment = zp_phase + 3       ; 0 disabled, 1 first atom, 2 emitted
 STORAGE_WRITE_LOW = 53
 STORAGE_WRITE_HIGH = 54
 target_index = zp_phase + 11
@@ -469,6 +471,7 @@ statement:
     compile_stack_guard
     lda #0
     sta byte_write
+    sta assignment
     lda look_byte
     sta target_index
     jsr take
@@ -722,9 +725,22 @@ statement:
     lda #1
     bne @operand
 @value:
-    lda #0
+    lda byte_write
+    bne :+
+    lda target_index
+    cmp #'A'
+    bcc :+
+    cmp #'Z'+1
+    bcs :+
+    inc assignment
+:
+    lda #0                      ; operand branches on entry Z
 @operand:
     jsr operand
+    lda assignment
+    cmp #2
+    bne @operands_ready
+    rts                         ; legitimate, unconsumed cached terminator
 @operands_ready:
 @comma:
     jsr peek
@@ -1683,6 +1699,13 @@ statement_end:
     cmp #2
     beq @ok
     lda look_byte
+    jsr is_statement_separator
+    jne syntax_error
+@ok:
+    rts
+
+; Z set iff A is a byte separator (EOF is decided by the caller).
+is_statement_separator:
     cmp #' '
     beq @ok
     cmp #9
@@ -1692,7 +1715,6 @@ statement_end:
     cmp #13
     beq @ok
     cmp #';'
-    jne syntax_error
 @ok:
     rts
 
@@ -2017,6 +2039,11 @@ operand:
     bne @operators
     compile_stack_guard
     jsr value
+    lda assignment
+    cmp #2
+    beq @done
+    lda #0                      ; no later atom can own this statement
+    sta assignment
 @operators:
     compile_stack_guard
     jsr peek
@@ -2115,6 +2142,11 @@ value:
 @whole_reg:
     pla
     tax
+    jsr direct_destination
+    bcc :+
+    jsr cc_copy_cell
+    jmp assignment_emitted
+:
     jmp cc_load_reg
 @named:
     jsr take
@@ -2133,10 +2165,10 @@ value:
     jeq syntax_error
 @named_integer:
     jsr constant_load_value
-    lda literal
-    ldx literal+1
-    jmp cc_push_const
+    jmp emit_assignment_literal
 @named_data:
+    lda #0
+    sta assignment
     lda look_state
     cmp #1
     jne syntax_error
@@ -2178,6 +2210,8 @@ value:
     cmp #':'
     jne syntax_error
 @applied_start:
+    lda #0
+    sta assignment
     ; This frame owns its selection until its operand list is complete.
     ; A nested static-data or applied read uses a different nesting slot.
     jsr enter_nesting
@@ -2267,9 +2301,7 @@ value:
     jmp cc_call
 @literal:
     jsr parse_literal
-    lda literal
-    ldx literal+1
-    jmp cc_push_const
+    jmp emit_assignment_literal
 @read_char:
     jsr take
     jsr peek
@@ -2281,9 +2313,7 @@ value:
     jsr hex_digit
     bcc @input
     jsr parse_hex
-    lda literal
-    ldx literal+1
-    jmp cc_push_const
+    jmp emit_assignment_literal
 @input:
     lda #<rt_read_char
     ldx #>rt_read_char
@@ -2299,6 +2329,8 @@ value:
     ldx #>rt_read_entropy
     jmp cc_call
 @group:
+    lda #0
+    sta assignment
     jsr take
     jsr enter_nesting
     lda #0
@@ -2308,6 +2340,43 @@ value:
     dec nesting
 @done:
     rts
+
+; All reads and diagnostics belong to the ordinary parser. Select the direct
+; template only from a terminator it has already observed. X (source Cell)
+; is preserved; on success Y is the resolved destination.
+direct_destination:
+    lda assignment
+    cmp #1
+    bne @no
+    lda look_state
+    cmp #2
+    beq @yes
+    cmp #1
+    bne @no
+    lda look_byte
+    jsr is_statement_separator
+    bne @no
+@yes:
+    lda target_index
+    sec
+    sbc #'A'
+    tay                         ; carry remains set for every legal destination
+    rts
+@no:
+    clc
+    rts
+
+emit_assignment_literal:
+    jsr direct_destination
+    lda literal
+    ldx literal+1
+    bcc :+
+    jsr cc_store_const
+assignment_emitted:
+    inc assignment              ; reached only when the complete template exists
+    rts
+:
+    jmp cc_push_const
 
 ; Character literal reader, entered by a long branch from value: with the
 ; opening quote as the lookahead byte. 'c' is exactly one printable ASCII

@@ -6,6 +6,7 @@
 .import cc_reserve, cc_write_byte_raw
 .import cc_push_const, cc_call, cc_return, cc_jump, cc_jz
 .import cc_load_reg, cc_store_reg, cc_load_reg_byte, cc_store_reg_byte
+.import cc_store_const, cc_copy_cell
 .import rt_store_reg_byte
 .import cc_byte_op, cc_byte_store_cell, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .importzp rt_regs, rt_stack_lo, rt_stack_hi
@@ -68,11 +69,16 @@ byte_slot: .res 1
 byte_expected: .res 1
 byte_target: .res 256
 
+; #1056 each pair checks const/copy on the same owner and capacity boundary.
+assign_no_owner = TEST_CASE = 115 .or TEST_CASE = 116
+assign_short = TEST_CASE = 117 .or TEST_CASE = 118
+assign_no_rts = TEST_CASE = 119 .or TEST_CASE = 120
+assign_fits = TEST_CASE = 121 .or TEST_CASE = 122
 .segment "CODE"
 _main:
     jsr rt_init
     jsr cc_init
-.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 65 .or TEST_CASE = 76 .or TEST_CASE = 77 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 100 .or (TEST_CASE >= 103 .and TEST_CASE <= 106)
+.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 65 .or TEST_CASE = 76 .or TEST_CASE = 77 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 100 .or (TEST_CASE >= 103 .and TEST_CASE <= 106) .or assign_short .or assign_no_rts .or assign_fits
     ; Detect even a single byte written beyond the arena.
     lda #$a5
     sta cc_arena+$6000
@@ -86,7 +92,7 @@ _main:
     lda sp+1
     sta software_sp+1
     jsr probe_session
-.if TEST_CASE = 4 .or TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 8 .or TEST_CASE = 9 .or TEST_CASE = 11 .or TEST_CASE = 12 .or TEST_CASE = 13 .or TEST_CASE = 15 .or TEST_CASE = 16 .or TEST_CASE = 19 .or TEST_CASE = 20 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 31 .or TEST_CASE = 32 .or TEST_CASE = 33 .or TEST_CASE = 34 .or TEST_CASE = 35 .or TEST_CASE = 36 .or TEST_CASE = 37 .or TEST_CASE = 38 .or TEST_CASE = 39 .or TEST_CASE = 40 .or TEST_CASE = 41 .or TEST_CASE = 42 .or TEST_CASE = 43 .or TEST_CASE = 44 .or TEST_CASE = 45 .or TEST_CASE = 46 .or TEST_CASE = 48 .or TEST_CASE = 49 .or TEST_CASE = 51 .or TEST_CASE = 52 .or TEST_CASE = 54 .or TEST_CASE = 55 .or TEST_CASE = 56 .or TEST_CASE = 57 .or TEST_CASE = 60 .or TEST_CASE = 61 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 64 .or TEST_CASE = 66 .or TEST_CASE = 67 .or TEST_CASE = 68 .or TEST_CASE = 69 .or TEST_CASE = 70 .or TEST_CASE = 71 .or TEST_CASE = 73 .or TEST_CASE = 74 .or TEST_CASE = 75 .or TEST_CASE = 76 .or TEST_CASE = 78 .or TEST_CASE = 83 .or TEST_CASE = 84 .or TEST_CASE = 85 .or TEST_CASE = 86 .or TEST_CASE = 90 .or TEST_CASE = 91 .or TEST_CASE = 94 .or TEST_CASE = 95 .or TEST_CASE = 96 .or TEST_CASE = 97 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 101 .or TEST_CASE = 102 .or TEST_CASE = 103 .or TEST_CASE = 104
+.if TEST_CASE = 4 .or TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 8 .or TEST_CASE = 9 .or TEST_CASE = 11 .or TEST_CASE = 12 .or TEST_CASE = 13 .or TEST_CASE = 15 .or TEST_CASE = 16 .or TEST_CASE = 19 .or TEST_CASE = 20 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 31 .or TEST_CASE = 32 .or TEST_CASE = 33 .or TEST_CASE = 34 .or TEST_CASE = 35 .or TEST_CASE = 36 .or TEST_CASE = 37 .or TEST_CASE = 38 .or TEST_CASE = 39 .or TEST_CASE = 40 .or TEST_CASE = 41 .or TEST_CASE = 42 .or TEST_CASE = 43 .or TEST_CASE = 44 .or TEST_CASE = 45 .or TEST_CASE = 46 .or TEST_CASE = 48 .or TEST_CASE = 49 .or TEST_CASE = 51 .or TEST_CASE = 52 .or TEST_CASE = 54 .or TEST_CASE = 55 .or TEST_CASE = 56 .or TEST_CASE = 57 .or TEST_CASE = 60 .or TEST_CASE = 61 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 64 .or TEST_CASE = 66 .or TEST_CASE = 67 .or TEST_CASE = 68 .or TEST_CASE = 69 .or TEST_CASE = 70 .or TEST_CASE = 71 .or TEST_CASE = 73 .or TEST_CASE = 74 .or TEST_CASE = 75 .or TEST_CASE = 76 .or TEST_CASE = 78 .or TEST_CASE = 83 .or TEST_CASE = 84 .or TEST_CASE = 85 .or TEST_CASE = 86 .or TEST_CASE = 90 .or TEST_CASE = 91 .or TEST_CASE = 94 .or TEST_CASE = 95 .or TEST_CASE = 96 .or TEST_CASE = 97 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 101 .or TEST_CASE = 102 .or TEST_CASE = 103 .or TEST_CASE = 104 .or assign_no_owner .or assign_short .or assign_no_rts
     bcs :+
     jmp bad
 :
@@ -95,11 +101,11 @@ _main:
     beq :+
     jmp bad
 :
-.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 33 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 76 .or TEST_CASE = 78 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 103 .or TEST_CASE = 104
+.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 33 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 76 .or TEST_CASE = 78 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 103 .or TEST_CASE = 104 .or assign_short .or assign_no_rts
     lda #1
 .elseif TEST_CASE = 4 .or TEST_CASE = 16 .or TEST_CASE = 32 .or TEST_CASE = 48 .or TEST_CASE = 54 .or TEST_CASE = 55 .or TEST_CASE = 56 .or TEST_CASE = 57
     lda #2
-.elseif TEST_CASE = 34 .or TEST_CASE = 52 .or TEST_CASE = 60 .or TEST_CASE = 61 .or TEST_CASE = 64 .or TEST_CASE = 66 .or TEST_CASE = 67 .or TEST_CASE = 68 .or TEST_CASE = 69 .or TEST_CASE = 70 .or TEST_CASE = 71 .or TEST_CASE = 73 .or TEST_CASE = 74 .or TEST_CASE = 75 .or TEST_CASE = 83 .or TEST_CASE = 84 .or TEST_CASE = 85 .or TEST_CASE = 90 .or TEST_CASE = 94 .or TEST_CASE = 95 .or TEST_CASE = 96 .or TEST_CASE = 97 .or TEST_CASE = 101 .or TEST_CASE = 102
+.elseif TEST_CASE = 34 .or TEST_CASE = 52 .or TEST_CASE = 60 .or TEST_CASE = 61 .or TEST_CASE = 64 .or TEST_CASE = 66 .or TEST_CASE = 67 .or TEST_CASE = 68 .or TEST_CASE = 69 .or TEST_CASE = 70 .or TEST_CASE = 71 .or TEST_CASE = 73 .or TEST_CASE = 74 .or TEST_CASE = 75 .or TEST_CASE = 83 .or TEST_CASE = 84 .or TEST_CASE = 85 .or TEST_CASE = 90 .or TEST_CASE = 94 .or TEST_CASE = 95 .or TEST_CASE = 96 .or TEST_CASE = 97 .or TEST_CASE = 101 .or TEST_CASE = 102 .or assign_no_owner
     lda #3
 .elseif TEST_CASE = 11
     lda #4
@@ -121,7 +127,14 @@ _main:
     cmp #1
     jne bad
 .endif
-.if TEST_CASE = 103 .or TEST_CASE = 104
+.if assign_short .or assign_no_owner
+    lda phase               ; template never returned
+    jne bad
+    NAME 'p'
+    jsr cc_is_bound
+    jcs bad
+.endif
+.if TEST_CASE = 103 .or TEST_CASE = 104 .or assign_no_rts
     lda phase               ; load finished, but completion never returned
     cmp #1
     jne bad
@@ -134,7 +147,7 @@ _main:
     jmp bad
 :
 .endif
-.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 33 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 65 .or TEST_CASE = 76 .or TEST_CASE = 77 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 100 .or (TEST_CASE >= 103 .and TEST_CASE <= 106)
+.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 33 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 65 .or TEST_CASE = 76 .or TEST_CASE = 77 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 100 .or (TEST_CASE >= 103 .and TEST_CASE <= 106) .or assign_short .or assign_no_rts .or assign_fits
     lda cc_arena+$6000
     cmp #$a5
     jne bad
@@ -2270,6 +2283,52 @@ probe_session:
     cmp #0
   .endif
     jne bad
+.endif
+.elseif TEST_CASE >= 115 .and TEST_CASE <= 122
+.if !assign_no_owner
+    room = 7 + assign_no_rts + 2 * assign_fits
+    WORD cc_arena+$6000-room
+    sta cc_cursor
+    stx cc_cursor+1
+    jsr cc_begin_owner
+    sta entry
+    stx entry+1
+.endif
+    ldy #25
+.if TEST_CASE .mod 2
+    WORD $9a5c
+    jsr cc_store_const
+.else
+    ldx #0
+    jsr cc_copy_cell
+.endif
+    inc phase
+    jsr cc_complete_owner
+    inc phase
+    NAME 'p'
+    jsr cc_publish
+    jsr cc_resolve
+    cmp entry
+    jne bad
+    cpx entry+1
+    jne bad
+.if assign_fits
+    ldy #8
+@bytes:
+    lda (entry),y
+    cmp expected_assignment,y
+    jne bad
+    dey
+    bpl @bytes
+    .pushseg
+    .segment "RODATA"
+expected_assignment:
+  .if TEST_CASE = 121
+    .byte $a9,$5c,$85,<(rt_regs+50),$a9,$9a,$85,<(rt_regs+51),$60
+  .else
+    .byte $a5,<rt_regs,$a6,<(rt_regs+1),$85,<(rt_regs+50),$86,<(rt_regs+51),$60
+  .endif
+    .popseg
 .endif
 .else
     .error "unknown backend probe case"

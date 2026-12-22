@@ -3,6 +3,7 @@
 .import session_backend_error
 
 .export cc_push_const, cc_call, cc_return, cc_jump, cc_jz
+.export cc_store_const, cc_copy_cell
 .export cc_load_reg, cc_store_reg
 .export cc_load_reg_byte, cc_store_reg_byte
 .export cc_jump_placeholder, cc_jz_placeholder, cc_patch_here, cc_jump_to
@@ -513,6 +514,64 @@ cc_call:
 @done:
     rts
 
+; Private direct assignment ABI: Y=destination (0..25).
+; cc_store_const: A/X=raw Cell. cc_copy_cell: X=source (0..25).
+; Each requires an active owner and reserves the actual template before writing.
+cc_store_const:
+    sta em_word
+    stx em_word+1
+    jsr reserve_assignment
+    lda #$a9                    ; LDA #low; STA dst; LDA #high; STA dst+1
+    jsr cc_write_byte_raw
+    lda em_word
+    jsr cc_write_byte_raw
+    lda #$85
+    jsr cc_write_byte_raw
+    lda em_index
+    jsr cc_write_byte_raw
+    lda #$a9
+    jsr cc_write_byte_raw
+    lda em_word+1
+    jsr cc_write_byte_raw
+    lda #$85
+    bne emit_assignment_high
+
+cc_copy_cell:
+    stx em_word
+    jsr reserve_assignment
+    lda #$a5                    ; load both bytes before either store (also self-copy)
+    jsr cc_write_byte_raw
+    lda em_word
+    asl a
+    adc #<rt_regs               ; ASL of a valid selector clears carry
+    sta em_word
+    jsr cc_write_byte_raw
+    lda #$a6
+    jsr cc_write_byte_raw
+    inc em_word
+    lda em_word
+    jsr cc_write_byte_raw
+    lda #$85
+    jsr cc_write_byte_raw
+    lda em_index
+    jsr cc_write_byte_raw
+    lda #$86
+emit_assignment_high:
+    jsr cc_write_byte_raw
+    inc em_index
+    lda em_index
+    jmp cc_write_byte_raw
+
+reserve_assignment:
+    sty em_index
+    jsr owner_require_active
+    lda em_index
+    asl a
+    adc #<rt_regs
+    sta em_index
+    lda #8
+    jmp cc_reserve
+
 ; X = resolved Cell index 0..25; the caller owns an active owner.
 ; LDA zp low; LDX zp high; JSR rt_push.
 cc_load_reg:
@@ -527,7 +586,7 @@ cc_load_reg:
     lda #$a6
     bne emit_reg_load       ; unconditional
 
-; Stores still pass the index to the runtime helper.
+; Other stores still pass the index to the runtime helper.
 
 cc_store_reg:
     lda #<rt_store_reg
