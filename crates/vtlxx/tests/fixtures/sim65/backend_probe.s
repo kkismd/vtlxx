@@ -6,7 +6,7 @@
 .import cc_reserve, cc_write_byte_raw
 .import cc_push_const, cc_call, cc_return, cc_jump, cc_jz
 .import cc_load_reg, cc_store_reg, cc_load_reg_byte, cc_store_reg_byte
-.import rt_load_reg_byte, rt_store_reg_byte
+.import rt_store_reg_byte
 .import cc_byte_op, cc_byte_store_cell, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .importzp rt_regs, rt_stack_lo, rt_stack_hi
 .import cc_jump_placeholder, cc_jz_placeholder, cc_patch_here, cc_jump_to
@@ -72,7 +72,7 @@ byte_target: .res 256
 _main:
     jsr rt_init
     jsr cc_init
-.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 65 .or TEST_CASE = 76 .or TEST_CASE = 77 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 100
+.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 65 .or TEST_CASE = 76 .or TEST_CASE = 77 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 100 .or (TEST_CASE >= 103 .and TEST_CASE <= 106)
     ; Detect even a single byte written beyond the arena.
     lda #$a5
     sta cc_arena+$6000
@@ -86,7 +86,7 @@ _main:
     lda sp+1
     sta software_sp+1
     jsr probe_session
-.if TEST_CASE = 4 .or TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 8 .or TEST_CASE = 9 .or TEST_CASE = 11 .or TEST_CASE = 12 .or TEST_CASE = 13 .or TEST_CASE = 15 .or TEST_CASE = 16 .or TEST_CASE = 19 .or TEST_CASE = 20 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 31 .or TEST_CASE = 32 .or TEST_CASE = 33 .or TEST_CASE = 34 .or TEST_CASE = 35 .or TEST_CASE = 36 .or TEST_CASE = 37 .or TEST_CASE = 38 .or TEST_CASE = 39 .or TEST_CASE = 40 .or TEST_CASE = 41 .or TEST_CASE = 42 .or TEST_CASE = 43 .or TEST_CASE = 44 .or TEST_CASE = 45 .or TEST_CASE = 46 .or TEST_CASE = 48 .or TEST_CASE = 49 .or TEST_CASE = 51 .or TEST_CASE = 52 .or TEST_CASE = 54 .or TEST_CASE = 55 .or TEST_CASE = 56 .or TEST_CASE = 57 .or TEST_CASE = 60 .or TEST_CASE = 61 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 64 .or TEST_CASE = 66 .or TEST_CASE = 67 .or TEST_CASE = 68 .or TEST_CASE = 69 .or TEST_CASE = 70 .or TEST_CASE = 71 .or TEST_CASE = 73 .or TEST_CASE = 74 .or TEST_CASE = 75 .or TEST_CASE = 76 .or TEST_CASE = 78 .or TEST_CASE = 83 .or TEST_CASE = 84 .or TEST_CASE = 85 .or TEST_CASE = 86 .or TEST_CASE = 90 .or TEST_CASE = 91 .or TEST_CASE = 94 .or TEST_CASE = 95 .or TEST_CASE = 96 .or TEST_CASE = 97 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 101 .or TEST_CASE = 102
+.if TEST_CASE = 4 .or TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 8 .or TEST_CASE = 9 .or TEST_CASE = 11 .or TEST_CASE = 12 .or TEST_CASE = 13 .or TEST_CASE = 15 .or TEST_CASE = 16 .or TEST_CASE = 19 .or TEST_CASE = 20 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 31 .or TEST_CASE = 32 .or TEST_CASE = 33 .or TEST_CASE = 34 .or TEST_CASE = 35 .or TEST_CASE = 36 .or TEST_CASE = 37 .or TEST_CASE = 38 .or TEST_CASE = 39 .or TEST_CASE = 40 .or TEST_CASE = 41 .or TEST_CASE = 42 .or TEST_CASE = 43 .or TEST_CASE = 44 .or TEST_CASE = 45 .or TEST_CASE = 46 .or TEST_CASE = 48 .or TEST_CASE = 49 .or TEST_CASE = 51 .or TEST_CASE = 52 .or TEST_CASE = 54 .or TEST_CASE = 55 .or TEST_CASE = 56 .or TEST_CASE = 57 .or TEST_CASE = 60 .or TEST_CASE = 61 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 64 .or TEST_CASE = 66 .or TEST_CASE = 67 .or TEST_CASE = 68 .or TEST_CASE = 69 .or TEST_CASE = 70 .or TEST_CASE = 71 .or TEST_CASE = 73 .or TEST_CASE = 74 .or TEST_CASE = 75 .or TEST_CASE = 76 .or TEST_CASE = 78 .or TEST_CASE = 83 .or TEST_CASE = 84 .or TEST_CASE = 85 .or TEST_CASE = 86 .or TEST_CASE = 90 .or TEST_CASE = 91 .or TEST_CASE = 94 .or TEST_CASE = 95 .or TEST_CASE = 96 .or TEST_CASE = 97 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 101 .or TEST_CASE = 102 .or TEST_CASE = 103 .or TEST_CASE = 104
     bcs :+
     jmp bad
 :
@@ -95,7 +95,7 @@ _main:
     beq :+
     jmp bad
 :
-.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 33 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 76 .or TEST_CASE = 78 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99
+.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 33 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 76 .or TEST_CASE = 78 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 103 .or TEST_CASE = 104
     lda #1
 .elseif TEST_CASE = 4 .or TEST_CASE = 16 .or TEST_CASE = 32 .or TEST_CASE = 48 .or TEST_CASE = 54 .or TEST_CASE = 55 .or TEST_CASE = 56 .or TEST_CASE = 57
     lda #2
@@ -121,12 +121,20 @@ _main:
     cmp #1
     jne bad
 .endif
+.if TEST_CASE = 103 .or TEST_CASE = 104
+    lda phase               ; load finished, but completion never returned
+    cmp #1
+    jne bad
+    NAME 'p'
+    jsr cc_is_bound
+    jcs bad
+.endif
 .else
     bcc :+
     jmp bad
 :
 .endif
-.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 33 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 65 .or TEST_CASE = 76 .or TEST_CASE = 77 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 100
+.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 33 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 65 .or TEST_CASE = 76 .or TEST_CASE = 77 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 100 .or (TEST_CASE >= 103 .and TEST_CASE <= 106)
     lda cc_arena+$6000
     cmp #$a5
     jne bad
@@ -866,9 +874,10 @@ probe_session:
     jsr cc_label_jump
     jsr cc_complete_owner
 .elseif TEST_CASE = 40
-    lda #<(cc_arena+$5ffc)
+    jsr cc_begin_owner
+    lda #<(cc_arena+$5ffa)
     sta cc_cursor
-    lda #>(cc_arena+$5ffc)
+    lda #>(cc_arena+$5ffa)
     sta cc_cursor+1
     lda #1
     sta phase
@@ -1988,23 +1997,32 @@ probe_session:
     jsr cc_load_reg_byte
     ldy #0
     lda (probe_ptr),y
+    cmp #$a5
+    jne bad
+    iny
+    lda byte_slot
+    clc
+    adc #<rt_regs
+    cmp (probe_ptr),y
+    jne bad
+    iny
+    lda (probe_ptr),y
     cmp #$a2
     jne bad
     iny
     lda (probe_ptr),y
-    cmp byte_slot
-    jne bad
+    jne bad                 ; LDX #0
     iny
     lda (probe_ptr),y
     cmp #$20
     jne bad
     iny
     lda (probe_ptr),y
-    cmp #<rt_load_reg_byte
+    cmp #<rt_push
     jne bad
     iny
     lda (probe_ptr),y
-    cmp #>rt_load_reg_byte
+    cmp #>rt_push
     jne bad
     lda cc_cursor
     sta probe_ptr
@@ -2036,12 +2054,12 @@ probe_session:
     lda byte_slot
     cmp #52
     jne @reg_byte
-    ; 104 calls must reserve exactly 520 bytes.
+    ; 52 pairs of 7-byte loads and 5-byte stores.
     lda cc_cursor
-    cmp #<(cc_arena + 520)
+    cmp #<(cc_arena + 624)
     jne bad
     lda cc_cursor+1
-    cmp #>(cc_arena + 520)
+    cmp #>(cc_arena + 624)
     jne bad
 .elseif TEST_CASE = 93
     ; The compile/runtime overlay is initialized only after completion.
@@ -2102,9 +2120,14 @@ probe_session:
     jsr cc_store_reg_byte
 .elseif TEST_CASE = 98 .or TEST_CASE = 99
     jsr cc_begin_owner
-    lda #<(cc_arena+$5ffc)
+.if TEST_CASE = 98
+    remaining = 6
+.else
+    remaining = 4
+.endif
+    lda #<(cc_arena+$6000-remaining)
     sta cc_cursor
-    lda #>(cc_arena+$5ffc)
+    lda #>(cc_arena+$6000-remaining)
     sta cc_cursor+1
     ldx #51
 .if TEST_CASE = 98
@@ -2114,9 +2137,9 @@ probe_session:
 .endif
 .elseif TEST_CASE = 100
     jsr cc_begin_owner
-    lda #<(cc_arena+$5ffb)
+    lda #<(cc_arena+$5ff9)
     sta cc_cursor
-    lda #>(cc_arena+$5ffb)
+    lda #>(cc_arena+$5ff9)
     sta cc_cursor+1
     ldx #51
     jsr cc_load_reg_byte
@@ -2134,6 +2157,120 @@ probe_session:
     jsr cc_begin_owner
     ldx #52
     jsr cc_store_reg_byte
+.elseif TEST_CASE >= 103 .and TEST_CASE <= 106
+    ; With just 7 bytes the load fits, but final RTS does not. With 8,
+    ; completing and publishing returns precisely the saved entry.
+.if TEST_CASE <= 104
+    remaining = 7
+.else
+    remaining = 8
+.endif
+    WORD cc_arena+$6000-remaining
+    sta cc_cursor
+    stx cc_cursor+1
+    jsr cc_begin_owner
+    sta entry
+    stx entry+1
+.if TEST_CASE = 103 .or TEST_CASE = 105
+    ldx #25
+    jsr cc_load_reg
+.else
+    ldx #51
+    jsr cc_load_reg_byte
+.endif
+    inc phase
+    jsr cc_complete_owner
+    inc phase
+    NAME 'p'
+    jsr cc_publish
+    jsr cc_resolve
+    cmp entry
+    jne bad
+    cpx entry+1
+    jne bad
+    lda cc_arena+$5fff
+    cmp #$60
+    jne bad
+    lda cc_cursor
+    cmp #<(cc_arena+$6000)
+    jne bad
+    lda cc_cursor+1
+    cmp #>(cc_arena+$6000)
+    jne bad
+.elseif TEST_CASE >= 107 .and TEST_CASE <= 114
+    ; Independent execution checks for both ends of the register range.
+    jsr cc_begin_owner
+    sta entry
+    stx entry+1
+.if TEST_CASE <= 108 .or TEST_CASE = 113
+  .if TEST_CASE = 107
+    ldx #0
+  .else
+    ldx #25
+  .endif
+    jsr cc_load_reg
+.else
+  .if TEST_CASE = 109
+    ldx #0
+  .elseif TEST_CASE = 110
+    ldx #1
+  .elseif TEST_CASE = 111
+    ldx #50
+  .else
+    ldx #51
+  .endif
+    jsr cc_load_reg_byte
+.endif
+    jsr cc_complete_owner
+    jsr rt_init
+    ldx #51
+@regs:
+    txa
+    ora #$80
+    sta rt_regs,x
+    dex
+    bpl @regs
+    ldx #15
+@stack:
+    txa
+    ora #$40
+    sta rt_stack_lo,x
+    eor #$e0
+    sta rt_stack_hi,x
+    dex
+    bpl @stack
+.if TEST_CASE >= 113
+    lda #16
+.else
+    lda #15
+.endif
+    sta rt_depth
+    jsr invoke
+.if TEST_CASE >= 113
+    jmp bad                 ; full stack must halt in the actual rt_push
+.else
+    jsr verify_preserved
+    lda rt_stack_lo+15
+  .if TEST_CASE = 107 .or TEST_CASE = 109
+    cmp #$80
+  .elseif TEST_CASE = 108 .or TEST_CASE = 111
+    cmp #$b2
+  .elseif TEST_CASE = 110
+    cmp #$81
+  .else
+    cmp #$b3
+  .endif
+    jne bad
+    lda rt_stack_hi+15
+  .if TEST_CASE = 107
+    cmp #$81
+  .elseif TEST_CASE = 108
+    cmp #$b3
+  .else
+    cmp #0
+  .endif
+    jne bad
+.endif
 .else
     .error "unknown backend probe case"
 .endif
@@ -2148,6 +2285,44 @@ bad:
 
 invoke:
     jmp (entry)
+
+.if TEST_CASE >= 107 .and TEST_CASE <= 114
+.if TEST_CASE >= 113
+.export rt_test_probe
+rt_test_probe:               ; called only by instrumented fatal fixture
+    jsr verify_preserved
+    lda #'P'
+    jmp serial_out
+.endif
+verify_preserved:
+    lda rt_depth
+    cmp #16
+    jne bad
+    ldx #51
+@cells:
+    txa
+    ora #$80
+    cmp rt_regs,x
+    jne bad
+    dex
+    bpl @cells
+.if TEST_CASE >= 113
+    ldx #15
+.else
+    ldx #14
+.endif
+@prefix:
+    txa
+    ora #$40
+    cmp rt_stack_lo,x
+    jne bad
+    eor #$e0
+    cmp rt_stack_hi,x
+    jne bad
+    dex
+    bpl @prefix
+    rts
+.endif
 
 next_condition:
     inc call_count

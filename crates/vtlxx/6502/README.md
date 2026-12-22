@@ -235,8 +235,8 @@ target-private な `fe_compile_only_external` は、`fe_external_name_len` と `
 | --- | --- |
 | `cc_mark`、`cc_emit_byte`、`cc_patch` | append と既存 operand の little-endian patch |
 | `cc_push_const`、`cc_call`、`cc_return`、`cc_jump`、`cc_jz` | 固定のnative命令列を生成（廃止された手続テンプレートとは別） |
-| `cc_load_reg`、`cc_store_reg` | X = register index 0..25 を受け取り、index setup と register helper call を backend で emit |
-| `cc_load_reg_byte`、`cc_store_reg_byte` | X = byte offset 0..51 を受け取り、共通 helper 呼出しを emit |
+| `cc_load_reg`、`cc_store_reg` | X = register index 0..25 を受け取り、load は ZP の上下byteを A/X に読み `JSR rt_push`（7 B）、store は従来どおり index と helper call（5 B）を生成 |
+| `cc_load_reg_byte`、`cc_store_reg_byte` | X = byte offset 0..51 を受け取り、load は選択した ZP byte を A に読み X=0 として `JSR rt_push`（7 B）、store は offset と helper call（5 B）を生成 |
 | `cc_jump_placeholder`、`cc_jz_placeholder`、`cc_patch_here`、`cc_jump_to` | absolute target の後方 patch と直接 jump |
 | `cc_begin_owner`、`cc_complete_owner` | owner の開始、未解決参照の検証、final RTS、completed target |
 | `cc_define_label`、`cc_label_jump` | owner-local の numeric label と forward fixup |

@@ -11,8 +11,8 @@
 .export cc_static_start, cc_static_length
 .export cc_byte_op, cc_byte_store_cell, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .import cc_reserve, cc_write_byte_raw, cc_emit_byte, cc_mark, cc_patch, cc_track_patch
-.import rt_push, rt_pop_condition, rt_load_reg, rt_store_reg, rt_print_bytes
-.import rt_load_reg_byte, rt_store_reg_byte
+.import rt_push, rt_pop_condition, rt_store_reg, rt_print_bytes
+.import rt_store_reg_byte
 .import rt_read_static
 .importzp rt_lhs, rt_rhs
 .importzp rt_regs
@@ -488,6 +488,7 @@ cc_push_const:
     jsr cc_write_byte_raw
     lda em_word+1
     jsr cc_write_byte_raw
+emit_push_call:             ; caller has already reserved the entire template
     lda #$20
     jsr cc_write_byte_raw
     lda #<rt_push
@@ -512,26 +513,52 @@ cc_call:
 @done:
     rts
 
-; X = fixed register index 0..25. The backend owns the LDX immediate and
-; helper-call encoding; source classification stays in the frontend.
+; X = resolved Cell index 0..25; the caller owns an active owner.
+; LDA zp low; LDX zp high; JSR rt_push.
 cc_load_reg:
-    lda #<rt_load_reg
-    ldy #>rt_load_reg
-    jmp cc_indexed_call
+    txa
+    asl a
+    clc
+    adc #<rt_regs
+    sta em_word
+    tax
+    inx
+    stx em_word+1
+    lda #$a6
+    bne emit_reg_load       ; unconditional
+
+; Stores still pass the index to the runtime helper.
 
 cc_store_reg:
     lda #<rt_store_reg
     ldy #>rt_store_reg
     jmp cc_indexed_call
 
-; X=resolved byte offset 0..51. Clobbers A/X/Y, flags and emitter
-; scratch. Save X before owner validation (which clobbers A), then select
-; the helper after validation; cc_indexed_call reserves the entire template.
+; X = resolved byte offset 0..51. Check owner and selector before capacity.
+; LDA zp selected; LDX #0; JSR rt_push.
 cc_load_reg_byte:
     jsr cc_check_reg_byte
-    lda #<rt_load_reg_byte
-    ldy #>rt_load_reg_byte
-    jmp cc_indexed_call
+    txa
+    clc
+    adc #<rt_regs
+    sta em_word
+    ldx #0
+    stx em_word+1
+    lda #$a2
+; em_word holds the two load operands; save the LDX opcode across reserve.
+emit_reg_load:
+    sta em_index
+    lda #7
+    jsr cc_reserve
+    lda #$a5
+    jsr cc_write_byte_raw
+    lda em_word
+    jsr cc_write_byte_raw
+    lda em_index
+    jsr cc_write_byte_raw
+    lda em_word+1
+    jsr cc_write_byte_raw
+    jmp emit_push_call
 
 cc_store_reg_byte:
     jsr cc_check_reg_byte
