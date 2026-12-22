@@ -1369,7 +1369,7 @@ fn ordinary_selector_emits_resolved_offsets_before_store() {
         b"&=p [ AH=BL A=B ]",
         concat!(
             "$A5,<(rt_regs+2),$A2,0,$20,<rt_push,>rt_push,$A2,1,$20,<rt_store_reg_byte,>rt_store_reg_byte,",
-            "$A5,<(rt_regs+2),$A6,<(rt_regs+3),$20,<rt_push,>rt_push,$A2,0,$20,<rt_store_reg,>rt_store_reg,$60",
+            "$A5,<(rt_regs+2),$A6,<(rt_regs+3),$85,<rt_regs,$86,<(rt_regs+1),$60",
         ),
     );
 }
@@ -1386,6 +1386,124 @@ fn storage_byte_emits_direct_resolved_calls_after_operands() {
             "$20,<rt_load_storage_low,>rt_load_storage_low,$20,<rt_store_storage_high,>rt_store_storage_high,$60"
         ),
     );
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn direct_assignment_exact_bytes_and_cached_terminators() {
+    assert_procedure_bytes(
+        b".NN:=$A1F2 &=p [ Z=-258\tA=$3579\rB=.NN; comment\nZ=Z ]",
+        concat!(
+            "$a9,$fe,$85,<(rt_regs+50),$a9,$fe,$85,<(rt_regs+51),",
+            "$a9,$79,$85,<rt_regs,$a9,$35,$85,<(rt_regs+1),",
+            "$a9,$f2,$85,<(rt_regs+2),$a9,$a1,$85,<(rt_regs+3),",
+            "$a5,<(rt_regs+50),$a6,<(rt_regs+51),$85,<(rt_regs+50),$86,<(rt_regs+51),$60",
+        ),
+    );
+    // At true frame end there is no delimiter byte to consume.
+    let full = "~=3 ".repeat(16);
+    for tail in ["A=1", "A=B", "A=$AF02", "A=.NN"] {
+        expect(&format!(".NN:=3 {full}{tail}"), 0, b"Z");
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn direct_assignment_fallbacks_emit_real_stack_operations() {
+    const B: &str = "$a5,<(rt_regs+2),$a6,<(rt_regs+3),$20,<rt_push,>rt_push,";
+    const BL: &str = "$a5,<(rt_regs+2),$a2,0,$20,<rt_push,>rt_push,";
+    const ONE: &str = "$a9,1,$a2,0,$20,<rt_push,>rt_push,";
+    const A_STORE: &str = "$a2,0,$20,<rt_store_reg,>rt_store_reg,";
+    const AL_STORE: &str = "$a2,0,$20,<rt_store_reg_byte,>rt_store_reg_byte,";
+    let expected = format!(
+        "{BL}{A_STORE}{B}{AL_STORE}{BL}{AL_STORE}\
+         $a5,<rt_regs,$a2,0,$20,<rt_push,>rt_push,$a2,1,$20,<rt_store_reg_byte,>rt_store_reg_byte,\
+         $a9,99,$a2,0,$20,<rt_push,>rt_push,{A_STORE}{B}{A_STORE}\
+         {B}{ONE}$20,<rt_add,>rt_add,{A_STORE}\
+         {ONE}$a9,2,$a2,0,$20,<rt_push,>rt_push,{A_STORE}{A_STORE}\
+         $20,<rt_read_char,>rt_read_char,{A_STORE}\
+         {ONE}$20,<rt_load_storage,>rt_load_storage,{A_STORE}$60"
+    );
+    assert_procedure_bytes(
+        b"&=p [ A=BL AL=B AL=BL AH=AL A='c' A=(B) A=B+1 A=1,2 A=~ A=$ A=@(1) ]",
+        &expected,
+    );
+    // A completed nested operand must never be mistaken for the outer RHS.
+    expect(
+        ".DATA:=[7,8] B=1 @=8,257 A=@(.DATA(B)) C=.DATA(B)+2 ?=A ?=C",
+        0,
+        b"25710Z",
+    );
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn direct_assignment_preserves_prefix_and_other_cells_without_a_push() {
+    for depth in [0_u16, 15, 16] {
+        let mut cells: Vec<u16> = (0..26).map(|n| 0x2413 + 0x0103 * n).collect();
+        let mut source = String::new();
+        for (index, value) in cells.iter().enumerate() {
+            source.push_str(&format!("{}=${value:04X} ", char::from(b'A' + index as u8)));
+        }
+        for n in 0..depth {
+            source.push_str(&format!("~={} ", 100 + n));
+        }
+        source.push_str("A=1 Z=B C=C ");
+        cells[0] = 1;
+        cells[25] = cells[1];
+        let mut expected = String::new();
+        // Drain the existing prefix before any observation that requires a push.
+        for n in (0..depth).rev() {
+            source.push_str("?=~ ?=\",\" ");
+            expected.push_str(&format!("{},", 100 + n));
+        }
+        for (index, value) in cells.iter().enumerate() {
+            source.push_str(&format!("?={} ?=\",\" ", char::from(b'A' + index as u8)));
+            expected.push_str(&format!("{value},"));
+        }
+        expected.push('Z');
+        expect(&source, 0, expected.as_bytes());
+    }
+    for tail in ["A=B+1", "A=1,2", "A=BL", "AL=B", "A=(B)", "A='c'"] {
+        let source = format!("?=42 {}{tail}", "~=3 ".repeat(16));
+        expect(&source, 2, b"42");
+    }
+    expect("?=42 A=~", 1, b"42");
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn direct_assignment_does_not_reclassify_reader_or_syntax_failures() {
+    for body in ["A=B", "A=1", "A=$1F", "A=.NN"] {
+        let source = format!("?=42 .NN:=5 {body}");
+        let mut frame = ((source.len() + 1) as u16).to_le_bytes().to_vec();
+        frame.extend_from_slice(source.as_bytes());
+        let result = build_and_run_input(&frame);
+        assert_eq!(result.status.code(), Some(1), "{body}: {result:?}");
+        assert!(result.stdout.is_empty());
+    }
+    // The named-integer scanner has cached transport failure, not a legal
+    // terminator. With six bytes left, the old 7-byte push fails first;
+    // without that capacity pressure the same cutoff reported source error.
+    let source = format!("?=42 .NN:=5 {}A=.NN", "A=1 ".repeat(3070));
+    let mut frame = ((source.len() + 1) as u16).to_le_bytes().to_vec();
+    frame.extend_from_slice(source.as_bytes());
+    let result = build_and_run_input(&frame);
+    assert_eq!(result.status.code(), Some(4), "{result:?}");
+    assert!(result.stdout.is_empty());
+    for (body, status) in [
+        ("A=32768", 3),
+        ("A=$10000", 3),
+        ("A=.MISSING", 2),
+        ("A=.NN(1)", 2),
+        ("A=B]", 2),
+        ("&=p [ A=B]", 2),
+        ("A=1)", 2),
+        ("A=1,]", 2),
+        ("A=1+]", 2),
+    ] {
+        expect(&format!("?=42 .NN:=5 {body}"), status, b"");
+    }
 }
 
 fn assert_procedure_bytes(source: &[u8], expected: &str) {
@@ -1844,12 +1962,12 @@ fn malformed_source_never_starts_runtime() {
         too_many_fixups.push_str(&format!("#={label} "));
     }
     expect(&too_many_fixups, 4, b"");
-    let source = format!("?=7 {}", "A=1 ".repeat(3000));
+    let source = format!("?=7 {}", "A=1 ".repeat(3100));
     expect(&source, 4, b"");
-    let mut driver_arena_full = "A=1 ".repeat(2047);
+    let mut driver_arena_full = "A=(1) ".repeat(2047);
     driver_arena_full.push_str("?=7 #=1 ^=1 #=2 ^=2");
     expect(&driver_arena_full, 4, b"");
-    let source = format!("{}A=~ A=~", "A=1 ".repeat(2048));
+    let source = format!("{}A=~ A=~", "A=1 ".repeat(3072));
     expect(&source, 4, b"");
     let truncated = build_and_run_input(&[4, 0, b'?', b'=', b'1']);
     assert_eq!(truncated.status.code(), Some(1), "{truncated:?}");
@@ -2135,6 +2253,7 @@ fn run_stack_probe(source: &str, basic: &str) -> Output {
 fn compile_stack_guard_comparison_boundary_preserves_operand_modes() {
     for (source, expected) in [
         ("~=40 ?=~+2", b"42".as_slice()),
+        ("A=$1234 Z=A ?=Z", b"4660".as_slice()),
         (".BASE:=-4096 :=.BASE,0 ?=:(.BASE+@(0))", b"0".as_slice()),
     ] {
         for observed in [24, 25] {

@@ -234,17 +234,41 @@ fn compile_failures_do_not_start_runtime_and_report_expected_causes() {
         ),
         (
             "arena-full",
-            arena_source(2200),
+            arena_source(3100),
             "compiler resource error",
             132,
             33,
         ),
         (
             "arena-before-syntax",
-            [b"A=1\n".repeat(2048), b"A=1+?\n".to_vec()].concat(),
+            [b"A=1\n".repeat(3072), b"A=1+?\n".to_vec()].concat(),
             "compiler resource error",
             132,
             33,
+        ),
+        // Six bytes remain: ?=42 costs 10, each assignment costs 8.
+        // A cached valid term selects the 8-byte template; an operator
+        // selects the ordinary 7-byte push before reading its next atom.
+        (
+            "direct-reserve-before-next-statement",
+            [arena_source(3070), b"A=1 A=?".to_vec()].concat(),
+            "compiler resource error",
+            132,
+            33,
+        ),
+        (
+            "real-push-before-missing-operand",
+            [arena_source(3070), b"A=1+?".to_vec()].concat(),
+            "compiler resource error",
+            132,
+            33,
+        ),
+        (
+            "unknown-name-before-reserve",
+            [arena_source(3070), b"A=.MISSING".to_vec()].concat(),
+            "syntax error",
+            130,
+            66,
         ),
         (
             "if-depth-17",

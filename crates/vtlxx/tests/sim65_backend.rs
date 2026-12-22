@@ -454,3 +454,11 @@ fn ordinary_cell_load_capacity_and_runtime_stack_contract() {
         assert_eq!(output.stdout, b"P", "case {case}: {output:?}");
     }
 }
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn direct_assignment_templates_require_owner_space_and_completion() {
+    for case in 115..=122 {
+        expect(case, b"K");
+    }
+}

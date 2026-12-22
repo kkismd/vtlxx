@@ -208,24 +208,26 @@ fn word(cpu: &mut CPU<Memory, Nmos6502>, addr: u16) -> u16 {
     u16::from_le_bytes([byte(cpu, addr), byte(cpu, addr + 1)])
 }
 
+// Both sources start with the same early-bound A=.MM (24).
+fn assert_named_assignment(image: &NesLinkedImage, arena: &[u8]) {
+    let a = u8::try_from(image.symbols["rt_regs"]).unwrap();
+    assert!(
+        arena.starts_with(&[0xa9, 24, 0x85, a, 0xa9, 0, 0x85, a + 1]),
+        "{arena:02x?}"
+    );
+}
+
 #[test]
 #[ignore = "requires ca65 and ld65"]
 fn owned_artifact_contains_completed_code_and_selected_entry() {
     let source = b".NN:=3*7 .MM:=.NN+5-2 A=.MM .DATA:=[11,22,33] &=a,8 [ :=$2001,21 ] &=abcdefgh,8 [ :=$2001,24 ]";
     let image = build().unwrap();
     for (name, value) in [(b"a".as_slice(), 21), (b"abcdefgh".as_slice(), 24)] {
-        let push = image.symbols["rt_push"] as u16;
         let artifact = compile_nes(&image, source, Some(name), 10_000_000).unwrap();
         assert_eq!(artifact.origin, 0x9ffa);
         assert!(!artifact.target.is_empty());
         assert!(artifact.bytes.windows(3).any(|w| w == [11, 22, 33]));
-        let [lo, hi] = push.to_le_bytes();
-        assert!(
-            artifact
-                .bytes
-                .windows(7)
-                .any(|w| w == [0xa9, 24, 0xa2, 0, 0x20, lo, hi])
-        );
+        assert_named_assignment(&image, &artifact.bytes);
         let entry = artifact.external.unwrap();
         let offset = usize::from(entry - artifact.origin);
         assert_eq!(
@@ -362,14 +364,7 @@ fn compiled_constants_and_external_entry_have_expected_machine_code() {
     let cursor = word(&mut cpu, 45);
     assert!(driver < cursor && cursor <= 0xfffa);
     let generated: Vec<_> = (0x9ffa..cursor).map(|a| byte(&mut cpu, a)).collect();
-    let push = image.symbols["rt_push"] as u16;
-    let [lo, hi] = push.to_le_bytes();
-    assert!(
-        generated
-            .windows(7)
-            .any(|w| w == [0xa9, 24, 0xa2, 0, 0x20, lo, hi]),
-        "constant expression or linked rt_push target: {generated:02x?}"
-    );
+    assert_named_assignment(&image, &generated);
     let external = image.symbols["fe_external_entry"] as u16;
     let entry = word(&mut cpu, external);
     assert!((0x9ffa..cursor).contains(&entry));

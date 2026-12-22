@@ -2,6 +2,10 @@
 
 このディレクトリは VTLXX の 6502 target と host 別 adapter を置く。`target/sim65_adapter.s` が byte と EOF を carry flag で区別する `serial_in`、readinessを提供できない場合に Fatal statusを返す `serial_try_in`、1 byte の `serial_out`、8-bit status の `halt` を提供する。`serial_in` は A に任意の byte（`$ff` を含む）を返し carry clear、EOF は carry setで返す。`serial_try_in` はsim65 stdinを読まず X=3 (Fatal/unsupported) を返す。A register を受け渡しに使う呼び出し規約と `sim6502.lib` への接続はこの target 内だけの取り決めであり、portable VTLXX runtime ABI ではない。
 
+## 通常の全幅 Cell 代入と一時資源（#1022 / #1056）
+
+6502 frontend は通常の A–Z 宛で RHS が単独の符号付き十進整数、raw hex、解決済みの名前付き整数、または全幅 Cell の場合、8 B の命令列を生成する。自己コピーを含め、値 stack を使わないので、満杯でも実行できる。文字 literal、byte selector、括弧・演算・comma、実際の push/pop はこの対象ではない。例えば満杯で `A=B+1` は overflow、空で `A=~` は underflow のままである。通常時の値・stack effect は Rust と共通だが、一時資源不足の発生条件は profile が実際に使う資源による。割込みに対する Cell 更新の原子性は保証しない。
+
 ## 正式 NES cross link の構成と資源
 
 この節の配置・資源表は記載された SHA における歴史的測定であり、現行値ではない。

@@ -1,5 +1,11 @@
 # EC07 コンパイル時 CPU stack guard の監査（#424）
 
+## 全幅 Cell の直接代入（#1056）
+
+`value` guard 後の全幅 source selector の PHA 1 B は、従来同様 `peek`（呼出し込み11 B）から戻った後、候補判定より前に PLA する。decimal/hex/name の reader も帰還後に判定する。追加の最深経路は value からの tail JMP を除き、直接 emitter → `reserve_assignment` → `owner_require_active` の JSR 3 個（6 B）。reserve は tail JMP、raw write は各呼出しから戻り、いずれも PHA なし。候補判定と終端 byte 比較の JSR 2 個（4 B）はこの 6 B と重ならない。`statement_end` の区切り比較は leaf 1 個で、直前の reader の frame は残らない。guard 到達時の既存 frame や operand の入場 Z に変更はない。
+
+sim6502 同梱 library、割込みなしで既存 value 13 B、guard 間 K=24 B、S>=25、入口外19 Bを維持する。S=24/25 比較 fixture に直接定数・コピー・結果読取りを追加した。NG と通常 backend fatal に新規 push なし。IRQ/NMI の frame と handler の退避量はこの余裕に含めず、実機の新たな安全性・割込原子性は主張しない。
+
 ## 通常 frontend の byte selector（#882）
 
 statement guard 後の selector 読取りは `peek` の JSR 2 B とその内側の
