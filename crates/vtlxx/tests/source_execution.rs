@@ -2572,9 +2572,9 @@ fn register_byte_views_share_cells_and_use_16_bit_expressions() {
     let machine = Machine::new()
         .execute_source(concat!(
             "B=AH C=AL A=$1234 AL=$56 AH=$AB D=AH E=AL ",
-            "Z=-1 F=ZH G=ZL ZH=0 ZL=256 H=Z ",
+            "Z=-1 F=ZH G=ZL ZH=0 ZL=255+1 H=Z ",
             "A=$1234 AH=AL I=A A=$1234 AL=AH J=A ",
-            "A=255 AL=(AL+1)/2 K=A A=$12FF AL=AL+1 L=A ",
+            "A=255 W=(AL+1)/2 AL=WL K=A A=$12FF AL=AL+1 L=A ",
             "A=$8001 M=AH<0 N=AH==128 O=AH+1*2 P=AH+(1*2) ",
             "Q=$1234 RH=QH RL=QL R=R ",
             "A=0 *=AL<3 [ AL=AL+1 ] %=AL==3 [ S=7 ] ",
@@ -2606,7 +2606,9 @@ fn register_byte_views_share_cells_and_use_16_bit_expressions() {
     ] {
         assert_eq!(machine.register(index), Some(expected), "register {index}");
     }
-    let machine = machine.execute_source("A=-1 AH=0 AL=-1 B=AH C=AL").unwrap();
+    let machine = machine
+        .execute_source("A=-1 AH=0 AL=0-1 B=AH C=AL")
+        .unwrap();
     assert_eq!(
         (
             machine.register(0),
@@ -2618,11 +2620,11 @@ fn register_byte_views_share_cells_and_use_16_bit_expressions() {
 }
 
 #[test]
-fn register_byte_writes_use_existing_stack_and_evaluate_rhs_once() {
+fn full_cell_bridge_evaluates_input_once_and_preserves_stack_semantics() {
     let mut machine = Machine::new();
     machine.set_input(std::io::Cursor::new(vec![7, 8]));
     machine = machine
-        .execute_source("A=$1234 ~=77 AL=1,2 B=~ AL=~ C=A ~=9 AL=() D=A ~=10 AL=~+1 E=A AL=$ F=$")
+        .execute_source("A=$1234 ~=77 W=1,2 AL=WL B=~ W=~ AL=WL C=A ~=9 W=~ AL=WL D=A ~=10 W=~+1 AL=WL E=A W=$ AL=WL F=$")
         .unwrap();
     assert_eq!(
         (
@@ -2635,12 +2637,36 @@ fn register_byte_writes_use_existing_stack_and_evaluate_rhs_once() {
         (Some(1), Some(0x124D), Some(0x1209), Some(0x120B), Some(8))
     );
     assert!(machine.stack().is_empty());
-    for source in ["AL=()", "AL=~", "AL=~+1"] {
+    for source in ["W=~", "W=~+1"] {
         assert_eq!(
             Machine::new().execute_source(source).map(|_| ()),
             Err(SourceError::Runtime(RuntimeError::StackUnderflow)),
             "{source}"
         );
+    }
+}
+
+#[test]
+fn ordinary_byte_expression_starts_fresh_and_never_touches_the_stack() {
+    let machine = Machine::new()
+        .execute_source(concat!(
+            ".NN:=255 .BASE:=6000 :=6001,9 :=6002,3 ~=17,29 ",
+            "A=$12FF B=AL+1 Z=$AB01 CL=AL+1 ",
+            "&=p [ AH=:(.BASE,ZL)+:(6002)+AL ZH=AH-1 ] p=() ",
+            "%=0 [ AL=44 ] *=CL<1 [ CL=CL+1 ] ",
+            "DL=.NN+2&15|16^3 :=6003,AH E=:(6003)"
+        ))
+        .unwrap();
+    assert_eq!(machine.stack(), &[17, 29]);
+    for (index, expected) in [
+        (0, 0x0bff),
+        (1, 256),
+        (2, 1),
+        (3, 18),
+        (4, 11),
+        (25, 0x0a01),
+    ] {
+        assert_eq!(machine.register(index), Some(expected));
     }
 }
 
@@ -2666,6 +2692,20 @@ fn register_byte_views_reject_invalid_forms_before_execution() {
         "B=A H",
         "B=AL(1)",
         "AL=",
+        "AL=~",
+        "AL=()",
+        "AL=1,255",
+        "AL=(AL+1)/2",
+        "AL=256",
+        "AL=-1",
+        "AL=B",
+        "AL=$",
+        "AL='a'",
+        "AL=@L(0)",
+        "AL=1+:(1,AL)",
+        ".TABLE:=[1] AL=.TABLE(0)",
+        "AL=1 BL=~",
+        "&=p,8 [ ~=1 ] p=() AL=~",
         ".X:=AH",
         "^=AH",
         "#=AL",

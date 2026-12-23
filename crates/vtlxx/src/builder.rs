@@ -129,6 +129,14 @@ impl ByteBodyBuilder {
         self.code.push(ByteInstruction::StoreCell(index, selector));
         Ok(())
     }
+    pub(crate) fn finish_cell_assignment(
+        mut self,
+        index: usize,
+        selector: ByteSelector,
+    ) -> Result<Instruction, BuildError> {
+        self.store_cell(index, selector)?;
+        Ok(Instruction::ByteAssignment(self.code))
+    }
     pub(crate) fn finish(self) -> CompletedBody {
         CompletedBody(ExecutableBody::ByteCompiled(self.code))
     }

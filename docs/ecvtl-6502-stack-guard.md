@@ -1,5 +1,9 @@
 # EC07 コンパイル時 CPU stack guard の監査（#424）
 
+## 通常 Cell の byte 代入（#1090）
+
+`statement` の既存 guard から宛先を判定し、`=` を消費するまでは従来の reader 経路。新しい分岐は PHA を使わず、`JSR byte_arg`（2 B）直後にその入口 guard に達する。seed の帰還後は `JSR byte_operators`（2 B）直後の guard に達する。両 JSR は同時に生存しない。byte reader の transport 判定をこの文内に限定し、帰還後に元へ戻す。以後は固定 byte 文と同じ経路で、前の `byte_arg` の frame は残らない。終端の `statement_end` 帰還後に `cc_byte_op` へ tail JMP し、従来の Cell STORE と同じ予約・emit を行う。追加の再帰、新しい runtime helper、guard 失敗時の push はない。storage の `@H/@L` は通常 operand の経路を維持する。既存 K=24 B / S>=25（監査対象 adapter、割込みなし）の変更は不要。以下の #882/#881 の stack 経由の部分 Write は当時の挙動である。
+
 ## 全幅 Cell の直接代入（#1056）
 
 `value` guard 後の全幅 source selector の PHA 1 B は、従来同様 `peek`（呼出し込み11 B）から戻った後、候補判定より前に PLA する。decimal/hex/name の reader も帰還後に判定する。追加の最深経路は value からの tail JMP を除き、直接 emitter → `reserve_assignment` → `owner_require_active` の JSR 3 個（6 B）。reserve は tail JMP、raw write は各呼出しから戻り、いずれも PHA なし。候補判定と終端 byte 比較の JSR 2 個（4 B）はこの 6 B と重ならない。`statement_end` の区切り比較は leaf 1 個で、直前の reader の frame は残らない。guard 到達時の既存 frame や operand の入場 Z に変更はない。

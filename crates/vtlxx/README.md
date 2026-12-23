@@ -403,18 +403,18 @@ VTLXX の expression は、小さい parser と source role binding で構成さ
 
 ### Cell の byte 読み書き
 
-通常式では A〜Z の各 Cell に隣接する大文字 `H` / `L` で上位 / 下位 byte を読めます。読み値は 0..255 です。同じ表記を代入先にすると RHS を通常の16 bit Cellとして最後まで評価し、その下位8 bitだけを格納します。他方の byte は保持され、通常の Cell 読み書きと同じ値を共有します（[ADR #879](https://github.com/kkismd/vtlxx/issues/879)）。
+A〜Z に隣接する大文字 `H` / `L` は同じ Cell の上位 / 下位 byte を指します。通常の16 bit 式の中で読むと、0..255 の Cell として計算します。一方、`AH=` や `AL=` の右辺は最初から **8 bit 式** です（[ADR #1064](https://github.com/kkismd/vtlxx/issues/1064)）。指定した byte だけを書き換え、他方の byte と値 stack はそのままです。
 
 ```vtl
   A=$12FF
-  AL=AL+1       ; A=$1200: carry は上位 byte に伝わらない
-  AL=255
-  AL=(AL+1)/2   ; A=$1280: 中間計算は16 bit
-  B=AH          ; B=18
-  AH=AL         ; A=$8080
+  B=AL+1        ; 通常の16 bit 式: B=256
+  AL=AL+1       ; 8 bit 式: A=$1200。桁上がりを上位へ伝えない
+  AH=AL         ; 旧 AL を読み終えてから AH に書く
 ```
 
-部分代入も通常 Write の stack 規則に従います。`AL=1,2` は 1 を残して 2 を格納し、`AL=~` と `AL=()` は既存の top を消費します。空 stack での消費は underflow です。read の容量制限とエラーは通常の対象 profile に従います。固定8bit手続き内では従来どおり byte read は可能ですが、代入先には隣接する大文字の selector が必須です。通常式とは異なり、8 bit 作業値を選択 byte に書き、stack は使いません。
+8 bit 式の先頭には 0..255 の整数（定義済み整数名を含む）、Cell の byte、固定アドレス読取り `:(.BASE)`、または下位 byte を添字にした読取り `:(.BASE,IL)` を書けます。続く演算は `+ - & | ^` のみで、左から順に8 bitで計算します。演算子の右側には整数・Cell の byte・固定アドレス読取りが使えますが、添字付き読取りは使えません。raw 読取りを記述順に行い、その後で一度だけ代入します。indexed アクセスの MMIO 上の制約は固定8bit手続きと同じです。
+
+通常文の byte 代入は文ごとに新しい値から始めます。`AL=~`、`AL=()`、`AL=1,2`、`AL=B`、`AL=(AL+1)/2` などはエラーで、16 bit 式には切り替わりません。16 bit の計算が必要なら、例えば未使用の W を使い `W=(AL+1)/2 AL=WL` と書けます。通常の `A=~` や `@H=` は従来の stack 規則のままです。固定8bit手続きでは、初期化済みの作業値 `~` を同じ手続き内で引き続き利用できます。
 
 主な binary operator:
 

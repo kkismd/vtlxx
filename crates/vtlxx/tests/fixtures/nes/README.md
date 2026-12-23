@@ -101,7 +101,7 @@ cargo test -p vtlxx --test nes_emulator -- --ignored --test-threads=1
 
 `formal.vtl` は CLI による正式 ROM 用 fixture であり、上記の独立 assembly ROM とは別物である。同じ source と CHR から NMI 登録あり・なしの ROM を作り、後者でも明示的に NMI を有効化する。`formal.chr` は独立した 8192 B の CHR で、次の方法で再生成できる。
 
-通常手続き内で `A=$12FF AL=AL+1` と `A=$1234 AH=AL` を実行し、それぞれの下位・上位 byte を `$0606..$0609` に記録する。期待値は順に `$00,$12,$34,$34` で、桁上がりの非伝播と同一 Cell 間のコピーを検証する。通常 helper は main のみで使い、NMI は使用しない。現行 cross link の配置は [測定資料](../../../../../docs/experiments/issue-883/cross-current.map) を参照し、target BSS `$0300..$050e` と結果領域が重ならないことを確認した。
+通常手続き内で `A=$12FF AL=AL+1` と `A=$1234 AH=AL` を実行し、それぞれの下位・上位 byte を `$0606..$0609` に記録する。期待値は順に `$00,$12,$34,$34` で、桁上がりの非伝播と同一 Cell 間のコピーを検証する。この部分代入は main 側だけで実行し、NMI は対象の Cell に触れない。#883 当時の cross link の配置は [測定資料](../../../../../docs/experiments/issue-883/cross-current.map) を参照し、target BSS `$0300..$050e` と結果領域が重ならないことを確認した。
 
 ```sh
 python3 -c 'from pathlib import Path; Path("crates/vtlxx/tests/fixtures/nes/formal.chr").write_bytes(bytes([255])*16 + bytes(8176))'

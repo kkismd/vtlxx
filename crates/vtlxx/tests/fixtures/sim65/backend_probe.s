@@ -5,9 +5,8 @@
 .import cc_init, cc_mark, cc_emit_byte, cc_patch
 .import cc_reserve, cc_write_byte_raw
 .import cc_push_const, cc_call, cc_return, cc_jump, cc_jz
-.import cc_load_reg, cc_store_reg, cc_load_reg_byte, cc_store_reg_byte
+.import cc_load_reg, cc_store_reg, cc_load_reg_byte
 .import cc_store_const, cc_copy_cell
-.import rt_store_reg_byte
 .import cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .importzp rt_regs, rt_stack_lo, rt_stack_hi
 .import cc_jump_placeholder, cc_jz_placeholder, cc_patch_here, cc_jump_to
@@ -2002,7 +2001,7 @@ probe_session:
     ldx #0
     jsr cc_byte_wait
  .elseif TEST_CASE = 92
-    ; Inspect every emitted byte, including both actual linked helper addresses.
+    ; Inspect every emitted byte, including the linked read helper and ZP store address.
     jsr cc_begin_owner
     lda #0
     sta byte_slot
@@ -2046,48 +2045,52 @@ probe_session:
     sta probe_ptr
     lda cc_cursor+1
     sta probe_ptr+1
-    ldx byte_slot
-    jsr cc_store_reg_byte
+    lda byte_slot
+    lsr a
+    sta cc_byte_operand
+    lda #0
+    rol a
+    sta cc_byte_operand+1
+    lda #1
+    ldx #2
+    jsr cc_byte_op
     ldy #0
     lda (probe_ptr),y
-    cmp #$a2
+    cmp #$85
     jne bad
     iny
-    lda (probe_ptr),y
-    cmp byte_slot
-    jne bad
-    iny
-    lda (probe_ptr),y
-    cmp #$20
-    jne bad
-    iny
-    lda (probe_ptr),y
-    cmp #<rt_store_reg_byte
-    jne bad
-    iny
-    lda (probe_ptr),y
-    cmp #>rt_store_reg_byte
+    lda byte_slot
+    clc
+    adc #<rt_regs
+    cmp (probe_ptr),y
     jne bad
     inc byte_slot
     lda byte_slot
     cmp #52
     jne @reg_byte
-    ; 52 pairs of 7-byte loads and 5-byte stores.
+    ; 52 pairs of 7-byte loads and 2-byte stores.
     lda cc_cursor
-    cmp #<(cc_arena + 624)
+    cmp #<(cc_arena + 468)
     jne bad
     lda cc_cursor+1
-    cmp #>(cc_arena + 624)
+    cmp #>(cc_arena + 468)
     jne bad
 .elseif TEST_CASE = 93
     ; The compile/runtime overlay is initialized only after completion.
     jsr cc_begin_owner
     sta entry
     stx entry+1
-    ldx #0
-    jsr cc_load_reg_byte
-    ldx #51
-    jsr cc_store_reg_byte
+    lda #0
+    sta cc_byte_operand
+    sta cc_byte_operand+1
+    ldx #2
+    jsr cc_byte_op              ; LDA AL
+    lda #25
+    sta cc_byte_operand
+    lda #1
+    sta cc_byte_operand+1
+    ldx #2
+    jsr cc_byte_op              ; STA ZH
     ldx #50
     jsr cc_load_reg_byte
     jsr cc_complete_owner
@@ -2126,22 +2129,26 @@ probe_session:
     ldx #0
     jsr cc_load_reg_byte
 .elseif TEST_CASE = 95
-    ldx #51
-    jsr cc_store_reg_byte
+    lda #1
+    ldx #2
+    jsr cc_byte_op
 .elseif TEST_CASE = 96
     jsr cc_begin_owner
     ldx #52
     jsr cc_load_reg_byte
 .elseif TEST_CASE = 97
     jsr cc_begin_owner
-    ldx #255
-    jsr cc_store_reg_byte
+    lda #26
+    sta cc_byte_operand
+    lda #1
+    ldx #2
+    jsr cc_byte_op
 .elseif TEST_CASE = 98 .or TEST_CASE = 99
     jsr cc_begin_owner
 .if TEST_CASE = 98
     remaining = 6
 .else
-    remaining = 4
+    remaining = 1
 .endif
     lda #<(cc_arena+$6000-remaining)
     sta cc_cursor
@@ -2151,7 +2158,9 @@ probe_session:
 .if TEST_CASE = 98
     jsr cc_load_reg_byte
 .else
-    jsr cc_store_reg_byte
+    lda #1
+    ldx #2
+    jsr cc_byte_op
 .endif
 .elseif TEST_CASE = 100
     jsr cc_begin_owner
@@ -2173,8 +2182,11 @@ probe_session:
     jsr cc_load_reg_byte
 .elseif TEST_CASE = 102
     jsr cc_begin_owner
-    ldx #52
-    jsr cc_store_reg_byte
+    lda #2
+    sta cc_byte_operand+1
+    lda #1
+    ldx #2
+    jsr cc_byte_op
 .elseif TEST_CASE >= 103 .and TEST_CASE <= 106
     ; With just 7 bytes the load fits, but final RTS does not. With 8,
     ; completing and publishing returns precisely the saved entry.

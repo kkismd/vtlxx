@@ -15,7 +15,7 @@
 .import cc_is_bound, cc_publish, cc_resolve
 .import cc_name, cc_name_len
 .import cc_push_const, cc_call, cc_load_reg, cc_store_reg
-.import cc_load_reg_byte, cc_store_reg_byte
+.import cc_load_reg_byte
 .import cc_store_const, cc_copy_cell
 .import cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .import cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
@@ -540,6 +540,28 @@ statement:
     cmp #'='
     jne syntax_error
     jsr take
+    lda byte_write
+    beq :+
+    cmp #STORAGE_WRITE_LOW
+    bcs :+
+    ; byte_write = 1 + 2*Cell + H. Save both pieces outside RHS scratch.
+    sec
+    sbc #1
+    lsr a
+    sta byte_target
+    lda #0
+    rol a
+    sta byte_target_index
+    lda #0
+    sta byte_operation
+    ; Scope the byte readers' transport-error classification to this statement.
+    ; No normal statement is parsed inside a fixed body.
+    inc byte_mode
+    jsr byte_arg                ; mandatory fresh seed; no byte_initialized
+    jsr byte_operators
+    dec byte_mode
+    rts
+:
     lda target_index
     cmp #'^'
     jeq fe_label
@@ -777,14 +799,7 @@ statement:
     jmp cc_store_reg
 @byte_store:
     cmp #STORAGE_WRITE_LOW
-    beq @store_storage_low
-    cmp #STORAGE_WRITE_HIGH
-    beq @store_storage_high
-    sec
-    sbc #1
-    tax
-    jmp cc_store_reg_byte
-@store_storage_low:
+    bne @store_storage_high
     lda #<rt_store_storage_low
     ldx #>rt_store_storage_low
     jmp cc_call
@@ -1865,14 +1880,14 @@ byte_stmt:
     lda byte_initialized
     jeq syntax_error
     jsr take
-    jmp @operators
+    jmp byte_operators
 @seed:
     lda #0
     sta byte_operation
     jsr byte_arg
     lda #1
     sta byte_initialized
-@operators:
+byte_operators:
     compile_stack_guard
     jsr peek
     lda look_state
@@ -1919,7 +1934,7 @@ byte_stmt:
     sta byte_operation
     jsr take
     jsr byte_arg
-    jmp @operators
+    jmp byte_operators
 
 ; Arguments remain frontend-owned until the entire statement is validated.
 byte_wait_stmt:
