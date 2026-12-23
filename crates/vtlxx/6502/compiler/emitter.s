@@ -14,8 +14,8 @@
 .import cc_reserve, cc_write_byte_raw, cc_emit_byte, cc_mark, cc_patch, cc_track_patch
 .import rt_push, rt_pop_condition, rt_store_reg, rt_print_bytes
 .import rt_store_reg_byte
-.import rt_read_static
-.importzp rt_lhs, rt_rhs
+.import rt_read_static, rt_underflow, rt_static_bounds
+.importzp rt_depth, rt_stack_lo, rt_stack_hi, rt_lhs, rt_rhs
 .importzp rt_regs
 .import owner_require_active
 .importzp cc_status, cc_arg, cc_cursor
@@ -57,6 +57,31 @@ cc_byte_operand: .res 2
 .endif
 ; Immediate opcode bases; STORE immediate is rejected before selection.
 byte_base: .byte $a9, $89, $29, $09, $49, $69, $e9
+
+; ROM bytes for the ordinary static read. Local branches bypass the absolute
+; jumps; all runtime operands relocate against the target, even when copied
+; by the cross compiler. The index really is on the value stack.
+static_prefix:
+    ldx rt_depth
+    bne :+
+    jmp rt_underflow
+:
+    dex
+    lda rt_stack_hi,x
+    beq :+
+    jmp rt_static_bounds
+:
+    ldy rt_stack_lo,x
+static_prefix_end:
+; The emitter supplies CPY #length immediately before this fragment.
+static_low_check:
+    bcc :+
+    jmp rt_static_bounds
+:
+static_low_end:
+static_256_size = static_prefix_end - static_prefix + 5 ; LDA abs,Y; STA zp,X
+static_short_size = static_256_size + 2 + static_low_end - static_low_check
+.assert static_256_size = 22 .and static_short_size = 29, error, "static read lengths"
 
 .ifdef NES_CROSS
   .ifdef NES_CROSS_HOST
@@ -384,8 +409,55 @@ cc_static_finish:
     jmp session_backend_error
 
 ; Caller sets cc_static_start and cc_static_length to a finished payload.
-; Emit four immediate stores followed by the bounds-checked helper call.
+; Lengths 1..256 need only the linked depth/planes, payload and fatal
+; entries. Keep the original full-width helper for zero and larger lengths.
 cc_static_read:
+    lda cc_static_length+1
+    beq @low
+    cmp #1
+    bne @generic
+    lda cc_static_length
+    bne @generic
+    lda #static_256_size
+    bne @inline
+@low:
+    lda cc_static_length
+    beq @generic
+    lda #static_short_size
+@inline:
+    jsr cc_reserve
+    ldx #0
+@prefix:
+    lda static_prefix,x
+    jsr cc_write_byte_raw
+    inx
+    cpx #static_prefix_end-static_prefix
+    bne @prefix
+    lda cc_static_length
+    beq @payload              ; 256 entries: high-byte test alone suffices
+    lda #$c0                  ; CPY #length
+    jsr cc_write_byte_raw
+    lda cc_static_length
+    jsr cc_write_byte_raw
+    ldx #0
+@bounds:
+    lda static_low_check,x
+    jsr cc_write_byte_raw
+    inx
+    cpx #static_low_end-static_low_check
+    bne @bounds
+@payload:
+    lda #$b9                  ; LDA payload,Y
+    jsr cc_write_byte_raw
+    lda cc_static_start
+    jsr cc_write_byte_raw
+    lda cc_static_start+1
+    jsr cc_write_byte_raw
+    lda #$95                  ; STA rt_stack_lo,X
+    jsr cc_write_byte_raw
+    lda #<rt_stack_lo
+    jmp cc_write_byte_raw
+@generic:
     lda #19
     jsr cc_reserve
     ldx #0

@@ -88,7 +88,7 @@ fn build_and_run(case: u8) -> Result<Output, String> {
         if index == 0 {
             args.extend([OsStr::new("-D"), OsStr::new(&case_define)]);
         }
-        if matches!(case, 113 | 114) && source.ends_with("runtime/state.s") {
+        if matches!(case, 113 | 114 | 132..=145) && source.ends_with("runtime/state.s") {
             args.extend([OsStr::new("-D"), OsStr::new("RT_TEST_PROBE=1")]);
         }
         args.extend([source.as_os_str(), OsStr::new("-o"), object.as_os_str()]);
@@ -460,5 +460,35 @@ fn ordinary_cell_load_capacity_and_runtime_stack_contract() {
 fn direct_assignment_templates_require_owner_space_and_completion() {
     for case in 115..=122 {
         expect(case, b"K");
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn static_read_actual_templates_and_owner_capacity() {
+    for case in 123..=131 {
+        expect(case, b"K");
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn static_read_executes_ordinary_index_and_preserves_state() {
+    for case in 132..=137 {
+        expect(case, b"K");
+    }
+    for (case, status) in [
+        (138, 1),
+        (139, 7),
+        (140, 7),
+        (141, 7),
+        (142, 7),
+        (143, 7),
+        (144, 2),
+        (145, 7),
+    ] {
+        let out = build_and_run(case).unwrap();
+        assert_eq!(out.status.code(), Some(status), "case {case}: {out:?}");
+        assert_eq!(out.stdout, b"P", "fatal state probe {case}: {out:?}");
     }
 }
