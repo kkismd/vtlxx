@@ -798,7 +798,7 @@ body は空でもよく、`[` と `]` は独立した form にします。通常
 
 Cell の代入先には `AH` / `AL`〜`ZH` / `ZL` を使います（[ADR #1060](https://github.com/kkismd/vtlxx/issues/1060)）。裸の `A`〜`Z` への代入はできません。固定アドレスは整数リテラルまたは事前定義済みの名前付き整数の raw 16 bit です（`-1` は `$FFFF`）。indexed address の `registerL` は A〜Z Cell の下位 byte を unsigned offset として使います。実効アドレスは raw 16 bit base と offset の和を 16 bit で wrap した値です。byte 式は即値、固定読取 `:(fixed-address)`、indexed read `:(fixed-address,registerL)`、Cell の上位・下位 byte `AH` / `AL` 等、または `~` から始まり、`+`、`-`、`&`、`|`、`^` を左結合で続けられます。加減算は 256 で wrap します。即値には raw 16 bit が `0..255` の符号付き十進、16進、名前付き整数を使えます（`-0` は可、`-1`、`$FFFF`、`256` は不可）。selector は register に隣接する大文字 `H` / `L` です。RHS の評価後、指定した byte だけを更新し、他方の byte と作業値を保持します。
 
-indexed read は初期値として `~=` または `A=` の byte 式に使えます。二項演算子の右 operand には固定読取を使えますが、indexed read は使えません。indexed store の RHS は通常の byte 式で、評価が完了してから store 時点の index Cell を読みます。index は自動更新されず、作業値 `~` は読み書きの後も保持されます。例えば次は A と B の下位 byte を別々の base に使います。
+indexed read は、`~=` や Cell の byte 代入（`AL=`、`AH=` など）の右辺の初期値として使えます。二項演算子の右 operand には固定読取を使えますが、indexed read は使えません。indexed store の RHS は通常の byte 式で、評価が完了してから store 時点の index Cell を読みます。index は自動更新されず、作業値 `~` は読み書きの後も保持されます。例えば次は A と B の下位 byte を別々の base に使います。
 
 ```vtl
   .BASE:=$F000

@@ -2304,22 +2304,27 @@ fn invalid_byte_wait_prevents_all_runtime_output() {
 
 #[test]
 fn indexed_byte_source_rejects_invalid_syntax() {
+    // The left-hand side is valid: only the malformed RHS should be rejected.
+    let control = Machine::new()
+        .execute_source("A=$1201 :=2,77 &=p,8 [ AL=:(1,AL) ] p=()")
+        .unwrap();
+    assert_eq!(control.register(0), Some(0x124d));
     for statement in [
-        "A=:(1,AH)",
-        "A=:(1,A)",
-        "A=:(1,Al)",
-        "A=:(1,@L)",
-        "A=:(1,1)",
-        "A=:(1,~)",
-        "A=:(1,éL)",
-        "A=:(1,AL+1)",
-        "A=:(1,AL",
-        "A=:(1,,AL)",
-        "A=:(1, AL)",
-        "A=:(A,AL)",
-        "A=:(.DATA,AL)",
-        "A=:(.MISSING,AL)",
-        "A=:($10000,AL)",
+        "AL=:(1,AH)",
+        "AL=:(1,A)",
+        "AL=:(1,Al)",
+        "AL=:(1,@L)",
+        "AL=:(1,1)",
+        "AL=:(1,~)",
+        "AL=:(1,éL)",
+        "AL=:(1,AL+1)",
+        "AL=:(1,AL",
+        "AL=:(1,,AL)",
+        "AL=:(1, AL)",
+        "AL=:(A,AL)",
+        "AL=:(.DATA,AL)",
+        "AL=:(.MISSING,AL)",
+        "AL=:($10000,AL)",
         ":=(1,AH),1",
         ":=(1,A),1",
         ":=(1,Al),1",
@@ -2335,10 +2340,10 @@ fn indexed_byte_source_rejects_invalid_syntax() {
         ":=(.DATA,AL),1",
         ":=(.MISSING,AL),1",
         ":=($10000,AL),1",
-        "A=1+:(1,AL)",
+        "AL=1+:(1,AL)",
         ":=(1,AL),~",
         ":=(1),1",
-        "A=:(1,AL)x",
+        "AL=:(1,AL)x",
     ] {
         let source = format!(".DATA:=[1] &=p,8 [ {statement} ]");
         assert_eq!(
