@@ -1,8 +1,7 @@
 ; EC07 target-private runtime state. Cells are signed 16-bit values; the private value stack has separate byte planes.
 .setcpu "6502"
 
-.export rt_init, rt_push, rt_pop_condition, rt_load_reg, rt_store_reg
-.export rt_load_reg_byte
+.export rt_init, rt_push, rt_pop_condition, rt_store_reg
 .export rt_load_storage, rt_store_storage
 .export rt_load_storage_low, rt_load_storage_high
 .export rt_storage
@@ -137,17 +136,6 @@ rt_commit_binary:
     rts
 
 ; X is a known register number in 0..25, selected by generated code.
-rt_load_reg:
-    txa
-    asl a
-    tax
-    lda rt_regs,x
-    pha
-    lda rt_regs+1,x
-    tax
-    pla
-    jmp rt_push
-
 rt_store_reg:
     jsr rt_need_one          ; preserves register number in X
     txa
@@ -160,12 +148,6 @@ rt_store_reg:
     sta rt_regs+1,x
     dec rt_depth
     rts
-
-; X is a backend-resolved byte offset in 0..51. This read pushes one Cell. No source selector is decoded.
-rt_load_reg_byte:
-    lda rt_regs,x
-    ldx #0
-    jmp rt_push
 
 ; The low eight address bits select one of 256 Cells.
 rt_load_storage:

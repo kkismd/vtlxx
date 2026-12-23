@@ -1,21 +1,25 @@
 .setcpu "6502"
 .export _main
-.import rt_init, rt_push, rt_load_reg, rt_store_reg
+.import rt_init, rt_push, rt_store_reg
 .import rt_load_storage, rt_store_storage, rt_print_number
-.importzp rt_depth
+.importzp rt_depth, rt_regs
 .import serial_out, halt
 .include "runtime_macros.inc"
+
+.macro PUSH_REG number
+    lda rt_regs + 2 * number
+    ldx rt_regs + 2 * number + 1
+    jsr rt_push
+.endmacro
 
 .segment "CODE"
 _main:
     jsr rt_init
 
-    ldx #0
-    jsr rt_load_reg
+    PUSH_REG 0
     jsr rt_print_number
     SEP
-    ldx #25
-    jsr rt_load_reg
+    PUSH_REG 25
     jsr rt_print_number
     SEP
     PUSH 0
@@ -30,15 +34,13 @@ _main:
     PUSH 4660
     ldx #0
     jsr rt_store_reg
-    ldx #0
-    jsr rt_load_reg
+    PUSH_REG 0
     jsr rt_print_number
     SEP
     PUSH 22136
     ldx #25
     jsr rt_store_reg
-    ldx #25
-    jsr rt_load_reg
+    PUSH_REG 25
     jsr rt_print_number
     SEP
 
@@ -60,12 +62,10 @@ _main:
     jsr rt_load_storage
     jsr rt_print_number
     SEP
-    ldx #0
-    jsr rt_load_reg
+    PUSH_REG 0
     jsr rt_print_number
     SEP
-    ldx #25
-    jsr rt_load_reg
+    PUSH_REG 25
     jsr rt_print_number
     SEP
     lda rt_depth
@@ -76,12 +76,10 @@ _main:
 
     ; One initializer must clear every runtime state owner for a new run.
     jsr rt_init
-    ldx #0
-    jsr rt_load_reg
+    PUSH_REG 0
     jsr rt_print_number
     SEP
-    ldx #25
-    jsr rt_load_reg
+    PUSH_REG 25
     jsr rt_print_number
     SEP
     PUSH 0

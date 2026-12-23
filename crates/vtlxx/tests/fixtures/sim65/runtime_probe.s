@@ -40,7 +40,11 @@ _main:
     PUSH 42
     jsr rt_store_storage
 .elseif TEST_CASE = 6
-    ; StoreReg cannot modify a register with an empty value stack.
+    ; StoreReg cannot modify either byte of Z with an empty value stack.
+    lda #$a5
+    sta rt_regs+50
+    lda #$5a
+    sta rt_regs+51
     ldx #25
     jsr rt_store_reg
 .elseif TEST_CASE = 7
@@ -168,6 +172,12 @@ rt_test_probe:
     bne @bad
 .elseif TEST_CASE = 6
     lda rt_depth
+    bne @bad
+    lda rt_regs+50
+    cmp #$a5
+    bne @bad
+    lda rt_regs+51
+    cmp #$5a
     bne @bad
 .elseif TEST_CASE = 7 .or TEST_CASE = 13
     lda rt_depth
