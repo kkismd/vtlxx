@@ -2,8 +2,8 @@
 .macpack longbranch
 .export _main
 .import rt_init, rt_push, rt_load_storage, rt_store_storage
-.import rt_load_reg, rt_store_reg, halt
-.importzp rt_depth, rt_stack_lo, rt_stack_hi, rt_input_eof
+.import rt_store_reg, halt
+.importzp rt_depth, rt_stack_lo, rt_stack_hi, rt_input_eof, rt_regs
 .include "runtime_macros.inc"
 
 .segment "BSS"
@@ -87,8 +87,9 @@ _main:
     cmp #1
     jne @fail
     dec rt_depth
-    ldx #7
-    jsr rt_load_reg
+    lda rt_regs+14
+    ldx rt_regs+15
+    jsr rt_push
     lda rt_stack_lo+1
     cmp #<5678
     jne @fail

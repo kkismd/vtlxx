@@ -179,7 +179,7 @@ sim65 では、全 source の compile と driver 完成の後に `rt_init` へ�
 | entry | 入力 | value stack effect |
 | --- | --- | --- |
 | `rt_push` | A = Cell low byte、X = high byte | `( -- value )` |
-| `rt_load_reg` / `rt_store_reg` | X = fixed register index 0..25 | `( -- value )` / `( value -- )` |
+| `rt_store_reg` | X = fixed register index 0..25 | `( value -- )` |
 | `rt_load_storage` / `rt_store_storage` | stack 上の address | `( address -- value )` / `( address value -- )` |
 | `rt_peek` / `rt_poke` | stack 上の raw16 address | `( address -- byte )` / `( address value -- )` |
 | `rt_add`, `rt_sub`, `rt_mul`, `rt_div`, `rt_rem` | stack 上の operands | `( lhs rhs -- result )` |
@@ -190,7 +190,9 @@ sim65 では、全 source の compile と driver 完成の後に `rt_init` へ�
 | `rt_try_read_char` | — | `( -- char_or_status )` |
 | `rt_read_entropy` | `entropy16` on first draw | `( -- random_value )` |
 
-helper は A/X/Y と processor flags を保存しない。`rt_push` の引数と register helper の X 以外に CPU register の入力契約はない。Cell は signed 16-bit で、A-Z の各 Cell は little-endian。値 stack は 16 Cell の下位・上位 byte を別々の 16 B 領域に保持する（runtime 私有配置であり公開 ABI ではない）。A-Z は 26 Cell、storage は下位8 bitで選ぶ256 Cellの ring。A-Z と stack は zero page、storage は通常 RAM に置く。`rt_init` は register、storage、stack depth を初期化する。
+通常式で Cell を値 stack に積む場合、全幅は `LDA zp; LDX zp`、byte は `LDA zp; LDX #0` で直接読み、どちらも `JSR rt_push` を続ける（各7 B）。
+
+helper は A/X/Y と processor flags を保存しない。`rt_push` の引数と `rt_store_reg` の X 以外に CPU register の入力契約はない。Cell は signed 16-bit で、A-Z の各 Cell は little-endian。値 stack は 16 Cell の下位・上位 byte を別々の 16 B 領域に保持する（runtime 私有配置であり公開 ABI ではない）。A-Z は 26 Cell、storage は下位8 bitで選ぶ256 Cellの ring。A-Z と stack は zero page、storage は通常 RAM に置く。`rt_init` は register、storage、stack depth を初期化する。
 
 storage の private 512 B は下位 byte 256 B、上位 byte 256 B の順に配置する。両ページを同じ下位8 bit添字でアクセスし、初期化時に両方を消去する。これは raw address の公開や NMI との共有保証ではない。[#878 の実験](https://github.com/kkismd/vtlxx/tree/73b0921b35faaf1d318936980206ec97c74dbd34/docs/experiments/issue-878) と同じ helper 命令により、添字倍化と窓分岐・重複経路を除去する。実験の通常文実測は 4〜13 cycles 削減、生成文は 13/13/26 B で不変（JSR operand は再配置される）。値は実験条件での観測であり正式版の再測定値ではない。
 
