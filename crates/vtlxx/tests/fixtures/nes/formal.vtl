@@ -80,7 +80,8 @@
   @=8,$1234 :=$0610,@L(8) :=$0611,@H(8)
   @L=8,$56 @H=8,$AB
   D=@(8) :=$0612,DL :=$0613,DH
-  :=$0614,@L(8) :=$0615,@H(8)
+  D=$817E ; Neither byte already equals the expected storage byte.
+  DL=@L(8) DH=@H(8) :=$0614,DL :=$0615,DH
 ]
 ordinary=()
 setup=()

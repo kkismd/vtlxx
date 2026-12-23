@@ -23,7 +23,7 @@
 .import cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
 .import rt_init, rt_load_storage, rt_store_storage
 .import rt_load_storage_low, rt_load_storage_high
-.import rt_store_storage_low, rt_store_storage_high
+.import cc_storage_transfer
 .import rt_peek, rt_poke
 .import rt_add, rt_sub, rt_mul, rt_div, rt_rem
 .import rt_and, rt_or, rt_xor
@@ -543,7 +543,7 @@ statement:
     lda byte_write
     beq :+
     cmp #STORAGE_WRITE_LOW
-    bcs :+
+    jcs storage_byte_store
     ; byte_write = 1 + 2*Cell + H. Save both pieces outside RHS scratch.
     sec
     sbc #1
@@ -557,7 +557,7 @@ statement:
     ; Scope the byte readers' transport-error classification to this statement.
     ; No normal statement is parsed inside a fixed body.
     inc byte_mode
-    jsr byte_arg                ; mandatory fresh seed; no byte_initialized
+    jsr ordinary_byte_seed
     jsr byte_operators
     dec byte_mode
     rts
@@ -621,8 +621,6 @@ statement:
     cmp #'$'
     jne syntax_error
 @target_ok:
-    lda byte_write
-    jne @call_operands
     lda target_index
     cmp #'?'
     jeq @question_output
@@ -643,8 +641,6 @@ statement:
     lda look_state
     cmp #3
     bne :+
-    lda byte_write
-    jne source_error
     lda target_index
     cmp #':'
     jeq source_error
@@ -668,8 +664,6 @@ statement:
     jsr take
     jsr peek
     jsr statement_end
-    lda byte_write
-    jne @byte_store
     lda target_index
     cmp #':'
     jeq @poke
@@ -732,12 +726,6 @@ statement:
 @compile_operand:
     jsr peek
     lda look_state
-    cmp #3
-    bne :+
-    lda byte_write
-    jne source_error
-    lda look_state
-:
     cmp #1
     jne syntax_error
     lda look_byte
@@ -747,8 +735,6 @@ statement:
     lda #1
     bne @operand
 @value:
-    lda byte_write
-    bne :+
     lda target_index
     cmp #'A'
     bcc :+
@@ -779,8 +765,6 @@ statement:
 
 @end:
     jsr statement_end
-    lda byte_write
-    bne @byte_store
     lda target_index
     cmp #'~'
     jeq @done
@@ -797,16 +781,6 @@ statement:
     sbc #'A'
     tax
     jmp cc_store_reg
-@byte_store:
-    cmp #STORAGE_WRITE_LOW
-    bne @store_storage_high
-    lda #<rt_store_storage_low
-    ldx #>rt_store_storage_low
-    jmp cc_call
-@store_storage_high:
-    lda #<rt_store_storage_high
-    ldx #>rt_store_storage_high
-    jmp cc_call
 @write_special:
     cmp #'@'
     bne @check_poke
@@ -2064,6 +2038,27 @@ byte_condition:
     lda #'='
     jsr byte_expect
 @rhs:
+    inc byte_mode
+    jsr pure_byte_operand
+    dec byte_mode
+    sta cc_byte_operand
+    sty byte_index_temp
+    jsr statement_end
+    ldy byte_index_temp
+    jmp @emit
+@nonzero:
+    jsr statement_end
+    ldy #0
+@emit:
+    lda byte_operation
+    ldx byte_target
+    jmp cc_byte_branch
+
+; Read one unsigned byte or adjacent Cell selector (Y=0/1, A=value).
+; Lookahead caches the following byte. Callers set byte_mode for the
+; ordinary integer reader and check their own required delimiter.
+pure_byte_operand:
+    compile_stack_guard
     jsr byte_require_input
     lda look_byte
     cmp #'A'
@@ -2085,24 +2080,69 @@ byte_condition:
 :
     jsr take
     jsr peek
-    jsr statement_end
+    lda cc_byte_operand
     ldy #1
-    bne @emit
+    rts
 @immediate:
-    inc byte_mode               ; name/minus reader must distinguish transport
     jsr byte_number
-    dec byte_mode
     lda literal+1
     jne literal_error
     lda literal
-    sta cc_byte_operand
-@nonzero:
-    jsr statement_end
     ldy #0
-@emit:
-    lda byte_operation
-    ldx byte_target
-    jmp cc_byte_branch
+    rts
+
+ordinary_byte_seed:
+    compile_stack_guard
+    jsr byte_require_input
+    lda look_byte
+    cmp #'@'
+    jne byte_arg
+    jsr take
+    jsr byte_require_input
+    lda look_byte
+    ldy #0
+    cmp #'L'
+    beq :+
+    cmp #'H'
+    jne syntax_error
+    iny
+:
+    sty byte_address            ; unused by an ordinary Cell destination
+    jsr take
+    lda #'('
+    jsr byte_expect
+    jsr pure_byte_operand
+    sta cc_byte_operand
+    sty byte_index_temp
+    lda #')'
+    jsr byte_expect
+    lda byte_address
+    ldx byte_index_temp
+    ldy #0
+    jmp cc_storage_transfer
+
+storage_byte_store:
+    compile_stack_guard
+    inc byte_mode
+    jsr pure_byte_operand
+    sta byte_address            ; live across second operand/name resolution
+    sty byte_index_temp
+    lda #','
+    jsr byte_expect
+    jsr pure_byte_operand
+    sta cc_byte_operand+1
+    iny
+    sty byte_operation          ; store immediate or selector
+    jsr statement_end
+    dec byte_mode
+    lda byte_address
+    sta cc_byte_operand
+    lda byte_write
+    sec
+    sbc #STORAGE_WRITE_LOW
+    ldx byte_index_temp
+    ldy byte_operation
+    jmp cc_storage_transfer
 
 byte_arg:
     compile_stack_guard

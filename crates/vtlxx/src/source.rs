@@ -4,7 +4,7 @@ use crate::{
     cell,
     executable::{
         ByteAlu, ByteComparison, ByteCondition, ByteOperand, ByteSelector, ByteWaitCondition,
-        ComparedByte, ExecutableId, Instruction, RuntimeError, StaticDataId, register_byte,
+        ExecutableId, Instruction, PureByte, RuntimeError, StaticDataId, register_byte,
     },
     expression::compile_rhs,
     machine::Machine,
@@ -625,20 +625,23 @@ fn compile_byte_condition(
         .into_iter()
         .find_map(|(token, op)| tail.strip_prefix(token).map(|rhs| (op, rhs)))
         .ok_or(CompileError::Syntax)?;
-        let right = if let Some((index, selector)) = selector_target(rhs) {
-            ComparedByte::Cell(index, selector)
-        } else {
-            let mut pos = 0;
-            let value = u8::try_from(names.integer_value(rhs, &mut pos)?)
-                .map_err(|_| CompileError::Syntax)?;
-            if pos != rhs.len() {
-                return Err(CompileError::Syntax);
-            }
-            ComparedByte::Immediate(value)
-        };
+        let right = pure_byte(rhs, names)?;
         Some((op, right))
     };
     Ok(ByteCondition { left, comparison })
+}
+
+fn pure_byte(text: &str, names: &NameTable) -> Result<PureByte, CompileError> {
+    if let Some((index, selector)) = selector_target(text) {
+        return Ok(PureByte::Cell(index, selector));
+    }
+    let mut pos = 0;
+    let value =
+        u8::try_from(names.integer_value(text, &mut pos)?).map_err(|_| CompileError::Syntax)?;
+    if pos != text.len() {
+        return Err(CompileError::Syntax);
+    }
+    Ok(PureByte::Immediate(value))
 }
 
 fn byte_build_error(error: BuildError) -> CompileError {
@@ -764,6 +767,15 @@ fn compile_byte_rhs(
         let operand = byte_operand(rhs, &mut pos, names)?;
         builder.load(operand).map_err(byte_build_error)?;
     }
+    compile_byte_operators(rhs, pos, names, builder)
+}
+
+fn compile_byte_operators(
+    rhs: &str,
+    mut pos: usize,
+    names: &NameTable,
+    builder: &mut ByteBodyBuilder,
+) -> Result<(), CompileError> {
     while pos < rhs.len() {
         let op = match rhs.as_bytes()[pos] {
             b'+' => ByteAlu::Add,
@@ -1032,20 +1044,34 @@ fn compile_statement(
         _ => {
             if let Some((index, selector)) = selector_target(target) {
                 let mut byte = ByteBodyBuilder::new();
-                compile_byte_rhs(rhs, 0, names, &mut byte)?;
+                if let Some(plane) = rhs.get(..2).and_then(storage_selector_target) {
+                    let (index, tail) = rhs[2..]
+                        .strip_prefix('(')
+                        .and_then(|s| s.split_once(')'))
+                        .ok_or(CompileError::Syntax)?;
+                    byte.load_storage(plane, pure_byte(index, names)?)
+                        .map_err(byte_build_error)?;
+                    compile_byte_operators(tail, 0, names, &mut byte)?;
+                } else {
+                    compile_byte_rhs(rhs, 0, names, &mut byte)?;
+                }
                 let statement = byte
                     .finish_cell_assignment(index, selector)
                     .map_err(byte_build_error)?;
                 return builder.emit(statement).map_err(|_| CompileError::Builder);
             }
+            if let Some(plane) = storage_selector_target(target) {
+                let (index, value) = rhs.split_once(',').ok_or(CompileError::Syntax)?;
+                return builder
+                    .emit(Instruction::StoreStorageByte(
+                        plane,
+                        pure_byte(index, names)?,
+                        pure_byte(value, names)?,
+                    ))
+                    .map_err(byte_build_error);
+            }
             if rhs != "()" {
                 compile_rhs(rhs, machine, names, builder)?;
-            }
-            if let Some(selector) = storage_selector_target(target) {
-                builder
-                    .emit(Instruction::WriteStorageByte(selector))
-                    .map_err(|_| CompileError::Builder)?;
-                return Ok(());
             }
             let id = machine
                 .resolve_write(target)

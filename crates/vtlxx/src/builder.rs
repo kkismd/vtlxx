@@ -6,7 +6,7 @@ use std::{
 
 use crate::executable::{
     ByteAlu, ByteCondition, ByteInstruction, ByteOperand, ByteSelector, ByteWaitCondition,
-    ExecutableBody, ExecutableId, Instruction,
+    ExecutableBody, ExecutableId, Instruction, PureByte,
 };
 
 static NEXT_OWNER: AtomicUsize = AtomicUsize::new(1);
@@ -61,6 +61,14 @@ pub(crate) struct ByteBodyBuilder {
     initialized: bool,
 }
 
+fn validate_pure_byte(operand: PureByte) -> Result<(), BuildError> {
+    if matches!(operand, PureByte::Cell(i, _) if i >= 26) {
+        Err(BuildError::InvalidByteRegister)
+    } else {
+        Ok(())
+    }
+}
+
 impl ByteBodyBuilder {
     pub(crate) fn new() -> Self {
         Self::default()
@@ -75,6 +83,16 @@ impl ByteBodyBuilder {
     pub(crate) fn load(&mut self, operand: ByteOperand) -> Result<(), BuildError> {
         Self::check_operand(operand)?;
         self.code.push(ByteInstruction::Load(operand));
+        self.initialized = true;
+        Ok(())
+    }
+    pub(crate) fn load_storage(
+        &mut self,
+        plane: ByteSelector,
+        index: PureByte,
+    ) -> Result<(), BuildError> {
+        validate_pure_byte(index)?;
+        self.code.push(ByteInstruction::LoadStorage(plane, index));
         self.initialized = true;
         Ok(())
     }
@@ -167,6 +185,10 @@ impl CodeBuilder {
             Instruction::Jump(_) | Instruction::JumpIfZero(_) | Instruction::JumpIfByteFalse(..)
         ) {
             return Err(BuildError::RawBranch);
+        }
+        if let Instruction::StoreStorageByte(_, index, value) = instruction {
+            validate_pure_byte(index)?;
+            validate_pure_byte(value)?;
         }
         self.code.push(PendingInstruction::Ready(instruction));
         Ok(())
@@ -285,6 +307,29 @@ impl CodeBuilder {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn storage_transfer_rejects_invalid_selectors_before_completion() {
+        let plane = ByteSelector::High;
+        let valid = PureByte::Immediate(255);
+        let invalid = PureByte::Cell(26, ByteSelector::Low);
+        let mut bytes = ByteBodyBuilder::new();
+        assert_eq!(
+            bytes.load_storage(plane, invalid),
+            Err(BuildError::InvalidByteRegister)
+        );
+        assert_eq!(
+            bytes.finish_cell_assignment(0, plane),
+            Err(BuildError::UninitializedByte)
+        );
+        let mut code = CodeBuilder::new();
+        for (index, value) in [(invalid, valid), (valid, invalid)] {
+            assert_eq!(
+                code.emit(Instruction::StoreStorageByte(plane, index, value)),
+                Err(BuildError::InvalidByteRegister)
+            );
+        }
+    }
 
     #[test]
     fn byte_wait_initializes_and_preserves_instruction_order() {

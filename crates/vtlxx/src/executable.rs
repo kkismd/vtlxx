@@ -48,7 +48,7 @@ pub(crate) enum ByteOperand {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum ComparedByte {
+pub(crate) enum PureByte {
     Immediate(u8),
     Cell(usize, ByteSelector),
 }
@@ -66,7 +66,7 @@ pub(crate) enum ByteComparison {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) struct ByteCondition {
     pub(crate) left: (usize, ByteSelector),
-    pub(crate) comparison: Option<(ByteComparison, ComparedByte)>,
+    pub(crate) comparison: Option<(ByteComparison, PureByte)>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -88,6 +88,7 @@ pub(crate) enum ByteWaitCondition {
 pub(crate) enum ByteInstruction {
     Load(ByteOperand),
     LoadIndexed(u16, usize),
+    LoadStorage(ByteSelector, PureByte),
     Wait(u16, NonZeroU8, ByteWaitCondition),
     Alu(ByteAlu, ByteOperand),
     Store(u16),
@@ -101,7 +102,7 @@ pub(crate) enum Instruction {
     ReadRegisterByte(usize, ByteSelector),
     ByteAssignment(Vec<ByteInstruction>),
     ReadStorageByte(ByteSelector),
-    WriteStorageByte(ByteSelector),
+    StoreStorageByte(ByteSelector, PureByte, PureByte),
     Call(ExecutableId),
     Jump(usize),
     JumpIfZero(usize),
