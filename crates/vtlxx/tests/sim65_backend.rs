@@ -492,3 +492,48 @@ fn static_read_executes_ordinary_index_and_preserves_state() {
         assert_eq!(out.stdout, b"P", "fatal state probe {case}: {out:?}");
     }
 }
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn byte_branch_templates_reserve_patch_and_publish() {
+    for case in 148..=159 {
+        expect(case, b"K");
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn direct_byte_branch_cycles_distinguish_taken_page_cross() {
+    use mos6502::{
+        cpu::CPU,
+        instruction::Nmos6502,
+        memory::{Bus, Memory},
+    };
+    let output = build_and_run(160).unwrap();
+    assert_eq!(output.status.code(), Some(0), "{output:?}");
+    let bytes = &output.stdout;
+    assert_eq!(bytes.len(), 10);
+    assert_eq!(bytes[9], b'K');
+    assert_eq!(&bytes[..3], &[0xa9, 128, 0xc5]);
+    assert_eq!(&bytes[4..7], &[0x90, 3, 0x4c]);
+    for (start, crosses) in [(0x400u16, false), (0x4f9, true)] {
+        for (left, result) in [(127, false), (128, false), (129, true), (255, true)] {
+            let mut memory = Memory::new();
+            // Relocate only JMP's absolute target, not the tested branch.
+            let mut code = bytes[..9].to_vec();
+            code[7..].copy_from_slice(&0x700u16.to_le_bytes());
+            memory.set_bytes(start, &code);
+            memory.set_byte(u16::from(code[3]), left);
+            let mut cpu = CPU::new(memory, Nmos6502);
+            cpu.registers.program_counter = start;
+            for _ in 0..if result { 3 } else { 4 } {
+                cpu.single_step();
+            }
+            assert_eq!(
+                cpu.registers.program_counter,
+                if result { start + 9 } else { 0x700 }
+            );
+            assert_eq!(cpu.cycles, if result { 8 + u64::from(crosses) } else { 10 });
+        }
+    }
+}

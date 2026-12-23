@@ -2903,3 +2903,25 @@ fn external_request_is_reset_between_successful_sessions_and_normal_entry() {
     assert_eq!(output.status.code(), Some(0), "{output:?}");
     assert_eq!(output.stdout, b"Z");
 }
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn byte_condition_frame_end_and_transport_are_distinct() {
+    for rhs in [
+        "A", "AL", "AL=", "AL!", "AL<", "AL>=", "AL==Z", "AL==ZH", "AL==.", "AL==.N", "AL==.NN",
+        "AL==-", "AL==15", "AL==$FF",
+    ] {
+        let source = format!(".NN:=42 ?=42 %={rhs}");
+        let mut frame = ((source.len() + 1) as u16).to_le_bytes().to_vec();
+        frame.extend_from_slice(source.as_bytes());
+        let transport = build_and_run_input(&frame);
+        assert_eq!(transport.status.code(), Some(1), "{rhs}: {transport:?}");
+        assert!(transport.stdout.is_empty());
+        let eof = build_and_run(source.as_bytes(), b"");
+        // A decimal minus without digits is a literal error; otherwise the
+        // ambiguous/incomplete token or missing required block is syntax.
+        let expected = if rhs == "AL==-" { 3 } else { 2 };
+        assert_eq!(eof.status.code(), Some(expected), "{rhs}: {eof:?}");
+        assert!(eof.stdout.is_empty());
+    }
+}

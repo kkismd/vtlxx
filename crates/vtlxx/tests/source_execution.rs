@@ -2726,3 +2726,22 @@ fn register_byte_views_reject_invalid_forms_before_execution() {
         assert!(output.borrow().is_empty(), "{source}");
     }
 }
+
+#[test]
+fn byte_branch_leaves_arbitrary_prefix_and_cell_halves_alone() {
+    let prefix: Vec<i16> = (1..=43).collect();
+    let source = format!(
+        "A=$7FFF Z=$8000 {} &=p [ %=AL>ZH [ %=AH<=ZL [ #=() ] [ #=2 ] ] ^=1 B=99 ^=2 #=() ] p=()",
+        prefix.iter().map(|n| format!("~={n} ")).collect::<String>()
+    );
+    let machine = Machine::new().execute_source(&source).unwrap();
+    assert_eq!(machine.stack(), prefix.as_slice());
+    assert_eq!(
+        (
+            machine.register(0),
+            machine.register(1),
+            machine.register(25)
+        ),
+        (Some(32767), Some(0), Some(i16::MIN))
+    );
+}

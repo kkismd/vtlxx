@@ -11,7 +11,7 @@
 .import fe_init, fe_next, cc_init, cc_begin_owner, cc_complete_owner
 .import cc_define_label, cc_label_jump, cc_return
 .import cc_mark, cc_jz_placeholder, cc_jump_placeholder, cc_patch_here
-.import cc_jump_to
+.import cc_byte_branch, cc_jump_to
 .import cc_is_bound, cc_publish, cc_resolve
 .import cc_name, cc_name_len
 .import cc_push_const, cc_call, cc_load_reg, cc_store_reg
@@ -847,6 +847,35 @@ statement:
     jeq @condition_empty
     cmp #'~'
     beq @condition_stack
+    cmp #'A'
+    bcc @ordinary_condition
+    cmp #'Z'+1
+    bcs @ordinary_condition
+    sec
+    sbc #'A'
+    sta byte_target             ; survives reader; never inside a fixed byte body
+    jsr take
+    jsr peek
+    lda look_state
+    cmp #3
+    jeq source_error
+    cmp #1
+    bne @condition_cell
+    lda look_byte
+    cmp #'H'
+    beq @condition_byte
+    cmp #'L'
+    beq @condition_byte
+@condition_cell:
+    ldx byte_target
+    jsr cc_load_reg             ; not an assignment/direct-copy candidate
+    lda #1                      ; operand takes the incoming Z flag
+    jsr operand
+    jmp @condition_ready
+@condition_byte:
+    jsr byte_condition
+    jmp @condition_patch
+@ordinary_condition:
     lda #0
     jsr operand
     jmp @condition_ready
@@ -859,6 +888,7 @@ statement:
 @condition_ready:
     jsr statement_end
     jsr cc_jz_placeholder
+@condition_patch:
     sta patch_scratch
     stx patch_scratch+1
     lda structured_depth
@@ -1976,6 +2006,103 @@ byte_wait_stmt:
 
 byte_operator_chars: .byte '+','-','&','|','^'
 byte_operator_codes: .byte 5,6,2,3,4
+
+; Ordinary IF only. byte_target / byte_operation are exclusive to this
+; statement, not the integer/name reader. No code is emitted until its end.
+byte_condition:
+    compile_stack_guard
+    asl byte_target             ; logical selector = 2*index + H
+    cmp #'H'                    ; guard preserves A
+    bne :+
+    inc byte_target
+:
+    jsr take
+    jsr peek
+    lda #0
+    sta byte_operation
+    lda look_state
+    cmp #1
+    jne @nonzero
+    lda look_byte
+    jsr is_statement_separator
+    jeq @nonzero
+    lda look_byte
+    cmp #'='
+    beq @equal
+    cmp #'!'
+    beq @not_equal
+    cmp #'<'
+    beq @less
+    cmp #'>'
+    jne syntax_error
+    ldx #5                      ; >, or >=
+    ldy #4
+    bne @order
+@less:
+    ldx #3                      ; <, or <=
+    ldy #6
+@order:
+    stx byte_operation
+    sty byte_index_temp
+    jsr take
+    jsr byte_require_input
+    lda look_byte
+    cmp #'='
+    bne @rhs
+    ldx byte_index_temp
+    stx byte_operation
+    jsr take
+    jmp @rhs
+@equal:
+    ldx #1
+    bne @expect_equal
+@not_equal:
+    ldx #2
+@expect_equal:
+    stx byte_operation
+    jsr take
+    lda #'='
+    jsr byte_expect
+@rhs:
+    jsr byte_require_input
+    lda look_byte
+    cmp #'A'
+    bcc @immediate
+    cmp #'Z'+1
+    bcs @immediate
+    sec
+    sbc #'A'
+    asl a
+    sta cc_byte_operand
+    jsr take
+    jsr byte_require_input
+    lda look_byte
+    cmp #'L'
+    beq :+
+    cmp #'H'
+    jne syntax_error
+    inc cc_byte_operand
+:
+    jsr take
+    jsr peek
+    jsr statement_end
+    ldy #1
+    bne @emit
+@immediate:
+    inc byte_mode               ; name/minus reader must distinguish transport
+    jsr byte_number
+    dec byte_mode
+    lda literal+1
+    jne literal_error
+    lda literal
+    sta cc_byte_operand
+@nonzero:
+    jsr statement_end
+    ldy #0
+@emit:
+    lda byte_operation
+    ldx byte_target
+    jmp cc_byte_branch
 
 byte_arg:
     compile_stack_guard

@@ -3,8 +3,8 @@ use crate::{
     builder::{BuildError, ByteBodyBuilder, CodeBuilder},
     cell,
     executable::{
-        ByteAlu, ByteOperand, ByteSelector, ByteWaitCondition, ExecutableId, Instruction,
-        RuntimeError, StaticDataId, register_byte,
+        ByteAlu, ByteComparison, ByteCondition, ByteOperand, ByteSelector, ByteWaitCondition,
+        ComparedByte, ExecutableId, Instruction, RuntimeError, StaticDataId, register_byte,
     },
     expression::compile_rhs,
     machine::Machine,
@@ -572,11 +572,15 @@ fn compile_source_statement(
     }
     if target == "%" {
         // The complete form belongs to the surrounding code and label owner.
-        compile_rhs(rhs, machine, names, builder)?;
         let false_target = builder.new_target();
-        builder
-            .emit_jump_if_zero(false_target)
-            .map_err(|_| CompileError::Builder)?;
+        if let Some(left) = rhs.get(..2).and_then(selector_target) {
+            let condition = compile_byte_condition(left, &rhs[2..], names)?;
+            builder.emit_byte_branch(condition, false_target)
+        } else {
+            compile_rhs(rhs, machine, names, builder)?;
+            builder.emit_jump_if_zero(false_target)
+        }
+        .map_err(|_| CompileError::Builder)?;
         compile_required_block(reader, machine, names, builder)?;
         if reader.peek()?.is_some_and(|next| next.text() == "[") {
             let end_target = builder.new_target();
@@ -598,6 +602,43 @@ fn compile_source_statement(
         return Ok(());
     }
     compile_statement(text, machine, names, builder)
+}
+
+// The leading selector commits to a pure condition, not a working-byte RHS.
+fn compile_byte_condition(
+    left: (usize, ByteSelector),
+    tail: &str,
+    names: &NameTable,
+) -> Result<ByteCondition, CompileError> {
+    let comparison = if tail.is_empty() {
+        None
+    } else {
+        use ByteComparison::*;
+        let (op, rhs) = [
+            ("==", Eq),
+            ("!=", Ne),
+            ("<=", Le),
+            (">=", Ge),
+            ("<", Lt),
+            (">", Gt),
+        ]
+        .into_iter()
+        .find_map(|(token, op)| tail.strip_prefix(token).map(|rhs| (op, rhs)))
+        .ok_or(CompileError::Syntax)?;
+        let right = if let Some((index, selector)) = selector_target(rhs) {
+            ComparedByte::Cell(index, selector)
+        } else {
+            let mut pos = 0;
+            let value = u8::try_from(names.integer_value(rhs, &mut pos)?)
+                .map_err(|_| CompileError::Syntax)?;
+            if pos != rhs.len() {
+                return Err(CompileError::Syntax);
+            }
+            ComparedByte::Immediate(value)
+        };
+        Some((op, right))
+    };
+    Ok(ByteCondition { left, comparison })
 }
 
 fn byte_build_error(error: BuildError) -> CompileError {

@@ -5,8 +5,8 @@ use std::{
 };
 
 use crate::executable::{
-    ByteAlu, ByteInstruction, ByteOperand, ByteSelector, ByteWaitCondition, ExecutableBody,
-    ExecutableId, Instruction,
+    ByteAlu, ByteCondition, ByteInstruction, ByteOperand, ByteSelector, ByteWaitCondition,
+    ExecutableBody, ExecutableId, Instruction,
 };
 
 static NEXT_OWNER: AtomicUsize = AtomicUsize::new(1);
@@ -34,6 +34,7 @@ pub(crate) enum BuildError {
 enum PendingInstruction {
     Ready(Instruction),
     TargetJump(BranchTarget, bool),
+    ByteBranch(BranchTarget, ByteCondition),
     NumericJump(u16),
 }
 
@@ -163,7 +164,7 @@ impl CodeBuilder {
     pub(crate) fn emit(&mut self, instruction: Instruction) -> Result<(), BuildError> {
         if matches!(
             instruction,
-            Instruction::Jump(_) | Instruction::JumpIfZero(_)
+            Instruction::Jump(_) | Instruction::JumpIfZero(_) | Instruction::JumpIfByteFalse(..)
         ) {
             return Err(BuildError::RawBranch);
         }
@@ -215,6 +216,17 @@ impl CodeBuilder {
         Ok(())
     }
 
+    pub(crate) fn emit_byte_branch(
+        &mut self,
+        condition: ByteCondition,
+        target: BranchTarget,
+    ) -> Result<(), BuildError> {
+        self.target_index(target)?;
+        self.code
+            .push(PendingInstruction::ByteBranch(target, condition));
+        Ok(())
+    }
+
     fn checked_label(label: i32) -> Result<u16, BuildError> {
         u16::try_from(label)
             .ok()
@@ -256,6 +268,10 @@ impl CodeBuilder {
                         Instruction::Jump(position)
                     }
                 }
+                PendingInstruction::ByteBranch(target, condition) => Instruction::JumpIfByteFalse(
+                    condition,
+                    self.targets[target.index].ok_or(BuildError::UnresolvedTarget)?,
+                ),
                 PendingInstruction::NumericJump(label) => {
                     Instruction::Jump(*self.labels.get(&label).ok_or(BuildError::UnresolvedLabel)?)
                 }
@@ -442,6 +458,42 @@ mod tests {
             vec![
                 Instruction::PushConst(7),
                 Instruction::Jump(0),
+                Instruction::Return
+            ]
+        );
+    }
+
+    #[test]
+    fn byte_branch_only_resolves_owned_completed_targets() {
+        let condition = ByteCondition {
+            left: (25, ByteSelector::High),
+            comparison: None,
+        };
+        let mut builder = CodeBuilder::new();
+        let other = CodeBuilder::new().new_target();
+        assert_eq!(
+            builder.emit_byte_branch(condition, other),
+            Err(BuildError::ForeignTarget)
+        );
+        assert_eq!(
+            builder.emit(Instruction::JumpIfByteFalse(condition, 0)),
+            Err(BuildError::RawBranch)
+        );
+        let target = builder.new_target();
+        builder.emit_byte_branch(condition, target).unwrap();
+        assert_eq!(builder.finish(), Err(BuildError::UnresolvedTarget));
+        let mut builder = CodeBuilder::new();
+        let target = builder.new_target();
+        builder.emit_byte_branch(condition, target).unwrap();
+        builder.complete_target(target).unwrap();
+        assert_eq!(
+            builder.complete_target(target),
+            Err(BuildError::DuplicateTarget)
+        );
+        assert_eq!(
+            builder.finish().unwrap().into_instructions(),
+            vec![
+                Instruction::JumpIfByteFalse(condition, 1),
                 Instruction::Return
             ]
         );

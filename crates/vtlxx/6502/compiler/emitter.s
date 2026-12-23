@@ -6,6 +6,7 @@
 .export cc_store_const, cc_copy_cell
 .export cc_load_reg, cc_store_reg
 .export cc_load_reg_byte
+.export cc_byte_branch
 .export cc_jump_placeholder, cc_jz_placeholder, cc_patch_here, cc_jump_to
 .export cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
 .export cc_static_reset, cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
@@ -55,6 +56,7 @@ cc_byte_operand: .res 2
   .segment "RODATA"
 .endif
 ; Immediate opcode bases; STORE immediate is rejected before selection.
+condition_opcode: .byte $d0,$f0,$d0,$90,$b0,$90,$b0 ; NZ, EQ, NE, LT, GE, GT, LE
 byte_base: .byte $a9, $89, $29, $09, $49, $69, $e9
 
 ; ROM bytes for the ordinary static read. Local branches bypass the absolute
@@ -757,6 +759,92 @@ cc_jump_placeholder:
     ldx em_patch+1
     rts
 
+; A=condition tag, X=logical left selector 2*Cell + H, Y=right kind
+; (0 immediate or NZ, 1 logical selector), cc_byte_operand low=right.
+; Only the emitter maps selectors to register ZP. Neither operand has effects.
+cc_byte_branch:
+    sta em_index
+    stx em_word
+    sty em_patch
+    jsr owner_require_active
+    ldx em_index
+    cpx #7
+    bcs @bad
+    lda em_word
+    cmp #52
+    bcs @bad
+    clc
+    adc #<rt_regs
+    sta em_word
+    lda em_patch
+    cmp #2
+    bcs @bad
+    cmp #1
+    lda cc_byte_operand
+    bcc @right_ready
+    cpx #0                      ; nonzero has no right selector
+    beq @bad
+    cmp #52
+    bcs @bad
+    clc
+    adc #<rt_regs
+@right_ready:
+    sta em_word+1
+    lda #7
+    cpx #0
+    beq @reserve
+    lda #9
+@reserve:
+    jsr cc_reserve
+    ldx em_index
+    cpx #5
+    bcs @reverse
+    lda #$a5                    ; LDA left zp
+    jsr cc_write_byte_raw
+    lda em_word
+    jsr cc_write_byte_raw
+    cpx #0
+    beq @branch
+    lda #$c9                    ; CMP right imm/zp
+    ldy em_patch
+    beq :+
+    lda #$c5
+:
+    jsr cc_write_byte_raw
+    lda em_word+1
+    jmp @compare_arg
+@bad:
+    jmp byte_bad
+@reverse:
+    lda #$a9                    ; LDA right imm/zp; CMP left zp
+    ldy em_patch
+    beq :+
+    lda #$a5
+:
+    jsr cc_write_byte_raw
+    lda em_word+1
+    jsr cc_write_byte_raw
+    lda #$c5
+    jsr cc_write_byte_raw
+    lda em_word
+@compare_arg:
+    jsr cc_write_byte_raw
+@branch:
+    lda condition_opcode,x
+    jsr cc_write_byte_raw
+    lda #3
+    jsr cc_write_byte_raw
+    lda #$4c
+    jsr cc_write_byte_raw
+    jsr cc_mark                 ; cursor is start+5 or start+7, with carry
+    sta em_patch
+    stx em_patch+1
+    lda #0
+    jsr cc_write_byte_raw
+    lda #0
+    jsr cc_write_byte_raw
+    jmp track_em_patch
+
 cc_jz_placeholder:
     lda cc_cursor
     clc
@@ -768,6 +856,7 @@ cc_jz_placeholder:
     lda #0
     tax
     jsr cc_jz
+track_em_patch:
     lda em_patch
     ldx em_patch+1
     jsr cc_track_patch
