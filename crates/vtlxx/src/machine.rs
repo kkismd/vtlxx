@@ -431,6 +431,47 @@ impl Machine {
         self.execute_completed(entry)
     }
 
+    fn execute_bytes(&mut self, code: Vec<ByteInstruction>) {
+        let mut value = 0u8;
+        for operation in code {
+            match operation {
+                ByteInstruction::Load(operand) => value = self.byte_operand(operand),
+                ByteInstruction::LoadIndexed(base, index) => {
+                    let offset = self.registers[index] as u16 as u8;
+                    let address = base.wrapping_add(u16::from(offset)) as Cell;
+                    value = self.read_byte(address);
+                }
+                ByteInstruction::Wait(address, mask, condition) => {
+                    value = wait_for_byte(mask, condition, || self.read_byte(address as Cell));
+                }
+                ByteInstruction::Alu(op, operand) => {
+                    let rhs = self.byte_operand(operand);
+                    value = match op {
+                        ByteAlu::And => value & rhs,
+                        ByteAlu::Or => value | rhs,
+                        ByteAlu::Xor => value ^ rhs,
+                        ByteAlu::Add => value.wrapping_add(rhs),
+                        ByteAlu::Sub => value.wrapping_sub(rhs),
+                    };
+                }
+                ByteInstruction::Store(address) => self.write_byte(address as Cell, value),
+                ByteInstruction::StoreIndexed(base, index) => {
+                    let offset = self.registers[index] as u16 as u8;
+                    let address = base.wrapping_add(u16::from(offset)) as Cell;
+                    self.write_byte(address, value);
+                }
+                ByteInstruction::StoreCell(index, selector) => {
+                    let [mut lo, mut hi] = self.registers[index].to_le_bytes();
+                    match selector {
+                        ByteSelector::Low => lo = value,
+                        ByteSelector::High => hi = value,
+                    }
+                    self.registers[index] = Cell::from_le_bytes([lo, hi]);
+                }
+            }
+        }
+    }
+
     pub(crate) fn execute_completed(&mut self, entry: ExecutableId) -> Result<(), RuntimeError> {
         let mut current = entry;
         let mut instruction = 0usize;
@@ -440,53 +481,12 @@ impl Machine {
             let body = self
                 .executables
                 .get(current.0)
-                .map(|executable| executable.body.clone())
+                .map(|executable| &executable.body)
                 .ok_or(RuntimeError::InvalidExecutable)?;
 
             match body {
                 ExecutableBody::ByteCompiled(code) => {
-                    let mut value = 0u8;
-                    for operation in code {
-                        match operation {
-                            ByteInstruction::Load(operand) => value = self.byte_operand(operand),
-                            ByteInstruction::LoadIndexed(base, index) => {
-                                let offset = self.registers[index] as u16 as u8;
-                                let address = base.wrapping_add(u16::from(offset)) as Cell;
-                                value = self.read_byte(address);
-                            }
-                            ByteInstruction::Wait(address, mask, condition) => {
-                                value = wait_for_byte(mask, condition, || {
-                                    self.read_byte(address as Cell)
-                                });
-                            }
-                            ByteInstruction::Alu(op, operand) => {
-                                let rhs = self.byte_operand(operand);
-                                value = match op {
-                                    ByteAlu::And => value & rhs,
-                                    ByteAlu::Or => value | rhs,
-                                    ByteAlu::Xor => value ^ rhs,
-                                    ByteAlu::Add => value.wrapping_add(rhs),
-                                    ByteAlu::Sub => value.wrapping_sub(rhs),
-                                };
-                            }
-                            ByteInstruction::Store(address) => {
-                                self.write_byte(address as Cell, value)
-                            }
-                            ByteInstruction::StoreIndexed(base, index) => {
-                                let offset = self.registers[index] as u16 as u8;
-                                let address = base.wrapping_add(u16::from(offset)) as Cell;
-                                self.write_byte(address, value);
-                            }
-                            ByteInstruction::StoreCell(index, selector) => {
-                                let [mut lo, mut hi] = self.registers[index].to_le_bytes();
-                                match selector {
-                                    ByteSelector::Low => lo = value,
-                                    ByteSelector::High => hi = value,
-                                }
-                                self.registers[index] = Cell::from_le_bytes([lo, hi]);
-                            }
-                        }
-                    }
+                    self.execute_bytes(code.clone());
                     match call_stack.pop() {
                         Some(continuation) => {
                             current = continuation.executable;
@@ -524,19 +524,8 @@ impl Machine {
                             self.value_stack.push(Cell::from(byte));
                             instruction += 1;
                         }
-                        Instruction::WriteRegisterByte(index, selector) => {
-                            let raw = self.read_register(index)? as u16;
-                            let value = *self
-                                .value_stack
-                                .last()
-                                .ok_or(RuntimeError::StackUnderflow)?
-                                as u16
-                                & 0xff;
-                            self.registers[index] = match selector {
-                                ByteSelector::High => (raw & 0x00ff) | (value << 8),
-                                ByteSelector::Low => (raw & 0xff00) | value,
-                            } as Cell;
-                            self.value_stack.pop();
+                        Instruction::ByteAssignment(code) => {
+                            self.execute_bytes(code);
                             instruction += 1;
                         }
                         Instruction::ReadStorageByte(selector) => {
@@ -584,11 +573,11 @@ impl Machine {
                             instruction = 0;
                         }
                         Instruction::Jump(target) => {
-                            validate_target(&code, target)?;
+                            validate_target(code, target)?;
                             instruction = target;
                         }
                         Instruction::JumpIfZero(target) => {
-                            validate_target(&code, target)?;
+                            validate_target(code, target)?;
                             let condition = *self
                                 .value_stack
                                 .last()
@@ -679,52 +668,17 @@ mod tests {
         }
     }
     #[test]
-    fn register_byte_instructions_validate_and_preserve_stack_on_failure() {
+    fn register_byte_read_validates_without_disturbing_prefix() {
         use super::*;
         let mut machine = Machine::new();
-        machine.registers[0] = 0x1234;
-        for (operation, expected) in [
-            (
-                Instruction::ReadRegisterByte(26, ByteSelector::High),
-                RuntimeError::InvalidRegister,
-            ),
-            (
-                Instruction::WriteRegisterByte(26, ByteSelector::Low),
-                RuntimeError::InvalidRegister,
-            ),
-            (
-                Instruction::WriteRegisterByte(0, ByteSelector::High),
-                RuntimeError::StackUnderflow,
-            ),
-        ] {
-            let mut builder = CodeBuilder::new();
-            builder.emit(operation).unwrap();
-            let id = machine.install_completed(builder.finish().unwrap());
-            assert_eq!(machine.execute(id), Err(expected));
-            assert_eq!(machine.registers[0], 0x1234);
-            assert!(machine.stack().is_empty());
-        }
         machine.value_stack.push(42);
         let mut builder = CodeBuilder::new();
         builder
-            .emit(Instruction::WriteRegisterByte(26, ByteSelector::Low))
+            .emit(Instruction::ReadRegisterByte(26, ByteSelector::High))
             .unwrap();
         let id = machine.install_completed(builder.finish().unwrap());
         assert_eq!(machine.execute(id), Err(RuntimeError::InvalidRegister));
         assert_eq!(machine.stack(), &[42]);
-        machine.value_stack.clear();
-        let mut builder = CodeBuilder::new();
-        builder.emit(Instruction::PushConst(77)).unwrap();
-        builder
-            .emit(Instruction::ReadRegisterByte(0, ByteSelector::High))
-            .unwrap();
-        builder
-            .emit(Instruction::WriteRegisterByte(0, ByteSelector::Low))
-            .unwrap();
-        let id = machine.install_completed(builder.finish().unwrap());
-        machine.execute(id).unwrap();
-        assert_eq!(machine.registers[0], 0x1212);
-        assert_eq!(machine.stack(), &[77]);
     }
     #[test]
     fn wait_reads_until_first_match_and_retains_raw_byte() {

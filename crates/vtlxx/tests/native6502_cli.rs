@@ -629,10 +629,23 @@ fn ordinary_byte_selectors_match_reference() {
             concat!(
                 "A=$1234 B=$ABCD ?=AH ?=\",\" ?=AL ?=\",\" ?=BH ?=\",\" ?=BL ?=\";\" ",
                 "AL=BL ?=A ?=\",\" ?=B ?=\";\" AH=AL ?=A ?=\",\" ?=AH ?=\",\" ?=AL ?=\";\" ",
-                "A=$12FF AL=AL+1 ?=A ?=\",\" AL=255 AL=(AL+1)/2 ?=A ?=\",\" ",
-                "AL=256 ?=A ?=\",\" AL=-1 ?=A ?=\",\" AH=0 ?=A"
+                "A=$12FF AL=AL+1 ?=A ?=\",\" AL=255 W=(AL+1)/2 AL=WL ?=A ?=\",\" ",
+                "AL=255+1 ?=A ?=\",\" AL=0-1 ?=A ?=\",\" AH=0 ?=A"
             ),
             b"18,52,171,205;4813,-21555;-12851,205,205;4608,4736,4608,4863,255",
+        ),
+        (
+            "byte-expression",
+            concat!(
+                ".NN:=255 .BASE:=$F000 :=.BASE,3 :=.BASE+1,9 A=$A1FF Z=$B302 ",
+                "AL=.NN B=AL+1 CL=AL+1 &=f,8 [ ~=8 XL=~+1 YL=~ ] ",
+                "&=p [ AL=:(.BASE,ZL)+:(.BASE)+AL ZH=AL-1 ] ",
+                "ZL=1 p=() %=CL [ AL=7 ] *=CL<1 [ CL=CL+1 ] ",
+                "DL=0-1+2&15|16^3 :=.BASE,AL f=() ",
+                "?=B ?=\",\" ?=C ?=\",\" ?=A ?=\",\" ?=Z ?=\",\" ?=D ",
+                "?=\",\" ?=:(.BASE) ?=\",\" ?=X ?=\",\" ?=Y"
+            ),
+            b"256,1,-24309,2561,18,11,9,9",
         ),
         (
             "stack-control-memory",
@@ -640,7 +653,7 @@ fn ordinary_byte_selectors_match_reference() {
                 ".DATA:=[11,22,33] .BASE:=$F000 A=$1200 ~=77 ~=88 ",
                 "&=step [ AL=AL+1 ] *=AL<2 [ step=() ] %=AH==18 [ @=AL,.DATA(AL) ] ",
                 ":=.BASE,@(AL) ?=:(.BASE) ?=\",\" ?=A ?=\",\" ",
-                "AL=1,255 ?=A ?=\",\" AH=~ ?=A ?=\",\" AL=() ?=A ?=\",\" ?=~"
+                "W=1,255 AL=WL ?=A ?=\",\" W=~ AH=WL ?=A ?=\",\" W=~ AL=WL ?=A ?=\",\" ?=~"
             ),
             b"33,4610,4863,511,344,77",
         ),
@@ -664,9 +677,41 @@ fn ordinary_byte_selectors_match_reference() {
         assert_eq!(target.stdout, expected, "{name}");
     }
 
-    for (index, invalid) in ["AHH=1", "A H=1", "Ah=1", "AL(1)", "AL=", "&=p,8 [ A=1 ]"]
-        .iter()
-        .enumerate()
+    for (index, invalid) in [
+        "AHH=1",
+        "A H=1",
+        "Ah=1",
+        "AL(1)",
+        "AL=",
+        "&=p,8 [ A=1 ]",
+        "AL=256",
+        "AL=-1",
+        "AL=~",
+        "AL=()",
+        "AL=1,2",
+        "AL=B",
+        "AL=(AL+1)/2",
+        "AL=(1)",
+        "AL=1/1",
+        "AL=1*2",
+        "AL=1%2",
+        "AL=1==1",
+        "AL='a'",
+        "AL=$",
+        "AL=!",
+        "AL=@(0)",
+        "AL=@L(0)",
+        ".DATA:=[1] AL=.DATA(0)",
+        ".BIG:=256 AL=.BIG",
+        "AL=.UNKNOWN",
+        "AL=:(1,AH)",
+        "AL=1+:(1,AL)",
+        "&=p,8 [ ~=77 ] p=() AL=~",
+        "&=p [ AL=3 BL=~ ]",
+        "%=0 [ AL=~ ]",
+    ]
+    .iter()
+    .enumerate()
     {
         let source = format!("?=42 {invalid}");
         assert_rust_compile_error_without_output(&source);
@@ -690,7 +735,7 @@ fn ordinary_byte_selectors_match_reference() {
             Ok(())
         }
     }
-    for (index, source) in ["?=42 AL=()", "?=42 AL=~"].iter().enumerate() {
+    for (index, source) in ["?=42 W=~", "?=42 W=~+1"].iter().enumerate() {
         let output = Rc::new(RefCell::new(Vec::new()));
         let mut machine = Machine::new();
         machine.set_output(Sink(output.clone()));

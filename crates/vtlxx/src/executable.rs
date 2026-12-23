@@ -77,7 +77,7 @@ pub(crate) enum ByteInstruction {
 pub(crate) enum Instruction {
     PushConst(Cell),
     ReadRegisterByte(usize, ByteSelector),
-    WriteRegisterByte(usize, ByteSelector),
+    ByteAssignment(Vec<ByteInstruction>),
     ReadStorageByte(ByteSelector),
     WriteStorageByte(ByteSelector),
     Call(ExecutableId),

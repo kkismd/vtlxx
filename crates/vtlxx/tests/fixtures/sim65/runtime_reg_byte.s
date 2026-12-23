@@ -1,7 +1,7 @@
 .setcpu "6502"
 .macpack longbranch
 .export _main, rt_test_probe
-.import rt_init, rt_push, rt_load_reg_byte, rt_store_reg_byte, serial_out, halt
+.import rt_init, rt_push, rt_load_reg_byte, rt_store_reg, serial_out, halt
 .importzp rt_depth, rt_stack_lo, rt_stack_hi, rt_regs
 .include "runtime_macros.inc"
 
@@ -16,7 +16,7 @@ _main:
     sta index
 @next:
     ; Distinct bytes, including negative 16-bit Cells. Reset every iteration
-    ; so all 51 unselected bytes can be checked independently after a write.
+    ; so all 51 unselected bytes can be checked independently after a read.
     ldx #51
 @init:
     txa
@@ -42,17 +42,7 @@ _main:
     eor #$a5
     cmp rt_regs,x
     jne bad
-    ; Write a different low byte with a nonzero high byte.
-    lda index
-    eor #$5a
-    sta rt_stack_lo+1
-    lda #$ff
-    sta rt_stack_hi+1
-    ldx index
-    jsr rt_store_reg_byte
-    lda rt_depth
-    cmp #1
-    jne bad
+    ; A byte read leaves every register and the pre-existing prefix intact.
     lda rt_stack_lo
     cmp #$34
     jne bad
@@ -62,35 +52,20 @@ _main:
     ldx #51
 @check:
     txa
-    cpx index
-    beq @selected
     eor #$a5
-    bne @compare
-@selected:
-    eor #$5a
-@compare:
     cmp rt_regs,x
     jne bad
     dex
     bpl @check
     dec rt_depth
+    dec rt_depth
     inc index
     lda index
     cmp #52
     jne @next
-    ; 256 and -1 truncate to their low bytes.
-    PUSH 256
-    ldx #0
-    jsr rt_store_reg_byte
-    lda rt_regs
-    jne bad
-    PUSH -1
-    ldx #51
-    jsr rt_store_reg_byte
-    lda rt_regs+51
-    cmp #255
-    jne bad
-    ; A read at depth 15 and a store at depth 16 both succeed.
+    ; A genuine byte read at depth 15 can fill the last Cell.
+    lda #255
+    sta rt_regs+51
     .repeat 15, i
         PUSH i
     .endrepeat
@@ -103,14 +78,6 @@ _main:
     cmp #255
     jne bad
     lda rt_stack_hi+15
-    jne bad
-    ldx #0
-    jsr rt_store_reg_byte
-    lda rt_depth
-    cmp #15
-    jne bad
-    lda rt_regs
-    cmp #255
     jne bad
     ldx #14
 @stack:
@@ -136,8 +103,8 @@ _main:
     sta rt_regs+50
     lda #$5a
     sta rt_regs+51
-    ldx #51
-    jsr rt_store_reg_byte
+    ldx #25
+    jsr rt_store_reg
 .endif
 bad:
     lda #'F'

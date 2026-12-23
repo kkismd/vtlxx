@@ -1134,7 +1134,7 @@ fn ordinary_byte_selectors_alias_and_preserve_destination() {
         ));
         expected.push_str(&format!("{high},{low},"));
     }
-    source.push_str("A=$12FF AL=AL+1 ?=A $=',' AL=255 AL=(AL+1)/2 ?=AL $=',' B=$1234 C=$000F AH=(BL+(CL&15)) ?=A $=',' ~=77 AL=() ?=AL");
+    source.push_str("A=$12FF AL=AL+1 ?=A $=',' AL=255 W=(AL+1)/2 AL=WL ?=AL $=',' B=$1234 C=$000F W=(BL+(CL&15)) AH=WL ?=A $=',' ~=77 W=~ AL=WL ?=AL");
     expected.push_str("4608,128,17280,77");
     let result = build_and_run(source.as_bytes(), b"");
     assert_eq!(result.status.code(), Some(0), "{result:?}");
@@ -1242,17 +1242,15 @@ fn ordinary_byte_selector_errors_and_frame_boundaries() {
         assert_eq!(result.status.code(), Some(2), "{source}: {result:?}");
         assert!(result.stdout.is_empty());
     }
-    for source in ["?=A", "?=AH", "AH", "AH=", "AH=(", "AL=()"] {
+    for source in ["?=A", "?=AH", "AH", "AH=", "AH=:(", "AL=1"] {
         let mut truncated = ((source.len() + 1) as u16).to_le_bytes().to_vec();
         truncated.extend_from_slice(source.as_bytes());
         let result = build_and_run_input(&truncated);
         assert_eq!(result.status.code(), Some(1), "{source}: {result:?}");
         assert!(result.stdout.is_empty());
         let result = build_and_run(source.as_bytes(), b"");
-        let expected = if source.starts_with('?') {
+        let expected = if source.starts_with('?') || source == "AL=1" {
             0
-        } else if source == "AL=()" {
-            1
         } else {
             2
         };
@@ -1272,13 +1270,20 @@ fn ordinary_byte_selector_errors_and_frame_boundaries() {
             assert!(result.stdout.is_empty(), "{source}: {result:?}");
         }
     }
-    for suffix in ["AH", "AH=", "AH=("] {
+    for (suffix, eof_status) in [
+        ("AH", 2),
+        ("AH=", 2),
+        ("AH=:(", 2),
+        ("AH=.", 2),
+        ("AH=.N", 2),
+        ("AH=-", 3),
+    ] {
         let source = format!("?=42 {suffix}");
         let mut truncated = ((source.len() + 1) as u16).to_le_bytes().to_vec();
         truncated.extend_from_slice(source.as_bytes());
         for (result, expected) in [
             (build_and_run_input(&truncated), 1),
-            (build_and_run(source.as_bytes(), b""), 2),
+            (build_and_run(source.as_bytes(), b""), eof_status),
         ] {
             assert_eq!(result.status.code(), Some(expected), "{source}: {result:?}");
             assert!(result.stdout.is_empty(), "{source}: {result:?}");
@@ -1340,8 +1345,8 @@ fn ordinary_selector_read_checks_value_stack_capacity() {
 
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
-fn ordinary_byte_write_stack_input_and_following_targets() {
-    let source = b"A=$1234 AL=1,2 ?=~ ?=\",\" ?=A ?=\",\" ~=255 AL=~+1 ?=A ?=\",\" AL=$ F=$ ?=AL ?=\",\" ?=F ?=\",\" B=99 BH=256 BL=-1 ?=B";
+fn byte_assignment_after_full_cell_stack_or_input_operand() {
+    let source = b"A=$1234 W=1,2 AL=WL ?=~ ?=\",\" ?=A ?=\",\" ~=255 W=~+1 AL=WL ?=A ?=\",\" W=$ AL=WL F=$ ?=AL ?=\",\" ?=F ?=\",\" B=99 BH=255+1 BL=0-1 ?=B";
     let result = build_and_run(source, b"AB");
     assert_eq!(result.status.code(), Some(0), "{result:?}");
     assert_eq!(result.stdout, b"1,4610,4608,65,66,255");
@@ -1350,7 +1355,7 @@ fn ordinary_byte_write_stack_input_and_following_targets() {
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn ordinary_byte_selectors_in_procedures_and_control_flow() {
-    let source = b".DATA:=[3] @=3,15 A=$1200 B=20 C=0 &=p [ AH=(BL+(@(.DATA(CL))&15)) ] p=() %=AH==35 [ BL=BL+1 ] *=CL<2 [ CL=CL+1 ] ?=A ?=\",\" ?=B ?=\",\" ?=C";
+    let source = b".DATA:=[3] @=3,15 A=$1200 B=20 C=0 &=p [ W=(BL+(@(.DATA(CL))&15)) AH=WL ] p=() %=AH==35 [ BL=BL+1 ] *=CL<2 [ CL=CL+1 ] ?=A ?=\",\" ?=B ?=\",\" ?=C";
     let result = build_and_run(source, b"");
     assert_eq!(result.status.code(), Some(0), "{result:?}");
     assert_eq!(result.stdout, b"8960,21,2");
@@ -1359,7 +1364,7 @@ fn ordinary_byte_selectors_in_procedures_and_control_flow() {
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn ordinary_selector_deep_expression_preserves_stack_guard() {
-    let source = format!("AL={}AH{} ?=AL", "(".repeat(15), ")".repeat(15));
+    let source = format!("W={}AH{} AL=WL ?=AL", "(".repeat(15), ")".repeat(15));
     let result = build_and_run(source.as_bytes(), b"");
     assert_eq!(result.status.code(), Some(0), "{result:?}");
     assert_eq!(result.stdout, b"0");
@@ -1369,9 +1374,12 @@ fn ordinary_selector_deep_expression_preserves_stack_guard() {
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn ordinary_selector_emits_resolved_offsets_before_store() {
     assert_procedure_bytes(
-        b"&=p [ AH=BL A=B ]",
+        b"&=p [ AH=BL AL=1 AL=BL AL=AL+1 ZH=:($F000,BL)+:($F001)-:($F002) A=B ]",
         concat!(
-            "$A5,<(rt_regs+2),$A2,0,$20,<rt_push,>rt_push,$A2,1,$20,<rt_store_reg_byte,>rt_store_reg_byte,",
+            "$A5,<(rt_regs+2),$85,<(rt_regs+1),",
+            "$A9,1,$85,<rt_regs,$A5,<(rt_regs+2),$85,<rt_regs,",
+            "$A5,<rt_regs,$18,$69,1,$85,<rt_regs,",
+            "$A4,<(rt_regs+2),$B9,0,$F0,$18,$6D,1,$F0,$38,$ED,2,$F0,$85,<(rt_regs+51),",
             "$A5,<(rt_regs+2),$A6,<(rt_regs+3),$85,<rt_regs,$86,<(rt_regs+1),$60",
         ),
     );
@@ -1417,10 +1425,8 @@ fn direct_assignment_fallbacks_emit_real_stack_operations() {
     const BL: &str = "$a5,<(rt_regs+2),$a2,0,$20,<rt_push,>rt_push,";
     const ONE: &str = "$a9,1,$a2,0,$20,<rt_push,>rt_push,";
     const A_STORE: &str = "$a2,0,$20,<rt_store_reg,>rt_store_reg,";
-    const AL_STORE: &str = "$a2,0,$20,<rt_store_reg_byte,>rt_store_reg_byte,";
     let expected = format!(
-        "{BL}{A_STORE}{B}{AL_STORE}{BL}{AL_STORE}\
-         $a5,<rt_regs,$a2,0,$20,<rt_push,>rt_push,$a2,1,$20,<rt_store_reg_byte,>rt_store_reg_byte,\
+        "{BL}{A_STORE}\
          $a9,99,$a2,0,$20,<rt_push,>rt_push,{A_STORE}{B}{A_STORE}\
          {B}{ONE}$20,<rt_add,>rt_add,{A_STORE}\
          {ONE}$a9,2,$a2,0,$20,<rt_push,>rt_push,{A_STORE}{A_STORE}\
@@ -1428,7 +1434,7 @@ fn direct_assignment_fallbacks_emit_real_stack_operations() {
          {ONE}$20,<rt_load_storage,>rt_load_storage,{A_STORE}$60"
     );
     assert_procedure_bytes(
-        b"&=p [ A=BL AL=B AL=BL AH=AL A='c' A=(B) A=B+1 A=1,2 A=~ A=$ A=@(1) ]",
+        b"&=p [ A=BL A='c' A=(B) A=B+1 A=1,2 A=~ A=$ A=@(1) ]",
         &expected,
     );
     // A completed nested operand must never be mistaken for the outer RHS.
@@ -1451,9 +1457,11 @@ fn direct_assignment_preserves_prefix_and_other_cells_without_a_push() {
         for n in 0..depth {
             source.push_str(&format!("~={} ", 100 + n));
         }
-        source.push_str("A=1 Z=B C=C ");
+        source.push_str("A=1 Z=B C=C DL=255+1 YH=BL-1 ");
         cells[0] = 1;
         cells[25] = cells[1];
+        cells[3] &= 0xff00;
+        cells[24] = (cells[24] & 255) | (((cells[1] & 255) - 1) << 8);
         let mut expected = String::new();
         // Drain the existing prefix before any observation that requires a push.
         for n in (0..depth).rev() {
@@ -1467,10 +1475,11 @@ fn direct_assignment_preserves_prefix_and_other_cells_without_a_push() {
         expected.push('Z');
         expect(&source, 0, expected.as_bytes());
     }
-    for tail in ["A=B+1", "A=1,2", "A=BL", "AL=B", "A=(B)", "A='c'"] {
+    for tail in ["A=B+1", "A=1,2", "A=BL", "A=(B)", "A='c'"] {
         let source = format!("?=42 {}{tail}", "~=3 ".repeat(16));
         expect(&source, 2, b"42");
     }
+    expect("?=42 AL=B", 2, b"");
     expect("?=42 A=~", 1, b"42");
 }
 
@@ -1521,7 +1530,7 @@ fn assert_procedure_bytes(source: &[u8], expected: &str) {
     let basic = format!(
         "{basic}\n\
          .importzp rt_regs\n\
-         .import rt_store_reg_byte, rt_store_reg, rt_push\n\
+         .import rt_store_reg, rt_push\n\
          .segment \"ZEROPAGE\"\n\
          probe_selector_ptr: .res 2\n\
          .segment \"RODATA\"\n\
@@ -2188,7 +2197,7 @@ fn byte_parser_stack_guard_checks_each_entry_at_boundary() {
             (
                 "byte_stmt:",
                 "byte_operator_chars:",
-                "@operators:\n    compile_stack_guard\n",
+                "byte_operators:\n    compile_stack_guard\n",
             ),
         ] {
             for observed in [24, 25] {
@@ -2328,7 +2337,7 @@ fn compile_stack_guard_halts_deep_sources_before_runtime_or_wrap() {
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn compile_stack_guard_halts_deep_selector_before_runtime() {
     for source in [
-        format!("?=9 AL={}AH{}", "0+(".repeat(15), ")".repeat(15)),
+        format!("?=9 W={}AH{} AL=WL", "0+(".repeat(15), ")".repeat(15)),
         format!("?=9 @L=0,{}@H(0){}", "0+(".repeat(14), ")".repeat(14)),
     ] {
         let mut basic = stack_probe_basic();

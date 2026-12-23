@@ -6,10 +6,12 @@
 
 6502 frontend は通常の A–Z 宛で RHS が単独の符号付き十進整数、raw hex、解決済みの名前付き整数、または全幅 Cell の場合、8 B の命令列を生成する。自己コピーを含め、値 stack を使わないので、満杯でも実行できる。文字 literal、byte selector、括弧・演算・comma、実際の push/pop はこの対象ではない。例えば満杯で `A=B+1` は overflow、空で `A=~` は underflow のままである。通常時の値・stack effect は Rust と共通だが、一時資源不足の発生条件は profile が実際に使う資源による。割込みに対する Cell 更新の原子性は保証しない。
 
+通常 driver・通常手続き・block の Cell byte 代入は [限定8 bit 式](../README.md#cell-の-byte-読み書き) を使う。RHS を CPU A で計算してから `STA zp`（2 B / 3 cycles）で選択 byte だけを更新し、文末で作業値を破棄する。値 stack の空きは不要。例えば `AL=1` は4 B / 5 cycles、`AL=BL` は4 B / 6 cycles、`AL=AL+1` は7 B / 10 cycles（生成断片のみ、JSR/RTSなし）。通常式における byte の読取りと storage の `@H` / `@L` は別の経路である。
+
 ## 正式 NES cross link の構成と資源
 
 この節の配置・資源表は記載された SHA における歴史的測定であり、現行値ではない。
-通常 Cell byte selector を含む現行 main の実リンク、生成量、実行 cycle と再現手順は [#883 測定資料](../../../docs/experiments/issue-883/README.md) を参照。共通 helper は runtime に常駐し、各 read/write の呼出しは5 Bである。compile 単独 cycle は未測定。
+[#883 測定資料](../../../docs/experiments/issue-883/README.md) は、通常 Cell byte の read/write がいずれも5 B の helper 呼出しだった当時の記録である。
 
 以下は main `ca33326392b5eccbdcb8e737a9c7fdec7cfe4466`、Linux x64、ca65/ld65 V2.18（Ubuntu package 2.19-1）での実 link。通常 raw は entropy 取得不可（`SIM65_ENTROPY_SEED` 未定義）の構成である。両端を含むアドレスで表示する。`nes_cross.cfg` は host compiler と NES runtime を一度に絶対配置し、実体ファイルは host ENTRY/CODE/RODATA と target CODE/RODATA の順で 8,369 B。host 実体 6,727 B と target 実体 1,642 B の和で、BSS、arena、header、vector、CHR は含まない。`nes.cfg` を使う独立 assembly fixture の link とは異なる。
 
@@ -240,7 +242,7 @@ target-private な `fe_compile_only_external` は、`fe_external_name_len` と `
 | `cc_mark`、`cc_emit_byte`、`cc_patch` | append と既存 operand の little-endian patch |
 | `cc_push_const`、`cc_call`、`cc_return`、`cc_jump`、`cc_jz` | 固定のnative命令列を生成（廃止された手続テンプレートとは別） |
 | `cc_load_reg`、`cc_store_reg` | X = register index 0..25 を受け取り、load は ZP の上下byteを A/X に読み `JSR rt_push`（7 B）、store は従来どおり index と helper call（5 B）を生成 |
-| `cc_load_reg_byte`、`cc_store_reg_byte` | X = byte offset 0..51 を受け取り、load は選択した ZP byte を A に読み X=0 として `JSR rt_push`（7 B）、store は offset と helper call（5 B）を生成 |
+| `cc_load_reg_byte` | X = byte offset 0..51。通常16 bit 式の read は選択した ZP byte を A に読み、X=0 として `JSR rt_push`（7 B）を生成 |
 | `cc_jump_placeholder`、`cc_jz_placeholder`、`cc_patch_here`、`cc_jump_to` | absolute target の後方 patch と直接 jump |
 | `cc_begin_owner`、`cc_complete_owner` | owner の開始、未解決参照の検証、final RTS、completed target |
 | `cc_define_label`、`cc_label_jump` | owner-local の numeric label と forward fixup |

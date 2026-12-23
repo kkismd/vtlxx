@@ -5,7 +5,7 @@
 .export cc_push_const, cc_call, cc_return, cc_jump, cc_jz
 .export cc_store_const, cc_copy_cell
 .export cc_load_reg, cc_store_reg
-.export cc_load_reg_byte, cc_store_reg_byte
+.export cc_load_reg_byte
 .export cc_jump_placeholder, cc_jz_placeholder, cc_patch_here, cc_jump_to
 .export cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
 .export cc_static_reset, cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
@@ -13,7 +13,6 @@
 .export cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .import cc_reserve, cc_write_byte_raw, cc_emit_byte, cc_mark, cc_patch, cc_track_patch
 .import rt_push, rt_pop_condition, rt_store_reg, rt_print_bytes
-.import rt_store_reg_byte
 .import rt_read_static, rt_underflow, rt_static_bounds
 .importzp rt_depth, rt_stack_lo, rt_stack_hi, rt_lhs, rt_rhs
 .importzp rt_regs
@@ -659,12 +658,6 @@ emit_reg_load:
     lda em_word+1
     jsr cc_write_byte_raw
     jmp emit_push_call
-
-cc_store_reg_byte:
-    jsr cc_check_reg_byte
-    lda #<rt_store_reg_byte
-    ldy #>rt_store_reg_byte
-    jmp cc_indexed_call
 
 cc_check_reg_byte:
     stx em_index

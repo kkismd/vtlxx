@@ -680,6 +680,30 @@ fn compile_byte_statement(
     } else {
         return Err(CompileError::Syntax);
     };
+    compile_byte_rhs(rhs, pos, names, builder)?;
+    match target {
+        "~" => Ok(()),
+        ":" => match address.expect("byte address") {
+            (base, Some(index)) => builder.store_indexed(base, index).map_err(byte_build_error),
+            (base, None) => builder.store(base).map_err(byte_build_error),
+        },
+        _ => {
+            let (index, selector) = cell.expect("validated byte destination");
+            builder
+                .store_cell(index, selector)
+                .map_err(byte_build_error)
+        }
+    }
+}
+
+// A normal statement supplies a fresh builder, so only a fixed body with
+// an initialized accumulator can successfully use a working-value seed.
+fn compile_byte_rhs(
+    rhs: &str,
+    mut pos: usize,
+    names: &NameTable,
+    builder: &mut ByteBodyBuilder,
+) -> Result<(), CompileError> {
     if rhs.as_bytes().get(pos) == Some(&b'~') {
         pos += 1;
         builder.seed_working().map_err(byte_build_error)?;
@@ -712,19 +736,7 @@ fn compile_byte_statement(
         let operand = byte_operand(rhs, &mut pos, names)?;
         builder.alu(op, operand).map_err(byte_build_error)?;
     }
-    match target {
-        "~" => Ok(()),
-        ":" => match address.expect("byte address") {
-            (base, Some(index)) => builder.store_indexed(base, index).map_err(byte_build_error),
-            (base, None) => builder.store(base).map_err(byte_build_error),
-        },
-        _ => {
-            let (index, selector) = cell.expect("validated byte destination");
-            builder
-                .store_cell(index, selector)
-                .map_err(byte_build_error)
-        }
-    }
+    Ok(())
 }
 
 fn byte_address(
@@ -977,14 +989,16 @@ fn compile_statement(
         }
         "~" => compile_rhs(rhs, machine, names, builder)?,
         _ => {
+            if let Some((index, selector)) = selector_target(target) {
+                let mut byte = ByteBodyBuilder::new();
+                compile_byte_rhs(rhs, 0, names, &mut byte)?;
+                let statement = byte
+                    .finish_cell_assignment(index, selector)
+                    .map_err(byte_build_error)?;
+                return builder.emit(statement).map_err(|_| CompileError::Builder);
+            }
             if rhs != "()" {
                 compile_rhs(rhs, machine, names, builder)?;
-            }
-            if let Some((index, selector)) = selector_target(target) {
-                builder
-                    .emit(Instruction::WriteRegisterByte(index, selector))
-                    .map_err(|_| CompileError::Builder)?;
-                return Ok(());
             }
             if let Some(selector) = storage_selector_target(target) {
                 builder
