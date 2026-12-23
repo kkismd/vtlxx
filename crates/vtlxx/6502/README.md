@@ -8,6 +8,8 @@
 
 通常 driver・通常手続き・block の Cell byte 代入は [限定8 bit 式](../README.md#cell-の-byte-読み書き) を使う。RHS を CPU A で計算してから `STA zp`（2 B / 3 cycles）で選択 byte だけを更新し、文末で作業値を破棄する。値 stack の空きは不要。例えば `AL=1` は4 B / 5 cycles、`AL=BL` は4 B / 6 cycles、`AL=AL+1` は7 B / 10 cycles（生成断片のみ、JSR/RTSなし）。通常式における byte の読取りと storage の `@H` / `@L` は別の経路である。
 
+通常 Cell byte 代入の先頭での静的列読取りは、完成済みの payload を直接参照する。固定添字は `LDA abs`（3 B）、固定範囲外・空列は既存 bounds fatal への `JMP`（3 B）。動的添字は長さ1..255なら `LDY zp; CPY #len; BCC +3; JMP bounds; LDA abs,Y`（12 B）、256以上なら `LDY zp; LDA abs,Y`（5 B）。いずれも後続演算・最終storeを含まない。値 stack と追加RAMは使わず、16bit式の静的列参照は従来どおり。
+
 ## 正式 NES cross link の構成と資源
 
 この節の配置・資源表は記載された SHA における歴史的測定であり、現行値ではない。

@@ -17,6 +17,7 @@
 .import cc_push_const, cc_call, cc_load_reg, cc_store_reg
 .import cc_load_reg_byte
 .import cc_store_const, cc_copy_cell
+.import cc_static_byte_seed
 .import cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .import cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
 .import cc_static_start, cc_static_length
@@ -1664,6 +1665,22 @@ constant_find:
     clc
     rts
 
+; Copy the completed static binding at constant_ptr (not a source name).
+load_static_extent:
+    ldy #18
+    lda (constant_ptr),y
+    sta cc_static_start
+    iny
+    lda (constant_ptr),y
+    sta cc_static_start+1
+    iny
+    lda (constant_ptr),y
+    sta cc_static_length
+    iny
+    lda (constant_ptr),y
+    sta cc_static_length+1
+    rts
+
 constant_load_value:
     ; Move from name start to the saved two-byte value.
     jsr constant_address
@@ -2095,6 +2112,8 @@ ordinary_byte_seed:
     compile_stack_guard
     jsr byte_require_input
     lda look_byte
+    cmp #'.'
+    beq @named
     cmp #'@'
     jne byte_arg
     jsr take
@@ -2120,6 +2139,28 @@ ordinary_byte_seed:
     ldx byte_index_temp
     ldy #0
     jmp cc_storage_transfer
+@named:
+    jsr take
+    jsr scan_constant_name
+    jsr constant_find
+    jcc syntax_error
+    jsr constant_kind
+    bne @table
+    jsr constant_load_value
+    jmp byte_immediate_value
+@table:
+    ; constant_kind left constant_ptr on the completed outer table. A named
+    ; index may lookup another slot, so copy the resolved payload now.
+    jsr load_static_extent
+    lda #'('
+    jsr byte_expect
+    jsr pure_byte_operand
+    sta cc_byte_operand
+    sty byte_index_temp
+    lda #')'
+    jsr byte_expect
+    ldx byte_index_temp
+    jmp cc_static_byte_seed
 
 storage_byte_store:
     compile_stack_guard
@@ -2172,7 +2213,7 @@ byte_arg:
     sta cc_byte_operand+1
     jsr take
     ldx #2
-    bne @emit
+    bne byte_emit_operand
 @read:
     jsr take
     lda #'('
@@ -2200,15 +2241,16 @@ byte_arg:
     lda #')'
     jsr byte_expect
     ldx #1
-    bne @emit
+    bne byte_emit_operand
 @immediate:
     jsr byte_number
+byte_immediate_value:
     lda literal+1
     jne literal_error
     lda literal
     sta cc_byte_operand
     ldx #0
-@emit:
+byte_emit_operand:
     lda byte_operation
     jmp cc_byte_op
 
@@ -2392,18 +2434,7 @@ value:
     sta constant_slot
     dec nesting
     jsr constant_address
-    ldy #18
-    lda (constant_ptr),y
-    sta cc_static_start
-    iny
-    lda (constant_ptr),y
-    sta cc_static_start+1
-    iny
-    lda (constant_ptr),y
-    sta cc_static_length
-    iny
-    lda (constant_ptr),y
-    sta cc_static_length+1
+    jsr load_static_extent
     jmp cc_static_read
 @applied:
     cmp #'@'

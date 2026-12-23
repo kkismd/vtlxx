@@ -88,7 +88,8 @@ fn build_and_run(case: u8) -> Result<Output, String> {
         if index == 0 {
             args.extend([OsStr::new("-D"), OsStr::new(&case_define)]);
         }
-        if matches!(case, 113 | 114 | 132..=145) && source.ends_with("runtime/state.s") {
+        if matches!(case, 113 | 114 | 132..=145 | 197 | 198) && source.ends_with("runtime/state.s")
+        {
             args.extend([OsStr::new("-D"), OsStr::new("RT_TEST_PROBE=1")]);
         }
         args.extend([source.as_os_str(), OsStr::new("-o"), object.as_os_str()]);
@@ -543,5 +544,18 @@ fn direct_byte_branch_cycles_distinguish_taken_page_cross() {
 fn storage_transfer_reserves_exact_size_and_requires_valid_operands_and_owner() {
     for case in 161..=178 {
         expect(case, b"K");
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn static_byte_seed_templates_check_capacity_owner_and_fatal_state() {
+    for case in 179..=196 {
+        expect(case, b"K");
+    }
+    for case in [197, 198] {
+        let out = build_and_run(case).unwrap();
+        assert_eq!(out.status.code(), Some(7), "case {case}: {out:?}");
+        assert_eq!(out.stdout, b"P", "case {case}: {out:?}");
     }
 }

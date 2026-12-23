@@ -2717,7 +2717,7 @@ fn register_byte_views_reject_invalid_forms_before_execution() {
         "AL='a'",
         "AL=1+@L(0)",
         "AL=1+:(1,AL)",
-        ".TABLE:=[1] AL=.TABLE(0)",
+        ".TABLE:=[1] AL=1+.TABLE(0)",
         "AL=1 BL=~",
         "&=p,8 [ ~=1 ] p=() AL=~",
         ".X:=AH",
@@ -2758,4 +2758,27 @@ fn byte_branch_leaves_arbitrary_prefix_and_cell_halves_alone() {
         ),
         (Some(32767), Some(0), Some(i16::MIN))
     );
+}
+
+#[test]
+fn static_byte_seed_binds_completed_tables_and_preserves_other_half() {
+    let machine = Machine::new()
+        .execute_source(".TB:=[13,29,91] .IX:=1 &=read [ AL=.TB(.IX)+.IX ] A=$A555 read=()")
+        .unwrap();
+    assert_eq!(machine.register(0), Some(0xa51e_u16 as i16));
+    // A later source with its own .TB must not retarget the completed read.
+    let machine = machine
+        .execute_source(".TB:=[0,255] A=$A501 AL=.TB(AL) B=A read=()")
+        .unwrap();
+    assert_eq!(machine.register(0), Some(0xa51e_u16 as i16));
+    assert_eq!(machine.register(1), Some(0xa5ff_u16 as i16));
+    for src in [".TB:=[] AL=.TB(0)", ".TB:=[1] I=1 AH=.TB(IL)"] {
+        assert!(
+            matches!(
+                Machine::new().execute_source(src),
+                Err(SourceError::Runtime(RuntimeError::StaticDataOutOfBounds))
+            ),
+            "{src}"
+        );
+    }
 }

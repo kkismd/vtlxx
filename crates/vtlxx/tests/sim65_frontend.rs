@@ -2947,3 +2947,34 @@ fn byte_condition_frame_end_and_transport_are_distinct() {
         assert!(eof.stdout.is_empty());
     }
 }
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn static_byte_seed_distinguishes_missing_input_from_true_eof() {
+    for (tail, eof) in [
+        ("AL=.TB", 2),
+        ("AL=.TB(", 2),
+        ("AL=.TB(I", 2),
+        ("AL=.TB(IL", 2),
+        ("AL=.TB(.", 2),
+        ("AL=.TB(.IX", 2),
+        ("AL=.TB(-", 3),
+        ("AL=.TB(0)", 0),
+        ("AL=.TB(0)+", 2),
+    ] {
+        let source = format!(".TB:=[19] .IX:=0 ?=42 {tail}");
+        let mut frame = ((source.len() + 1) as u16).to_le_bytes().to_vec();
+        frame.extend_from_slice(source.as_bytes());
+        for (r, want) in [
+            (build_and_run_input(&frame), 1),
+            (build_and_run(source.as_bytes(), b""), eof),
+        ] {
+            assert_eq!(r.status.code(), Some(want), "{tail}: {r:?}");
+            assert_eq!(
+                r.stdout.as_slice(),
+                if want == 0 { b"42".as_slice() } else { b"" },
+                "{tail}"
+            );
+        }
+    }
+}

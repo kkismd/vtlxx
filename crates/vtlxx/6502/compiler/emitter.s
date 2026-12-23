@@ -12,7 +12,7 @@
 .export cc_jump_placeholder, cc_jz_placeholder, cc_patch_here, cc_jump_to
 .export cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
 .export cc_static_reset, cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
-.export cc_static_start, cc_static_length
+.export cc_static_start, cc_static_length, cc_static_byte_seed
 .export cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .import cc_reserve, cc_write_byte_raw, cc_emit_byte, cc_mark, cc_patch, cc_track_patch
 .import rt_push, rt_pop_condition, rt_store_reg, rt_print_bytes
@@ -455,6 +455,82 @@ cc_static_read:
     jsr cc_write_byte_raw
 @done:
     rts
+
+; Ordinary byte seed only. Caller supplies a completed payload and length.
+; X=index kind (0 immediate, 1 logical Cell byte); cc_byte_operand=index.
+; No stack-top fetch or check: selector addresses refer to target ZP.
+cc_static_byte_seed:
+    stx em_index
+    jsr owner_require_active
+    ldx em_index
+    beq @fixed
+    cpx #1
+    beq :+
+    jmp byte_bad
+:
+    lda cc_byte_operand
+    cmp #52
+    bcc :+
+    jmp byte_bad
+:
+    lda cc_static_length+1
+    bne @long
+    lda cc_static_length
+    beq @bounds
+    lda #12
+    bne @indexed
+@long:
+    lda #5
+@indexed:
+    jsr cc_reserve
+    lda #$a4                    ; LDY selector
+    jsr cc_write_byte_raw
+    lda cc_byte_operand
+    clc
+    adc #<rt_regs
+    jsr cc_write_byte_raw
+    lda cc_static_length+1
+    bne @load_y
+    lda #$c0                    ; CPY #length
+    jsr cc_write_byte_raw
+    lda cc_static_length
+    jsr cc_write_byte_raw
+    ldx #0
+@check:
+    lda static_low_check,x      ; BCC +3; JMP rt_static_bounds
+    jsr cc_write_byte_raw
+    inx
+    cpx #static_low_end-static_low_check
+    bne @check
+@load_y:
+    lda #$b9                    ; LDA payload,Y
+    jsr cc_write_byte_raw
+    ldx #0
+    beq @address
+@fixed:
+    lda cc_static_length+1
+    bne @load
+    lda cc_byte_operand
+    cmp cc_static_length
+    bcs @bounds
+@load:
+    lda #3
+    jsr cc_reserve
+    lda #$ad                    ; LDA payload+index
+    jsr cc_write_byte_raw
+    ldx cc_byte_operand
+@address:
+    txa
+    clc
+    adc cc_static_start
+    jsr cc_write_byte_raw       ; preserves carry
+    lda cc_static_start+1
+    adc #0
+    jmp cc_write_byte_raw
+@bounds:
+    lda #<rt_static_bounds
+    ldx #>rt_static_bounds
+    jmp cc_jump
 
 ; Stream bytes into code arena chunks, with a tracked jump over each payload.
 ; An empty literal emits nothing. State is private to this sequential emitter.

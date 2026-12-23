@@ -701,7 +701,7 @@ fn ordinary_byte_selectors_match_reference() {
         "AL=!",
         "AL=@(0)",
         "AL=@L(0+1)",
-        ".DATA:=[1] AL=.DATA(0)",
+        ".DATA:=[1] AL=1+.DATA(0)",
         ".BIG:=256 AL=.BIG",
         "AL=.UNKNOWN",
         "AL=:(1,AH)",
@@ -2386,5 +2386,118 @@ fn direct_byte_conditions_are_unsigned_pure_branches() {
             !out.status.success() && out.stdout.is_empty(),
             "{source}: {out:?}"
         );
+    }
+}
+
+#[test]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
+fn ordinary_static_byte_seed_is_a_pure_early_bound_operand() {
+    let temp = TestDir::new();
+    let fillers = (0..83).map(|n| format!(".N{n}:={n} ")).collect::<String>();
+    let prefix = (100..116).map(|v| format!("~={v} ")).collect::<String>();
+    let drain = "?=~ $=',' ".repeat(16);
+    let source = format!(
+        ".IX:=1 .OTHER:=[8,71,9] {fillers}.TB:=[13,29,91] {prefix} A=$A555 \
+         AL=.TB(.IX)+.IX B=A A=$A501 AL=.TB(AL) {drain}?=B $=',' ?=A"
+    );
+    let expected = (100..116)
+        .rev()
+        .map(|v| format!("{v},"))
+        .collect::<String>()
+        + "-23266,-23267";
+    assert_eq!(
+        vtlxx::Machine::new()
+            .execute_source(&source)
+            .unwrap()
+            .output(),
+        expected.as_bytes()
+    );
+    assert_runtime_input_output(
+        &temp,
+        "static-seed-stack",
+        source.as_bytes(),
+        b"",
+        expected.as_bytes(),
+    );
+    let control = format!(".TB:=[1] {prefix} AL=.TB(0) B=.TB(0)");
+    assert_eq!(
+        vtlxx::Machine::new()
+            .execute_source(&control)
+            .unwrap()
+            .stack()
+            .len(),
+        16
+    );
+    let out = run_program_with_input(&temp, "static-real-push", control.as_bytes(), b"");
+    assert_eq!(out.status.code(), Some(2), "{out:?}");
+    for suffix in [
+        "AL=.TB",
+        "AL=.TB()",
+        "AL=.TB(1,0)",
+        "AL=.TB(I)",
+        "AL=.TB(-1)",
+        "AL=.TB(256)",
+        "AL=.TB(.BIG)",
+        "AL=.TB(1+1)",
+        "AL=.TB(.TB)",
+        "AL=.TB(.TB(0))",
+        "AL=.TB(:($F000))",
+        "AL=.XX(0)",
+        "AL=.NEXT(0) .NEXT:=[1]",
+        "AL=.IX(0)",
+        "AL=1+.TB(0)",
+        "&=p,8 [ AL=.TB(0) ]",
+        "@H=0,.TB(0)",
+        "%=IL==.TB(0) [ ]",
+        "AL=.TB(3)+",
+    ] {
+        let src = format!(".IX:=1 .BIG:=256 .TB:=[0,255,91] ?=42 {suffix}");
+        assert_rust_compile_error_without_output(&src);
+        let out = run_program_with_input(&temp, "static-bad", src.as_bytes(), b"");
+        assert!(
+            matches!(out.status.code(), Some(130 | 131)) && out.stdout.is_empty(),
+            "{src}: {out:?}"
+        );
+    }
+    for len in [0usize, 1, 255, 256, 257] {
+        let table = (0..len)
+            .map(|n| (n as u8 ^ 255).to_string())
+            .collect::<Vec<_>>()
+            .join(",");
+        let mut indices = vec![0, len.saturating_sub(1).min(255), len.min(255), 255];
+        indices.dedup();
+        for ix in indices {
+            for operand in [ix.to_string(), "IH".to_owned()] {
+                let src = format!(
+                    ".TB:=[{table}] A=$A55A I={} ?=42 AH=.TB({operand}) ?=A",
+                    ((ix << 8) | 17) as u16 as i16
+                );
+                let out = run_program_with_input(&temp, "static-bound", src.as_bytes(), b"");
+                if ix < len {
+                    let want = format!("42{}", ((((ix ^ 255) << 8) | 0x5a) as u16) as i16);
+                    assert_eq!(
+                        vtlxx::Machine::new().execute_source(&src).unwrap().output(),
+                        want.as_bytes()
+                    );
+                    assert_eq!(
+                        (out.status.code(), out.stdout.as_slice()),
+                        (Some(0), want.as_bytes()),
+                        "{src}"
+                    );
+                } else {
+                    assert!(matches!(
+                        vtlxx::Machine::new().execute_source(&src),
+                        Err(vtlxx::SourceError::Runtime(
+                            vtlxx::RuntimeError::StaticDataOutOfBounds
+                        ))
+                    ));
+                    assert_eq!(
+                        (out.status.code(), out.stdout.as_slice()),
+                        (Some(7), b"42".as_slice()),
+                        "{src}"
+                    );
+                }
+            }
+        }
     }
 }
