@@ -221,7 +221,7 @@ cargo test -p vtlxx --test sim65_runtime -- --ignored
 
 ## 静的byte列のbackend契約（#620）
 
-`cc_static_begin` は実行中のownerに追跡付きskipを出力し、`cc_static_byte` は検証済みraw byteをAで順次受け取る。`cc_static_finish` が成功した場合のみ `cc_static_start` と `cc_static_length` の各2 byteを完成済みの絶対位置と長さとして保存できる。失敗時はcompile-run全体を破棄する。frontendはtop-levelでのみ呼び、名前管理と式の入れ子中の値保持を担当する。読出しのemit時は保存済みの組を同じ領域へ設定して `cc_static_read` を呼ぶ。生成コードは `rt_read_static` に位置と長さを渡し、stack topのsigned indexを範囲検査してunsigned byteへ置換する。未解決skipはowner完成を妨げ、patchは追跡中のoperandに限られる。
+`cc_static_begin` は実行中のownerに追跡付きskipを出力し、`cc_static_byte` は検証済みraw byteをAで順次受け取る。`cc_static_finish` が成功した場合のみ `cc_static_start` と `cc_static_length` の各2 byteを完成済みの絶対位置と長さとして保存できる。失敗時はcompile-run全体を破棄する。frontendはtop-levelでのみ呼び、名前管理と式の入れ子中の値保持を担当する。読出しのemit時は保存済みの組を同じ領域へ設定して `cc_static_read` を呼ぶ。生成コードはstack topの16bit signed indexを範囲検査し、成功時にunsigned byteへ置換する。長さ1〜255では29 byte、256では22 byteの直接読出しを生成し、空または257以上では従来の19 byteで位置と長さを `rt_read_static` に渡す。未解決skipはowner完成を妨げ、patchは追跡中のoperandに限られる。
 
 正式sim65 CLIの同一moduleを変更前後でリンクした結果、CODEは6711→6992 B、BSSは34907→34915 B、ZEROPAGEは132 Bで不変。arenaは24576 B、patch/completed bitsetは各3072 Bで不変。compile時の既存patch経路は追加JSRの深さが従来のuntrack呼出しと同じであり、既存guardを変更しない。新しいbackend入口は未接続で、frontend接続時に呼出し元を含むguard監査が必要。runtimeのreadはJSRに加え一時PHAを1 B使用する。IRQ/NMIを含む実機の動的高水位は未測定。
 

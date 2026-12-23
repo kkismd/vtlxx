@@ -474,33 +474,18 @@ fn runtime_multiplication_and_static_read_use_same_link() {
         .unwrap();
     let payload = 0x9ffau16 + payload_offset as u16;
     let [p0, p1] = payload.to_le_bytes();
-    let lhs = image.symbols["rt_lhs"] as u8;
-    let helper = image.symbols["rt_read_static"] as u16;
-    let [h0, h1] = helper.to_le_bytes();
+    let depth = u8::try_from(image.symbols["rt_depth"]).unwrap();
+    let lo = u8::try_from(image.symbols["rt_stack_lo"]).unwrap();
+    let hi = u8::try_from(image.symbols["rt_stack_hi"]).unwrap();
+    let [u0, u1] = (image.symbols["rt_underflow"] as u16).to_le_bytes();
+    let [b0, b1] = (image.symbols["rt_static_bounds"] as u16).to_le_bytes();
     let expected = [
-        0xa9,
-        p0,
-        0x85,
-        lhs,
-        0xa9,
-        p1,
-        0x85,
-        lhs + 1,
-        0xa9,
-        3,
-        0x85,
-        lhs + 2,
-        0xa9,
-        0,
-        0x85,
-        lhs + 3,
-        0x20,
-        h0,
-        h1,
+        0xa6, depth, 0xd0, 3, 0x4c, u0, u1, 0xca, 0xb5, hi, 0xf0, 3, 0x4c, b0, b1, 0xb4, lo, 0xc0,
+        3, 0x90, 3, 0x4c, b0, b1, 0xb9, p0, p1, 0x95, lo,
     ];
     assert!(
         code.windows(expected.len()).any(|bytes| bytes == expected),
-        "static payload, ZP and helper operands: {code:02x?}"
+        "static payload, ZP and fatal targets: {code:02x?}"
     );
     let mul = image.symbols["rt_mul"] as u16;
     let [m0, m1] = mul.to_le_bytes();

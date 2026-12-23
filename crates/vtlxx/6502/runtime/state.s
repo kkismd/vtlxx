@@ -7,7 +7,7 @@
 .export rt_load_storage_low, rt_load_storage_high
 .export rt_store_storage_low, rt_store_storage_high
 .export rt_peek, rt_poke
-.export rt_read_static
+.export rt_read_static, rt_static_bounds
 .export rt_need_one, rt_need_two, rt_commit_binary
 .export rt_underflow, rt_overflow, rt_div_zero, rt_rem_zero, rt_entropy_unavailable, rt_input_failure
 .export rt_rng_state
