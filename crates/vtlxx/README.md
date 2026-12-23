@@ -701,6 +701,8 @@ label は top-level と source-defined procedure で別 namespace です。
   ]
 ```
 
+条件の先頭が隣接した Cell byte selector（`AL`、`AH` から `ZL`、`ZH`）なら、selector 単独の非ゼロ判定、または `== != < <= > >=` と右辺1個だけを許します。右辺は selector、0〜255 の整数リテラルまたは事前に定義した同範囲の整数名です。比較は符号なしで、値 stack を使用せず、Cell も更新しません。たとえば `%=AL>ZH [ ... ]` は満杯の stack でも条件を評価できます。裸の Cell を右辺にした `%=AL==B`、raw read、一般式や範囲外の値は compile error です。16 bit の通常式を使う場合は `%=(AL)==B` や `%=(AL+1)` のように括弧から始めます。`%=A==BL` や `%=~` も従来の通常条件です。
+
 then / else はどちらも `[ ... ]` anonymous block に限ります。単独の ordinary statement は arm にできません。
 
 ```vtl
@@ -731,7 +733,7 @@ statement target の `%=` は IF source command です。expression 中の `%` �
 
 ### While `*=condition`
 
-`*=` は IF と同じ通常の RHS 式を条件とし、直後に **1つの `[ ... ]` anonymous block** を body として取ります。条件と block の間には空白または改行が必要です。単独 statement の省略形はありません。
+`*=` は（先頭が byte selector の場合も）通常の RHS 式を条件とし、直後に **1つの `[ ... ]` anonymous block** を body として取ります。条件と block の間には空白または改行が必要です。単独 statement の省略形はありません。
 
 ```vtl
   A=0

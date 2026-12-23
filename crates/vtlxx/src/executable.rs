@@ -48,6 +48,28 @@ pub(crate) enum ByteOperand {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ComparedByte {
+    Immediate(u8),
+    Cell(usize, ByteSelector),
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ByteComparison {
+    Eq,
+    Ne,
+    Lt,
+    Le,
+    Gt,
+    Ge,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct ByteCondition {
+    pub(crate) left: (usize, ByteSelector),
+    pub(crate) comparison: Option<(ByteComparison, ComparedByte)>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum ByteAlu {
     And,
     Or,
@@ -83,6 +105,7 @@ pub(crate) enum Instruction {
     Call(ExecutableId),
     Jump(usize),
     JumpIfZero(usize),
+    JumpIfByteFalse(ByteCondition, usize),
     Return,
     /// Replace the index Cell on top of the stack with the unsigned byte at
     /// that 0-origin position of the identified static byte body.

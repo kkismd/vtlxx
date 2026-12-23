@@ -8,8 +8,9 @@ use crate::{
     binding::{BindingError, Bindings, SourceRole},
     builder::CompletedBody,
     executable::{
-        ByteAlu, ByteInstruction, ByteOperand, ByteSelector, ByteWaitCondition, Executable,
-        ExecutableBody, ExecutableId, Instruction, RuntimeError, StaticDataId,
+        ByteAlu, ByteComparison, ByteCondition, ByteInstruction, ByteOperand, ByteSelector,
+        ByteWaitCondition, ComparedByte, Executable, ExecutableBody, ExecutableId, Instruction,
+        RuntimeError, StaticDataId,
     },
     primitive::Primitive,
     source::{SourceError, compile_source},
@@ -589,6 +590,14 @@ impl Machine {
                                 instruction += 1;
                             }
                         }
+                        Instruction::JumpIfByteFalse(condition, target) => {
+                            validate_target(code, target)?;
+                            instruction = if self.byte_condition(condition)? {
+                                instruction + 1
+                            } else {
+                                target
+                            };
+                        }
                         Instruction::Return => match call_stack.pop() {
                             Some(continuation) => {
                                 current = continuation.executable;
@@ -600,6 +609,32 @@ impl Machine {
                 }
             }
         }
+    }
+
+    fn byte_condition(&self, condition: ByteCondition) -> Result<bool, RuntimeError> {
+        let read = |(index, selector)| -> Result<u8, RuntimeError> {
+            let raw = self.read_register(index)? as u16;
+            Ok(match selector {
+                ByteSelector::Low => raw as u8,
+                ByteSelector::High => (raw >> 8) as u8,
+            })
+        };
+        let left = read(condition.left)?;
+        let Some((op, right)) = condition.comparison else {
+            return Ok(left != 0);
+        };
+        let right = match right {
+            ComparedByte::Immediate(value) => value,
+            ComparedByte::Cell(i, s) => read((i, s))?,
+        };
+        Ok(match op {
+            ByteComparison::Eq => left == right,
+            ByteComparison::Ne => left != right,
+            ByteComparison::Lt => left < right,
+            ByteComparison::Le => left <= right,
+            ByteComparison::Gt => left > right,
+            ByteComparison::Ge => left >= right,
+        })
     }
 
     fn byte_operand(&self, operand: ByteOperand) -> u8 {

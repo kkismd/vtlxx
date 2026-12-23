@@ -1,5 +1,10 @@
 # EC07 コンパイル時 CPU stack guard の監査（#424）
 
+## 通常 IF の先頭 Cell byte 条件（#1091）
+
+statement から先頭英字を消費して selector を判定する間に PHA はなく、peek の最大11 Bは裸 Cell の emit/operand 呼出しと重ならない。専用 byte_condition の guard 後は既存 byte_expect の PHA/reader、または byte_number の入口 guard を使用する。byte_expect → byte_require_input → peek の JSR と一時 PHA を含めて最大16 B（peek は呼出し込み11 B）。右辺解析・statement_end 帰還後に emitter へ tail JMP。owner 検査・reserve・raw write・mark・track は逐次でソース読み取りと重ならず、guard 間 K=24 B / S>=25 の変更なし。IRQ/NMI の退避は従来どおり対象外。
+
+
 ## 通常 Cell の byte 代入（#1090）
 
 `statement` の既存 guard から宛先を判定し、`=` を消費するまでは従来の reader 経路。新しい分岐は PHA を使わず、`JSR byte_arg`（2 B）直後にその入口 guard に達する。seed の帰還後は `JSR byte_operators`（2 B）直後の guard に達する。両 JSR は同時に生存しない。byte reader の transport 判定をこの文内に限定し、帰還後に元へ戻す。以後は固定 byte 文と同じ経路で、前の `byte_arg` の frame は残らない。終端の `statement_end` 帰還後に `cc_byte_op` へ tail JMP し、従来の Cell STORE と同じ予約・emit を行う。追加の再帰、新しい runtime helper、guard 失敗時の push はない。storage の `@H/@L` は通常 operand の経路を維持する。既存 K=24 B / S>=25（監査対象 adapter、割込みなし）の変更は不要。以下の #882/#881 の stack 経由の部分 Write は当時の挙動である。

@@ -2258,3 +2258,88 @@ fn interactive_early_exit_compile_failure_and_cycle_limit() {
     assert!(invalid.stdout.is_empty());
     assert!(String::from_utf8_lossy(&invalid.stderr).contains("compilation failed"));
 }
+
+#[test]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
+fn direct_byte_conditions_are_unsigned_pure_branches() {
+    let temp = TestDir::new();
+    let check = |source: &str, expected: &[u8]| {
+        let rust = vtlxx::Machine::new().execute_source(source).unwrap();
+        assert_eq!(rust.output(), expected, "{source}");
+        assert_runtime_input_output(&temp, "condition", source.as_bytes(), b"", expected);
+    };
+    for left in [0_u8, 127, 128, 255] {
+        for right in [0_u8, 127, 128, 255] {
+            let mut src = format!(
+                ".NN:={right} A={} Z={} &=p [ ",
+                u16::from_le_bytes([left, right]) as i16,
+                u16::from_be_bytes([right, 13]) as i16
+            );
+            let mut expected = Vec::new();
+            for (op, result) in [
+                ("==", left == right),
+                ("!=", left != right),
+                ("<", left < right),
+                ("<=", left <= right),
+                (">", left > right),
+                (">=", left >= right),
+            ] {
+                for rhs in ["ZH", "AH", ".NN", &right.to_string()] {
+                    src.push_str(&format!("%=AL{op}{rhs} [ ?=\"t\" ] [ ?=\"f\" ] "));
+                    expected.push(if result { b't' } else { b'f' });
+                }
+            }
+            src.push_str("%=AL [ ?=\"n\" ] ] p=()");
+            if left != 0 {
+                expected.push(b'n');
+            }
+            check(&src, &expected);
+        }
+    }
+    let prefix = (1..=16).map(|n| format!("~={n} ")).collect::<String>();
+    let drain = "?=~ ?=\",\" ".repeat(16);
+    let expected = (1..=16).rev().map(|n| format!("{n},")).collect::<String>();
+    let long_arm = "CL=CL+1 ".repeat(40);
+    let source = format!(
+        "A=$807F Z=$FF00 {prefix} &=p [ %=AL>ZH [ {long_arm} ] [ %=ZH>AH [ X=1 ] ] ] p=() {drain} ?=X ?=\",\" ?=A ?=\",\" ?=Z"
+    );
+    check(&source, format!("{expected}1,-32641,-256").as_bytes());
+    for text in ["%=(AL) [ ]", "%=AL [ ~=42 ]"] {
+        let source = format!("A=1 {prefix} {text}");
+        let out = run_program_with_input(&temp, "overflow", source.as_bytes(), b"");
+        assert_eq!(out.status.code(), Some(2), "{out:?}");
+    }
+    check(
+        "A=0 B=2 *=AL<3 [ AL=AL+1 %=AL<=2 [ ?=AL ] ] %=(AL)==B [ ?=\"x\" ] %=(AL+1) [ ?=\"a\" ] %=A>BL [ ?=\"b\" ] ~=5 %=~ [ ?=\"c\" ] C=AL>BL ?=C",
+        b"12abc1",
+    );
+    for tail in [
+        "==B",
+        "==:(1)",
+        "==:(1,ZL)",
+        "==@L(0)",
+        "==.DATA(0)",
+        "==.DATA",
+        "==.BIG",
+        "==.UNKNOWN",
+        "==-1",
+        "==256",
+        "=='x'",
+        "==",
+        "==1,2",
+        "==1+2",
+        "=1",
+        "!1",
+        ">=1<2",
+        "+1",
+        "<=(1)",
+    ] {
+        let source = format!("?=42 .DATA:=[7] .BIG:=256 %=AL{tail} [ ]");
+        assert_rust_compile_error_without_output(&source);
+        let out = run_program_with_input(&temp, "invalid", source.as_bytes(), b"");
+        assert!(
+            !out.status.success() && out.stdout.is_empty(),
+            "{source}: {out:?}"
+        );
+    }
+}
