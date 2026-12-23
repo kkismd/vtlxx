@@ -24,7 +24,7 @@
 
 ; NMI-owned count wraps naturally as an 8-bit value. Bit 5 selects the color.
 &=animate,8 [
-  T=TL+1
+  TL=TL+1
   ~=:(.PPUSTATUS)
   :=.PPUADDR,$3F :=.PPUADDR,$01
   ~=TL&$20|$01

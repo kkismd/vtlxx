@@ -17,11 +17,11 @@
 
 ; T bit 4 selects the timer and bit 3 alternates volume with silence.
 &=sound,8 [
-  U=TL&$10|$EF
-  V=TL&$08^$08
+  UL=TL&$10|$EF
+  VL=TL&$08^$08
   :=.APU_TIMER,UL
   :=.APU_PULSE1_CTL,VL|$B0
-  T=TL+1
+  TL=TL+1
 ]
 
 ; 50% duty, constant volume, length halt; sweep is disabled and not muted.

@@ -127,8 +127,8 @@ fn byte_procedure_executes_with_cells_memory_and_stack() {
     let temp = TestDir::new();
     let source = concat!(
         ".BASE:=-4096 :=.BASE,77 A=$CAFE ~=42 ",
-        "&=p,8 [ A=AH+AL :=.BASE,~ :=.BASE,~ ",
-        "~=~+100-50&$F0|1^3 B=~ C=:(.BASE) ~=~ ] ",
+        "&=p,8 [ AL=AH+AL :=.BASE,~ :=.BASE,~ ",
+        "~=~+100-50&$F0|1^3 BL=~ CL=:(.BASE) ~=~ ] ",
         "&=q [ D=7 ] p=() q=() ",
         "?=A ?=\",\" ?=B ?=\",\" ?=C ?=\",\" ?=D ?=\",\" ",
         "?=:(.BASE) ?=\",\" ?=~"
@@ -138,10 +138,10 @@ fn byte_procedure_executes_with_cells_memory_and_stack() {
         "byte-procedure",
         source.as_bytes(),
         b"",
-        b"200,242,200,7,200,42",
+        b"-13624,242,200,7,200,42",
     );
     let operators = concat!(
-        "A=$1234 B=$5678 &=p,8 [ C=AH+BL D=AH-BH E=AH&BH F=AH|BL G=AH^BL H=AL+BH I=AL+BL ] ",
+        "A=$1234 B=$5678 &=p,8 [ CL=AH+BL DL=AH-BH EL=AH&BH FL=AH|BL GL=AH^BL HL=AL+BH IL=AL+BL ] ",
         "&=empty,8 [ ] empty=() p=() ?=C ?=\",\" ?=D ?=\",\" ?=E ?=\",\" ?=F ?=\",\" ?=G ?=\",\" ?=H ?=\",\" ?=I"
     );
     assert_runtime_input_output(
@@ -180,7 +180,7 @@ fn byte_immediates_follow_address_and_cell_operands() {
     let temp = TestDir::new();
     let source = concat!(
         ".BASE:=-4096 :=.BASE,40 A=$1234 ",
-        "&=p,8 [ B=:(.BASE)+5 C=AH+7 ~=AH D=9 ] p=() ",
+        "&=p,8 [ BL=:(.BASE)+5 CL=AH+7 ~=AH DL=9 ] p=() ",
         "?=B ?=\",\" ?=C ?=\",\" ?=D"
     );
     assert_runtime_input_output(
@@ -201,7 +201,7 @@ fn byte_procedure_reads_all_cell_selectors() {
         let name = char::from(b'a' + register - b'A');
         let register = char::from(register);
         source.push_str(&format!(
-            "&={name},8 [ :=.BASE,{register}H B={register}L ] "
+            "&={name},8 [ :=.BASE,{register}H BL={register}L ] "
         ));
     }
     let values = [0_u16, 255, 256, 0x8000, 0xffff, 0xcafe];
@@ -211,7 +211,7 @@ fn byte_procedure_reads_all_cell_selectors() {
         let value = values[usize::from(register - b'A') % values.len()];
         let register = char::from(register);
         source.push_str(&format!(
-            "{register}=${value:04X} {name}=() ?=:(.BASE) ?=\",\" ?=B ?=\";\" "
+            "{register}=${value:04X} {name}=() ?=:(.BASE) ?=\",\" ?=BL ?=\";\" "
         ));
         expected.push_str(&format!("{},{};", value >> 8, value & 255));
     }
@@ -229,7 +229,7 @@ fn byte_procedure_reads_all_cell_selectors() {
 fn byte_procedure_preserves_existing_write_calls_and_capacity() {
     let temp = TestDir::new();
     let source = concat!(
-        "&=q [ D=~ ] &=p,8 [ A=255 ] &=r [ E=3 ] ",
+        "&=q [ D=~ ] &=p,8 [ AL=255 ] &=r [ E=3 ] ",
         "~=9 p=() ?=~ ?=\",\" p=23 ?=~ ?=\",\" ",
         "~=41 p=~ ?=~ ?=\",\" q=17 r=() ?=D ?=\",\" ?=E ?=\",\" ?=A"
     );
@@ -269,7 +269,7 @@ fn byte_procedure_cell_operands_and_named_integers() {
             [('H', 0x56_u8), ('L', 0x78_u8)].into_iter().enumerate()
         {
             let destination = char::from(b'C' + (index * 2 + selector_index) as u8);
-            source.push_str(&format!("{destination}=AH{operator}B{selector} "));
+            source.push_str(&format!("{destination}L=AH{operator}B{selector} "));
             let value = match operator {
                 '+' => 0x12_u8.wrapping_add(rhs),
                 '-' => 0x12_u8.wrapping_sub(rhs),
@@ -294,30 +294,37 @@ fn byte_procedure_cell_operands_and_named_integers() {
         expected.as_bytes(),
     );
 
+    // Each phase observes the whole Cell, so writing the wrong selector,
+    // clearing the other half or skipping a store cannot compare equal.
     let mut all_cells = String::new();
-    for register in b'A'..=b'Z' {
-        all_cells.push_str(&format!("{}=$FFFF ", char::from(register)));
+    for register in 'A'..='Z' {
+        all_cells.push_str(&format!("{register}=$A55A "));
     }
-    all_cells.push_str("&=abcdefgh,8 [ ");
-    for register in b'A'..=b'Z' {
-        all_cells.push_str(&format!("{}=255 ", char::from(register)));
+    for (name, selector, value) in [("low", 'L', 255), ("high", 'H', 18)] {
+        all_cells.push_str(&format!("&={name},8 [ "));
+        for register in 'A'..='Z' {
+            all_cells.push_str(&format!("{register}{selector}={value} "));
+        }
+        all_cells.push_str(&format!("] {name}=() "));
+        for register in 'A'..='Z' {
+            all_cells.push_str(&format!("?={register} ?=\",\" "));
+        }
     }
-    all_cells.push_str("] abcdefgh=() ");
-    for register in b'A'..=b'Z' {
-        all_cells.push_str(&format!("?={} ?=\",\" ", char::from(register)));
-    }
+    let expected = format!("{}{}", "-23041,".repeat(26), "4863,".repeat(26));
+    let reference = vtlxx::Machine::new().execute_source(&all_cells).unwrap();
+    assert_eq!(reference.output(), expected.as_bytes());
     assert_runtime_input_output(
         &temp,
         "byte-all-cell-stores",
         all_cells.as_bytes(),
         b"",
-        "255,".repeat(26).as_bytes(),
+        expected.as_bytes(),
     );
 
     let named = concat!(
         ".BASE:=-4096 .ZERO:=0 .MAX:=255 :=.BASE,99 ",
         "&=p,8 [ ; comment between forms\n",
-        " ~=.ZERO+.MAX\n :=.BASE,~ ; retain result\n A=:(.BASE)\n ] ",
+        " ~=.ZERO+.MAX\n :=.BASE,~ ; retain result\n AL=:(.BASE)\n ] ",
         "p=() ?=A ?=\",\" ?=:(.BASE)"
     );
     assert_runtime_input_output(&temp, "byte-named", named.as_bytes(), b"", b"255,255");
@@ -341,7 +348,7 @@ fn byte_procedure_rejects_invalid_sources_before_runtime() {
     let syntax = [
         "&=p,8 [ ~=~ ]",
         "?=42 &=p,8 [ ~=1 ] &=q,8 [ ~=~ ]",
-        "&=p,8 [ A=~ ]",
+        "&=p,8 [ AL=~ ]",
         "&=p,8 [ ~=A ]",
         "&=p,8 [ ~=Ah ]",
         "&=p,8 [ ~=Al ]",
@@ -353,7 +360,7 @@ fn byte_procedure_rejects_invalid_sources_before_runtime() {
         "&=p,8 [ ~=AHH ]",
         "&=p,8 [ ~=AHBL ]",
         "&=p,8 [ ~=A H ]",
-        "&=p,8 [ AH=1 ]",
+        "&=p,8 [ A=1 ]",
         "&=p,8 [ ~=1+~ ]",
         "&=p,8 [ ~=(1) ]",
         "&=p,8 [ :=1+2,1 ]",
@@ -453,13 +460,23 @@ fn byte_procedure_sources_match_reference() {
     let cases: &[(&str, &str, &[u8])] = &[
         (
             "memory",
-            ".BASE:=$F000 .VALUE:=7 :=.BASE,10 :=$F001,20 :=-4094,30 :=$F003,40 &=p,8 [ ~=:(.BASE)+.VALUE :=-4095,~ :=$F001,~ :=$F002,:($F003) A=:(-4095) ] p=() ?=A ?=\",\" ?=:(.BASE) ?=\",\" ?=:($F001) ?=\",\" ?=:($F002) ?=\",\" ?=:($F003)",
+            ".BASE:=$F000 .VALUE:=7 :=.BASE,10 :=$F001,20 :=-4094,30 :=$F003,40 &=p,8 [ ~=:(.BASE)+.VALUE :=-4095,~ :=$F001,~ :=$F002,:($F003) AL=:(-4095) ] p=() ?=A ?=\",\" ?=:(.BASE) ?=\",\" ?=:($F001) ?=\",\" ?=:($F002) ?=\",\" ?=:($F003)",
             b"17,10,17,40,40",
         ),
         (
             "cells",
-            "A=$CAFE B=$FFFF &=p,8 [ A=AH+AL-3&$F0|1^3 B=~ ~=~ C=~ ] p=() ?=A ?=\",\" ?=B ?=\",\" ?=C",
-            b"194,194,194",
+            "A=$CAFE B=$FFFF &=p,8 [ AL=AH+AL-3&$F0|1^3 BL=~ ~=~ CL=~ ] p=() ?=A ?=\",\" ?=B ?=\",\" ?=C",
+            b"-13630,-62,194",
+        ),
+        (
+            "alias-high-low-prefix",
+            concat!(
+                ".BASE:=$F000 Z=$5AA5 A=$FE01 :=.BASE+1,129 ~=23,47 ",
+                "&=p,8 [ AH=:(.BASE,AL)+AH :=.BASE,~ ZL=AH+ZL ",
+                "ZH=~^ZL AL=AH+AL :=.BASE,~ ] ",
+                "p=() ?=A ?=\",\" ?=Z ?=\",\" ?=:(.BASE) ?=\",\" ?=~ ?=\",\" ?=~",
+            ),
+            b"32640,36,128,47,23",
         ),
         (
             "calls",
@@ -468,7 +485,7 @@ fn byte_procedure_sources_match_reference() {
         ),
         (
             "readme",
-            ".BASE:=$F000 :=.BASE,10 &=inc,8 [ A=:(.BASE)+1 :=.BASE,~ ] inc=() ?=A ?=\",\" ?=:(.BASE)",
+            ".BASE:=$F000 :=.BASE,10 &=inc,8 [ AL=:(.BASE)+1 :=.BASE,~ ] inc=() ?=A ?=\",\" ?=:(.BASE)",
             b"11,11",
         ),
     ];
@@ -489,7 +506,7 @@ fn byte_procedure_sources_match_reference() {
     let indexed_cases: &[(&str, &str, &[u8])] = &[
         (
             "indexed-readme",
-            ".BASE:=$F000 .DEST:=$F100 :=.BASE+1,23 A=$0001 B=$0002 &=copy,8 [ C=:(.BASE,AL) :=(.DEST,BL),CL ] copy=() ?=C ?=\",\" ?=:($F102)",
+            ".BASE:=$F000 .DEST:=$F100 :=.BASE+1,23 A=$0001 B=$0002 &=copy,8 [ CL=:(.BASE,AL) :=(.DEST,BL),CL ] copy=() ?=C ?=\",\" ?=:($F102)",
             b"23,23",
         ),
         (
@@ -499,10 +516,10 @@ fn byte_procedure_sources_match_reference() {
                 ":=.BASE,13 :=.BASE+1,41 :=.BASE+255,63 ",
                 ":=.DEST,5 :=.DEST+1,99 :=.DEST+3,7 :=.DEST+4,8 ",
                 "A=258 B=257 J=515 K=256 Z=511 ",
-                "&=p,8 [ :=(.DEST,JL),:(.BASE,BL)+AL C=~ ",
-                "J=JL+1 :=(.DEST,JL),9 :=(.DEST,AL),ZL ",
-                "D=:(.BASE,ZL) G=:(.BASE,KL) E=:($F0FF,BL) ",
-                "~=7 :=(.DEST,KL),~ :=$F000,~ F=~ H=1+:($F001) ] ",
+                "&=p,8 [ :=(.DEST,JL),:(.BASE,BL)+AL CL=~ ",
+                "JL=JL+1 :=(.DEST,JL),9 :=(.DEST,AL),ZL ",
+                "DL=:(.BASE,ZL) GL=:(.BASE,KL) EL=:($F0FF,BL) ",
+                "~=7 :=(.DEST,KL),~ :=$F000,~ FL=~ HL=1+:($F001) ] ",
                 "p=() ?=C ?=\",\" ?=D ?=\",\" ?=E ?=\",\" ?=F ?=\",\" ",
                 "?=:(.DEST+3) ?=\",\" ?=:(.DEST+4) ?=\",\" ?=:(.DEST+2) ",
                 "?=\",\" ?=:(.DEST) ?=\",\" ?=:(.DEST+1) ",
@@ -514,7 +531,7 @@ fn byte_procedure_sources_match_reference() {
             "indexed-updated-read-and-stack-call",
             concat!(
                 ".BASE:=$F000 :=.BASE,11 :=.BASE+1,22 A=0 ",
-                "&=p,8 [ B=:(.BASE,AL) A=AL+1 C=:(.BASE,AL) ] ",
+                "&=p,8 [ BL=:(.BASE,AL) AL=AL+1 CL=:(.BASE,AL) ] ",
                 "&=q [ p=() ] &=seed [ ] seed=123 q=() ",
                 "?=B ?=\",\" ?=C ?=\",\" ?=~"
             ),
@@ -592,7 +609,7 @@ fn byte_procedure_sources_match_reference() {
     assert!(target.status.success(), "{target:?}");
     assert_eq!(target.stdout, b"37,07,1");
 
-    let source = "?=42 &=good,8 [ A=7 ] good=() ?=A &=bad,8 [ ~=1+ ]";
+    let source = "?=42 &=good,8 [ AL=7 ] good=() ?=A &=bad,8 [ ~=1+ ]";
     assert_rust_compile_error_without_output(source);
     let target = run("profile-failure", source, b"");
     assert!(!target.status.success(), "{target:?}");
@@ -630,11 +647,11 @@ fn ordinary_byte_selectors_match_reference() {
         (
             "fixed-body",
             concat!(
-                "A=$ABCD B=$1234 &=fixed,8 [ C=AH D=AL A=BL B=BH ] ",
+                "A=$ABCD B=$1234 &=fixed,8 [ CL=AH DL=AL AL=BL BL=BH ] ",
                 "fixed=() ?=C ?=\",\" ?=D ?=\",\" ?=A ?=\",\" ?=AH ?=\",\" ?=AL ?=\",\" ?=B ?=\";\" ",
                 "AH=255 AL=128 BH=171 BL=205 fixed=() ?=C ?=\",\" ?=D ?=\",\" ?=A ?=\",\" ?=B"
             ),
-            b"171,205,52,0,52,18;255,128,205,171",
+            b"171,205,-21708,171,52,4626;255,128,-51,-21589",
         ),
     ];
     for &(name, source, expected) in cases {
@@ -647,7 +664,7 @@ fn ordinary_byte_selectors_match_reference() {
         assert_eq!(target.stdout, expected, "{name}");
     }
 
-    for (index, invalid) in ["AHH=1", "A H=1", "Ah=1", "AL(1)", "AL=", "&=p,8 [ AH=1 ]"]
+    for (index, invalid) in ["AHH=1", "A H=1", "Ah=1", "AL(1)", "AL=", "&=p,8 [ A=1 ]"]
         .iter()
         .enumerate()
     {
@@ -782,9 +799,9 @@ fn byte_wait_sources_match_reference() {
         ".ADDR:=$F000 .MASK:=$C0 .SET:=1 .CLEAR:=0 ",
         ":=.ADDR,65 :=$F001,65 :=$F002,77 :=$F003,19 :=$F013,99 :=$F023,55 ",
         "Z=$1234 I=3 ~=1234 ",
-        "&=p,8 [ *=.ADDR,.MASK,.SET A=~ :=$F004,~+1 ",
-        "*=$F001,128,.CLEAR B=~ *=$F003,2,1 C=~ ",
-        ":=($F010,IL),~ D=:($F020,IL) ] ",
+        "&=p,8 [ *=.ADDR,.MASK,.SET AL=~ :=$F004,~+1 ",
+        "*=$F001,128,.CLEAR BL=~ *=$F003,2,1 CL=~ ",
+        ":=($F010,IL),~ DL=:($F020,IL) ] ",
         "p=() ?=A ?=\",\" ?=B ?=\",\" ?=C ?=\",\" ?=D ?=\",\" ?=:($F013) ?=\",\" ?=:($F004) ?=\";\" ",
         ":=.ADDR,192 :=$F003,34 :=$F013,88 :=$F023,66 p=() ",
         "?=A ?=\",\" ?=B ?=\",\" ?=C ?=\",\" ?=D ?=\",\" ?=:($F013) ?=\",\" ?=:($F004) ",

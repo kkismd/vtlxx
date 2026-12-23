@@ -1895,8 +1895,8 @@ fn byte_procedures_share_bindings_memory_and_normal_call_stack() {
         .execute_source(concat!(
             ".ADDR:=-1 .VALUE:=255 :=$FFFF,3 A=$1234 ",
             "&=abcdefgh,8 [ ; comment\r\n",
-            "~=AL+AH\t:=.ADDR,~+:(.ADDR) B=~ C=.VALUE D=-0 E=1--0\r\n",
-            "F=255+1 G=0-1 H=15&6|8^3 ]\n",
+            "~=AL+AH\t:=.ADDR,~+:(.ADDR) BL=~ CL=.VALUE DL=-0 EL=1--0\r\n",
+            "FL=255+1 GL=0-1 HL=15&6|8^3 ]\n",
             "&=normal [ I=:(-1) ] abcdefgh=() normal=()"
         ))
         .unwrap();
@@ -1917,7 +1917,7 @@ fn byte_procedures_share_bindings_memory_and_normal_call_stack() {
         .unwrap();
     assert_eq!(machine.stack(), &[12, 13]);
     machine = machine
-        .execute_source("&=last,8 [ ~=1 ~=~ :=1,~ J=~ ]")
+        .execute_source("&=last,8 [ ~=1 ~=~ :=1,~ JL=~ ]")
         .unwrap();
     machine = machine.execute_source("last=() K=:(1)").unwrap();
     assert_eq!(
@@ -1927,16 +1927,16 @@ fn byte_procedures_share_bindings_memory_and_normal_call_stack() {
 }
 
 #[test]
-fn byte_procedure_cell_reads_use_old_value_and_store_zero_extends() {
+fn byte_procedure_cell_stores_keep_the_other_half_and_read_old_values() {
     let mut machine = Machine::new();
     machine = machine
         .execute_source(concat!(
             "A=$ABCD B=$1234 :=1,11 :=2,22 ",
-            "&=p,8 [ A=AH+AL B=BH+BL :=1,:(2) C=~ D=:(1) ] p=()"
+            "&=p,8 [ AL=AH+AL BH=BH+BL :=1,:(2) CL=~ DL=:(1) ] p=()"
         ))
         .unwrap();
-    assert_eq!(machine.register(0), Some(120));
-    assert_eq!(machine.register(1), Some(70));
+    assert_eq!(machine.register(0), Some(0xab78u16 as i16));
+    assert_eq!(machine.register(1), Some(0x4634));
     assert_eq!(machine.register(2), Some(22));
     assert_eq!(machine.register(3), Some(22));
     machine = machine.execute_source("E=:(1)").unwrap();
@@ -1947,7 +1947,7 @@ fn byte_procedure_cell_reads_use_old_value_and_store_zero_extends() {
 fn byte_procedure_accepts_h_and_l_register_selectors() {
     let mut machine = Machine::new();
     machine = machine
-        .execute_source("H=$1234 L=$5678 &=p,8 [ A=HH B=HL C=LH D=LL ] p=()")
+        .execute_source("H=$1234 L=$5678 &=p,8 [ AL=HH BL=HL CL=LH DL=LL ] p=()")
         .unwrap();
     for (index, value) in [18, 52, 86, 120].into_iter().enumerate() {
         assert_eq!(machine.register(index), Some(value));
@@ -1997,7 +1997,7 @@ fn byte_procedure_rejects_invalid_statements_and_operands() {
     for statement in [
         "~=~",
         ":=1,~",
-        "A=~",
+        "AL=~",
         "~=256",
         "~=-1",
         "~=$100",
@@ -2010,7 +2010,7 @@ fn byte_procedure_rejects_invalid_statements_and_operands() {
         "~=A",
         "~=AX",
         "~=Ah",
-        "AH=1",
+        "A=1",
         "~=:(A)",
         "~=:(1+2)",
         ":=1+2,3",
@@ -2045,7 +2045,7 @@ fn byte_procedure_rejects_invalid_statements_and_operands() {
     }
     assert_eq!(
         Machine::new()
-            .execute_source("&=p,8 [ ~=1 ] &=q,8 [ A=~ ]")
+            .execute_source("&=p,8 [ ~=1 ] &=q,8 [ AL=~ ]")
             .map(|_| ()),
         Err(SourceError::Compile(CompileError::Syntax))
     );
@@ -2056,8 +2056,8 @@ fn failed_byte_procedure_is_rejected() {
     assert_eq!(
         Machine::new()
             .execute_source(concat!(
-                "&=good,8 [ :=4,42 A=7 ] good=() ?=A ",
-                "&=bad,8 [ B=99 ~=1+ ] C=88"
+                "&=good,8 [ :=4,42 AL=7 ] good=() ?=A ",
+                "&=bad,8 [ BL=99 ~=1+ ] C=88"
             ))
             .map(|_| ()),
         Err(SourceError::Compile(CompileError::Syntax))
@@ -2144,15 +2144,15 @@ fn indexed_byte_source_reads_and_stores_with_live_cell_indices() {
             ".BASE:=-1 .DEST:=$2000 A=$1200 Z=$12FF H=2 L=0 ",
             ":=$FFFF,10 :=0,20 :=$00FE,30 :=$1001,11 :=$1002,40 ",
             ":=$2000,77 :=$2001,99 :=$2002,88 ",
-            "&=p,8 [ B=:(.BASE,AL) A=1 C=:(-1,AL) D=:($FFFF,ZL) ",
-            ":=(.DEST,AL),:($1000,HL)+:(0)+AL+1 E=~ ",
-            ":=($2000,AL),~ :=($3000,LL),ZL :=($4000,LL),7 F=:(0)+:(1) ] ",
+            "&=p,8 [ BL=:(.BASE,AL) AL=1 CL=:(-1,AL) DL=:($FFFF,ZL) ",
+            ":=(.DEST,AL),:($1000,HL)+:(0)+AL+1 EL=~ ",
+            ":=($2000,AL),~ :=($3000,LL),ZL :=($4000,LL),7 FL=:(0)+:(1) ] ",
             "p=123 G=:($2000) I=:($2001) J=:($FFFF) K=:(0) ",
             "M=:($2002) N=:($3000) O=:($4000)"
         ))
         .unwrap();
     for (index, value) in [
-        (0, 1),
+        (0, 0x1201),
         (1, 10),
         (2, 20),
         (3, 30),
@@ -2209,9 +2209,9 @@ fn byte_wait_source_preserves_raw_values_and_composes_with_existing_operations()
             ".ADDR:=$FFFF .MASK:=64 .COND:=1 ",
             ":=0,128 :=255,65 :=256,128 :=-1,65 :=300,77 ",
             "Z=$1234 I=1 ~=1234 ",
-            "&=p,8 [ *=.ADDR,.MASK,.COND A=~ :=302,~+1 ",
-            "*=0,1,0 B=~ *=255,128,0 C=~ *=255,255,1 R=~ ",
-            "~=7 *=$100,128,1 D=~ :=(300,IL),~ E=:(300,IL) ] ",
+            "&=p,8 [ *=.ADDR,.MASK,.COND AL=~ :=302,~+1 ",
+            "*=0,1,0 BL=~ *=255,128,0 CL=~ *=255,255,1 RL=~ ",
+            "~=7 *=$100,128,1 DL=~ :=(300,IL),~ EL=:(300,IL) ] ",
             "p=() L=:(300) M=:(301) N=:(0) O=:(255) P=:(256) S=:(302) T=:(-1) ",
             "Q=0 *=Q<2 [ Q=Q+1 ]"
         ))
@@ -2304,22 +2304,27 @@ fn invalid_byte_wait_prevents_all_runtime_output() {
 
 #[test]
 fn indexed_byte_source_rejects_invalid_syntax() {
+    // The left-hand side is valid: only the malformed RHS should be rejected.
+    let control = Machine::new()
+        .execute_source("A=$1201 :=2,77 &=p,8 [ AL=:(1,AL) ] p=()")
+        .unwrap();
+    assert_eq!(control.register(0), Some(0x124d));
     for statement in [
-        "A=:(1,AH)",
-        "A=:(1,A)",
-        "A=:(1,Al)",
-        "A=:(1,@L)",
-        "A=:(1,1)",
-        "A=:(1,~)",
-        "A=:(1,éL)",
-        "A=:(1,AL+1)",
-        "A=:(1,AL",
-        "A=:(1,,AL)",
-        "A=:(1, AL)",
-        "A=:(A,AL)",
-        "A=:(.DATA,AL)",
-        "A=:(.MISSING,AL)",
-        "A=:($10000,AL)",
+        "AL=:(1,AH)",
+        "AL=:(1,A)",
+        "AL=:(1,Al)",
+        "AL=:(1,@L)",
+        "AL=:(1,1)",
+        "AL=:(1,~)",
+        "AL=:(1,éL)",
+        "AL=:(1,AL+1)",
+        "AL=:(1,AL",
+        "AL=:(1,,AL)",
+        "AL=:(1, AL)",
+        "AL=:(A,AL)",
+        "AL=:(.DATA,AL)",
+        "AL=:(.MISSING,AL)",
+        "AL=:($10000,AL)",
         ":=(1,AH),1",
         ":=(1,A),1",
         ":=(1,Al),1",
@@ -2335,10 +2340,10 @@ fn indexed_byte_source_rejects_invalid_syntax() {
         ":=(.DATA,AL),1",
         ":=(.MISSING,AL),1",
         ":=($10000,AL),1",
-        "A=1+:(1,AL)",
+        "AL=1+:(1,AL)",
         ":=(1,AL),~",
         ":=(1),1",
-        "A=:(1,AL)x",
+        "AL=:(1,AL)x",
     ] {
         let source = format!(".DATA:=[1] &=p,8 [ {statement} ]");
         assert_eq!(
@@ -2354,7 +2359,7 @@ fn indexed_byte_source_rejects_invalid_syntax() {
         .unwrap();
     assert_eq!(machine.register(1), Some(77));
     assert_eq!(machine.stack(), &[1]);
-    for source in ["&=p,8 [ A=:(1,AL)", "&=p,8 [ A=:(1,AL) ] &=q,8 [ A=~ ]"] {
+    for source in ["&=p,8 [ AL=:(1,AL)", "&=p,8 [ AL=:(1,AL) ] &=q,8 [ AL=~ ]"] {
         assert_eq!(
             Machine::new().execute_source(source).map(|_| ()),
             Err(SourceError::Compile(CompileError::Syntax)),
@@ -2385,7 +2390,7 @@ fn invalid_indexed_body_prevents_prior_runtime_output() {
     machine.set_output(Output(output.clone()));
     assert_eq!(
         machine
-            .execute_source("?=\"first\" &=p,8 [ A=:(1,AL) ] p=() &=q,8 [ A=:(1,AH) ]")
+            .execute_source("?=\"first\" &=p,8 [ AL=:(1,AL) ] p=() &=q,8 [ AL=:(1,AH) ]")
             .map(|_| ()),
         Err(SourceError::Compile(CompileError::Syntax))
     );
@@ -2503,7 +2508,7 @@ fn storage_byte_views_reject_invalid_source_before_execution() {
         ".BAD:=@H(1)",
         "^=@L(1)",
         "&=p,8 [ @H=1,2 ]",
-        "&=p,8 [ A=@L(1) ]",
+        "&=p,8 [ AL=@L(1) ]",
     ] {
         let output = Rc::new(RefCell::new(Vec::new()));
         let mut machine = Machine::new();
@@ -2664,8 +2669,8 @@ fn register_byte_views_reject_invalid_forms_before_execution() {
         ".X:=AH",
         "^=AH",
         "#=AL",
-        "&=p,8 [ AH=1 ]",
-        "&=p,8 [ AL=1 ]",
+        "&=p,8 [ A=1 ]",
+        "&=p,8 [ Z=255 ]",
     ] {
         let output = Rc::new(RefCell::new(Vec::new()));
         let mut machine = Machine::new();

@@ -17,7 +17,7 @@
 .import cc_push_const, cc_call, cc_load_reg, cc_store_reg
 .import cc_load_reg_byte, cc_store_reg_byte
 .import cc_store_const, cc_copy_cell
-.import cc_byte_op, cc_byte_store_cell, cc_byte_operand, cc_byte_indexed, cc_byte_wait
+.import cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .import cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
 .import cc_static_start, cc_static_length
 .import cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
@@ -1810,6 +1810,22 @@ byte_stmt:
     jcc syntax_error
     cmp #'Z'+1
     jcs syntax_error
+    sec
+    sbc #'A'
+    sta byte_target
+    jsr take
+    jsr byte_require_input
+    ldx #0
+    lda look_byte
+    cmp #'L'
+    beq @save_selector
+    cmp #'H'
+    jne syntax_error
+    inx
+@save_selector:
+    ; Cell and indexed-raw destinations are disjoint. Keep the resolved
+    ; selector here, not in the RHS operand or RHS index scratch.
+    stx byte_target_index
 @target_ok:
     jsr take
     lda #'='
@@ -1890,9 +1906,12 @@ byte_stmt:
     tax
     jmp cc_byte_op
 @cell_store:
-    sec
-    sbc #'A'
-    jmp cc_byte_store_cell
+    sta cc_byte_operand
+    lda byte_target_index
+    sta cc_byte_operand+1
+    lda #1
+    ldx #2
+    jmp cc_byte_op
 @done:
     rts
 @operator:

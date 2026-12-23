@@ -208,7 +208,7 @@ fn bounded_pending_patch_registry() {
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn byte_templates_and_owner_contract() {
-    for case in 58..=71 {
+    for case in (58..=71).chain([146, 147]) {
         expect(case, b"K");
     }
 }
