@@ -5,8 +5,8 @@ use std::{
 };
 
 use crate::executable::{
-    ByteAlu, ByteInstruction, ByteOperand, ByteWaitCondition, ExecutableBody, ExecutableId,
-    Instruction,
+    ByteAlu, ByteInstruction, ByteOperand, ByteSelector, ByteWaitCondition, ExecutableBody,
+    ExecutableId, Instruction,
 };
 
 static NEXT_OWNER: AtomicUsize = AtomicUsize::new(1);
@@ -117,12 +117,16 @@ impl ByteBodyBuilder {
         self.code.push(ByteInstruction::StoreIndexed(base, index));
         Ok(())
     }
-    pub(crate) fn store_cell(&mut self, index: usize) -> Result<(), BuildError> {
+    pub(crate) fn store_cell(
+        &mut self,
+        index: usize,
+        selector: ByteSelector,
+    ) -> Result<(), BuildError> {
         self.seed_working()?;
         if index >= 26 {
             return Err(BuildError::InvalidByteRegister);
         }
-        self.code.push(ByteInstruction::StoreCell(index));
+        self.code.push(ByteInstruction::StoreCell(index, selector));
         Ok(())
     }
     pub(crate) fn finish(self) -> CompletedBody {
@@ -257,7 +261,6 @@ impl CodeBuilder {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::executable::ByteSelector;
 
     #[test]
     fn byte_wait_initializes_and_preserves_instruction_order() {
@@ -295,7 +298,7 @@ mod tests {
             Err(BuildError::UninitializedByte)
         );
         assert_eq!(
-            ByteBodyBuilder::new().store_cell(0),
+            ByteBodyBuilder::new().store_cell(0, ByteSelector::Low),
             Err(BuildError::UninitializedByte)
         );
         for selector in [ByteSelector::High, ByteSelector::Low] {
@@ -312,7 +315,10 @@ mod tests {
         }
         let mut builder = ByteBodyBuilder::new();
         builder.load(ByteOperand::Immediate(0)).unwrap();
-        assert_eq!(builder.store_cell(26), Err(BuildError::InvalidByteRegister));
+        assert_eq!(
+            builder.store_cell(26, ByteSelector::High),
+            Err(BuildError::InvalidByteRegister)
+        );
     }
 
     #[test]

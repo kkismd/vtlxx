@@ -770,17 +770,17 @@ fn integer_declaration_reports_truncated_transport() {
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn statement_and_form_boundaries_preserve_separators_and_errors() {
-    for mode in ["", ",8"] {
+    for (mode, target) in [("", "A"), (",8", "AL")] {
         for separator in [" ", "\t", "\n", "\r", "; comment\n"] {
             let source = format!(
-                "&=p{mode}{separator}[{separator}A=1{separator}]{separator}p=(){separator}?=A"
+                "&=p{mode}{separator}[{separator}{target}=1{separator}]{separator}p=(){separator}?=A"
             );
             let result = build_and_run(source.as_bytes(), b"");
             assert_eq!(result.status.code(), Some(0), "{source:?}: {result:?}");
             assert_eq!(result.stdout, b"1", "{source:?}");
         }
         for source in [
-            format!("&=p{mode} [ A=1 ]"),
+            format!("&=p{mode} [ {target}=1 ]"),
             format!("&=p{mode} [ ] &=q{mode} [ ]"),
             format!("&=p{mode} [ ] ; trailing comment"),
         ] {
@@ -789,11 +789,11 @@ fn statement_and_form_boundaries_preserve_separators_and_errors() {
         }
         for source in [
             format!("?=42 &=p{mode}[ ]"),
-            format!("?=42 &=p{mode} [A=1 ]"),
-            format!("?=42 &=p{mode} [ A=1]"),
-            format!("?=42 &=p{mode} [ A=1"),
+            format!("?=42 &=p{mode} [{target}=1 ]"),
+            format!("?=42 &=p{mode} [ {target}=1]"),
+            format!("?=42 &=p{mode} [ {target}=1"),
             format!("?=42 &=p{mode} ["),
-            format!("&=p{mode} [ A=1 ; trailing comment"),
+            format!("&=p{mode} [ {target}=1 ; trailing comment"),
             format!("?=42 &=p{mode} [ ]X=1"),
         ] {
             let result = build_and_run(source.as_bytes(), b"");
@@ -803,7 +803,7 @@ fn statement_and_form_boundaries_preserve_separators_and_errors() {
         for source in [
             format!("?=42 &=p{mode}"),
             format!("?=42 &=p{mode} ["),
-            format!("?=42 &=p{mode} [ A=1 ; trailing comment"),
+            format!("?=42 &=p{mode} [ {target}=1 ; trailing comment"),
             format!("?=42 &=p{mode} [ ]"),
         ] {
             let mut input = ((source.len() + 1) as u16).to_le_bytes().to_vec();
@@ -821,6 +821,9 @@ fn byte_procedure_distinguishes_frame_end_from_transport_failure() {
     for (source, eof_status) in [
         ("?=42 &=p,", 2),
         ("?=42 &=p,8", 2),
+        ("?=42 &=p,8 [ Z", 2),
+        ("?=42 &=p,8 [ ZH", 2),
+        ("?=42 &=p,8 [ ZH=", 2),
         ("?=42 &=p,8 [ ~=A", 2),
         ("?=42 &=p,8 [ ~=:", 2),
         ("?=42 &=p,8 [ ~=:(", 2),
@@ -1015,10 +1018,10 @@ fn indexed_byte_sources_execute_with_distinct_read_and_store_indices() {
         ".BASE:=-4096 .DEST:=-3840 ",
         ":=.BASE,13 :=.BASE+1,41 :=.BASE+255,63 :=.DEST,22 :=.DEST+3,7 ",
         "A=258 B=257 J=515 K=256 Z=511 ",
-        "&=p,8 [ :=(.DEST,JL),:(.BASE,BL)+AL C=~ ",
-        "J=JL+1 :=(.DEST,JL),9 :=(.DEST,AL),ZL ",
-        "D=:(.BASE,ZL) G=:(.BASE,KL) E=:($F0FF,BL) ",
-        ":=(.DEST,KL),~ :=$F000,~ F=~ H=1+:($F001) ] ",
+        "&=p,8 [ :=(.DEST,JL),:(.BASE,BL)+AL CL=~ ",
+        "JL=JL+1 :=(.DEST,JL),9 :=(.DEST,AL),ZL ",
+        "DL=:(.BASE,ZL) GL=:(.BASE,KL) EL=:($F0FF,BL) ",
+        ":=(.DEST,KL),~ :=$F000,~ FL=~ HL=1+:($F001) ] ",
         "p=() ?=C ?=\",\" ?=D ?=\",\" ?=E ?=\",\" ?=F ?=\",\" ",
         "?=:(.DEST+3) ?=\",\" ?=:(.DEST+4) ?=\",\" ?=:(.DEST+2) ?=\",\" ?=:(.BASE) ?=\",\" ?=G ?=\",\" ?=H"
     );
@@ -1183,7 +1186,7 @@ fn storage_byte_compile_errors_and_frame_boundaries() {
         ".BAD:=@H(1)",
         "^=@L(1)",
         "#=@H(1)",
-        "&=p,8 [ A=@L(1) ]",
+        "&=p,8 [ AL=@L(1) ]",
         "&=p,8 [ @H=1,2 ]",
     ] {
         let source = format!("?=42 {body}");
@@ -1232,7 +1235,7 @@ fn ordinary_byte_selector_errors_and_frame_boundaries() {
         "^=AH",
         "#=AL",
         ".X:=AL",
-        "&=p,8 [ AL=1 ]",
+        "&=p,8 [ A=1 ]",
     ] {
         let source = format!("?=42 {body}");
         let result = build_and_run(source.as_bytes(), b"");
@@ -2146,7 +2149,7 @@ fn stack_fixture() -> String {
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn byte_parser_stack_guard_checks_each_entry_at_boundary() {
     for source in [
-        "?=42 &=p,8 [ ~=1+2 A=AL ] p=()",
+        "?=42 &=p,8 [ ~=1+2 AL=AL ] p=()",
         ".BASE:=-4096 ?=42 &=p,8 [ ~=:(.BASE,AL) :=(.BASE,ZL),~ ] p=()",
     ] {
         for entry in ["byte_block", "byte_stmt", "byte_arg", "byte_number"] {
@@ -2729,10 +2732,10 @@ fn byte_wait_source_operands_and_cell_result() {
         ]);
         assert_eq!(code, expected, "{source}");
     }
-    let source = ".BASE:=-4096 :=.BASE,193 A=4660 &=p,8 [ *=$F000,$40,1 A=~ :=$F001,~ ] p=() ?=A ?=:(.BASE+1)";
+    let source = ".BASE:=-4096 :=.BASE,193 A=4660 &=p,8 [ *=$F000,$40,1 AL=~ :=$F001,~ ] p=() ?=A ?=:(.BASE+1)";
     let result = build_and_run(source.as_bytes(), b"Z");
     assert_eq!(result.status.code(), Some(0), "{result:?}");
-    assert_eq!(result.stdout, b"193193Z");
+    assert_eq!(result.stdout, b"4801193Z");
     // The procedure must leave both existing stack values in order.
     let source = ".BASE:=-4096 :=.BASE,193 &=p,8 [ *=$F000,$40,1 ] ~=42,99 p=() ?=~ ?=~";
     let result = build_and_run(source.as_bytes(), b"Z");
@@ -2774,7 +2777,7 @@ fn byte_wait_guard_threshold_and_fatal_return() {
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
 fn byte_wait_repeated_calls_preserve_each_snapshot_and_stack() {
-    let source = ".BASE:=-4096 :=.BASE,193 ~=42,99 A=7 @=3,9 &=p,8 [ *=-4096,64,1 A=~ :=($F001,ZL),~ ~=:($F001,ZL) B=~+1 ] p=() ?=A ?=:(.BASE+1) ?=B :=.BASE,66 p=() ?=A ?=:(.BASE+1) ?=B ?=~ ?=~ ?=@(3)";
+    let source = ".BASE:=-4096 :=.BASE,193 ~=42,99 A=7 @=3,9 &=p,8 [ *=-4096,64,1 AL=~ :=($F001,ZL),~ ~=:($F001,ZL) BL=~+1 ] p=() ?=A ?=:(.BASE+1) ?=B :=.BASE,66 p=() ?=A ?=:(.BASE+1) ?=B ?=~ ?=~ ?=@(3)";
     let result = build_and_run(source.as_bytes(), b"Z");
     assert_eq!(result.status.code(), Some(0), "{result:?}");
     assert_eq!(result.stdout, b"19319319466666799429Z");

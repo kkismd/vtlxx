@@ -29,12 +29,12 @@
 &=move,8 [
   :=.JOY1,1 :=.JOY1,0
   ~=:(.JOY1) ~=:(.JOY1) ~=:(.JOY1) ~=:(.JOY1)
-  U=:(.JOY1)&1
-  D=:(.JOY1)&1
-  L=:(.JOY1)&1
-  R=:(.JOY1)&1
-  X=XL+RL-LL&127
-  Y=YL+DL-UL&127
+  UL=:(.JOY1)&1
+  DL=:(.JOY1)&1
+  LL=:(.JOY1)&1
+  RL=:(.JOY1)&1
+  XL=XL+RL-LL&127
+  YL=YL+DL-UL&127
   :=$0200,YL+63
   :=$0203,XL+64
   :=.OAMADDR,0

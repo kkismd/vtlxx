@@ -10,7 +10,7 @@
 .export cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
 .export cc_static_reset, cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
 .export cc_static_start, cc_static_length
-.export cc_byte_op, cc_byte_store_cell, cc_byte_operand, cc_byte_indexed, cc_byte_wait
+.export cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .import cc_reserve, cc_write_byte_raw, cc_emit_byte, cc_mark, cc_patch, cc_track_patch
 .import rt_push, rt_pop_condition, rt_store_reg, rt_print_bytes
 .import rt_store_reg_byte
@@ -179,9 +179,6 @@ cc_byte_op:
 :
     cmp #2
     bne @not_cell
-    lda em_index
-    cmp #1
-    beq byte_bad
     lda em_word
     cmp #26
     bcs byte_bad
@@ -296,34 +293,6 @@ cc_byte_indexed:
     lda em_word
     jsr cc_write_byte_raw
     lda em_word+1
-    jmp cc_write_byte_raw
-
-; A=Cell index 0..25. STA low; LDX #0; STX high preserves A.
-cc_byte_store_cell:
-    sta em_index
-    jsr owner_require_active
-    lda em_index
-    cmp #26
-    bcs byte_bad
-    asl a
-    clc
-    adc #<rt_regs
-    sta em_word
-    lda #6
-    jsr cc_reserve
-    lda #$85
-    jsr cc_write_byte_raw
-    lda em_word
-    jsr cc_write_byte_raw
-    lda #$a2
-    jsr cc_write_byte_raw
-    lda #0
-    jsr cc_write_byte_raw
-    lda #$86
-    jsr cc_write_byte_raw
-    lda em_word
-    clc
-    adc #1
     jmp cc_write_byte_raw
 
 .ifdef NES_CROSS

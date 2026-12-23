@@ -255,9 +255,9 @@ cargo test -p vtlxx --test sim65_backend -- --ignored
 
 ### 固定8bit手続きの backend 契約（#729 / #733）
 
-固定8bit手続きは通常Writeと同じ owner、名前表、完成後公開、呼出しを使う。frontend の専用非再帰 parser が字句、範囲、作業値の初期化と固定宛先を検査し、解決済み操作を backend に渡す。backend の private ABI は `cc_byte_op`（A=操作 0..6、X=operand 種別 0..2、`cc_byte_operand` が2 byte）と `cc_byte_store_cell`（A=Cell index）であり、公開 API ではない。
+固定8bit手続きは通常Writeと同じ owner、名前表、完成後公開、呼出しを使う。frontend の専用非再帰 parser が字句、範囲、作業値の初期化と固定宛先を検査し、解決済み操作を backend に渡す。backend の private ABI は `cc_byte_op`（A=操作 0..6、X=operand 種別 0..2、`cc_byte_operand` が2 byte）（Cell mode は解決済み index と selector を受け取る）であり、公開 API ではない。
 
-7操作は LDA / STA / AND / ORA / EOR / CLC;ADC / SEC;SBC。即値、zero page、absolute のうち STA 即値を除く20合法 mode を生成する。固定メモリアクセスは非 indexed の LDA/STA、各加算前に CLC、各減算前に SEC を出力する。Cell 格納は low byte の STA に続き `LDX #0; STX` で high byte をゼロにし、A の作業値を保持する。各 template は全体を事前予約し、owner 完成後のみ公開する。専用 runtime helper / RAM や追加 zero page は不要である。
+7操作は LDA / STA / AND / ORA / EOR / CLC;ADC / SEC;SBC。即値、zero page、absolute のうち STA 即値を除く20合法 mode を生成する。固定メモリアクセスは非 indexed の LDA/STA、各加算前に CLC、各減算前に SEC を出力する。Cell 格納は 選択した byte への `STA zp`（2 B / 3 cycles）1命令で、反対側の byte と A の作業値を保持し、X も変更しない。各 template は全体を事前予約し、owner 完成後のみ公開する。専用 runtime helper / RAM や追加 zero page は不要である。
 
 既存の D=0 と、処理系の状態にアクセスが干渉しないことを前提とし、割込みなしで検証した。固定 STA の生成命令契約は上記の通常 `rt_poke` の indirect STA と区別するが、実機 bus の動作を実証したものではない。indexed アクセス、loop、IRQ/NMI や NES profile は対象外である。
 

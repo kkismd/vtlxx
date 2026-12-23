@@ -414,7 +414,7 @@ VTLXX の expression は、小さい parser と source role binding で構成さ
   AH=AL         ; A=$8080
 ```
 
-部分代入も通常 Write の stack 規則に従います。`AL=1,2` は 1 を残して 2 を格納し、`AL=~` と `AL=()` は既存の top を消費します。空 stack での消費は underflow です。read の容量制限とエラーは通常の対象 profile に従います。固定8bit手続き内では従来どおり byte read は可能ですが、Cell への代入は結果をゼロ拡張して Cell 全体を更新し、部分代入はできません。
+部分代入も通常 Write の stack 規則に従います。`AL=1,2` は 1 を残して 2 を格納し、`AL=~` と `AL=()` は既存の top を消費します。空 stack での消費は underflow です。read の容量制限とエラーは通常の対象 profile に従います。固定8bit手続き内では従来どおり byte read は可能ですが、代入先には隣接する大文字の selector が必須です。通常式とは異なり、8 bit 作業値を選択 byte に書き、stack は使いません。
 
 主な binary operator:
 
@@ -791,11 +791,12 @@ body は空でもよく、`[` と `]` は独立した form にします。通常
   ~=byte-expression
   :=fixed-address,byte-expression
   :=(fixed-address,registerL),byte-expression
-  A=byte-expression
+  AL=byte-expression
+  AH=byte-expression
   *=fixed-address,mask,condition
 ```
 
-Cell の代入先には `A`〜`Z` を使えます。固定アドレスは整数リテラルまたは事前定義済みの名前付き整数の raw 16 bit です（`-1` は `$FFFF`）。indexed address の `registerL` は A〜Z Cell の下位 byte を unsigned offset として使います。実効アドレスは raw 16 bit base と offset の和を 16 bit で wrap した値です。byte 式は即値、固定読取 `:(fixed-address)`、indexed read `:(fixed-address,registerL)`、Cell の上位・下位 byte `AH` / `AL` 等、または `~` から始まり、`+`、`-`、`&`、`|`、`^` を左結合で続けられます。加減算は 256 で wrap します。即値には raw 16 bit が `0..255` の符号付き十進、16進、名前付き整数を使えます（`-0` は可、`-1`、`$FFFF`、`256` は不可）。selector は register に隣接する大文字 `H` / `L` です。Cell への代入は結果を 16 bit にゼロ拡張して Cell 全体を更新します。
+Cell の代入先には `AH` / `AL`〜`ZH` / `ZL` を使います（[ADR #1060](https://github.com/kkismd/vtlxx/issues/1060)）。裸の `A`〜`Z` への代入はできません。固定アドレスは整数リテラルまたは事前定義済みの名前付き整数の raw 16 bit です（`-1` は `$FFFF`）。indexed address の `registerL` は A〜Z Cell の下位 byte を unsigned offset として使います。実効アドレスは raw 16 bit base と offset の和を 16 bit で wrap した値です。byte 式は即値、固定読取 `:(fixed-address)`、indexed read `:(fixed-address,registerL)`、Cell の上位・下位 byte `AH` / `AL` 等、または `~` から始まり、`+`、`-`、`&`、`|`、`^` を左結合で続けられます。加減算は 256 で wrap します。即値には raw 16 bit が `0..255` の符号付き十進、16進、名前付き整数を使えます（`-0` は可、`-1`、`$FFFF`、`256` は不可）。selector は register に隣接する大文字 `H` / `L` です。RHS の評価後、指定した byte だけを更新し、他方の byte と作業値を保持します。
 
 indexed read は初期値として `~=` または `A=` の byte 式に使えます。二項演算子の右 operand には固定読取を使えますが、indexed read は使えません。indexed store の RHS は通常の byte 式で、評価が完了してから store 時点の index Cell を読みます。index は自動更新されず、作業値 `~` は読み書きの後も保持されます。例えば次は A と B の下位 byte を別々の base に使います。
 
@@ -805,7 +806,7 @@ indexed read は初期値として `~=` または `A=` の byte 式に使えま�
   :=.BASE+1,23
   A=$0001 B=$0002
   &=copy,8 [
-    C=:(.BASE,AL)
+    CL=:(.BASE,AL)
     :=(.DEST,BL),CL
   ]
   copy=()
@@ -816,7 +817,7 @@ indexed read は初期値として `~=` または `A=` の byte 式に使えま�
 
 `~` はこの body 内だけの単一の 8 bit 作業値です。入口では未初期化で、初期化前の `~` の使用はコンパイルエラーです。即値・固定 / indexed 読取・Cell byte の評価または bit 待機の成立で初期化されます。式の評価後も、固定 / indexed 書込みや Cell への代入後も保持され、初期化後の `~=~` は何もしません。手続き終了時には破棄されます。これは通常の 16 bit 式の stack 接続 `~` とは異なります。
 
-二項演算子の右 operand は即値・固定読取・Cell byte に限ります。indexed read は seed としてのみ使えます。アドレスを計算する式（固定整数以外）、式中の空白、一般の括弧による grouping、文字リテラル、裸の register、部分代入、小文字 selector、二項演算子の右側の `~`、定数宣言、label、RETURN、手続き呼出し・汎用制御構文・入れ子の block は使えません。通常式の byte selector は同じ Cell を参照しますが、固定8bit手続きの作業値や演算規則は通常式には適用されません。
+二項演算子の右 operand は即値・固定読取・Cell byte に限ります。indexed read は seed としてのみ使えます。アドレスを計算する式（固定整数以外）、式中の空白、一般の括弧による grouping、文字リテラル、裸の register、小文字 selector、二項演算子の右側の `~`、定数宣言、label、RETURN、手続き呼出し・汎用制御構文・入れ子の block は使えません。通常式の byte selector は同じ Cell を参照しますが、固定8bit手続きの作業値や演算規則は通常式には適用されません。
 
 `*=address,mask,condition` は固定アドレスを繰り返し読み、指定 bit の状態を待ちます。各 operand は整数リテラルまたは事前定義済みの名前付き整数で、raw 16 bit 値として address は `0..65535`、mask は `1..255`、condition は `0` または `1` です。一般式、動的・indexed address、静的 byte 列は指定できません。condition が `0` なら mask 対象の全 bit が 0、`1` なら対象のいずれかの bit が 1 で成立します。成立した read の **mask 前の byte 全体**を `~` に設定し、再読せず次へ進みます。入口で `~` が未初期化でも使え、既存の作業値は置き換わります。条件が成立しなければ無期限に待機し、timeout や yield はありません。通常手続きの `*=condition [ ... ]` とは異なる構文です。
 
@@ -828,7 +829,7 @@ indexed read は初期値として `~=` または `A=` の byte 式に使えま�
   :=.PORT,$82
   &=wait,8 [
     *=.PORT,.MASK,1
-    A=~
+    AL=~
   ]
   wait=()
   ?=A
@@ -848,7 +849,7 @@ Rust の byte memory は静的な仮想 RAM なので、待機中に外部から
 ```vtl
   .BASE:=$F000
   :=.BASE,10
-  &=inc,8 [ A=:(.BASE)+1 :=.BASE,~ ]
+  &=inc,8 [ AL=:(.BASE)+1 :=.BASE,~ ]
   inc=()
   ?=A ?="," ?=:(.BASE)
 ```

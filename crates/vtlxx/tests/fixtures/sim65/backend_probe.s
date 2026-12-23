@@ -8,7 +8,7 @@
 .import cc_load_reg, cc_store_reg, cc_load_reg_byte, cc_store_reg_byte
 .import cc_store_const, cc_copy_cell
 .import rt_store_reg_byte
-.import cc_byte_op, cc_byte_store_cell, cc_byte_operand, cc_byte_indexed, cc_byte_wait
+.import cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .importzp rt_regs, rt_stack_lo, rt_stack_hi
 .import cc_jump_placeholder, cc_jz_placeholder, cc_patch_here, cc_jump_to
 .import cc_begin_owner, cc_complete_owner, cc_is_bound, cc_publish, cc_resolve
@@ -33,6 +33,16 @@
     sta cc_name_len
     lda #value
     sta cc_name
+.endmacro
+
+.macro CELL_STORE index, selector
+    lda #index
+    sta cc_byte_operand
+    lda #selector
+    sta cc_byte_operand+1
+    lda #1
+    ldx #2
+    jsr cc_byte_op
 .endmacro
 
 .macro OK
@@ -82,7 +92,7 @@ static_run = TEST_CASE >= 132 .and TEST_CASE <= 145
 _main:
     jsr rt_init
     jsr cc_init
-.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 65 .or TEST_CASE = 76 .or TEST_CASE = 77 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 100 .or (TEST_CASE >= 103 .and TEST_CASE <= 106) .or assign_short .or assign_no_rts .or assign_fits .or static_capacity
+.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 65 .or TEST_CASE = 76 .or TEST_CASE = 77 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 100 .or (TEST_CASE >= 103 .and TEST_CASE <= 106) .or assign_short .or assign_no_rts .or assign_fits .or static_capacity .or TEST_CASE = 146 .or TEST_CASE = 147
     ; Detect even a single byte written beyond the arena.
     lda #$a5
     sta cc_arena+$6000
@@ -96,7 +106,7 @@ _main:
     lda sp+1
     sta software_sp+1
     jsr probe_session
-.if TEST_CASE = 4 .or TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 8 .or TEST_CASE = 9 .or TEST_CASE = 11 .or TEST_CASE = 12 .or TEST_CASE = 13 .or TEST_CASE = 15 .or TEST_CASE = 16 .or TEST_CASE = 19 .or TEST_CASE = 20 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 31 .or TEST_CASE = 32 .or TEST_CASE = 33 .or TEST_CASE = 34 .or TEST_CASE = 35 .or TEST_CASE = 36 .or TEST_CASE = 37 .or TEST_CASE = 38 .or TEST_CASE = 39 .or TEST_CASE = 40 .or TEST_CASE = 41 .or TEST_CASE = 42 .or TEST_CASE = 43 .or TEST_CASE = 44 .or TEST_CASE = 45 .or TEST_CASE = 46 .or TEST_CASE = 48 .or TEST_CASE = 49 .or TEST_CASE = 51 .or TEST_CASE = 52 .or TEST_CASE = 54 .or TEST_CASE = 55 .or TEST_CASE = 56 .or TEST_CASE = 57 .or TEST_CASE = 60 .or TEST_CASE = 61 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 64 .or TEST_CASE = 66 .or TEST_CASE = 67 .or TEST_CASE = 68 .or TEST_CASE = 69 .or TEST_CASE = 70 .or TEST_CASE = 71 .or TEST_CASE = 73 .or TEST_CASE = 74 .or TEST_CASE = 75 .or TEST_CASE = 76 .or TEST_CASE = 78 .or TEST_CASE = 83 .or TEST_CASE = 84 .or TEST_CASE = 85 .or TEST_CASE = 86 .or TEST_CASE = 90 .or TEST_CASE = 91 .or TEST_CASE = 94 .or TEST_CASE = 95 .or TEST_CASE = 96 .or TEST_CASE = 97 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 101 .or TEST_CASE = 102 .or TEST_CASE = 103 .or TEST_CASE = 104 .or assign_no_owner .or assign_short .or assign_no_rts .or static_short .or static_no_rts
+.if TEST_CASE = 4 .or TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 8 .or TEST_CASE = 9 .or TEST_CASE = 11 .or TEST_CASE = 12 .or TEST_CASE = 13 .or TEST_CASE = 15 .or TEST_CASE = 16 .or TEST_CASE = 19 .or TEST_CASE = 20 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 31 .or TEST_CASE = 32 .or TEST_CASE = 33 .or TEST_CASE = 34 .or TEST_CASE = 35 .or TEST_CASE = 36 .or TEST_CASE = 37 .or TEST_CASE = 38 .or TEST_CASE = 39 .or TEST_CASE = 40 .or TEST_CASE = 41 .or TEST_CASE = 42 .or TEST_CASE = 43 .or TEST_CASE = 44 .or TEST_CASE = 45 .or TEST_CASE = 46 .or TEST_CASE = 48 .or TEST_CASE = 49 .or TEST_CASE = 51 .or TEST_CASE = 52 .or TEST_CASE = 54 .or TEST_CASE = 55 .or TEST_CASE = 56 .or TEST_CASE = 57 .or TEST_CASE = 60 .or TEST_CASE = 61 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 64 .or TEST_CASE = 66 .or TEST_CASE = 67 .or TEST_CASE = 68 .or TEST_CASE = 69 .or TEST_CASE = 70 .or TEST_CASE = 71 .or TEST_CASE = 73 .or TEST_CASE = 74 .or TEST_CASE = 75 .or TEST_CASE = 76 .or TEST_CASE = 78 .or TEST_CASE = 83 .or TEST_CASE = 84 .or TEST_CASE = 85 .or TEST_CASE = 86 .or TEST_CASE = 90 .or TEST_CASE = 91 .or TEST_CASE = 94 .or TEST_CASE = 95 .or TEST_CASE = 96 .or TEST_CASE = 97 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 101 .or TEST_CASE = 102 .or TEST_CASE = 103 .or TEST_CASE = 104 .or assign_no_owner .or assign_short .or assign_no_rts .or static_short .or static_no_rts .or TEST_CASE = 146
     bcs :+
     jmp bad
 :
@@ -105,7 +115,7 @@ _main:
     beq :+
     jmp bad
 :
-.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 33 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 76 .or TEST_CASE = 78 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 103 .or TEST_CASE = 104 .or assign_short .or assign_no_rts .or static_short .or static_no_rts
+.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 33 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 76 .or TEST_CASE = 78 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 103 .or TEST_CASE = 104 .or assign_short .or assign_no_rts .or static_short .or static_no_rts .or TEST_CASE = 146
     lda #1
 .elseif TEST_CASE = 4 .or TEST_CASE = 16 .or TEST_CASE = 32 .or TEST_CASE = 48 .or TEST_CASE = 54 .or TEST_CASE = 55 .or TEST_CASE = 56 .or TEST_CASE = 57
     lda #2
@@ -131,6 +141,12 @@ _main:
     cmp #1
     jne bad
 .endif
+.if TEST_CASE = 63 .or TEST_CASE = 146
+    ; Observe only how far control reached, not discarded compiler state.
+    lda phase
+    cmp #(TEST_CASE = 146)
+    jne bad
+.endif
 .if assign_short .or assign_no_owner .or static_short
     lda phase               ; template never returned
     jne bad
@@ -151,7 +167,7 @@ _main:
     jmp bad
 :
 .endif
-.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 33 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 65 .or TEST_CASE = 76 .or TEST_CASE = 77 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 100 .or (TEST_CASE >= 103 .and TEST_CASE <= 106) .or assign_short .or assign_no_rts .or assign_fits .or static_capacity
+.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 33 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 65 .or TEST_CASE = 76 .or TEST_CASE = 77 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 100 .or (TEST_CASE >= 103 .and TEST_CASE <= 106) .or assign_short .or assign_no_rts .or assign_fits .or static_capacity .or TEST_CASE = 146 .or TEST_CASE = 147
     lda cc_arena+$6000
     cmp #$a5
     jne bad
@@ -1297,17 +1313,10 @@ probe_session:
     adc byte_mode
     cmp (probe_ptr),y
     jne bad
-    inc byte_mode
-    lda byte_mode
-    cmp #2
-    bne @selector
-    lda cc_cursor
-    sta probe_ptr
-    lda cc_cursor+1
-    sta probe_ptr+1
-    lda byte_op
-    jsr cc_byte_store_cell
-    ldy #0
+    lda #1
+    ldx #2
+    jsr cc_byte_op
+    ldy #2
     lda (probe_ptr),y
     cmp #$85
     jne bad
@@ -1316,26 +1325,24 @@ probe_session:
     asl a
     clc
     adc #<rt_regs
+    adc byte_mode
     cmp (probe_ptr),y
     jne bad
-    iny
-    lda (probe_ptr),y
-    cmp #$a2
-    jne bad
-    iny
-    lda (probe_ptr),y
-    jne bad
-    iny
-    lda (probe_ptr),y
-    cmp #$86
-    jne bad
-    iny
-    lda byte_op
-    asl a
+    lda probe_ptr
     clc
-    adc #<rt_regs+1
-    cmp (probe_ptr),y
+    adc #4
+    php
+    cmp cc_cursor
     jne bad
+    plp
+    lda probe_ptr+1
+    adc #0
+    cmp cc_cursor+1
+    jne bad
+    inc byte_mode
+    lda byte_mode
+    cmp #2
+    jne @selector
     inc byte_op
     lda byte_op
     cmp #26
@@ -1403,8 +1410,7 @@ probe_session:
     lda #4
     ldx #0
     jsr cc_byte_op           ; A = $3c
-    lda #25
-    jsr cc_byte_store_cell
+    CELL_STORE 25, 0
     lda #<byte_target
     sta cc_byte_operand
     lda #>byte_target
@@ -1477,6 +1483,7 @@ probe_session:
     cmp #$3c
     jne bad
     lda rt_regs+51
+    cmp #$aa
     jne bad
     lda rt_regs+49
     cmp #$aa
@@ -1491,16 +1498,13 @@ probe_session:
     cmp #1
     jne bad
 .elseif TEST_CASE = 60
-    ; No active owner.
-    lda #0
-    ldx #0
-    jsr cc_byte_op
+    ; No active owner for Cell STORE.
+    CELL_STORE 0, 1
 .elseif TEST_CASE = 61
     ; Completed owner is frozen.
     jsr cc_begin_owner
     jsr cc_complete_owner
-    lda #0
-    jsr cc_byte_store_cell
+    CELL_STORE 0, 0
 .elseif TEST_CASE = 62
     ; ADD immediate is three bytes: two free cannot fit prefix and operand.
     jsr cc_begin_owner
@@ -1512,28 +1516,26 @@ probe_session:
     ldx #0
     jsr cc_byte_op
 .elseif TEST_CASE = 63
-    ; Cell store reserves all six bytes together.
+    ; Cell store reserves both bytes together.
     jsr cc_begin_owner
-    lda #<(cc_arena+$5ffb)
+    lda #<(cc_arena+$5fff)
     sta cc_cursor
-    lda #>(cc_arena+$5ffb)
+    lda #>(cc_arena+$5fff)
     sta cc_cursor+1
-    lda #25
-    jsr cc_byte_store_cell
+    CELL_STORE 25, 0
+    inc phase
 .elseif TEST_CASE = 64
     ; An invalid internal Cell index must fail rather than address outside Cells.
     jsr cc_begin_owner
-    lda #26
-    jsr cc_byte_store_cell
+    CELL_STORE 26, 0
  .elseif TEST_CASE = 65
     ; Both templates fit exactly, without writing the byte after the arena.
     jsr cc_begin_owner
-    lda #<(cc_arena+$5ffa)
+    lda #<(cc_arena+$5ffe)
     sta cc_cursor
-    lda #>(cc_arena+$5ffa)
+    lda #>(cc_arena+$5ffe)
     sta cc_cursor+1
-    lda #25
-    jsr cc_byte_store_cell
+    CELL_STORE 25, 0
     lda cc_cursor
     cmp #<(cc_arena+$6000)
     jne bad
@@ -1588,14 +1590,9 @@ probe_session:
     ldx #3
     jsr cc_byte_op
 .elseif TEST_CASE = 71
-    ; STORE cannot use a Cell byte operand.
+    ; Invalid selector in Cell STORE must not silently select the low byte.
     jsr cc_begin_owner
-    lda #0
-    sta cc_byte_operand
-    sta cc_byte_operand+1
-    lda #1
-    ldx #2
-    jsr cc_byte_op
+    CELL_STORE 0, 2
  .elseif TEST_CASE = 72
     ; Verify both opcodes and boundary bases, then execute from safe RAM.
     jsr cc_begin_owner
@@ -1611,8 +1608,11 @@ probe_session:
     lda #1
     ldx #25
     jsr cc_byte_indexed
-    lda #25
-    jsr cc_byte_store_cell
+    CELL_STORE 25, 0
+    lda #<byte_target
+    sta cc_byte_operand
+    lda #>byte_target
+    sta cc_byte_operand+1
     lda #0
     ldx #25
     jsr cc_byte_indexed
@@ -1665,6 +1665,7 @@ probe_session:
     cmp #1
     jne bad
     lda rt_regs+51
+    cmp #255
     jne bad
 .elseif TEST_CASE = 73
     lda #0
@@ -2334,6 +2335,38 @@ expected_assignment:
   .endif
     .popseg
 .endif
+.elseif TEST_CASE = 146 .or TEST_CASE = 147
+    ; The store fits in two bytes. Publication is possible only if RTS fits.
+    WORD cc_arena+$6000-(TEST_CASE-144)
+    sta cc_cursor
+    stx cc_cursor+1
+    jsr cc_begin_owner
+    sta entry
+    stx entry+1
+    CELL_STORE 25, 1
+    inc phase
+    jsr cc_complete_owner
+    NAME 'p'
+    jsr cc_publish
+    jsr cc_resolve
+    cmp entry
+    jne bad
+    cpx entry+1
+    jne bad
+    lda #$7b
+    sta rt_regs+50
+    lda #$ca
+    ldx #$d1
+    jsr invoke
+    cmp #$ca
+    jne bad
+    cpx #$d1
+    jne bad
+    cmp rt_regs+51
+    jne bad
+    lda rt_regs+50
+    cmp #$7b
+    jne bad
 .elseif static_capacity .or static_run
     .include "static_read_probe.inc"
 .else

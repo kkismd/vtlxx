@@ -477,8 +477,13 @@ impl Machine {
                                 let address = base.wrapping_add(u16::from(offset)) as Cell;
                                 self.write_byte(address, value);
                             }
-                            ByteInstruction::StoreCell(index) => {
-                                self.registers[index] = Cell::from(value)
+                            ByteInstruction::StoreCell(index, selector) => {
+                                let [mut lo, mut hi] = self.registers[index].to_le_bytes();
+                                match selector {
+                                    ByteSelector::Low => lo = value,
+                                    ByteSelector::High => hi = value,
+                                }
+                                self.registers[index] = Cell::from_le_bytes([lo, hi]);
                             }
                         }
                     }
@@ -781,12 +786,12 @@ mod tests {
             let mut body = ByteBodyBuilder::new();
             body.load(ByteOperand::Immediate(17)).unwrap();
             body.wait(address, NonZeroU8::new(mask).unwrap(), condition);
-            body.store_cell(0).unwrap();
+            body.store_cell(0, ByteSelector::Low).unwrap();
             body.store(0x1235).unwrap();
             body.alu(ByteAlu::Add, ByteOperand::Immediate(1)).unwrap();
-            body.store_cell(1).unwrap();
+            body.store_cell(1, ByteSelector::Low).unwrap();
             body.wait(address, NonZeroU8::new(mask).unwrap(), condition);
-            body.store_cell(3).unwrap();
+            body.store_cell(3, ByteSelector::Low).unwrap();
             let id = machine.publish_write("wait", body.finish()).unwrap();
             let mut caller = CodeBuilder::new();
             caller.emit_call(id);
@@ -798,9 +803,12 @@ mod tests {
                 machine.registers[3] = -1;
                 machine.write_byte(0x1235, 0xee);
                 machine.execute_completed(entry).unwrap();
-                assert_eq!(machine.register(0), Some(raw.into()));
-                assert_eq!(machine.register(1), Some(incremented));
-                assert_eq!(machine.register(3), Some(raw.into()));
+                assert_eq!(machine.register(0), Some(i16::from_be_bytes([255, raw])));
+                assert_eq!(
+                    machine.register(1),
+                    Some(i16::from_be_bytes([255, incremented as u8]))
+                );
+                assert_eq!(machine.register(3), Some(i16::from_be_bytes([255, raw])));
                 assert_eq!(machine.register(2), Some(-123));
                 assert_eq!(machine.stack(), &[1234]);
                 assert_eq!(machine.read_byte(0x1234), 0x5a);
@@ -1230,7 +1238,7 @@ mod tests {
         let mut machine = Machine::new();
         let mut byte = ByteBodyBuilder::new();
         byte.load(ByteOperand::Immediate(42)).unwrap();
-        byte.store_cell(0).unwrap();
+        byte.store_cell(0, ByteSelector::Low).unwrap();
         let id = machine.publish_write("p", byte.finish()).unwrap();
         assert_eq!(machine.resolve_write("p"), Some(id));
 
@@ -1266,7 +1274,7 @@ mod tests {
         let empty = machine.install_completed(ByteBodyBuilder::new().finish());
         machine.execute_completed(empty).unwrap();
         assert_eq!(machine.stack(), &[11, 17, 19]);
-        assert_eq!(machine.register(0), Some(42));
+        assert_eq!(machine.register(0), Some(-214));
     }
 
     #[test]
@@ -1299,7 +1307,7 @@ mod tests {
                 body.load(ByteOperand::Immediate(lhs)).unwrap();
                 body.alu(op, operand).unwrap();
                 body.store(0x8000).unwrap();
-                body.store_cell(1).unwrap();
+                body.store_cell(1, ByteSelector::Low).unwrap();
                 let id = machine.install_completed(body.finish());
                 machine.execute_completed(id).unwrap();
                 machine.push(i16::MIN);
@@ -1328,13 +1336,16 @@ mod tests {
                     };
                     let mut body = ByteBodyBuilder::new();
                     body.load(ByteOperand::Cell(index, selector)).unwrap();
-                    body.store_cell(index).unwrap();
+                    body.store_cell(index, ByteSelector::Low).unwrap();
                     body.store(0xffff).unwrap();
                     body.load(ByteOperand::Memory(0xffff)).unwrap();
                     body.store(0x8000).unwrap();
                     let id = machine.install_completed(body.finish());
                     machine.execute_completed(id).unwrap();
-                    assert_eq!(machine.register(index), Some(expected.into()));
+                    assert_eq!(
+                        machine.register(index),
+                        Some((value & !255) | i16::from(expected))
+                    );
                     assert_eq!(machine.read_byte(i16::MIN), expected);
                 }
             }
@@ -1440,7 +1451,7 @@ mod tests {
         update_and_reread
             .load(ByteOperand::Immediate(0x7a))
             .unwrap();
-        update_and_reread.store_cell(0).unwrap();
+        update_and_reread.store_cell(0, ByteSelector::Low).unwrap();
         update_and_reread.load_indexed(0x1000, 0).unwrap();
         update_and_reread.store_indexed(0x2000, 0).unwrap();
         update_and_reread.store(0x7f14).unwrap();
@@ -1453,7 +1464,7 @@ mod tests {
         assert_eq!(machine.read_byte(0x7f14), 0x63);
         assert_eq!(machine.read_byte(0x20ff), 0xa5);
         assert_eq!(machine.read_byte(0x207a), 0x63);
-        assert_eq!(machine.register(0), Some(0x7a));
+        assert_eq!(machine.register(0), Some(0xff7au16 as i16));
         assert_eq!(machine.stack(), &[0x4567]);
     }
 
@@ -1466,7 +1477,7 @@ mod tests {
         machine.write_byte(0x3003, 0x5a);
         let mut body = ByteBodyBuilder::new();
         body.load_indexed(0x3000, 25).unwrap();
-        body.store_cell(0).unwrap();
+        body.store_cell(0, ByteSelector::Low).unwrap();
         let body_id = machine
             .publish_write("indexed_entry", body.finish())
             .unwrap();

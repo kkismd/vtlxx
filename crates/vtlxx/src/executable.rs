@@ -70,7 +70,7 @@ pub(crate) enum ByteInstruction {
     Alu(ByteAlu, ByteOperand),
     Store(u16),
     StoreIndexed(u16, usize),
-    StoreCell(usize),
+    StoreCell(usize, ByteSelector),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]

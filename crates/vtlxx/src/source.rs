@@ -661,6 +661,7 @@ fn compile_byte_statement(
         builder.wait(address, mask, condition);
         return Ok(());
     }
+    let cell = selector_target(target);
     let address = if target == ":" {
         let address = if rhs.as_bytes().get(pos) == Some(&b'(') {
             pos += 1;
@@ -674,7 +675,7 @@ fn compile_byte_statement(
         }
         pos += 1;
         address
-    } else if target == "~" || (target.len() == 1 && target.as_bytes()[0].is_ascii_uppercase()) {
+    } else if target == "~" || cell.is_some() {
         None
     } else {
         return Err(CompileError::Syntax);
@@ -717,9 +718,12 @@ fn compile_byte_statement(
             (base, Some(index)) => builder.store_indexed(base, index).map_err(byte_build_error),
             (base, None) => builder.store(base).map_err(byte_build_error),
         },
-        _ => builder
-            .store_cell(usize::from(target.as_bytes()[0] - b'A'))
-            .map_err(byte_build_error),
+        _ => {
+            let (index, selector) = cell.expect("validated byte destination");
+            builder
+                .store_cell(index, selector)
+                .map_err(byte_build_error)
+        }
     }
 }
 
