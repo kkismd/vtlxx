@@ -5,7 +5,7 @@
 .export rt_load_reg_byte
 .export rt_load_storage, rt_store_storage
 .export rt_load_storage_low, rt_load_storage_high
-.export rt_store_storage_low, rt_store_storage_high
+.export rt_storage
 .export rt_peek, rt_poke
 .export rt_read_static, rt_static_bounds
 .export rt_need_one, rt_need_two, rt_commit_binary
@@ -47,9 +47,6 @@ rt_input_eof = zp_phase + 92
 ; 256 low bytes followed by 256 high bytes, indexed by the Cell's low byte.
 rt_storage: .res 512
 rt_rng_state: .res 2
-.ifdef RT_TEST_PROBE
-.export rt_storage
-.endif
 
 .ifdef NES_CROSS
   .ifdef NES_CROSS_HOST
@@ -292,8 +289,7 @@ rt_static_bounds:
     lda #7
     jmp halt
 
-; Link-private storage byte access. Loads replace the top index; stores consume
-; index and value via rt_need_two scratch (rt_lhs/rt_rhs). Clobbers A/X/Y/flags.
+; Ordinary 16-bit expression: replace the stack index with a zero-extended byte.
 .macro LOAD_STORAGE_BYTE name, offset
 name:
     jsr rt_need_one
@@ -307,18 +303,5 @@ name:
     rts
 .endmacro
 
-.macro STORE_STORAGE_BYTE name, offset
-name:
-    jsr rt_need_two
-    ldx rt_lhs
-    lda rt_rhs
-    sta rt_storage+offset,x
-    dec rt_depth
-    dec rt_depth
-    rts
-.endmacro
-
 LOAD_STORAGE_BYTE rt_load_storage_low, 0
 LOAD_STORAGE_BYTE rt_load_storage_high, 256
-STORE_STORAGE_BYTE rt_store_storage_low, 0
-STORE_STORAGE_BYTE rt_store_storage_high, 256

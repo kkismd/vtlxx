@@ -6,6 +6,8 @@
 .export cc_store_const, cc_copy_cell
 .export cc_load_reg, cc_store_reg
 .export cc_load_reg_byte
+.export cc_storage_transfer
+.import rt_storage
 .export cc_byte_branch
 .export cc_jump_placeholder, cc_jz_placeholder, cc_patch_here, cc_jump_to
 .export cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
@@ -758,6 +760,106 @@ cc_jump_placeholder:
     lda em_patch
     ldx em_patch+1
     rts
+
+; A=plane (low/high 0/1); X=index kind (immediate/selector 0/1);
+; Y=read / store immediate / store selector (0/1/2). cc_byte_operand holds
+; index, value as raw bytes or logical selectors (2*Cell+H). Target storage
+; is a pair of contiguous planes, not host compiler storage in NES builds.
+cc_storage_transfer:
+    sta em_word+1
+    stx em_patch
+    sty em_patch+1
+    jsr owner_require_active
+    lda em_word+1
+    cmp #2
+    bcc :+
+    jmp byte_bad
+:
+    clc
+    adc #>rt_storage
+    sta em_word+1
+    ldx em_patch
+    cpx #2
+    bcs @early_bad
+    lda cc_byte_operand
+    cpx #0
+    beq @fixed
+    cmp #52
+    bcs @early_bad
+    clc
+    adc #<rt_regs
+    sta em_index
+    lda #0
+    beq @fixed
+@early_bad:
+    jmp byte_bad
+@fixed:
+    clc
+    adc #<rt_storage
+    sta em_word
+    bcc :+
+    inc em_word+1
+:
+    ldy em_patch+1
+    cpy #3
+    bcs @bad
+    cpy #2
+    bne :+
+    lda cc_byte_operand+1
+    cmp #52
+    bcs @bad
+:
+    lda #3
+    cpx #0
+    beq :+
+    lda #5
+:
+    cpy #0
+    beq :+
+    clc
+    adc #2
+:
+    jsr cc_reserve
+    ldx em_patch
+    beq @value
+    lda #$a4                    ; LDY selector
+    jsr cc_write_byte_raw
+    lda em_index
+    jsr cc_write_byte_raw
+@value:
+    ldy em_patch+1
+    beq @read
+    lda #$a9                    ; LDA immediate / zero page
+    cpy #1
+    beq :+
+    lda #$a5
+:
+    jsr cc_write_byte_raw
+    lda cc_byte_operand+1
+    ldy em_patch+1
+    cpy #2
+    bne :+
+    clc
+    adc #<rt_regs
+:
+    jsr cc_write_byte_raw
+    lda #$8d                    ; STA abs / abs,Y
+    bne @address
+@read:
+    lda #$ad                    ; LDA abs / abs,Y
+@address:
+    cpx #0
+    beq :+
+    clc
+    adc #$0c
+:
+    jsr cc_write_byte_raw
+    lda em_word
+    jsr cc_write_byte_raw
+    lda em_word+1
+    jmp cc_write_byte_raw
+@bad:
+    jmp byte_bad
 
 ; A=condition tag, X=logical left selector 2*Cell + H, Y=right kind
 ; (0 immediate or NZ, 1 logical selector), cc_byte_operand low=right.

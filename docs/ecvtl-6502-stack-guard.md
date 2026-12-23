@@ -1,5 +1,10 @@
 # EC07 コンパイル時 CPU stack guard の監査（#424）
 
+## 通常 storage byte 直接転送（#1092）
+
+通常 byte 代入は statement から `JSR ordinary_byte_seed`（2 B）ですぐ再検査し、従来seedへは `JMP byte_arg`。storage store は `JMP storage_byte_store`。両入口から純粋なoperandを解析する `pure_byte_operand` と整数の `byte_number` は各入口で再検査する。index と value の解析は逐次で同時にframeを保持しない。IFの右operandも同じreaderを使う。区切り読取りは `JSR byte_expect`（2 B）、文字のPHA（1 B）、`JSR byte_require_input → JSR peek`（4 B）に既監査の peek 内最大9 Bを加え16 B。peak時に前のoperand frameは残らない。emitは専用入口からtail JMP、active owner検査、予約、raw byte出力は逐次JSR（RTSを待って次へ）で再帰も一時PHAもない。末尾の通常byte ALU/store・16bit readのguardは維持する。K=24 B / S>=25（対象adapter・割込みなし）は変更不要。以下の過去のstorage部分write記述は#1066/#1092で置換された。
+
+
 ## 通常 IF の先頭 Cell byte 条件（#1091）
 
 statement から先頭英字を消費して selector を判定する間に PHA はなく、peek の最大11 Bは裸 Cell の emit/operand 呼出しと重ならない。専用 byte_condition の guard 後は既存 byte_expect の PHA/reader、または byte_number の入口 guard を使用する。byte_expect → byte_require_input → peek の JSR と一時 PHA を含めて最大16 B（peek は呼出し込み11 B）。右辺解析・statement_end 帰還後に emitter へ tail JMP。owner 検査・reserve・raw write・mark・track は逐次でソース読み取りと重ならず、guard 間 K=24 B / S>=25 の変更なし。IRQ/NMI の退避は従来どおり対象外。

@@ -1147,16 +1147,16 @@ fn storage_byte_operands_and_selector_lifetimes() {
     let source = concat!(
         ".IDX:=[2,3] .BASE:=$F000 ~=77 @=1,$0311 @=2,$0401 @=3,$12FF ",
         "?=@L(1) $=',' ?=@H(1) $=',' ",
-        "@L=@H(1),@H(@L(2)) ?=@(3) $=',' ",
+        "I=@H(1) V=@H(@L(2)) @L=IL,VL ?=@(3) $=',' ",
         "?=@H(.IDX(1)) $=',' ?=.IDX(@L(2)) $=',' ",
-        "@L=3,255 @L=3,(@L(3)+1)/2 @H=2,@L(3) ",
+        "@L=3,255 W=(@L(3)+1)/2 @L=3,WL WL=@L(3) @H=2,WL ",
         "?=@(3) $=',' ?=@(2) $=',' ",
-        "@=-1,$ABCD @L=511,-1 @H=255,256 ?=@(-1) $=',' ",
+        "@=-1,$ABCD @L=255,255 @H=255,0 ?=@(-1) $=',' ",
         "A=$1234 AL=128 :=.BASE,9 @=0,7 ?=A $=',' ?=:(.BASE) $=',' ?=@(0) $=',' ",
-        "?=@H(1,2) $=',' @L=1,2,3 ?=@(2) $=',' ?=~ $=',' ?=~ $=',' ",
-        "~=5,6 @H=() ?=@(5) $=',' ~=5,1 @L=~+1 ?=@(5) $=',' ?=~ $=',' ",
-        "&=p [ @L=6,@L(6)+1 ] *=@L(6)<2 [ p=() ] ",
-        "%=@L(6)==2 [ @H=6,9 ] ?=@(6) $=',' @L=$,$ ?=@(7) $=',' ?=$"
+        "?=@H(1,2) $=',' ~=1 @L=2,3 ?=@(2) $=',' ?=~ $=',' ?=~ $=',' ",
+        "~=5,6 V=~ I=~ @H=IL,VL ?=@(5) $=',' ~=5,1 V=~+1 I=~ @L=IL,VL ?=@(5) $=',' ?=~ $=',' ",
+        "&=p [ WL=@L(6)+1 @L=6,WL ] *=@L(6)<2 [ p=() ] ",
+        "%=@L(6)==2 [ @H=6,9 ] ?=@(6) $=',' I=$ V=$ @L=IL,VL ?=@(7) $=',' ?=$"
     );
     let result = build_and_run(source.as_bytes(), &[7, 65, 66]);
     assert_eq!(result.status.code(), Some(0), "{result:?}");
@@ -1198,20 +1198,38 @@ fn storage_byte_compile_errors_and_frame_boundaries() {
         );
         assert!(result.stdout.is_empty(), "{source}: {result:?}");
     }
-    for body in ["A=@H", "A=@H(", "@L", "@L=", "@L=(", "@L=()"] {
+    for body in [
+        "A=@H", "A=@H(", "@L", "@L=", "@L=AL,", "AL=@H(", "AL=@H(A", "AL=@H(AL",
+    ] {
         let source = format!("?=42 {body}");
         let mut truncated = ((source.len() + 1) as u16).to_le_bytes().to_vec();
         truncated.extend_from_slice(source.as_bytes());
         let result = build_and_run_input(&truncated);
         assert_eq!(result.status.code(), Some(1), "{source}: {result:?}");
-        assert!(result.stdout.is_empty(), "{source}: {result:?}");
+        assert!(result.stdout.is_empty(), "{source}");
         let result = build_and_run(source.as_bytes(), b"");
-        if body == "@L=()" {
-            assert_eq!(result.status.code(), Some(1), "{source}: {result:?}");
-            assert_eq!(result.stdout, b"42", "{source}: {result:?}");
-        } else {
-            assert_eq!(result.status.code(), Some(2), "{source}: {result:?}");
-            assert!(result.stdout.is_empty(), "{source}: {result:?}");
+        assert_eq!(result.status.code(), Some(2), "{source}: {result:?}");
+        assert!(result.stdout.is_empty(), "{source}");
+    }
+    for (body, status) in [
+        ("@L=(", 2),
+        ("@L=()", 2),
+        ("@L=1,2,3", 2),
+        ("AL=1+@L(2)", 2),
+        ("@L=1,256 ", 3),
+        ("AL=@L(-1)", 3),
+    ] {
+        let source = format!("?=42 {body}");
+        for extra in [0, 1] {
+            let mut frame = ((source.len() + extra) as u16).to_le_bytes().to_vec();
+            frame.extend_from_slice(source.as_bytes());
+            let result = build_and_run_input(&frame);
+            assert_eq!(
+                result.status.code(),
+                Some(status),
+                "{source}/{extra}: {result:?}"
+            );
+            assert!(result.stdout.is_empty());
         }
     }
 }
@@ -1387,14 +1405,18 @@ fn ordinary_selector_emits_resolved_offsets_before_store() {
 
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
-fn storage_byte_emits_direct_resolved_calls_after_operands() {
+fn storage_byte_emits_linked_planes_and_only_real_16bit_reads_use_helpers() {
     assert_procedure_bytes(
-        b"&=p [ @L=1,@H(2) @H=3,@L(4) ]",
+        b"&=p [ AL=@L(255) BH=@H(BH) @L=1,2 @H=255,BH @L=BH,3 @H=AL,AL ~=@H(1),@L(2) ]",
         concat!(
-            "$A9,1,$A2,0,$20,<rt_push,>rt_push,$A9,2,$A2,0,$20,<rt_push,>rt_push,",
-            "$20,<rt_load_storage_high,>rt_load_storage_high,$20,<rt_store_storage_low,>rt_store_storage_low,",
-            "$A9,3,$A2,0,$20,<rt_push,>rt_push,$A9,4,$A2,0,$20,<rt_push,>rt_push,",
-            "$20,<rt_load_storage_low,>rt_load_storage_low,$20,<rt_store_storage_high,>rt_store_storage_high,$60"
+            "$AD,<(rt_storage+255),>(rt_storage+255),$85,<rt_regs,",
+            "$A4,<(rt_regs+3),$B9,<rt_storage,>(rt_storage+256),$85,<(rt_regs+3),",
+            "$A9,2,$8D,<(rt_storage+1),>(rt_storage+1),",
+            "$A5,<(rt_regs+3),$8D,<(rt_storage+511),>(rt_storage+511),",
+            "$A4,<(rt_regs+3),$A9,3,$99,<rt_storage,>rt_storage,",
+            "$A4,<rt_regs,$A5,<rt_regs,$99,<rt_storage,>(rt_storage+256),",
+            "$A9,1,$A2,0,$20,<rt_push,>rt_push,$20,<rt_load_storage_high,>rt_load_storage_high,",
+            "$A9,2,$A2,0,$20,<rt_push,>rt_push,$20,<rt_load_storage_low,>rt_load_storage_low,$60"
         ),
     );
 }
@@ -1530,7 +1552,7 @@ fn assert_procedure_bytes(source: &[u8], expected: &str) {
     let basic = format!(
         "{basic}\n\
          .importzp rt_regs\n\
-         .import rt_store_reg, rt_push\n\
+         .import rt_store_reg, rt_push, rt_storage\n\
          .segment \"ZEROPAGE\"\n\
          probe_selector_ptr: .res 2\n\
          .segment \"RODATA\"\n\
@@ -2338,7 +2360,7 @@ fn compile_stack_guard_halts_deep_sources_before_runtime_or_wrap() {
 fn compile_stack_guard_halts_deep_selector_before_runtime() {
     for source in [
         format!("?=9 W={}AH{} AL=WL", "0+(".repeat(15), ")".repeat(15)),
-        format!("?=9 @L=0,{}@H(0){}", "0+(".repeat(14), ")".repeat(14)),
+        format!("?=9 W={}@H(0){} @L=0,WL", "0+(".repeat(14), ")".repeat(14)),
     ] {
         let mut basic = stack_probe_basic();
         let baseline = run_stack_probe(&source, &basic);

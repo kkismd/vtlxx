@@ -237,9 +237,9 @@ fn storage_byte_views_share_cells_and_preserve_stack() {
 
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
-fn storage_byte_views_abort_on_underflow() {
+fn storage_byte_read_and_whole_cell_store_abort_on_underflow() {
     expect("runtime_storage_byte_read_underflow", 1, b"");
-    expect("runtime_storage_byte_write_underflow", 1, b"");
+    expect("runtime_storage_write_underflow", 1, b"");
 }
 
 #[test]

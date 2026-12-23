@@ -7,6 +7,7 @@
 .import cc_push_const, cc_call, cc_return, cc_jump, cc_jz
 .import cc_load_reg, cc_store_reg, cc_load_reg_byte
 .import cc_store_const, cc_copy_cell
+.import cc_storage_transfer
 .import cc_byte_branch
 .import cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .importzp rt_regs, rt_stack_lo, rt_stack_hi
@@ -91,12 +92,17 @@ branch_capacity = TEST_CASE >= 148 .and TEST_CASE <= 153
 branch_short = TEST_CASE = 148 .or TEST_CASE = 151
 branch_no_rts = TEST_CASE = 149 .or TEST_CASE = 152
 branch_bad = TEST_CASE >= 154 .and TEST_CASE <= 158
+storage_cases = TEST_CASE >= 161 .and TEST_CASE <= 178
+storage_caps = TEST_CASE >= 161 .and TEST_CASE <= 172
+storage_short = storage_caps .and ((TEST_CASE-161) .mod 3 = 0)
+storage_no_rts = storage_caps .and ((TEST_CASE-161) .mod 3 = 1)
+storage_bad = TEST_CASE >= 173 .and TEST_CASE <= 178
 static_run = TEST_CASE >= 132 .and TEST_CASE <= 145
 .segment "CODE"
 _main:
     jsr rt_init
     jsr cc_init
-.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 65 .or TEST_CASE = 76 .or TEST_CASE = 77 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 100 .or (TEST_CASE >= 103 .and TEST_CASE <= 106) .or assign_short .or assign_no_rts .or assign_fits .or static_capacity .or branch_short .or TEST_CASE = 146 .or TEST_CASE = 147
+.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 65 .or TEST_CASE = 76 .or TEST_CASE = 77 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 100 .or (TEST_CASE >= 103 .and TEST_CASE <= 106) .or assign_short .or assign_no_rts .or assign_fits .or static_capacity .or branch_short .or storage_caps .or TEST_CASE = 146 .or TEST_CASE = 147
     ; Detect even a single byte written beyond the arena.
     lda #$a5
     sta cc_arena+$6000
@@ -110,7 +116,7 @@ _main:
     lda sp+1
     sta software_sp+1
     jsr probe_session
-.if TEST_CASE = 4 .or TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 8 .or TEST_CASE = 9 .or TEST_CASE = 11 .or TEST_CASE = 12 .or TEST_CASE = 13 .or TEST_CASE = 15 .or TEST_CASE = 16 .or TEST_CASE = 19 .or TEST_CASE = 20 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 31 .or TEST_CASE = 32 .or TEST_CASE = 33 .or TEST_CASE = 34 .or TEST_CASE = 35 .or TEST_CASE = 36 .or TEST_CASE = 37 .or TEST_CASE = 38 .or TEST_CASE = 39 .or TEST_CASE = 40 .or TEST_CASE = 41 .or TEST_CASE = 42 .or TEST_CASE = 43 .or TEST_CASE = 44 .or TEST_CASE = 45 .or TEST_CASE = 46 .or TEST_CASE = 48 .or TEST_CASE = 49 .or TEST_CASE = 51 .or TEST_CASE = 52 .or TEST_CASE = 54 .or TEST_CASE = 55 .or TEST_CASE = 56 .or TEST_CASE = 57 .or TEST_CASE = 60 .or TEST_CASE = 61 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 64 .or TEST_CASE = 66 .or TEST_CASE = 67 .or TEST_CASE = 68 .or TEST_CASE = 69 .or TEST_CASE = 70 .or TEST_CASE = 71 .or TEST_CASE = 73 .or TEST_CASE = 74 .or TEST_CASE = 75 .or TEST_CASE = 76 .or TEST_CASE = 78 .or TEST_CASE = 83 .or TEST_CASE = 84 .or TEST_CASE = 85 .or TEST_CASE = 86 .or TEST_CASE = 90 .or TEST_CASE = 91 .or TEST_CASE = 94 .or TEST_CASE = 95 .or TEST_CASE = 96 .or TEST_CASE = 97 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 101 .or TEST_CASE = 102 .or TEST_CASE = 103 .or TEST_CASE = 104 .or assign_no_owner .or assign_short .or assign_no_rts .or static_short .or static_no_rts .or branch_short .or branch_no_rts .or branch_bad .or TEST_CASE = 146
+.if TEST_CASE = 4 .or TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 8 .or TEST_CASE = 9 .or TEST_CASE = 11 .or TEST_CASE = 12 .or TEST_CASE = 13 .or TEST_CASE = 15 .or TEST_CASE = 16 .or TEST_CASE = 19 .or TEST_CASE = 20 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 31 .or TEST_CASE = 32 .or TEST_CASE = 33 .or TEST_CASE = 34 .or TEST_CASE = 35 .or TEST_CASE = 36 .or TEST_CASE = 37 .or TEST_CASE = 38 .or TEST_CASE = 39 .or TEST_CASE = 40 .or TEST_CASE = 41 .or TEST_CASE = 42 .or TEST_CASE = 43 .or TEST_CASE = 44 .or TEST_CASE = 45 .or TEST_CASE = 46 .or TEST_CASE = 48 .or TEST_CASE = 49 .or TEST_CASE = 51 .or TEST_CASE = 52 .or TEST_CASE = 54 .or TEST_CASE = 55 .or TEST_CASE = 56 .or TEST_CASE = 57 .or TEST_CASE = 60 .or TEST_CASE = 61 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 64 .or TEST_CASE = 66 .or TEST_CASE = 67 .or TEST_CASE = 68 .or TEST_CASE = 69 .or TEST_CASE = 70 .or TEST_CASE = 71 .or TEST_CASE = 73 .or TEST_CASE = 74 .or TEST_CASE = 75 .or TEST_CASE = 76 .or TEST_CASE = 78 .or TEST_CASE = 83 .or TEST_CASE = 84 .or TEST_CASE = 85 .or TEST_CASE = 86 .or TEST_CASE = 90 .or TEST_CASE = 91 .or TEST_CASE = 94 .or TEST_CASE = 95 .or TEST_CASE = 96 .or TEST_CASE = 97 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 101 .or TEST_CASE = 102 .or TEST_CASE = 103 .or TEST_CASE = 104 .or assign_no_owner .or assign_short .or assign_no_rts .or static_short .or static_no_rts .or branch_short .or branch_no_rts .or branch_bad .or storage_short .or storage_no_rts .or storage_bad .or TEST_CASE = 146
     bcs :+
     jmp bad
 :
@@ -119,11 +125,11 @@ _main:
     beq :+
     jmp bad
 :
-.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 33 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 76 .or TEST_CASE = 78 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 103 .or TEST_CASE = 104 .or assign_short .or assign_no_rts .or static_short .or static_no_rts .or branch_short .or branch_no_rts .or TEST_CASE = 146
+.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 33 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 76 .or TEST_CASE = 78 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 103 .or TEST_CASE = 104 .or assign_short .or assign_no_rts .or static_short .or static_no_rts .or branch_short .or branch_no_rts .or storage_short .or storage_no_rts .or TEST_CASE = 146
     lda #1
 .elseif TEST_CASE = 4 .or TEST_CASE = 16 .or TEST_CASE = 32 .or TEST_CASE = 48 .or TEST_CASE = 54 .or TEST_CASE = 55 .or TEST_CASE = 56 .or TEST_CASE = 57
     lda #2
-.elseif TEST_CASE = 34 .or TEST_CASE = 52 .or TEST_CASE = 60 .or TEST_CASE = 61 .or TEST_CASE = 64 .or TEST_CASE = 66 .or TEST_CASE = 67 .or TEST_CASE = 68 .or TEST_CASE = 69 .or TEST_CASE = 70 .or TEST_CASE = 71 .or TEST_CASE = 73 .or TEST_CASE = 74 .or TEST_CASE = 75 .or TEST_CASE = 83 .or TEST_CASE = 84 .or TEST_CASE = 85 .or TEST_CASE = 90 .or TEST_CASE = 94 .or TEST_CASE = 95 .or TEST_CASE = 96 .or TEST_CASE = 97 .or TEST_CASE = 101 .or TEST_CASE = 102 .or assign_no_owner .or branch_bad
+.elseif TEST_CASE = 34 .or TEST_CASE = 52 .or TEST_CASE = 60 .or TEST_CASE = 61 .or TEST_CASE = 64 .or TEST_CASE = 66 .or TEST_CASE = 67 .or TEST_CASE = 68 .or TEST_CASE = 69 .or TEST_CASE = 70 .or TEST_CASE = 71 .or TEST_CASE = 73 .or TEST_CASE = 74 .or TEST_CASE = 75 .or TEST_CASE = 83 .or TEST_CASE = 84 .or TEST_CASE = 85 .or TEST_CASE = 90 .or TEST_CASE = 94 .or TEST_CASE = 95 .or TEST_CASE = 96 .or TEST_CASE = 97 .or TEST_CASE = 101 .or TEST_CASE = 102 .or assign_no_owner .or branch_bad .or storage_bad
     lda #3
 .elseif TEST_CASE = 11
     lda #4
@@ -151,14 +157,14 @@ _main:
     cmp #(TEST_CASE = 146)
     jne bad
 .endif
-.if assign_short .or assign_no_owner .or static_short .or branch_short .or branch_bad
+.if assign_short .or assign_no_owner .or static_short .or branch_short .or branch_bad .or storage_short .or storage_bad
     lda phase               ; template never returned
     jne bad
     NAME 'p'
     jsr cc_is_bound
     jcs bad
 .endif
-.if TEST_CASE = 103 .or TEST_CASE = 104 .or assign_no_rts .or static_no_rts .or branch_no_rts
+.if TEST_CASE = 103 .or TEST_CASE = 104 .or assign_no_rts .or static_no_rts .or branch_no_rts .or storage_no_rts
     lda phase               ; load finished, but completion never returned
     cmp #1
     jne bad
@@ -171,7 +177,7 @@ _main:
     jmp bad
 :
 .endif
-.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 33 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 65 .or TEST_CASE = 76 .or TEST_CASE = 77 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 100 .or (TEST_CASE >= 103 .and TEST_CASE <= 106) .or assign_short .or assign_no_rts .or assign_fits .or static_capacity .or branch_short .or TEST_CASE = 146 .or TEST_CASE = 147
+.if TEST_CASE = 5 .or TEST_CASE = 6 .or TEST_CASE = 19 .or TEST_CASE = 21 .or TEST_CASE = 22 .or TEST_CASE = 33 .or TEST_CASE = 40 .or TEST_CASE = 62 .or TEST_CASE = 63 .or TEST_CASE = 65 .or TEST_CASE = 76 .or TEST_CASE = 77 .or TEST_CASE = 86 .or TEST_CASE = 91 .or TEST_CASE = 98 .or TEST_CASE = 99 .or TEST_CASE = 100 .or (TEST_CASE >= 103 .and TEST_CASE <= 106) .or assign_short .or assign_no_rts .or assign_fits .or static_capacity .or branch_short .or storage_caps .or TEST_CASE = 146 .or TEST_CASE = 147
     lda cc_arena+$6000
     cmp #$a5
     jne bad
@@ -2383,6 +2389,53 @@ expected_assignment:
     jne bad
     lda rt_regs+50
     cmp #$7b
+    jne bad
+.elseif storage_cases
+.if storage_caps
+    indexed = ((TEST_CASE-161) / 3) .mod 2
+    writing = (TEST_CASE >= 167)
+    room = 3 + 2*indexed + 2*writing + 1 - 2*storage_short - storage_no_rts
+    WORD cc_arena+$6000-room
+    sta cc_cursor
+    stx cc_cursor+1
+.endif
+.if TEST_CASE <> 173
+    jsr cc_begin_owner
+    sta entry
+    stx entry+1
+.endif
+    lda #51
+    sta cc_byte_operand
+    sta cc_byte_operand+1
+.if storage_caps
+    ldx #indexed
+    ldy #(2*writing)
+    lda #1
+.else
+    ldx #1
+    ldy #2
+.if TEST_CASE = 175
+    ldx #2
+.elseif TEST_CASE = 176
+    lda #52
+    sta cc_byte_operand
+.elseif TEST_CASE = 177
+    lda #52
+    sta cc_byte_operand+1
+.elseif TEST_CASE = 178
+    ldy #3
+.endif
+    lda #(1+(TEST_CASE = 174))
+.endif
+    jsr cc_storage_transfer
+    inc phase
+    jsr cc_complete_owner
+    NAME 'p'
+    jsr cc_publish
+    jsr cc_resolve
+    cmp entry
+    jne bad
+    cpx entry+1
     jne bad
 .elseif TEST_CASE = 160
     jsr cc_begin_owner

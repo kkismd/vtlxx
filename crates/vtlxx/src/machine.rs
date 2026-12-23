@@ -9,7 +9,7 @@ use crate::{
     builder::CompletedBody,
     executable::{
         ByteAlu, ByteComparison, ByteCondition, ByteInstruction, ByteOperand, ByteSelector,
-        ByteWaitCondition, ComparedByte, Executable, ExecutableBody, ExecutableId, Instruction,
+        ByteWaitCondition, Executable, ExecutableBody, ExecutableId, Instruction, PureByte,
         RuntimeError, StaticDataId,
     },
     primitive::Primitive,
@@ -437,6 +437,10 @@ impl Machine {
         for operation in code {
             match operation {
                 ByteInstruction::Load(operand) => value = self.byte_operand(operand),
+                ByteInstruction::LoadStorage(plane, index) => {
+                    let bytes = self.storage[usize::from(self.pure_byte(index))].to_le_bytes();
+                    value = bytes[usize::from(plane == ByteSelector::High)];
+                }
                 ByteInstruction::LoadIndexed(base, index) => {
                     let offset = self.registers[index] as u16 as u8;
                     let address = base.wrapping_add(u16::from(offset)) as Cell;
@@ -543,19 +547,12 @@ impl Machine {
                             *self.value_stack.last_mut().unwrap() = Cell::from(byte);
                             instruction += 1;
                         }
-                        Instruction::WriteStorageByte(selector) => {
-                            let len = self.value_stack.len();
-                            if len < 2 {
-                                return Err(RuntimeError::StackUnderflow);
-                            }
-                            let index = self.value_stack[len - 2] as u16 as usize;
-                            let value = self.value_stack[len - 1] as u16 & 0xff;
-                            let raw = self.storage[index] as u16;
-                            self.storage[index] = match selector {
-                                ByteSelector::High => (raw & 0xff) | (value << 8),
-                                ByteSelector::Low => (raw & 0xff00) | value,
-                            } as Cell;
-                            self.value_stack.truncate(len - 2);
+                        Instruction::StoreStorageByte(plane, index, value) => {
+                            let index = usize::from(self.pure_byte(index));
+                            let value = self.pure_byte(value);
+                            let mut bytes = self.storage[index].to_le_bytes();
+                            bytes[usize::from(plane == ByteSelector::High)] = value;
+                            self.storage[index] = Cell::from_le_bytes(bytes);
                             instruction += 1;
                         }
                         Instruction::ReadStaticByte(id) => {
@@ -624,8 +621,8 @@ impl Machine {
             return Ok(left != 0);
         };
         let right = match right {
-            ComparedByte::Immediate(value) => value,
-            ComparedByte::Cell(i, s) => read((i, s))?,
+            PureByte::Immediate(value) => value,
+            PureByte::Cell(i, s) => read((i, s))?,
         };
         Ok(match op {
             ByteComparison::Eq => left == right,
@@ -635,6 +632,15 @@ impl Machine {
             ByteComparison::Gt => left > right,
             ByteComparison::Ge => left >= right,
         })
+    }
+
+    fn pure_byte(&self, operand: PureByte) -> u8 {
+        match operand {
+            PureByte::Immediate(value) => value,
+            PureByte::Cell(index, selector) => {
+                self.byte_operand(ByteOperand::Cell(index, selector))
+            }
+        }
     }
 
     fn byte_operand(&self, operand: ByteOperand) -> u8 {
@@ -689,12 +695,12 @@ fn wait_for_byte(
 #[cfg(test)]
 mod tests {
     #[test]
-    fn storage_byte_read_and_write_reject_missing_stack_values() {
+    fn storage_byte_reads_reject_missing_stack_values() {
         use super::*;
         let mut machine = Machine::new();
         for operation in [
             Instruction::ReadStorageByte(ByteSelector::High),
-            Instruction::WriteStorageByte(ByteSelector::Low),
+            Instruction::ReadStorageByte(ByteSelector::Low),
         ] {
             let mut builder = CodeBuilder::new();
             builder.emit(operation).unwrap();

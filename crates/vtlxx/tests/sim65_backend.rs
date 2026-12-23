@@ -537,3 +537,11 @@ fn direct_byte_branch_cycles_distinguish_taken_page_cross() {
         }
     }
 }
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn storage_transfer_reserves_exact_size_and_requires_valid_operands_and_owner() {
+    for case in 161..=178 {
+        expect(case, b"K");
+    }
+}

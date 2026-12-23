@@ -2408,23 +2408,29 @@ fn storage_byte_views_cover_raw_indices_and_preserve_cells() {
         (machine.register(0), machine.register(1)),
         (Some(0), Some(0))
     );
-    machine = machine.execute_source("C=@H(0) D=@L(1) E=@H(32767) F=@L(-32768) G=@H(-1) @L=0,$56 @H=1,0 @L=32767,256 @H=-32768,-1 @L=-1,255").unwrap();
+    machine = machine.execute_source("C=@H(0) D=@L(1) E=@H(32767) F=@L(-32768) G=@H(-1) @L=0,$56 @H=1,0 @=255,$8833 @=256,$7744 H=@L(255) I=@H(256)").unwrap();
+    assert_eq!(
+        (machine.register(7), machine.register(8)),
+        (Some(0x33), Some(0x77))
+    );
     for (index, value) in [18, 205, 86, 188, 222].into_iter().enumerate() {
         assert_eq!(machine.register(index + 2), Some(value));
     }
     for (index, value) in [
         (0, 0x1256u16),
         (1, 0x00cd),
-        (32767, 0x5600),
-        (32768, 0xffbc),
-        (65535, 0xdeff),
+        (255, 0x8833),
+        (256, 0x7744),
+        (32767, 0x5678),
+        (32768, 0x9abc),
+        (65535, 0xdef0),
         (2, 0),
     ] {
         assert_eq!(machine.storage(index) as u16, value);
     }
     machine = machine
         .execute_source(
-            "@=3,$12FF @L=3,@L(3)+1 H=@(3) @L=3,255 @L=3,(@L(3)+1)/2 I=@(3) @H=2,@L(3) J=@(2)",
+            "@=3,$12FF WL=@L(3)+1 @L=3,WL H=@(3) @L=3,255 W=(@L(3)+1)/2 @L=3,WL I=@(3) WL=@L(3) @H=2,WL J=@(2)",
         )
         .unwrap();
     assert_eq!(
@@ -2442,7 +2448,9 @@ fn storage_byte_views_follow_stack_and_evaluation_rules() {
     let mut machine = Machine::new();
     machine.set_input(std::io::Cursor::new(vec![4, 65, 9]));
     machine = machine
-        .execute_source("@=2,$ABCD ~=77 A=@H(1,2) @L=1,2,3 ~=5,6 @H=() @L=$,$ B=$")
+        .execute_source(
+            "@=2,$ABCD ~=77 A=@H(1,2) ~=1 @L=2,3 ~=5,6 V=~ I=~ @H=IL,VL I=$ V=$ @L=IL,VL B=$",
+        )
         .unwrap();
     assert_eq!(machine.stack(), &[77, 1, 1]);
     assert_eq!(
@@ -2457,21 +2465,14 @@ fn storage_byte_views_follow_stack_and_evaluation_rules() {
         ),
         (0xab03, 0x0600, 65)
     );
-    for source in ["@H=()", "@L=1", "@H=~"] {
-        assert_eq!(
-            Machine::new().execute_source(source).map(|_| ()),
-            Err(SourceError::Runtime(RuntimeError::StackUnderflow)),
-            "{source}"
-        );
-    }
-    let machine = Machine::new().execute_source(".IDX:=2 @=2,$1234 &=p [ @L=.IDX,@H(.IDX) ] p=() %=@L(2)==18 [ @H=2,255 ] *=@L(2)<20 [ @L=2,@L(2)+1 ] A=@H(@L(2)-18) B=@(2)").unwrap();
+    let machine = Machine::new().execute_source(".IDX:=2 @=2,$1234 &=p [ WL=@H(.IDX) @L=.IDX,WL ] p=() %=@L(2)==18 [ @H=2,255 ] *=@L(2)<20 [ WL=@L(2)+1 @L=2,WL ] A=@H(@L(2)-18) B=@(2)").unwrap();
     assert_eq!(
         (machine.register(0), machine.register(1)),
         (Some(255), Some(-236))
     );
     let machine = Machine::new()
         .execute_source(
-            ".IDX := [2,3] @=2,$1234 @=1,1 ~=77,.IDX(0),$56 @L=~+1 A=@H(.IDX(0)) B=.IDX(@L(1))",
+            ".IDX := [2,3] @=2,$1234 @=1,1 ~=77,.IDX(0),$56 V=~+1 I=~ @L=IL,VL A=@H(.IDX(0)) B=.IDX(@L(1))",
         )
         .unwrap();
     assert_eq!(machine.storage(2), 0x1257);
@@ -2504,6 +2505,19 @@ fn storage_byte_views_reject_invalid_source_before_execution() {
         "@HH=1,2",
         "@h=1,2",
         "@ H=1,2",
+        "@H=()",
+        "@L=1",
+        "@H=~",
+        "@L=1,2,3",
+        "@L=32767,0",
+        "@L=-1,255",
+        "@H=0,256",
+        "AL=@H(:(0))",
+        "AL=0+@L(1)",
+        "@L=A,2",
+        "@L=1,(2)",
+        "AL=@H(1,2)",
+        ".WIDE:=256 @L=.WIDE,0",
         "@L=",
         ".BAD:=@H(1)",
         "^=@L(1)",
@@ -2701,7 +2715,7 @@ fn register_byte_views_reject_invalid_forms_before_execution() {
         "AL=B",
         "AL=$",
         "AL='a'",
-        "AL=@L(0)",
+        "AL=1+@L(0)",
         "AL=1+:(1,AL)",
         ".TABLE:=[1] AL=.TABLE(0)",
         "AL=1 BL=~",

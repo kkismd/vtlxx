@@ -700,7 +700,7 @@ fn ordinary_byte_selectors_match_reference() {
         "AL=$",
         "AL=!",
         "AL=@(0)",
-        "AL=@L(0)",
+        "AL=@L(0+1)",
         ".DATA:=[1] AL=.DATA(0)",
         ".BIG:=256 AL=.BIG",
         "AL=.UNKNOWN",
@@ -767,12 +767,12 @@ fn storage_byte_selectors_match_reference() {
     let source = concat!(
         "@=1,$1234 ?=@L(1) $=',' ?=@H(1) $=',' ",
         "@L=1,$56 @H=1,$AB ?=@(1) $=',' ",
-        "@=255,$12FF @L=255,(@L(255)+1)/2 ?=@(255) $=',' ",
-        "@=2,$1234 @H=2,@L(255) ?=@(2) $=',' ",
+        "@=255,$12FF W=(@L(255)+1)/2 @L=255,WL ?=@(255) $=',' ",
+        "@=2,$1234 WL=@L(255) @H=2,WL ?=@(2) $=',' ",
         "~=77 ?=@H(4,1) $=',' ?=~ $=',' ?=~ $=',' ",
-        "~=3,-1 @L=() ~=3,0 @H=~+2 ?=@(3) $=',' ",
-        ".IDX:=[2,3] &=p [ @L=.IDX(@L(0)),@L(2)+1 ] ",
-        "*=@L(2)<54 [ p=() ] %=@L(2)==54 [ @H=2,-1 ] ?=@(2)"
+        "~=3,-1 V=~ I=~ @L=IL,VL ~=3,0 V=~+2 I=~ @H=IL,VL ?=@(3) $=',' ",
+        ".IDX:=[2,3] &=p [ I=.IDX(@L(0)) VL=@L(2)+1 @L=IL,VL ] ",
+        "*=@L(2)<54 [ p=() ] %=@L(2)==54 [ @H=2,255 ] ?=@(2)"
     );
     let machine = Machine::new().execute_source(source).unwrap();
     let expected = b"52,18,-21674,4736,-32716,171,4,77,767,-202";
@@ -781,13 +781,13 @@ fn storage_byte_selectors_match_reference() {
     assert_eq!(result.status.code(), Some(0), "{result:?}");
     assert_eq!(result.stdout, expected);
 
-    let invalid = "?=42 A=@H()";
+    let invalid = "?=42 @L=()";
     assert_rust_compile_error_without_output(invalid);
     let result = run_program_with_input(&temp, "storage-byte-syntax", invalid.as_bytes(), b"");
     assert!(!result.status.success(), "{result:?}");
     assert!(result.stdout.is_empty(), "{result:?}");
 
-    let underflow = "?=42 @L=()";
+    let underflow = "?=42 A=~";
     struct Sink(Rc<RefCell<Vec<u8>>>);
     impl Write for Sink {
         fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
@@ -809,6 +809,51 @@ fn storage_byte_selectors_match_reference() {
     let result = run_program_with_input(&temp, "storage-byte-underflow", underflow.as_bytes(), b"");
     assert_eq!(result.status.code(), Some(1), "{result:?}");
     assert_eq!(result.stdout, b"42", "{result:?}");
+}
+
+#[test]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
+fn storage_transfers_do_not_use_a_value_stack_slot() {
+    let temp = TestDir::new();
+    let prefix = (0..16)
+        .map(|i| format!("~={} ", 100 + i))
+        .collect::<String>();
+    // Two deliberately different bytes per Cell: observe aliasing, other
+    // halves, index 0/255, unchanged neighbours and every prefix value.
+    let setup = ".ZERO:=0 .NN:=33 @=0,$3456 @=1,$7812 @=254,$389A @=255,$4EBC I=$00FF V=$4361 ";
+    let work = concat!(
+        "@L=.ZERO,.NN @H=0,VH @H=IL,VL @L=IL,IL ",
+        "IL=@H(IL)+2 @H=IH,IL VL=@L(0)^255 "
+    );
+    let observe = (0..16).map(|_| "?=~ $=',' ").collect::<String>();
+    let source = format!(
+        "{setup}{prefix}{work}{observe}?=I $=',' ?=V $=',' ?=@(0) $=',' ?=@(1) $=',' ?=@(254) $=',' ?=@(255)"
+    );
+    let mut expect = (100..116).rev().map(|v| v.to_string()).collect::<Vec<_>>();
+    expect.extend([99, 0x43de, 0x6321, 0x7812, 0x389a, 0x61ff].map(|v| v.to_string()));
+    let expected = expect.join(",");
+    assert_eq!(
+        vtlxx::Machine::new()
+            .execute_source(&source)
+            .unwrap()
+            .output(),
+        expected.as_bytes()
+    );
+    let out = run_program_with_input(&temp, "storage-full", source.as_bytes(), b"");
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    assert_eq!(out.stdout, expected.as_bytes());
+    let control = format!("{setup}{prefix}{work} W=@H(0)");
+    assert_eq!(
+        vtlxx::Machine::new()
+            .execute_source(&control)
+            .unwrap()
+            .stack()
+            .len(),
+        16
+    );
+    let out = run_program_with_input(&temp, "storage-real-push", control.as_bytes(), b"");
+    assert_eq!(out.status.code(), Some(2), "{out:?}");
+    assert!(out.stdout.is_empty());
 }
 
 #[test]
