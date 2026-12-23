@@ -1,0 +1,179 @@
+{
+ "arena_free": 19773,
+ "arena_used": 4803,
+ "cost_jsr": 45275,
+ "driver": 88,
+ "game": 3626,
+ "game_entry": 44996,
+ "links": {
+  "nes": {
+   "bytes": 9914,
+   "sha256": "67cd31811af4120505b49b7cb0d36019be6f8c2a5bffaabf42614932e7e6fdc9"
+  },
+  "raw": {
+   "bytes": 9734,
+   "sha256": "c423d9c826206b61a1f26651a513eaa59f2990dd267181c2352c42e366d9eac3"
+  },
+  "sim65": {
+   "bytes": 10260,
+   "sha256": "a7d657d0b8e77232b2f7e7e5c861397b81431bf598de17bc726f3939604e4993"
+  }
+ },
+ "physical": {
+  "cc_arena": 40954,
+  "rt_depth": 0,
+  "rt_stack_hi": 17,
+  "rt_stack_lo": 1,
+  "rt_storage": 768
+ },
+ "procedures": {
+  "actor": 193,
+  "actors": 52,
+  "advance": 348,
+  "begin": 6,
+  "choose": 315,
+  "contacts": 176,
+  "decide": 124,
+  "done": 6,
+  "enable": 6,
+  "fire": 241,
+  "game": 91,
+  "hit": 145,
+  "impact": 57,
+  "move": 422,
+  "nearest": 205,
+  "notify": 6,
+  "option": 78,
+  "overlap": 112,
+  "player": 142,
+  "resolve": 61,
+  "restart": 310,
+  "sample": 134,
+  "shots": 53,
+  "sight": 228,
+  "step": 239,
+  "sync": 20,
+  "tile": 34,
+  "turn": 13
+ },
+ "segments": {
+  "nes": {
+   "ARENA": [
+    "009FFA",
+    "00FFF9",
+    24576
+   ],
+   "HOST_BSS": [
+    "0028B0",
+    "003932",
+    4227
+   ],
+   "HOST_CODE": [
+    "00084E",
+    "00286A",
+    8221
+   ],
+   "HOST_ENTRY": [
+    "000800",
+    "00084D",
+    78
+   ],
+   "HOST_RODATA": [
+    "00286B",
+    "0028AF",
+    69
+   ],
+   "TARGET_BSS": [
+    "000300",
+    "00050E",
+    527
+   ],
+   "TARGET_CODE": [
+    "008000",
+    "0085FF",
+    1536
+   ],
+   "TARGET_RODATA": [
+    "008600",
+    "008609",
+    10
+   ],
+   "ZEROPAGE": [
+    "000000",
+    "00006B",
+    108
+   ]
+  },
+  "raw": {
+   "BSS": [
+    "002806",
+    "009A90",
+    29323
+   ],
+   "CODE": [
+    "000211",
+    "0027B6",
+    9638
+   ],
+   "ENTRY": [
+    "000200",
+    "000210",
+    17
+   ],
+   "RODATA": [
+    "0027B7",
+    "002805",
+    79
+   ],
+   "ZEROPAGE": [
+    "000000",
+    "00006B",
+    108
+   ]
+  },
+  "sim65": {
+   "BSS": [
+    "002A08",
+    "009C92",
+    29323
+   ],
+   "CODE": [
+    "000229",
+    "00296F",
+    10055
+   ],
+   "DATA": [
+    "0029C1",
+    "002A07",
+    71
+   ],
+   "EXEHDR": [
+    "000000",
+    "00000B",
+    12
+   ],
+   "ONCE": [
+    "00021D",
+    "000228",
+    12
+   ],
+   "RODATA": [
+    "002970",
+    "0029C0",
+    81
+   ],
+   "STARTUP": [
+    "000200",
+    "00021C",
+    29
+   ],
+   "ZEROPAGE": [
+    "000000",
+    "000085",
+    134
+   ]
+  }
+ },
+ "shell": 191,
+ "static_bytes": 480
+}
