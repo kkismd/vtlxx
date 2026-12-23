@@ -82,6 +82,8 @@
   D=@(8) :=$0612,DL :=$0613,DH
   D=$817E ; Neither byte already equals the expected storage byte.
   DL=@L(8) DH=@H(8) :=$0614,DL :=$0615,DH
+  ; A's old low byte indexes DATA. Neither initial byte is the expected result.
+  A=$D301 AL=.DATA(AL) AH=.DATA(2) :=$0616,AL :=$0617,AH
 ]
 ordinary=()
 setup=()

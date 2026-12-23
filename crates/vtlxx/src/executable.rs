@@ -89,6 +89,7 @@ pub(crate) enum ByteInstruction {
     Load(ByteOperand),
     LoadIndexed(u16, usize),
     LoadStorage(ByteSelector, PureByte),
+    LoadStatic(StaticDataId, PureByte),
     Wait(u16, NonZeroU8, ByteWaitCondition),
     Alu(ByteAlu, ByteOperand),
     Store(u16),

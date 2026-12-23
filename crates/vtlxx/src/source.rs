@@ -174,15 +174,10 @@ impl NameTable {
             return Ok(value as i16);
         }
         if bytes.get(*pos) == Some(&b'.') {
-            *pos += 1;
-            let start = *pos;
-            while bytes
-                .get(*pos)
-                .is_some_and(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || *b == b'_')
-            {
-                *pos += 1;
-            }
-            return self.resolve_integer(&expression[start..*pos]);
+            return match self.named_value(expression, pos)? {
+                NamedValue::Integer(value) => Ok(value),
+                NamedValue::ByteData(_) => Err(CompileError::Syntax),
+            };
         }
         let start = *pos;
         if bytes.get(*pos) == Some(&b'-') {
@@ -198,6 +193,20 @@ impl NameTable {
         expression[start..*pos]
             .parse()
             .map_err(|_| CompileError::Syntax)
+    }
+
+    // Read the name after a leading dot, preserving its following delimiter.
+    fn named_value(&self, text: &str, pos: &mut usize) -> Result<NamedValue, CompileError> {
+        *pos += 1;
+        let start = *pos;
+        while text
+            .as_bytes()
+            .get(*pos)
+            .is_some_and(|b| b.is_ascii_uppercase() || b.is_ascii_digit() || *b == b'_')
+        {
+            *pos += 1;
+        }
+        self.lookup(&text[start..*pos]).ok_or(CompileError::Syntax)
     }
 
     /// Register a byte-array name whose body the Machine has already taken
@@ -740,6 +749,49 @@ fn compile_byte_statement(
     }
 }
 
+// The two ordinary-only reads share their restricted parenthesized index;
+// neither the ALU's right operand nor a fixed body's seed is widened.
+fn seed_index<'a>(input: &'a str, names: &NameTable) -> Result<(PureByte, &'a str), CompileError> {
+    let (index, tail) = input
+        .strip_prefix('(')
+        .and_then(|s| s.split_once(')'))
+        .ok_or(CompileError::Syntax)?;
+    Ok((pure_byte(index, names)?, tail))
+}
+
+fn compile_ordinary_byte_rhs(
+    rhs: &str,
+    names: &NameTable,
+    builder: &mut ByteBodyBuilder,
+) -> Result<(), CompileError> {
+    let tail = if let Some(plane) = rhs.get(..2).and_then(storage_selector_target) {
+        let (index, tail) = seed_index(&rhs[2..], names)?;
+        builder
+            .load_storage(plane, index)
+            .map_err(byte_build_error)?;
+        tail
+    } else if rhs.starts_with('.') {
+        let mut pos = 0;
+        match names.named_value(rhs, &mut pos)? {
+            NamedValue::Integer(value) => {
+                let value = u8::try_from(value).map_err(|_| CompileError::Syntax)?;
+                builder
+                    .load(ByteOperand::Immediate(value))
+                    .map_err(byte_build_error)?;
+                &rhs[pos..]
+            }
+            NamedValue::ByteData(id) => {
+                let (index, tail) = seed_index(&rhs[pos..], names)?;
+                builder.load_static(id, index).map_err(byte_build_error)?;
+                tail
+            }
+        }
+    } else {
+        return compile_byte_rhs(rhs, 0, names, builder);
+    };
+    compile_byte_operators(tail, 0, names, builder)
+}
+
 // A normal statement supplies a fresh builder, so only a fixed body with
 // an initialized accumulator can successfully use a working-value seed.
 fn compile_byte_rhs(
@@ -1044,17 +1096,7 @@ fn compile_statement(
         _ => {
             if let Some((index, selector)) = selector_target(target) {
                 let mut byte = ByteBodyBuilder::new();
-                if let Some(plane) = rhs.get(..2).and_then(storage_selector_target) {
-                    let (index, tail) = rhs[2..]
-                        .strip_prefix('(')
-                        .and_then(|s| s.split_once(')'))
-                        .ok_or(CompileError::Syntax)?;
-                    byte.load_storage(plane, pure_byte(index, names)?)
-                        .map_err(byte_build_error)?;
-                    compile_byte_operators(tail, 0, names, &mut byte)?;
-                } else {
-                    compile_byte_rhs(rhs, 0, names, &mut byte)?;
-                }
+                compile_ordinary_byte_rhs(rhs, names, &mut byte)?;
                 let statement = byte
                     .finish_cell_assignment(index, selector)
                     .map_err(byte_build_error)?;

@@ -300,18 +300,20 @@ impl Machine {
             .value_stack
             .last()
             .ok_or(RuntimeError::StackUnderflow)?;
-        let byte = {
-            let data = self
-                .static_data
-                .get(id.0)
-                .ok_or(RuntimeError::InvalidExecutable)?;
-            if index < 0 || index as usize >= data.len() {
-                return Err(RuntimeError::StaticDataOutOfBounds);
-            }
-            data[index as usize]
-        };
+        let byte = self.static_byte(id, index)?;
         *self.value_stack.last_mut().expect("index was read above") = Cell::from(byte);
         Ok(())
+    }
+
+    fn static_byte(&self, id: StaticDataId, index: Cell) -> Result<u8, RuntimeError> {
+        let data = self
+            .static_data
+            .get(id.0)
+            .ok_or(RuntimeError::InvalidExecutable)?;
+        let offset = usize::try_from(index).map_err(|_| RuntimeError::StaticDataOutOfBounds)?;
+        data.get(offset)
+            .copied()
+            .ok_or(RuntimeError::StaticDataOutOfBounds)
     }
 
     pub(crate) fn resolve(&self, identity: char, role: SourceRole) -> Option<ExecutableId> {
@@ -432,11 +434,14 @@ impl Machine {
         self.execute_completed(entry)
     }
 
-    fn execute_bytes(&mut self, code: Vec<ByteInstruction>) {
+    fn execute_bytes(&mut self, code: Vec<ByteInstruction>) -> Result<(), RuntimeError> {
         let mut value = 0u8;
         for operation in code {
             match operation {
                 ByteInstruction::Load(operand) => value = self.byte_operand(operand),
+                ByteInstruction::LoadStatic(id, index) => {
+                    value = self.static_byte(id, Cell::from(self.pure_byte(index)))?;
+                }
                 ByteInstruction::LoadStorage(plane, index) => {
                     let bytes = self.storage[usize::from(self.pure_byte(index))].to_le_bytes();
                     value = bytes[usize::from(plane == ByteSelector::High)];
@@ -475,6 +480,7 @@ impl Machine {
                 }
             }
         }
+        Ok(())
     }
 
     pub(crate) fn execute_completed(&mut self, entry: ExecutableId) -> Result<(), RuntimeError> {
@@ -491,7 +497,7 @@ impl Machine {
 
             match body {
                 ExecutableBody::ByteCompiled(code) => {
-                    self.execute_bytes(code.clone());
+                    self.execute_bytes(code.clone())?;
                     match call_stack.pop() {
                         Some(continuation) => {
                             current = continuation.executable;
@@ -530,7 +536,7 @@ impl Machine {
                             instruction += 1;
                         }
                         Instruction::ByteAssignment(code) => {
-                            self.execute_bytes(code);
+                            self.execute_bytes(code)?;
                             instruction += 1;
                         }
                         Instruction::ReadStorageByte(selector) => {

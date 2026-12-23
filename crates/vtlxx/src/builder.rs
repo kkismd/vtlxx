@@ -6,7 +6,7 @@ use std::{
 
 use crate::executable::{
     ByteAlu, ByteCondition, ByteInstruction, ByteOperand, ByteSelector, ByteWaitCondition,
-    ExecutableBody, ExecutableId, Instruction, PureByte,
+    ExecutableBody, ExecutableId, Instruction, PureByte, StaticDataId,
 };
 
 static NEXT_OWNER: AtomicUsize = AtomicUsize::new(1);
@@ -93,6 +93,16 @@ impl ByteBodyBuilder {
     ) -> Result<(), BuildError> {
         validate_pure_byte(index)?;
         self.code.push(ByteInstruction::LoadStorage(plane, index));
+        self.initialized = true;
+        Ok(())
+    }
+    pub(crate) fn load_static(
+        &mut self,
+        id: StaticDataId,
+        index: PureByte,
+    ) -> Result<(), BuildError> {
+        validate_pure_byte(index)?;
+        self.code.push(ByteInstruction::LoadStatic(id, index));
         self.initialized = true;
         Ok(())
     }

@@ -1,5 +1,9 @@
 # EC07 コンパイル時 CPU stack guard の監査（#424）
 
+## 通常 byte seed の静的列参照（#1093）
+
+`ordinary_byte_seed` の guard 後、名前scanの lookahead と既存の `byte_expect`（最大16 B）は逐次呼出し。外側表のpayload/length転記はleafで、添字の純粋operand読取り時は既存guardへ入る。表情報や添字をCPU stackに保存しない。emitterへtail JMPし、owner検査・実長予約・raw byte出力は逐次である。既存16bit参照の転記もleafのみ。guardの追加・削除はなく、K=24 B / S>=25の条件は不変。
+
 ## 通常 storage byte 直接転送（#1092）
 
 通常 byte 代入は statement から `JSR ordinary_byte_seed`（2 B）ですぐ再検査し、従来seedへは `JMP byte_arg`。storage store は `JMP storage_byte_store`。両入口から純粋なoperandを解析する `pure_byte_operand` と整数の `byte_number` は各入口で再検査する。index と value の解析は逐次で同時にframeを保持しない。IFの右operandも同じreaderを使う。区切り読取りは `JSR byte_expect`（2 B）、文字のPHA（1 B）、`JSR byte_require_input → JSR peek`（4 B）に既監査の peek 内最大9 Bを加え16 B。peak時に前のoperand frameは残らない。emitは専用入口からtail JMP、active owner検査、予約、raw byte出力は逐次JSR（RTSを待って次へ）で再帰も一時PHAもない。末尾の通常byte ALU/store・16bit readのguardは維持する。K=24 B / S>=25（対象adapter・割込みなし）は変更不要。以下の過去のstorage部分write記述は#1066/#1092で置換された。
