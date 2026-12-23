@@ -481,12 +481,12 @@ impl Machine {
             let body = self
                 .executables
                 .get(current.0)
-                .map(|executable| executable.body.clone())
+                .map(|executable| &executable.body)
                 .ok_or(RuntimeError::InvalidExecutable)?;
 
             match body {
                 ExecutableBody::ByteCompiled(code) => {
-                    self.execute_bytes(code);
+                    self.execute_bytes(code.clone());
                     match call_stack.pop() {
                         Some(continuation) => {
                             current = continuation.executable;
@@ -573,11 +573,11 @@ impl Machine {
                             instruction = 0;
                         }
                         Instruction::Jump(target) => {
-                            validate_target(&code, target)?;
+                            validate_target(code, target)?;
                             instruction = target;
                         }
                         Instruction::JumpIfZero(target) => {
-                            validate_target(&code, target)?;
+                            validate_target(code, target)?;
                             let condition = *self
                                 .value_stack
                                 .last()
