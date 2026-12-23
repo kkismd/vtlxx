@@ -382,7 +382,10 @@ head SHA が変化した場合、以前のレビュー結果を新しい head �
 ## Git workflow
 
 * `main` へ直接 commit せず、branch と PR を経由する。
-* エージェントは自分で PR を merge しない。
+* エージェントは原則として自分で PR を merge しない。ただし、ユーザーが依頼・承認した作業範囲内の文書のみの PR は、以下の条件をすべて満たせば個別の追加承認なしで merge してよい（採用 ADR #1078）。
+  * README、AGENTS.md、技術文書、ChatGPT Project Instructions の管理文書等の文書変更に限定する。拡張子だけで判断せず、コード、テスト、build、CI、依存設定その他の実装変更、およびそれらを含む混在 PR は例外の対象外とする。
+  * 重要な設計・意味論・運用上の判断は従来どおりユーザーの事前判断を得て採用 ADR 等に記録する。文書 PR の merge 許可を設計判断の委任と解釈しない。
+  * 最新 head SHA、適用 AGENTS、issue/ADR、全変更ファイルと差分、レビュー指摘の解消、必須検証・CI の成功、merge 可能性を確認し、レビュー結果を PR 上に記録する。head が変わった場合は再確認する。自己点検は独立レビューとして扱わない。未解決の指摘、対象外変更、未確認の必須検証がある場合は merge しない。
 * issue の close は PR merge またはユーザー判断に委ねる。
 * branch 削除、force push、reset、rebase、履歴改変では、親子関係、tree 差分、merge 構造、他 branch からの参照、未マージ差分を確認する。
 * default branch の履歴変更前には復元可能な backup ref を作成する。
