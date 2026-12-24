@@ -1,0 +1,190 @@
+{
+ "periodic": {
+  "channels": 2,
+  "enable": 14,
+  "frames": 280,
+  "hz": 48000,
+  "pcm_bits": 16,
+  "samples_per_channel": 223565,
+  "silence_tone_ratio": 0.0003526888057019512,
+  "start_frame": 1,
+  "windows": [
+   {
+    "hz": 466.1233,
+    "offset": 3,
+    "rms": 851.3691,
+    "start_sample": 12779
+   },
+   {
+    "hz": null,
+    "offset": 11,
+    "rms": 0.2828,
+    "start_sample": 19169
+   },
+   {
+    "hz": 436.9483,
+    "offset": 19,
+    "rms": 851.4174,
+    "start_sample": 25558
+   },
+   {
+    "hz": null,
+    "offset": 27,
+    "rms": 0.2963,
+    "start_sample": 31948
+   },
+   {
+    "hz": 466.0656,
+    "offset": 35,
+    "rms": 851.7225,
+    "start_sample": 38337
+   },
+   {
+    "hz": null,
+    "offset": 43,
+    "rms": 0.3002,
+    "start_sample": 44727
+   },
+   {
+    "hz": 436.9696,
+    "offset": 51,
+    "rms": 851.1753,
+    "start_sample": 51116
+   },
+   {
+    "hz": null,
+    "offset": 59,
+    "rms": 0.2876,
+    "start_sample": 57506
+   }
+  ]
+ },
+ "signals": {
+  "death": {
+   "control_rom": "death-isolated",
+   "control_rom_sha": "0035189e067bd33ffa0a4209c8b41944835201bd9d59ec12dc01df3b309f671f",
+   "control_source": "915cf18dcead8ef669513a55043c98c404fb1d41616dfd089628673a805dca17",
+   "cpu_hz": 1789773,
+   "expected_hz": 579.59,
+   "half_frame_ms": 8.333,
+   "integration_rom": "death",
+   "interior_ms": [
+    5,
+    35
+   ],
+   "interior_sample": [
+    10633,
+    12073
+   ],
+   "isolated_rms": 908.411,
+   "last_loud_ms_bin": 57,
+   "measured_hz": 579.514,
+   "mixed_early_equals_solo": true,
+   "mixed_early_hz": 578.684,
+   "mixed_early_ms": [
+    3,
+    12
+   ],
+   "mixed_interior_rms": 1130.837,
+   "mixed_post_rms": 848.487,
+   "onset_ms_bin": 0,
+   "post_ms": [
+    75.668,
+    81.668
+   ],
+   "post_rms": 3.787,
+   "pre_rms": 0.0,
+   "publish_sample": 11139,
+   "sample_rate": 48000,
+   "samples_per_channel": 119736,
+   "silent_before_publish": false,
+   "table_half_ticks": 8,
+   "trigger_cpu": 387519,
+   "trigger_sample": 10393
+  },
+  "edges": {
+   "control_rom": "edges-isolated",
+   "control_rom_sha": "1dce769c4527e122d949d4419cdf9504556cf5634167e91e6fd6cda12be66a10",
+   "control_source": "66911a9ecd33c28088bc0bc7e8a2d2c6a713213350099cadd8343f794f54f5fd",
+   "cpu_hz": 1789773,
+   "expected_hz": 1720.936,
+   "half_frame_ms": 8.333,
+   "integration_rom": "edges",
+   "interior_ms": [
+    5,
+    22.0
+   ],
+   "interior_sample": [
+    10698,
+    11514
+   ],
+   "isolated_rms": 877.726,
+   "last_loud_ms_bin": 32,
+   "measured_hz": 1720.673,
+   "mixed_early_equals_solo": true,
+   "mixed_early_hz": 1719.126,
+   "mixed_early_ms": [
+    3,
+    12
+   ],
+   "mixed_interior_rms": 1045.21,
+   "mixed_post_rms": 849.405,
+   "onset_ms_bin": 0,
+   "post_ms": [
+    42.334,
+    48.334
+   ],
+   "post_rms": 15.98,
+   "pre_rms": 0.0,
+   "publish_sample": 11140,
+   "sample_rate": 48000,
+   "samples_per_channel": 119736,
+   "silent_before_publish": false,
+   "table_half_ticks": 4,
+   "trigger_cpu": 389953,
+   "trigger_sample": 10458
+  },
+  "restart-late": {
+   "control_rom": "restart-late-isolated",
+   "control_rom_sha": "caf2f844bb383fb226655c3fe2665cf11376fca44a899114defe7655fd91387a",
+   "control_source": "68b241fa84578ef7c674fb2d8caa5b6d9fd9904ad02907b9fcb21ae41350acc8",
+   "cpu_hz": 1789773,
+   "expected_hz": 1153.204,
+   "half_frame_ms": 8.333,
+   "integration_rom": "restart-late",
+   "interior_ms": [
+    5,
+    22.0
+   ],
+   "interior_sample": [
+    30119,
+    30935
+   ],
+   "isolated_rms": 893.429,
+   "last_loud_ms_bin": 27,
+   "measured_hz": 1152.953,
+   "mixed_early_equals_solo": false,
+   "mixed_early_hz": null,
+   "mixed_early_ms": [
+    3,
+    12
+   ],
+   "mixed_interior_rms": 983.547,
+   "mixed_post_rms": 6.612,
+   "onset_ms_bin": 0,
+   "post_ms": [
+    42.334,
+    48.334
+   ],
+   "post_rms": 6.293,
+   "pre_rms": 0.0,
+   "publish_sample": 35899,
+   "sample_rate": 48000,
+   "samples_per_channel": 119736,
+   "silent_before_publish": true,
+   "table_half_ticks": 4,
+   "trigger_cpu": 1114089,
+   "trigger_sample": 29879
+  }
+ }
+}
