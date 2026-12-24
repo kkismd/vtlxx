@@ -1,0 +1,12 @@
+; Called once per completed game, before staging the next picture.
+; No persistent state: the priority tests only inspect a single snapshot.
+&=trigger,8 [ :=$4006,AL :=$4007,BL ]
+&=effect [
+ EL=@L(.EVENT)
+ WL=EL&$10 %=WL [ AL=$C0 BL=$48 trigger=() #=() ]
+ WL=EL&$20 %=WL [ AL=$50 BL=$48 trigger=() #=() ]
+ WL=EL&$08 %=WL [ AL=$A0 BL=$38 trigger=() #=() ]
+ WL=EL&$04 %=WL [ AL=$80 BL=$38 trigger=() #=() ]
+ WL=EL&$01 %=WL [ AL=$40 BL=$28 trigger=() #=() ]
+ WL=EL&$02 %=WL [ AL=$60 BL=$28 trigger=() #=() ]
+]

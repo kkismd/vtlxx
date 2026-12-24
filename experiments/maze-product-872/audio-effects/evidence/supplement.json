@@ -1,0 +1,43 @@
+{
+ "events": [
+  {
+   "event": 4,
+   "index": 1,
+   "trigger": 445262,
+   "winner": 4
+  },
+  {
+   "event": 4,
+   "index": 2,
+   "trigger": 445385,
+   "winner": 4
+  },
+  {
+   "event": 17,
+   "index": 3,
+   "trigger": 445460,
+   "winner": 16
+  },
+  {
+   "event": 0,
+   "index": 4,
+   "trigger": 0,
+   "winner": 0
+  },
+  {
+   "event": 36,
+   "index": 5,
+   "trigger": 445672,
+   "winner": 32
+  }
+ ],
+ "row": {
+  "enable": 14,
+  "min_nmi_sp": 237,
+  "nmi": 98,
+  "restored": 4,
+  "rom": "2349a71225848c4acb7ab8e33f9648f9d7c1b92901cbb098f0e0920617425e6c",
+  "source": "5a1a05e93eefae970a1ab5f0a466e5ab3d4f4cf52b69cd7702bb753c82b5caee",
+  "updates": 2
+ }
+}

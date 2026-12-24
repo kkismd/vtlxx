@@ -1,0 +1,132 @@
+[cost]
+BGENABLE frame=14 scanline=241 dot=136 writes=1056 resetDriver=74073 driverInit=534 init=282689 initEnable=27503 initSP=f3 initDepth=2
+FX update=1 event=0 winner=0 timer=0 length=0 done=400245 trigger=0 cycles=115
+CLEAR update 1 frame 14 old=0 postworkNMIs=0
+APU n=1 frame=15 tick=1 cycles=98
+OAMVB update=1 frame=15 rti=98 waitExit=110 oamaddr=116 start=122 final=635 mask=803 marker=809 startLine=242 startDot=36 endLine=246 endDot=211 markLine=248 markDot=51 hold=0
+FX update=2 event=0 winner=0 timer=0 length=0 done=426761 trigger=0 cycles=115
+CLEAR update 2 frame 15 old=1 postworkNMIs=0
+VTLXX_MAZE_GAME_COMPLETE
+OAMVB update=2 frame=16 rti=98 waitExit=113 oamaddr=119 start=125 final=639 mask=0 marker=807 startLine=242 startDot=38 endLine=246 endDot=216 markLine=248 markDot=38 hold=0
+VTLXX_HUD_COMPLETE
+APU n=255 frame=269 tick=255 cycles=98
+APU n=256 frame=270 tick=0 cycles=98
+APU n=257 frame=271 tick=1 cycles=98
+APUCHECK enable=14 restored=257 cycles=98 nmiMinSP=237
+VTLXX_PERIODIC_COMPLETE
+VTLXX_EFFECTS_COMPLETE
+[edges]
+BGENABLE frame=14 scanline=241 dot=136 writes=1056 resetDriver=74073 driverInit=534 init=282689 initEnable=27503 initSP=f3 initDepth=2
+FX update=1 event=1 winner=1 timer=64 length=40 done=389826 trigger=389953 cycles=133
+CLEAR update 1 frame 14 old=0 postworkNMIs=0
+APU n=1 frame=15 tick=1 cycles=98
+OAMVB update=1 frame=15 rti=98 waitExit=117 oamaddr=123 start=129 final=642 mask=810 marker=816 startLine=242 startDot=54 endLine=246 endDot=229 markLine=248 markDot=69 hold=0
+FX update=2 event=0 winner=0 timer=0 length=0 done=419101 trigger=0 cycles=115
+CLEAR update 2 frame 15 old=1 postworkNMIs=0
+OAMVB update=2 frame=16 rti=98 waitExit=117 oamaddr=123 start=129 final=642 mask=0 marker=810 startLine=242 startDot=53 endLine=246 endDot=228 markLine=248 markDot=50 hold=0
+FX update=3 event=0 winner=0 timer=0 length=0 done=447749 trigger=0 cycles=115
+CLEAR update 3 frame 16 old=1 postworkNMIs=0
+OAMVB update=3 frame=17 rti=98 waitExit=117 oamaddr=123 start=129 final=643 mask=0 marker=811 startLine=242 startDot=54 endLine=246 endDot=232 markLine=248 markDot=54 hold=0
+FX update=4 event=0 winner=0 timer=0 length=0 done=477531 trigger=0 cycles=115
+CLEAR update 4 frame 17 old=1 postworkNMIs=0
+OAMVB update=4 frame=18 rti=98 waitExit=117 oamaddr=123 start=129 final=643 mask=0 marker=811 startLine=242 startDot=59 endLine=246 endDot=237 markLine=248 markDot=59 hold=0
+FX update=5 event=1 winner=1 timer=64 length=40 done=509733 trigger=509860 cycles=133
+CLEAR update 5 frame 18 old=1 postworkNMIs=0
+VTLXX_MAZE_GAME_COMPLETE
+OAMVB update=5 frame=19 rti=98 waitExit=117 oamaddr=123 start=129 final=642 mask=0 marker=810 startLine=242 startDot=60 endLine=246 endDot=235 markLine=248 markDot=57 hold=0
+VTLXX_HUD_COMPLETE
+APUCHECK enable=14 restored=7 cycles=98 nmiMinSP=237
+VTLXX_PERIODIC_COMPLETE
+VTLXX_EFFECTS_COMPLETE
+[death]
+synthetic dead=1 empty=1 -> phase=2 event=16
+BGENABLE frame=14 scanline=241 dot=139 writes=1056 resetDriver=74073 driverInit=534 init=282689 initEnable=27504 initSP=f3 initDepth=2
+FX update=1 event=16 winner=16 timer=192 length=72 done=387456 trigger=387519 cycles=69
+CLEAR update 1 frame 14 old=0 postworkNMIs=0
+APU n=1 frame=15 tick=1 cycles=98
+VTLXX_MAZE_GAME_COMPLETE
+OAMVB update=1 frame=15 rti=98 waitExit=113 oamaddr=119 start=125 final=638 mask=806 marker=812 startLine=242 startDot=42 endLine=246 endDot=217 markLine=248 markDot=57 hold=0
+VTLXX_HUD_COMPLETE
+APUCHECK enable=14 restored=3 cycles=98 nmiMinSP=237
+VTLXX_PERIODIC_COMPLETE
+VTLXX_EFFECTS_COMPLETE
+[last-hit]
+BGENABLE frame=14 scanline=241 dot=136 writes=1056 resetDriver=74073 driverInit=534 init=282689 initEnable=27503 initSP=f3 initDepth=2
+FX update=1 event=36 winner=32 timer=80 length=72 done=388981 trigger=389060 cycles=85
+CLEAR update 1 frame 14 old=0 postworkNMIs=0
+APU n=1 frame=15 tick=1 cycles=98
+VTLXX_MAZE_GAME_COMPLETE
+OAMVB update=1 frame=15 rti=98 waitExit=117 oamaddr=123 start=129 final=643 mask=811 marker=817 startLine=242 startDot=57 endLine=246 endDot=235 markLine=248 markDot=75 hold=0
+VTLXX_HUD_COMPLETE
+APUCHECK enable=14 restored=3 cycles=98 nmiMinSP=237
+VTLXX_PERIODIC_COMPLETE
+VTLXX_EFFECTS_COMPLETE
+[pad]
+BGENABLE frame=14 scanline=241 dot=136 writes=1056 resetDriver=74073 driverInit=534 init=282689 initEnable=27503 initSP=f3 initDepth=2
+PAD 1 strobe 1,0 reads=8 snapshot=80
+FX update=1 event=0 winner=0 timer=0 length=0 done=400533 trigger=0 cycles=115
+CLEAR update 1 frame 14 old=0 postworkNMIs=0
+APU n=1 frame=15 tick=1 cycles=98
+OAMVB update=1 frame=15 rti=98 waitExit=113 oamaddr=119 start=125 final=638 mask=806 marker=812 startLine=242 startDot=42 endLine=246 endDot=217 markLine=248 markDot=57 hold=0
+PAD 2 strobe 1,0 reads=8 snapshot=80
+FX update=2 event=0 winner=0 timer=0 length=0 done=427054 trigger=0 cycles=115
+CLEAR update 2 frame 15 old=1 postworkNMIs=0
+VTLXX_MAZE_GAME_COMPLETE
+OAMVB update=2 frame=16 rti=98 waitExit=117 oamaddr=123 start=129 final=642 mask=0 marker=810 startLine=242 startDot=59 endLine=246 endDot=234 markLine=248 markDot=56 hold=0
+VTLXX_HUD_COMPLETE
+APUCHECK enable=14 restored=4 cycles=98 nmiMinSP=237
+VTLXX_PERIODIC_COMPLETE
+VTLXX_EFFECTS_COMPLETE
+[late]
+BGENABLE frame=14 scanline=241 dot=136 writes=1056 resetDriver=74073 driverInit=534 init=282689 initEnable=27503 initSP=f3 initDepth=2
+FX update=1 event=0 winner=0 timer=0 length=0 done=400245 trigger=0 cycles=115
+APU n=1 frame=15 tick=1 cycles=98
+CLEAR update 1 frame 21 old=1 postworkNMIs=7
+OAMVB update=1 frame=22 rti=98 waitExit=113 oamaddr=119 start=125 final=638 mask=806 marker=812 startLine=242 startDot=38 endLine=246 endDot=213 markLine=248 markDot=53 hold=7
+FX update=2 event=0 winner=0 timer=0 length=0 done=635225 trigger=0 cycles=115
+CLEAR update 2 frame 29 old=1 postworkNMIs=7
+VTLXX_MAZE_GAME_COMPLETE
+OAMVB update=2 frame=30 rti=98 waitExit=113 oamaddr=119 start=125 final=639 mask=0 marker=807 startLine=242 startDot=41 endLine=246 endDot=219 markLine=248 markDot=41 hold=7
+VTLXX_HUD_COMPLETE
+APUCHECK enable=14 restored=18 cycles=98 nmiMinSP=235
+VTLXX_PERIODIC_COMPLETE
+VTLXX_EFFECTS_COMPLETE
+[restart-late]
+BGENABLE frame=14 scanline=241 dot=136 writes=1056 resetDriver=74073 driverInit=534 init=282689 initEnable=27503 initSP=f3 initDepth=2
+FX update=1 event=0 winner=0 timer=0 length=0 done=385028 trigger=0 cycles=115
+APU n=1 frame=15 tick=1 cycles=98
+CLEAR update 1 frame 21 old=1 postworkNMIs=7
+OAMVB update=1 frame=22 rti=98 waitExit=110 oamaddr=116 start=122 final=636 mask=804 marker=810 startLine=242 startDot=35 endLine=246 endDot=213 markLine=248 markDot=53 hold=7
+FX update=2 event=0 winner=0 timer=0 length=0 done=624211 trigger=0 cycles=115
+CLEAR update 2 frame 29 old=1 postworkNMIs=7
+OAMVB update=2 frame=30 rti=98 waitExit=113 oamaddr=119 start=125 final=639 mask=0 marker=807 startLine=242 startDot=41 endLine=246 endDot=219 markLine=248 markDot=41 hold=7
+FX update=3 event=0 winner=0 timer=0 length=0 done=864451 trigger=0 cycles=115
+CLEAR update 3 frame 37 old=1 postworkNMIs=7
+OAMVB update=3 frame=38 rti=98 waitExit=113 oamaddr=119 start=125 final=638 mask=0 marker=806 startLine=242 startDot=38 endLine=246 endDot=213 markLine=248 markDot=35 hold=7
+FX update=4 event=2 winner=2 timer=96 length=40 done=1113946 trigger=1114089 cycles=149
+CLEAR update 4 frame 45 old=1 postworkNMIs=7
+VTLXX_MAZE_GAME_COMPLETE
+OAMVB update=4 frame=46 rti=98 waitExit=115 oamaddr=121 start=127 final=640 mask=0 marker=808 startLine=242 startDot=44 endLine=246 endDot=219 markLine=248 markDot=41 hold=7
+VTLXX_HUD_COMPLETE
+APUCHECK enable=14 restored=34 cycles=98 nmiMinSP=235
+VTLXX_PERIODIC_COMPLETE
+VTLXX_EFFECTS_COMPLETE
+[priority-probe]
+BGENABLE frame=14 scanline=241 dot=136 writes=1056 resetDriver=74073 driverInit=534 init=282689 initEnable=27503 initSP=f3 initDepth=2
+FX update=1 event=0 winner=0 timer=0 length=0 done=400245 trigger=0 cycles=115
+CLEAR update 1 frame 14 old=0 postworkNMIs=0
+APU n=1 frame=15 tick=1 cycles=98
+OAMVB update=1 frame=15 rti=98 waitExit=110 oamaddr=116 start=122 final=635 mask=803 marker=809 startLine=242 startDot=36 endLine=246 endDot=211 markLine=248 markDot=51 hold=0
+FX update=2 event=0 winner=0 timer=0 length=0 done=426761 trigger=0 cycles=115
+CLEAR update 2 frame 15 old=1 postworkNMIs=0
+VTLXX_MAZE_GAME_COMPLETE
+OAMVB update=2 frame=16 rti=98 waitExit=113 oamaddr=119 start=125 final=639 mask=0 marker=807 startLine=242 startDot=38 endLine=246 endDot=216 markLine=248 markDot=38 hold=0
+FIXTURE index=1 event=4 winner=4 trigger=445262
+FIXTURE index=2 event=4 winner=4 trigger=445385
+FIXTURE index=3 event=17 winner=16 trigger=445460
+FIXTURE index=4 event=0 winner=0 trigger=0
+FIXTURE index=5 event=36 winner=32 trigger=445672
+VTLXX_HUD_COMPLETE
+APUCHECK enable=14 restored=4 cycles=98 nmiMinSP=237
+VTLXX_PERIODIC_COMPLETE
+VTLXX_EFFECTS_COMPLETE
