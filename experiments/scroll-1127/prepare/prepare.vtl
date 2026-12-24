@@ -1,0 +1,130 @@
+; prepare=(): CL=world column (0..63), K=proposed camera (0..768), both preserved.
+; All calls have stack effect (--). Scratch low bytes only: A B D E F G H I J M P Q R S T U X.
+; E2's persistent camera/L and every other Cell byte are untouched.
+&=rowput,8 [
+  :=($0660,JL),BL :=($0661,JL),DL
+  :=($0680,JL),EL :=($0681,JL),FL
+  :=($06A0,RL),GL
+  JL=JL+2 RL=RL+1 IL=IL+1
+]
+&=row [
+  BL=.TL(AL) DL=.BL(AL) EL=.TR(AL) FL=.BR(AL) GL=.PAL(AL)
+  rowput=()
+]
+&=banka [
+  AL=.MAPA(IL) row=()
+  AL=.MAPA(IL) row=()
+  AL=.MAPA(IL) row=()
+  AL=.MAPA(IL) row=()
+  AL=.MAPA(IL) row=()
+  AL=.MAPA(IL) row=()
+  AL=.MAPA(IL) row=()
+  AL=.MAPA(IL) row=()
+  AL=.MAPA(IL) row=()
+  AL=.MAPA(IL) row=()
+  AL=.MAPA(IL) row=()
+  AL=.MAPA(IL) row=()
+  AL=.MAPA(IL) row=()
+  AL=.MAPA(IL) row=()
+  AL=.MAPA(IL) row=()
+]
+&=bankb [
+  AL=.MAPB(IL) row=()
+  AL=.MAPB(IL) row=()
+  AL=.MAPB(IL) row=()
+  AL=.MAPB(IL) row=()
+  AL=.MAPB(IL) row=()
+  AL=.MAPB(IL) row=()
+  AL=.MAPB(IL) row=()
+  AL=.MAPB(IL) row=()
+  AL=.MAPB(IL) row=()
+  AL=.MAPB(IL) row=()
+  AL=.MAPB(IL) row=()
+  AL=.MAPB(IL) row=()
+  AL=.MAPB(IL) row=()
+  AL=.MAPB(IL) row=()
+  AL=.MAPB(IL) row=()
+]
+&=bankc [
+  AL=.MAPC(IL) row=()
+  AL=.MAPC(IL) row=()
+  AL=.MAPC(IL) row=()
+  AL=.MAPC(IL) row=()
+  AL=.MAPC(IL) row=()
+  AL=.MAPC(IL) row=()
+  AL=.MAPC(IL) row=()
+  AL=.MAPC(IL) row=()
+  AL=.MAPC(IL) row=()
+  AL=.MAPC(IL) row=()
+  AL=.MAPC(IL) row=()
+  AL=.MAPC(IL) row=()
+  AL=.MAPC(IL) row=()
+  AL=.MAPC(IL) row=()
+  AL=.MAPC(IL) row=()
+]
+&=bankd [
+  AL=.MAPD(IL) row=()
+  AL=.MAPD(IL) row=()
+  AL=.MAPD(IL) row=()
+  AL=.MAPD(IL) row=()
+  AL=.MAPD(IL) row=()
+  AL=.MAPD(IL) row=()
+  AL=.MAPD(IL) row=()
+  AL=.MAPD(IL) row=()
+  AL=.MAPD(IL) row=()
+  AL=.MAPD(IL) row=()
+  AL=.MAPD(IL) row=()
+  AL=.MAPD(IL) row=()
+  AL=.MAPD(IL) row=()
+  AL=.MAPD(IL) row=()
+  AL=.MAPD(IL) row=()
+]
+&=terrain [
+  ML=CL&15 IL=.OFFSET(ML) JL=0 RL=0
+  %=CL<32 [ %=CL<16 [ banka=() ] [ bankb=() ] ]
+          [ %=CL<48 [ bankc=() ] [ bankd=() ] ]
+]
+
+; SL indexes the read-only shadow, UL the low PPU address, XL the output row.
+&=attrput,8 [
+  :=($06B0,XL),AL :=($06C0,XL),UL
+  XL=XL+1 SL=SL+8 UL=UL+8 RL=RL+2
+]
+&=leftpair [
+  PL=:($06A0,RL) QL=:($06A1,RL) QL=.QUADBL(QL)
+  AL=:($0700,SL)&$CC|PL|QL attrput=()
+]
+&=rgtpair [
+  PL=:($06A0,RL) PL=.QUADTR(PL) QL=:($06A1,RL) QL=.QUADBR(QL)
+  AL=:($0700,SL)&$33|PL|QL attrput=()
+]
+&=attrs [
+  XL=0 RL=0 UL=.HALF(ML) SL=UL UL=UL+$C0 HL=$20 TL=CL&16
+  %=TL [ SL=SL+64 HL=$24 ]
+  TL=ML&1
+  %=TL [
+    rgtpair=()
+    rgtpair=()
+    rgtpair=()
+    rgtpair=()
+    rgtpair=()
+    rgtpair=()
+    rgtpair=()
+    PL=:($06AE) PL=.QUADTR(PL) AL=:($0700,SL)&$F3|PL
+  ] [
+    leftpair=()
+    leftpair=()
+    leftpair=()
+    leftpair=()
+    leftpair=()
+    leftpair=()
+    leftpair=()
+    PL=:($06AE) AL=:($0700,SL)&$FC|PL
+  ]
+  attrput=()
+]
+&=headers,8 [
+  :=$06D0,HL :=$06D1,ML+ML :=$06D2,HL :=$06D3,ML+ML+1
+  :=$06D4,HL+3 :=$06D5,KH&1|$80 :=$06D6,KL
+]
+&=prepare [ terrain=() attrs=() headers=() ]
