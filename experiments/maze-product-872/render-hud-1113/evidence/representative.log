@@ -1,0 +1,171 @@
+[boot]
+BGENABLE frame=14 scanline=241 dot=127 writes=1056 resetDriver=74073 driverInit=498 init=282689 initEnable=27536 initSP=f3 initDepth=2
+PAD 1 strobe 1,0 reads=8 snapshot=80
+JSR update=1 wall=14579 nmi=0 count=0 net=14579
+CLEAR update 1 frame 14 old=0 postworkNMIs=0
+NMI 1 frame 15 PC 85eb
+RTI 1 frame 15 PC 85f8 cycles 60
+SYNC update=1 done_clear=5110 clear_publish=10462 new=1
+HANDOFF 1 frame=15 start=385153 done=399750 publish=415322 interval=0 newNMI=1 bodyCPU=14579 nmiInBody=0 sample=193 minSP=eb maxDepth=4 chooseCPU=2930 player=1262 actors=7904 sight=197 shots=2892 contacts=2149 move=1 actor=4 step=4 choose=4 tile=5 nearest=1 fire=1 advance=2 hit=3
+OAMVB update=1 frame=15 rti=60 waitExit=79 oamaddr=85 start=91 final=604 mask=772 marker=778 startLine=241 startDot=281 endLine=246 endDot=115 markLine=247 markDot=296 hold=0
+HUD update=1 text="S:00000 E:3 RUN " frame=15 dataLine=247 dataDot=206 scrollLine=247 scrollDot=260 maskLine=247 maskDot=278 markLine=247 markDot=296 remaining=1493
+OAMFRAME update=1 frame=15 frameGap=1 wall=30519 game=14579 sample=193 nmi=60 wait=9703 delay=0 driver=238 prep=3527 hudPrep=1544 transfer=162 remaining=1493 dma=513 minSP=235 valueDepth=4
+PAD 2 strobe 1,0 reads=8 snapshot=80
+JSR update=2 wall=9457 nmi=0 count=0 net=9457
+CLEAR update 2 frame 15 old=1 postworkNMIs=0
+NMI 2 frame 16 PC 85eb
+RTI 2 frame 16 PC 85f8 cycles 60
+SYNC update=2 done_clear=5108 clear_publish=14669 new=1
+HANDOFF 2 frame=16 start=415846 done=425321 publish=445098 interval=29776 newNMI=2 bodyCPU=9457 nmiInBody=0 sample=193 minSP=eb maxDepth=4 chooseCPU=0 player=1262 actors=3701 sight=197 shots=1973 contacts=2149 move=1 actor=4 step=4 choose=0 tile=4 nearest=0 fire=1 advance=2 hit=2
+OAMVB update=2 frame=16 rti=60 waitExit=79 oamaddr=85 start=91 final=604 mask=0 marker=772 startLine=241 startDot=286 endLine=246 endDot=120 markLine=247 markDot=283 hold=0
+HUD update=2 text="S:00000 E:3 RUN " frame=16 dataLine=247 dataDot=211 scrollLine=247 scrollDot=265 maskLine=0 maskDot=0 markLine=247 markDot=283 remaining=1497
+OAMFRAME update=2 frame=16 frameGap=1 wall=29776 game=9457 sample=193 nmi=60 wait=13916 delay=0 driver=404 prep=3527 hudPrep=1544 transfer=162 remaining=1497 dma=513 minSP=235 valueDepth=4
+[cost]
+BGENABLE frame=14 scanline=241 dot=127 writes=1056 resetDriver=74073 driverInit=498 init=282689 initEnable=27536 initSP=f3 initDepth=2
+JSR update=1 wall=15359 nmi=0 count=0 net=15359
+CLEAR update 1 frame 14 old=0 postworkNMIs=0
+NMI 1 frame 15 PC 85eb
+RTI 1 frame 15 PC 85f8 cycles 60
+SYNC update=1 done_clear=6782 clear_publish=8296 new=1
+HANDOFF 1 frame=15 start=384865 done=400242 publish=415320 interval=0 newNMI=1 bodyCPU=15359 nmiInBody=0 sample=0 minSP=eb maxDepth=4 chooseCPU=2930 player=1262 actors=7904 sight=197 shots=3672 contacts=2149 move=1 actor=4 step=4 choose=4 tile=6 nearest=1 fire=1 advance=2 hit=4
+OAMVB update=1 frame=15 rti=60 waitExit=77 oamaddr=83 start=89 final=603 mask=771 marker=777 startLine=241 startDot=272 endLine=246 endDot=109 markLine=247 markDot=290 hold=0
+HUD update=1 text="S:00037 E:3 RUN " frame=15 dataLine=247 dataDot=200 scrollLine=247 scrollDot=254 maskLine=247 maskDot=272 markLine=247 markDot=290 remaining=1495
+OAMFRAME update=1 frame=15 frameGap=1 wall=30517 game=15359 sample=0 nmi=60 wait=7536 delay=0 driver=143 prep=3552 hudPrep=3191 transfer=162 remaining=1495 dma=514 minSP=235 valueDepth=4
+JSR update=2 wall=11156 nmi=0 count=0 net=11156
+CLEAR update 2 frame 15 old=1 postworkNMIs=0
+NMI 2 frame 16 PC 85eb
+RTI 2 frame 16 PC 85f8 cycles 60
+SYNC update=2 done_clear=6780 clear_publish=11589 new=1
+HANDOFF 2 frame=16 start=415553 done=426727 publish=445096 interval=29776 newNMI=2 bodyCPU=11156 nmiInBody=0 sample=0 minSP=eb maxDepth=4 chooseCPU=0 player=1262 actors=3701 sight=197 shots=3672 contacts=2149 move=1 actor=4 step=4 choose=0 tile=6 nearest=0 fire=1 advance=2 hit=4
+OAMVB update=2 frame=16 rti=60 waitExit=79 oamaddr=85 start=91 final=604 mask=0 marker=772 startLine=241 startDot=280 endLine=246 endDot=114 markLine=247 markDot=277 hold=0
+HUD update=2 text="S:00037 E:3 RUN " frame=16 dataLine=247 dataDot=205 scrollLine=247 scrollDot=259 maskLine=0 maskDot=0 markLine=247 markDot=277 remaining=1499
+OAMFRAME update=2 frame=16 frameGap=1 wall=29776 game=11156 sample=0 nmi=60 wait=10836 delay=0 driver=306 prep=3552 hudPrep=3191 transfer=162 remaining=1499 dma=513 minSP=235 valueDepth=4
+[death]
+synthetic dead=1 empty=1 -> phase=2 event=16
+BGENABLE frame=14 scanline=241 dot=130 writes=1056 resetDriver=74073 driverInit=498 init=282689 initEnable=27537 initSP=f3 initDepth=2
+JSR update=1 wall=2569 nmi=0 count=0 net=2569
+CLEAR update 1 frame 14 old=0 postworkNMIs=0
+NMI 1 frame 15 PC 85eb
+RTI 1 frame 15 PC 85f8 cycles 60
+SYNC update=1 done_clear=6463 clear_publish=21408 new=1
+HANDOFF 1 frame=15 start=384866 done=387453 publish=415324 interval=0 newNMI=1 bodyCPU=2569 nmiInBody=0 sample=0 minSP=eb maxDepth=3 chooseCPU=0 player=234 actors=1095 sight=65 shots=238 contacts=762 move=0 actor=1 step=1 choose=0 tile=0 nearest=0 fire=0 advance=2 hit=0
+OAMVB update=1 frame=15 rti=60 waitExit=79 oamaddr=85 start=91 final=605 mask=773 marker=779 startLine=241 startDot=284 endLine=246 endDot=121 markLine=247 markDot=302 hold=0
+HUD update=1 text="S:00037 E:1 DEAD" frame=15 dataLine=247 dataDot=212 scrollLine=247 scrollDot=266 maskLine=247 maskDot=284 markLine=247 markDot=302 remaining=1491
+OAMFRAME update=1 frame=15 frameGap=1 wall=30520 game=2569 sample=0 nmi=60 wait=20648 delay=0 driver=143 prep=3258 hudPrep=3166 transfer=162 remaining=1491 dma=514 minSP=235 valueDepth=3
+[late]
+BGENABLE frame=14 scanline=241 dot=127 writes=1056 resetDriver=74073 driverInit=498 init=282689 initEnable=27536 initSP=f3 initDepth=2
+JSR update=1 wall=15359 nmi=0 count=0 net=15359
+NMI 1 frame 15 PC 85eb
+RTI 1 frame 15 PC 85f8 cycles 60
+NMI 2 frame 16 PC 85eb
+RTI 2 frame 16 PC 85f8 cycles 60
+CLEAR update 1 frame 21 old=1 postworkNMIs=7
+SYNC update=1 done_clear=221811 clear_publish=1729 new=1
+HANDOFF 1 frame=22 start=384865 done=400242 publish=623782 interval=0 newNMI=8 bodyCPU=15359 nmiInBody=0 sample=0 minSP=eb maxDepth=4 chooseCPU=2930 player=1262 actors=7904 sight=197 shots=3672 contacts=2149 move=1 actor=4 step=4 choose=4 tile=6 nearest=1 fire=1 advance=2 hit=4
+OAMVB update=1 frame=22 rti=60 waitExit=75 oamaddr=81 start=87 final=601 mask=769 marker=775 startLine=241 startDot=268 endLine=246 endDot=105 markLine=247 markDot=286 hold=7
+HUD update=1 text="S:00037 E:3 RUN " frame=22 dataLine=247 dataDot=196 scrollLine=247 scrollDot=250 maskLine=247 maskDot=268 markLine=247 markDot=286 remaining=1496
+OAMFRAME update=1 frame=22 frameGap=8 wall=238979 game=15359 sample=0 nmi=480 wait=969 delay=214609 driver=143 prep=3552 hudPrep=3191 transfer=162 remaining=1496 dma=514 minSP=235 valueDepth=4
+JSR update=2 wall=11156 nmi=0 count=0 net=11156
+CLEAR update 2 frame 29 old=1 postworkNMIs=7
+SYNC update=2 done_clear=221809 clear_publish=5022 new=1
+HANDOFF 2 frame=30 start=624015 done=635189 publish=862020 interval=238238 newNMI=16 bodyCPU=11156 nmiInBody=0 sample=0 minSP=eb maxDepth=4 chooseCPU=0 player=1262 actors=3701 sight=197 shots=3672 contacts=2149 move=1 actor=4 step=4 choose=0 tile=6 nearest=0 fire=1 advance=2 hit=4
+OAMVB update=2 frame=30 rti=60 waitExit=77 oamaddr=83 start=89 final=602 mask=0 marker=770 startLine=241 startDot=271 endLine=246 endDot=105 markLine=247 markDot=268 hold=7
+HUD update=2 text="S:00037 E:3 RUN " frame=30 dataLine=247 dataDot=196 scrollLine=247 scrollDot=250 maskLine=0 maskDot=0 markLine=247 markDot=268 remaining=1502
+OAMFRAME update=2 frame=30 frameGap=8 wall=238238 game=11156 sample=0 nmi=480 wait=4269 delay=214609 driver=306 prep=3552 hudPrep=3191 transfer=162 remaining=1502 dma=513 minSP=235 valueDepth=4
+[pad]
+BGENABLE frame=14 scanline=241 dot=127 writes=1056 resetDriver=74073 driverInit=498 init=282689 initEnable=27536 initSP=f3 initDepth=2
+PAD 1 strobe 1,0 reads=8 snapshot=80
+JSR update=1 wall=15359 nmi=0 count=0 net=15359
+CLEAR update 1 frame 14 old=0 postworkNMIs=0
+NMI 1 frame 15 PC 85eb
+RTI 1 frame 15 PC 85f8 cycles 60
+SYNC update=1 done_clear=6782 clear_publish=8010 new=1
+HANDOFF 1 frame=15 start=385153 done=400530 publish=415322 interval=0 newNMI=1 bodyCPU=15359 nmiInBody=0 sample=193 minSP=eb maxDepth=4 chooseCPU=2930 player=1262 actors=7904 sight=197 shots=3672 contacts=2149 move=1 actor=4 step=4 choose=4 tile=6 nearest=1 fire=1 advance=2 hit=4
+OAMVB update=1 frame=15 rti=60 waitExit=79 oamaddr=85 start=91 final=605 mask=773 marker=779 startLine=241 startDot=278 endLine=246 endDot=115 markLine=247 markDot=296 hold=0
+HUD update=1 text="S:00037 E:3 RUN " frame=15 dataLine=247 dataDot=206 scrollLine=247 scrollDot=260 maskLine=247 maskDot=278 markLine=247 markDot=296 remaining=1493
+OAMFRAME update=1 frame=15 frameGap=1 wall=30519 game=15359 sample=193 nmi=60 wait=7250 delay=0 driver=238 prep=3552 hudPrep=3191 transfer=162 remaining=1493 dma=514 minSP=235 valueDepth=4
+PAD 2 strobe 1,0 reads=8 snapshot=80
+JSR update=2 wall=11156 nmi=0 count=0 net=11156
+CLEAR update 2 frame 15 old=1 postworkNMIs=0
+NMI 2 frame 16 PC 85eb
+RTI 2 frame 16 PC 85f8 cycles 60
+SYNC update=2 done_clear=6780 clear_publish=11292 new=1
+HANDOFF 2 frame=16 start=415846 done=427020 publish=445092 interval=29770 newNMI=2 bodyCPU=11156 nmiInBody=0 sample=193 minSP=eb maxDepth=4 chooseCPU=0 player=1262 actors=3701 sight=197 shots=3672 contacts=2149 move=1 actor=4 step=4 choose=0 tile=6 nearest=0 fire=1 advance=2 hit=4
+OAMVB update=2 frame=16 rti=60 waitExit=75 oamaddr=81 start=87 final=600 mask=0 marker=768 startLine=241 startDot=268 endLine=246 endDot=102 markLine=247 markDot=265 hold=0
+HUD update=2 text="S:00037 E:3 RUN " frame=16 dataLine=247 dataDot=193 scrollLine=247 scrollDot=247 maskLine=0 maskDot=0 markLine=247 markDot=265 remaining=1503
+OAMFRAME update=2 frame=16 frameGap=1 wall=29770 game=11156 sample=193 nmi=60 wait=10539 delay=0 driver=404 prep=3552 hudPrep=3191 transfer=162 remaining=1503 dma=513 minSP=235 valueDepth=4
+[display]
+BGENABLE frame=14 scanline=241 dot=127 writes=1056 resetDriver=74073 driverInit=498 init=282689 initEnable=27536 initSP=f3 initDepth=2
+JSR update=1 wall=142 nmi=0 count=0 net=142
+CLEAR update 1 frame 14 old=0 postworkNMIs=0
+NMI 1 frame 15 PC 85eb
+RTI 1 frame 15 PC 85f8 cycles 60
+SYNC update=1 done_clear=4967 clear_publish=25147 new=1
+HANDOFF 1 frame=15 start=385040 done=385200 publish=415314 interval=0 newNMI=1 bodyCPU=142 nmiInBody=0 sample=0 minSP=f3 maxDepth=1 chooseCPU=0 player=0 actors=0 sight=0 shots=0 contacts=0 move=0 actor=0 step=0 choose=0 tile=0 nearest=0 fire=0 advance=0 hit=0
+OAMVB update=1 frame=15 rti=60 waitExit=72 oamaddr=78 start=84 final=597 mask=765 marker=771 startLine=241 startDot=257 endLine=246 endDot=91 markLine=247 markDot=272 hold=0
+HUD update=1 text="S:00009 E:2 DEAD" frame=15 dataLine=247 dataDot=182 scrollLine=247 scrollDot=236 maskLine=247 maskDot=254 markLine=247 markDot=272 remaining=1501
+OAMFRAME update=1 frame=15 frameGap=1 wall=30511 game=142 sample=0 nmi=60 wait=24388 delay=0 driver=318 prep=3401 hudPrep=1527 transfer=162 remaining=1501 dma=513 minSP=237 valueDepth=2
+JSR update=2 wall=142 nmi=0 count=0 net=142
+CLEAR update 2 frame 15 old=1 postworkNMIs=0
+NMI 2 frame 16 PC 85eb
+RTI 2 frame 16 PC 85f8 cycles 60
+SYNC update=2 done_clear=5514 clear_publish=23700 new=1
+HANDOFF 2 frame=16 start=415722 done=415882 publish=445096 interval=29782 newNMI=2 bodyCPU=142 nmiInBody=0 sample=0 minSP=f3 maxDepth=1 chooseCPU=0 player=0 actors=0 sight=0 shots=0 contacts=0 move=0 actor=0 step=0 choose=0 tile=0 nearest=0 fire=0 advance=0 hit=0
+OAMVB update=2 frame=16 rti=60 waitExit=79 oamaddr=85 start=91 final=604 mask=0 marker=772 startLine=241 startDot=280 endLine=246 endDot=114 markLine=247 markDot=277 hold=0
+HUD update=2 text="S:00010 E:2 DEAD" frame=16 dataLine=247 dataDot=205 scrollLine=247 scrollDot=259 maskLine=0 maskDot=0 markLine=247 markDot=277 remaining=1499
+OAMFRAME update=2 frame=16 frameGap=1 wall=29782 game=142 sample=0 nmi=60 wait=22947 delay=0 driver=481 prep=3401 hudPrep=2076 transfer=162 remaining=1499 dma=513 minSP=237 valueDepth=2
+JSR update=3 wall=142 nmi=0 count=0 net=142
+CLEAR update 3 frame 16 old=1 postworkNMIs=0
+SYNC update=3 done_clear=19713 clear_publish=9653 new=1
+HANDOFF 3 frame=17 start=445348 done=445508 publish=474874 interval=29778 newNMI=3 bodyCPU=142 nmiInBody=0 sample=0 minSP=f3 maxDepth=1 chooseCPU=0 player=0 actors=0 sight=0 shots=0 contacts=0 move=0 actor=0 step=0 choose=0 tile=0 nearest=0 fire=0 advance=0 hit=0
+OAMVB update=3 frame=17 rti=60 waitExit=77 oamaddr=83 start=89 final=602 mask=0 marker=770 startLine=241 startDot=272 endLine=246 endDot=106 markLine=247 markDot=269 hold=0
+HUD update=3 text="S:09999 E:2 DEAD" frame=17 dataLine=247 dataDot=197 scrollLine=247 scrollDot=251 maskLine=0 maskDot=0 markLine=247 markDot=269 remaining=1502
+OAMFRAME update=3 frame=17 frameGap=1 wall=29778 game=142 sample=0 nmi=60 wait=8900 delay=0 driver=325 prep=3401 hudPrep=16275 transfer=162 remaining=1502 dma=513 minSP=237 valueDepth=2
+JSR update=4 wall=142 nmi=0 count=0 net=142
+CLEAR update 4 frame 17 old=1 postworkNMIs=0
+SYNC update=4 done_clear=5514 clear_publish=23854 new=1
+HANDOFF 4 frame=18 start=475126 done=475286 publish=504654 interval=29780 newNMI=4 bodyCPU=142 nmiInBody=0 sample=0 minSP=f3 maxDepth=1 chooseCPU=0 player=0 actors=0 sight=0 shots=0 contacts=0 move=0 actor=0 step=0 choose=0 tile=0 nearest=0 fire=0 advance=0 hit=0
+OAMVB update=4 frame=18 rti=60 waitExit=77 oamaddr=83 start=89 final=602 mask=0 marker=770 startLine=241 startDot=271 endLine=246 endDot=105 markLine=247 markDot=268 hold=0
+HUD update=4 text="S:10000 E:2 DEAD" frame=18 dataLine=247 dataDot=196 scrollLine=247 scrollDot=250 maskLine=0 maskDot=0 markLine=247 markDot=268 remaining=1502
+OAMFRAME update=4 frame=18 frameGap=1 wall=29780 game=142 sample=0 nmi=60 wait=23101 delay=0 driver=325 prep=3401 hudPrep=2076 transfer=162 remaining=1502 dma=513 minSP=237 valueDepth=2
+JSR update=5 wall=142 nmi=0 count=0 net=142
+CLEAR update 5 frame 18 old=1 postworkNMIs=0
+SYNC update=5 done_clear=14792 clear_publish=14582 new=1
+HANDOFF 5 frame=19 start=504906 done=505066 publish=534440 interval=29786 newNMI=5 bodyCPU=142 nmiInBody=0 sample=0 minSP=f3 maxDepth=1 chooseCPU=0 player=0 actors=0 sight=0 shots=0 contacts=0 move=0 actor=0 step=0 choose=0 tile=0 nearest=0 fire=0 advance=0 hit=0
+OAMVB update=5 frame=19 rti=60 waitExit=79 oamaddr=85 start=91 final=605 mask=0 marker=773 startLine=241 startDot=284 endLine=246 endDot=121 markLine=247 markDot=284 hold=0
+HUD update=5 text="S:32767 E:2 DEAD" frame=19 dataLine=247 dataDot=212 scrollLine=247 scrollDot=266 maskLine=0 maskDot=0 markLine=247 markDot=284 remaining=1497
+OAMFRAME update=5 frame=19 frameGap=1 wall=29786 game=142 sample=0 nmi=60 wait=13828 delay=0 driver=325 prep=3401 hudPrep=11354 transfer=162 remaining=1497 dma=514 minSP=237 valueDepth=2
+[restart-late]
+BGENABLE frame=14 scanline=241 dot=127 writes=1056 resetDriver=74073 driverInit=498 init=282689 initEnable=27536 initSP=f3 initDepth=2
+JSR update=1 wall=142 nmi=0 count=0 net=142
+NMI 1 frame 15 PC 85eb
+RTI 1 frame 15 PC 85f8 cycles 60
+NMI 2 frame 16 PC 85eb
+RTI 2 frame 16 PC 85f8 cycles 60
+CLEAR update 1 frame 21 old=1 postworkNMIs=7
+SYNC update=1 done_clear=221572 clear_publish=17183 new=1
+HANDOFF 1 frame=22 start=384865 done=385025 publish=623780 interval=0 newNMI=8 bodyCPU=142 nmiInBody=0 sample=0 minSP=f3 maxDepth=1 chooseCPU=0 player=0 actors=0 sight=0 shots=0 contacts=0 move=0 actor=0 step=0 choose=0 tile=0 nearest=0 fire=0 advance=0 hit=0
+OAMVB update=1 frame=22 rti=60 waitExit=75 oamaddr=81 start=87 final=600 mask=768 marker=774 startLine=241 startDot=265 endLine=246 endDot=99 markLine=247 markDot=280 hold=7
+HUD update=1 text="S:00037 E:1 DEAD" frame=22 dataLine=247 dataDot=190 scrollLine=247 scrollDot=244 maskLine=247 maskDot=262 markLine=247 markDot=280 remaining=1498
+OAMFRAME update=1 frame=22 frameGap=8 wall=238977 game=142 sample=0 nmi=480 wait=16424 delay=214609 driver=143 prep=3338 hudPrep=3166 transfer=162 remaining=1498 dma=513 minSP=237 valueDepth=2
+JSR update=2 wall=142 nmi=0 count=0 net=142
+CLEAR update 2 frame 29 old=1 postworkNMIs=7
+SYNC update=2 done_clear=221570 clear_publish=16275 new=1
+HANDOFF 2 frame=30 start=624013 done=624173 publish=862018 interval=238238 newNMI=16 bodyCPU=142 nmiInBody=0 sample=0 minSP=f3 maxDepth=1 chooseCPU=0 player=0 actors=0 sight=0 shots=0 contacts=0 move=0 actor=0 step=0 choose=0 tile=0 nearest=0 fire=0 advance=0 hit=0
+OAMVB update=2 frame=30 rti=60 waitExit=75 oamaddr=81 start=87 final=600 mask=0 marker=768 startLine=241 startDot=265 endLine=246 endDot=99 markLine=247 markDot=262 hold=7
+HUD update=2 text="S:00037 E:1 DEAD" frame=30 dataLine=247 dataDot=190 scrollLine=247 scrollDot=244 maskLine=0 maskDot=0 markLine=247 markDot=262 remaining=1504
+OAMFRAME update=2 frame=30 frameGap=8 wall=238238 game=142 sample=0 nmi=480 wait=15522 delay=214609 driver=306 prep=3338 hudPrep=3166 transfer=162 remaining=1504 dma=513 minSP=235 valueDepth=2
+JSR update=3 wall=2298 nmi=0 count=0 net=2298
+CLEAR update 3 frame 37 old=1 postworkNMIs=7
+SYNC update=3 done_clear=220112 clear_publish=15737 new=1
+HANDOFF 3 frame=38 start=862095 done=864411 publish=1100260 interval=238242 newNMI=24 bodyCPU=2298 nmiInBody=0 sample=0 minSP=f1 maxDepth=2 chooseCPU=0 player=0 actors=0 sight=0 shots=0 contacts=0 move=0 actor=0 step=0 choose=0 tile=0 nearest=0 fire=0 advance=0 hit=0
+OAMVB update=3 frame=38 rti=60 waitExit=72 oamaddr=78 start=84 final=598 mask=0 marker=766 startLine=241 startDot=256 endLine=246 endDot=93 markLine=247 markDot=256 hold=7
+HUD update=3 text="S:00000 E:3 RUN " frame=38 dataLine=247 dataDot=184 scrollLine=247 scrollDot=238 maskLine=0 maskDot=0 markLine=247 markDot=256 remaining=1506
+OAMFRAME update=3 frame=38 frameGap=8 wall=238242 game=2298 sample=0 nmi=480 wait=14983 delay=214609 driver=150 prep=3502 hudPrep=1544 transfer=162 remaining=1506 dma=514 minSP=235 valueDepth=2
+JSR update=4 wall=13551 nmi=0 count=0 net=13551
+CLEAR update 4 frame 45 old=1 postworkNMIs=7
+SYNC update=4 done_clear=220137 clear_publish=4461 new=1
+HANDOFF 4 frame=46 start=1100337 done=1113906 publish=1338504 interval=238244 newNMI=32 bodyCPU=13551 nmiInBody=0 sample=0 minSP=eb maxDepth=3 chooseCPU=2930 player=234 actors=7904 sight=197 shots=2892 contacts=2149 move=0 actor=4 step=4 choose=4 tile=3 nearest=1 fire=1 advance=2 hit=3
+OAMVB update=4 frame=46 rti=60 waitExit=72 oamaddr=78 start=84 final=597 mask=0 marker=765 startLine=241 startDot=259 endLine=246 endDot=93 markLine=247 markDot=256 hold=7
+HUD update=4 text="S:00000 E:3 RUN " frame=46 dataLine=247 dataDot=184 scrollLine=247 scrollDot=238 maskLine=0 maskDot=0 markLine=247 markDot=256 remaining=1506
+OAMFRAME update=4 frame=46 frameGap=8 wall=238244 game=13551 sample=0 nmi=480 wait=3708 delay=214609 driver=150 prep=3527 hudPrep=1544 transfer=162 remaining=1506 dma=513 minSP=235 valueDepth=3

@@ -1,0 +1,24 @@
+; Main-only formatter. Each register is scratch after oamprep returns.
+; Digits 0..9 = tiles 16..25. S : E R U N W I D A = 26..35.
+&=hudstore,8 [
+ :=$0620,26 :=$0621,27 :=$0622,AL :=$0623,BL
+ :=$0624,CL :=$0625,DL :=$0626,EL :=$0627,0
+ :=$0628,28 :=$0629,27 :=$062A,NL :=$062B,0
+ :=$062C,FL :=$062D,GL :=$062E,HL :=$062F,JL
+]
+&=hudprep [
+ R=@(.SCORE)
+ AL=16 *=R>=10000 [ R=R-10000 AL=AL+1 ]
+ BL=16 *=R>=1000 [ R=R-1000 BL=BL+1 ]
+ CL=16 *=R>=100 [ R=R-100 CL=CL+1 ]
+ DL=16 *=R>=10 [ R=R-10 DL=DL+1 ]
+ EL=RL+16
+ NL=16 TL=@H(10) %=TL [ NL=NL+1 ]
+ TL=@H(11) %=TL [ NL=NL+1 ] TL=@H(12) %=TL [ NL=NL+1 ]
+ PL=@L(23)
+ %=PL==2 [ FL=34 GL=28 HL=35 JL=34 ] [
+  %=PL==1 [ FL=32 GL=33 HL=31 ] [ FL=29 GL=30 HL=31 ]
+  JL=0
+ ]
+ hudstore=()
+]
