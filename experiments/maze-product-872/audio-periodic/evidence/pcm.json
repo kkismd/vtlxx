@@ -1,0 +1,60 @@
+{
+ "channels": 2,
+ "enable": 14,
+ "frames": 280,
+ "hz": 48000,
+ "pcm_bits": 16,
+ "samples_per_channel": 223565,
+ "silence_tone_ratio": 0.0003520888076759825,
+ "start_frame": 1,
+ "windows": [
+  {
+   "hz": 466.0836,
+   "offset": 3,
+   "rms": 851.2057,
+   "start_sample": 12779
+  },
+  {
+   "hz": null,
+   "offset": 11,
+   "rms": 0.2834,
+   "start_sample": 19169
+  },
+  {
+   "hz": 436.9408,
+   "offset": 19,
+   "rms": 851.4479,
+   "start_sample": 25558
+  },
+  {
+   "hz": null,
+   "offset": 27,
+   "rms": 0.2963,
+   "start_sample": 31948
+  },
+  {
+   "hz": 466.0517,
+   "offset": 35,
+   "rms": 851.5444,
+   "start_sample": 38337
+  },
+  {
+   "hz": null,
+   "offset": 43,
+   "rms": 0.2997,
+   "start_sample": 44727
+  },
+  {
+   "hz": 436.939,
+   "offset": 51,
+   "rms": 851.5984,
+   "start_sample": 51116
+  },
+  {
+   "hz": null,
+   "offset": 59,
+   "rms": 0.287,
+   "start_sample": 57506
+  }
+ ]
+}
