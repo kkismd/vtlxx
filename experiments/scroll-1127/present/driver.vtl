@@ -1,0 +1,52 @@
+; #1130: Y/L are committed camera/resident start; K/N are their candidates.
+; W=step; OL=fixture special (1=two blanks, 2=late); OH=first completed.
+; Z=fixture counter. CL identifies the independent E1 exchange column.
+&=merge [
+ BL=0 AL=CL&16 %=AL [ BL=64 ] shadow=()
+]
+&=init [
+ pal=() C=0 K=0
+ *=C<32 [
+   prepare=() tiles=() merge=()
+   AL=CL&1 %=AL [ attrib=() ]
+   CL=CL+1
+ ]
+]
+&=enable,8 [
+ ~=:($2002) *=$2002,$80,1 ~=:($2002)
+ :=$2000,$80
+]
+&=camera [
+ K=Y+W %=K<0 [ K=0 ] %=K>768 [ K=768 ]
+ N=(K/16)-7 %=N<0 [ N=0 ] %=N>32 [ N=32 ]
+ %=NL!=LL [
+   %=NL>LL [ CL=NL+31 ] [ CL=NL ]
+   prepare=()
+ ] [
+   :=$06D5,KH&1|$80 :=$06D6,KL
+ ]
+]
+&=sprite,8 [ :=$0200,95 :=$0201,65 :=$0202,0 :=$0203,VL ]
+&=delay [
+ I=0 *=I<400 [ I=I+1 ]
+]
+&=commit [
+ %=NL!=LL [ merge=() ]
+ Y=K L=N
+]
+&=turn [
+ camera=() VL=KL&63+32
+ %=OL==1 [
+   ; VL is already complete: preserve old OAM page for the first DMA only.
+   partial=() sprite=() finish=()
+ ] [
+   sprite=()
+   %=OL==2 [ delay=() ]
+   %=OH [
+     %=NL!=LL [ whole=() ] [ plain=() ]
+   ] [ first=() OH=1 ]
+ ]
+ commit=()
+]
+&=idle,8 [ *=$0610,2,1 ]
+

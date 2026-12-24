@@ -1,0 +1,8 @@
+INIT resetToDriver=74073 driverToInit=450 init=177548 toEnable=13588 enableToFirstTurn=22 nt=1920 attr=128 palette=32
+SAMPLE x=0 scanline=-1 dot=310 v=0 t=0 fine=0
+SAMPLE x=256 scanline=-1 dot=307 v=1024 t=1024 fine=0
+SAMPLE x=512 scanline=-1 dot=307 v=0 t=0 fine=0
+PREP calls=25 entrySPdrop=8 valueDepth=0
+INITSTACK minSP=239 depth=2
+RESULT detail turns=261 presents=262 screenshotsChecked=269 minSP=233 depth=3 static=3845 lastX=512 lateNMI=7 lateImages=7 seams=2 fine=1 vSamples=3
+updates=262 periods=270
