@@ -33,7 +33,7 @@ fn check_map(cells: &[i16; 64], expected_rows: &[&str; 8]) {
         assert_eq!(machine.stack(), PREFIX);
         assert_eq!(machine.output(), expected.repeat(count).as_bytes());
         for register in b'A'..=b'Z' {
-            if !matches!(register, b'I' | b'J' | b'K') {
+            if !matches!(register, b'I'..=b'K') {
                 assert_eq!(
                     machine.register((register - b'A') as usize),
                     Some(register as i16 + 101)
