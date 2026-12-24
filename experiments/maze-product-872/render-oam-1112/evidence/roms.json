@@ -1,0 +1,110 @@
+{
+ "ally-fire": {
+  "rom": "e1f9cee89adf7ab757efd146c67d1683bdee03eaaa21b2782908e00cd64e6bd5",
+  "source": "9a2ebe5c89e934ee626619cde9e7bc1799377c34e36268df7cded4b8c82179fb",
+  "tail_diff": "fa11dd6a1c49fe2f4a82185ee3e4e026a70230f094466c66936f18bdc507711b",
+  "updates": 1
+ },
+ "ally-hit": {
+  "rom": "246040d2b75efb1c617c43afc4b06ce2ad6337fa651c49df54de91c12c53af16",
+  "source": "93591beccc71c43cbd513eadcfbd0884823d500f1afd8d94bee71b511b0000d3",
+  "tail_diff": "fa11dd6a1c49fe2f4a82185ee3e4e026a70230f094466c66936f18bdc507711b",
+  "updates": 1
+ },
+ "boot": {
+  "rom": "0aa61cc3478c93da451776cf136c5fd92cbeb7983b44a93d3537304f9ea20108",
+  "source": "439260c701da00e5cceed0c66610e642b658435c4ff0d514207688f117098225",
+  "tail_diff": "fa11dd6a1c49fe2f4a82185ee3e4e026a70230f094466c66936f18bdc507711b",
+  "updates": 2
+ },
+ "cancel": {
+  "rom": "dd35ebe87808b3405d94550b030390f1774144022e460d030c5a715947ecefa6",
+  "source": "2d2a8be2747b77474663d5a6bf3724b104c44e59856f8beecc69f07423d7e751",
+  "tail_diff": "fa11dd6a1c49fe2f4a82185ee3e4e026a70230f094466c66936f18bdc507711b",
+  "updates": 1
+ },
+ "cost": {
+  "rom": "1dc1484491e5a0e1217e86c0ae637026e15d82541335f7c3f091d5348d0496bf",
+  "source": "42c035b1b43e39cef2320f2a0e1ff729e6326b25b28b12d160f0b06910226653",
+  "tail_diff": "fa11dd6a1c49fe2f4a82185ee3e4e026a70230f094466c66936f18bdc507711b",
+  "updates": 2
+ },
+ "death": {
+  "rom": "fe1b5cc1123a3e550a355e1e3056447c405c5a7a99f96ccc20ead78fd2bd3c82",
+  "source": "cacdb22117ff86b911d9d44de12391e57d08d0548e5b1645e9e154e39eb9e68d",
+  "tail_diff": "fa11dd6a1c49fe2f4a82185ee3e4e026a70230f094466c66936f18bdc507711b",
+  "updates": 1
+ },
+ "edge-touch": {
+  "rom": "bf41e9acd592a8b5924c3b39e0e6050bf3d3fb6141c3eac007516d3a87a095fe",
+  "source": "a7a72eef9a2a73202d42072edaf3ad64dda9282efb430a7c0dab5723f1777d85",
+  "tail_diff": "fa11dd6a1c49fe2f4a82185ee3e4e026a70230f094466c66936f18bdc507711b",
+  "updates": 1
+ },
+ "edges": {
+  "rom": "5b8edac6ecdcf9e678720c92ad8458d9aeb02b6ae4c24cbfa651d434655ce808",
+  "source": "085b2f48f11df6eaad4e2cc55c0951452eeb089de65eb1657dab1fc5c2fa9c8a",
+  "tail_diff": "fa11dd6a1c49fe2f4a82185ee3e4e026a70230f094466c66936f18bdc507711b",
+  "updates": 5
+ },
+ "heading-down": {
+  "rom": "bdabe2ff1fbc537ceee98850bc91313fbe151375e760cf38454a127ab8469775",
+  "source": "84442a69168e97b9d1b05b96d5a5d665e26015a587e21e50a39812bcccc71116",
+  "tail_diff": "fa11dd6a1c49fe2f4a82185ee3e4e026a70230f094466c66936f18bdc507711b",
+  "updates": 1
+ },
+ "heading-right": {
+  "rom": "fe46d151c0edf76a5f59c27e8fb151ea960ba4ff60db0d6425a4a5a7e6ddeb1e",
+  "source": "cbb50f57ba5ad902a506ff951fcd0520afeebe48a06d47d216cdbd81b3cf1ba3",
+  "tail_diff": "fa11dd6a1c49fe2f4a82185ee3e4e026a70230f094466c66936f18bdc507711b",
+  "updates": 1
+ },
+ "horizontal-default": {
+  "rom": "a34bf0b88d96e9ddd415458d269893d79cb7dff67e9b6260edec8518120f1f73",
+  "source": "2d155e709466212c9a1ce57f2293ab5e5cfdc4b51b8b9c9b573e53e9ce95dfda",
+  "tail_diff": "fa11dd6a1c49fe2f4a82185ee3e4e026a70230f094466c66936f18bdc507711b",
+  "updates": 1
+ },
+ "last-hit": {
+  "rom": "987af2a0e21c4a8f7a6517127d25d352cd4ebdf0390fa3961c0f36f7625c46be",
+  "source": "1a9f4f68593aedd4c0fb52894bf377c339da57b3f74c5aedeafca1aea69645d1",
+  "tail_diff": "fa11dd6a1c49fe2f4a82185ee3e4e026a70230f094466c66936f18bdc507711b",
+  "updates": 1
+ },
+ "late": {
+  "rom": "6fa7264769b9c361629aea3d04e0549b55c03c71b1364a370c79fa6a3fdbde42",
+  "source": "4cd5dd5a0e26e5601f4e002b06f5dc90e60db4de4ec3210b9dcf38cb84ab3237",
+  "tail_diff": "22a7e62fc49b5fd6bfeebf4dd566b28111ef257c1ff996c555442d49ab3e763b",
+  "updates": 2
+ },
+ "load": {
+  "rom": "1dc1484491e5a0e1217e86c0ae637026e15d82541335f7c3f091d5348d0496bf",
+  "source": "42c035b1b43e39cef2320f2a0e1ff729e6326b25b28b12d160f0b06910226653",
+  "tail_diff": "fa11dd6a1c49fe2f4a82185ee3e4e026a70230f094466c66936f18bdc507711b",
+  "updates": 2
+ },
+ "outside-turn": {
+  "rom": "5a36da92dd2cb28c05dddd8605fe6a3bdf01a2310a8d03f72fc20505361b2f0f",
+  "source": "4cfda2376dbc5544e4316f3be5fcdc2d2131a5f88eff8a89f941d5fd68158ec1",
+  "tail_diff": "fa11dd6a1c49fe2f4a82185ee3e4e026a70230f094466c66936f18bdc507711b",
+  "updates": 1
+ },
+ "pad": {
+  "rom": "abb2903b0060c659e524a1f343c49c01c0e41bfc6a211a377523edb960bd162f",
+  "source": "4073109016830565d0c04b702d5947eccaffbbfe052a0ba870e6f127a30a9c42",
+  "tail_diff": "fa11dd6a1c49fe2f4a82185ee3e4e026a70230f094466c66936f18bdc507711b",
+  "updates": 2
+ },
+ "restart": {
+  "rom": "bee999385b66b267c6ee705cb4401135b6dca583087c9ddf7eb1c6ef75a61221",
+  "source": "3aad4f7823160b03839f3ec5b0c0cc50f5ae885cc35e915045c07b0664dcd02e",
+  "tail_diff": "fa11dd6a1c49fe2f4a82185ee3e4e026a70230f094466c66936f18bdc507711b",
+  "updates": 4
+ },
+ "reverse": {
+  "rom": "bb0fd9549bc465e73aec9e7e9a7acd94b4e775d236ab52862767f0b303240c96",
+  "source": "164f7e382f8aef58a3bcd16859d5d25da1b1159a80c6aafcff61a7e591c18d2a",
+  "tail_diff": "fa11dd6a1c49fe2f4a82185ee3e4e026a70230f094466c66936f18bdc507711b",
+  "updates": 1
+ }
+}

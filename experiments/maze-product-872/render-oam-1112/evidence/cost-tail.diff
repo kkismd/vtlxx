@@ -1,0 +1,37 @@
+--- 1111.tail
++++ 1112.tail
+@@ -40 +40,30 @@
+-&=sync,8 [ :=$0610,0 *=$0610,1,1 :=$0611,$C3 ]
++; Ordinary main owns the page. I is the offset, J is slot, K/D storage indices.
++&=oamwrite,8 [
++ :=($0200,IL),YL :=($0201,IL),TL :=($0202,IL),AL :=($0203,IL),XL
++]
++&=oamprep [
++ I=0 J=0
++ *=J<7 [
++  KL=JL+1 DL=JL+8 LL=@H(DL)
++  %=LL [
++   XL=@L(KL) YL=@H(KL)-1 AL=0
++   %=JL<5 [
++    TL=@L(DL)+3
++    %=JL==1 [ TL=TL+4 ]
++    %=JL>=2 [ TL=TL+8 ]
++   ] [ TL=15 ]
++  ] [ YL=255 TL=255 AL=255 XL=255 ]
++  oamwrite=() IL=IL+4 JL=JL+1
++ ]
++]
++&=firstdma,8 [
++ :=$0610,0 *=$0610,1,1 :=$2003,0 :=$4014,2 :=$2001,$1E :=$0611,$C3
++]
++&=present,8 [
++ :=$0610,0 *=$0610,1,1 :=$2003,0 :=$4014,2 :=$0611,$C3
++]
++; RESET has zeroed this main-only byte. Make the choice BEFORE clearing.
++&=show [
++ FL=:($0613)
++ %=FL [ present=() ] [ firstdma=() :=$0613,1 ]
++]
+@@ -52 +81 @@
+-&=turn [ begin=() game=() done=()  sync=() ]
++&=turn [ begin=() game=() done=() oamprep=()  show=() ]
