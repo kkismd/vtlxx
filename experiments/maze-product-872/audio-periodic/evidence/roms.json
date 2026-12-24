@@ -1,0 +1,182 @@
+{
+ "ally-fire": {
+  "enable": 14,
+  "nmi": 98,
+  "nmi_min_sp": 237,
+  "restored_at_marker": 3,
+  "rom": "69d8371e2b0e453e8618799dcdfaa0723fe398dbe41a39c940fc074ee565825b",
+  "source": "fd73fed8a54d4236252af423f582ed8798d350bb2404c2da677fa18d1448a5d7",
+  "updates": 1
+ },
+ "ally-hit": {
+  "enable": 14,
+  "nmi": 98,
+  "nmi_min_sp": 237,
+  "restored_at_marker": 3,
+  "rom": "bc47f9a82d495b6e596e68bca7b75f0c354526383abc1c154897f20480414b98",
+  "source": "93eb0d9c479dafc12a00338beda9be631b3feff77fffb74411710735b8df061f",
+  "updates": 1
+ },
+ "boot": {
+  "enable": 14,
+  "nmi": 98,
+  "nmi_min_sp": 237,
+  "restored_at_marker": 4,
+  "rom": "44bb5fb6776f54fd59ae1db51c62376d58672725cabd65aa86ae7e59ec79e48a",
+  "source": "36412efd6f8665a5a402d080135e19de581178c768c4f92f67e4f9791d5b832d",
+  "updates": 2
+ },
+ "cancel": {
+  "enable": 14,
+  "nmi": 98,
+  "nmi_min_sp": 237,
+  "restored_at_marker": 3,
+  "rom": "9b7fbd944f29d080f5b6247b7c10c7d59f55072e0eb59aefd20bb21a5a3d4d3a",
+  "source": "3a91ec81bf5601e5cd81deae2269cdeddbebebe87483acf9b152db5119d5bcfb",
+  "updates": 1
+ },
+ "cost": {
+  "enable": 14,
+  "nmi": 98,
+  "nmi_min_sp": 237,
+  "restored_at_marker": 257,
+  "rom": "dd22aa3934c7661b78e4701486e5dd808d30f4ac2a7ad3af78e14adb55de1b39",
+  "source": "fef2915697f34c65377ad6c91f8a1c959d498c984c894cde6f78a655fef34d2b",
+  "updates": 2
+ },
+ "death": {
+  "enable": 14,
+  "nmi": 98,
+  "nmi_min_sp": 237,
+  "restored_at_marker": 3,
+  "rom": "c9e9573a45d045697cc97f136909bcd940e886290607fc18f9cc304f4641a58f",
+  "source": "b5c87d14b989339f45ae42d477b498dd3e1ae829e3e3187a79faeb30ff8eea0f",
+  "updates": 1
+ },
+ "display": {
+  "enable": 14,
+  "nmi": 98,
+  "nmi_min_sp": 237,
+  "restored_at_marker": 7,
+  "rom": "031c77d6e7ab39b796d5123fd32e0db55ec64c56ea95235fcd8ac19c29b5ec44",
+  "source": "0f96ad06e91f5593dfec260826629d0248fa10e525ee9ca9a57f7e65a5f17912",
+  "updates": 5
+ },
+ "edge-touch": {
+  "enable": 14,
+  "nmi": 98,
+  "nmi_min_sp": 237,
+  "restored_at_marker": 3,
+  "rom": "90687817f2549da03fa96ea1471fbae938e64173c3906d7ad73320ca50bdecab",
+  "source": "019341b3816cddae7831c4436632a37d88142ba87433caaaf53cb94642cc1102",
+  "updates": 1
+ },
+ "edges": {
+  "enable": 14,
+  "nmi": 98,
+  "nmi_min_sp": 237,
+  "restored_at_marker": 7,
+  "rom": "c6338eb219f5d2d2e38cf6af2a3cafacd7fa7f5685884891e105b9dee18928a1",
+  "source": "b3757cc27a9e16e35ad7868b361257f41301b9570d643e16ba6fb0a438ed80dc",
+  "updates": 5
+ },
+ "heading-down": {
+  "enable": 14,
+  "nmi": 98,
+  "nmi_min_sp": 237,
+  "restored_at_marker": 3,
+  "rom": "cf349d00fffb18f95af2521576ebbf8faecc1d7ec89c99fae62e728399e68bd5",
+  "source": "aaa3ad85391706d0e2fb86a6965cd7f609b09728b3a2b154fa2528b524686d1c",
+  "updates": 1
+ },
+ "heading-right": {
+  "enable": 14,
+  "nmi": 98,
+  "nmi_min_sp": 237,
+  "restored_at_marker": 3,
+  "rom": "a7147941bb397d5501afce4a2c28ccfa49cfbd5a18766de69e19efe33a27a198",
+  "source": "7180c1ac8193635c84ebc6d880e59f4543fd553c4c17825f5f9cd32a16520a55",
+  "updates": 1
+ },
+ "horizontal-default": {
+  "enable": 14,
+  "nmi": 98,
+  "nmi_min_sp": 237,
+  "restored_at_marker": 3,
+  "rom": "27193120c768ffaba4a12269ff81c91b68dd4864c8bd98d755f07ee20336f4df",
+  "source": "f6c45491b82f8d0d49a79ddf89fc26ffec73897738dd8f35f1e43167295b5879",
+  "updates": 1
+ },
+ "last-hit": {
+  "enable": 14,
+  "nmi": 98,
+  "nmi_min_sp": 237,
+  "restored_at_marker": 3,
+  "rom": "011d7c6db220dda16c6cbcb97c5673e07703fe4eb7d9bc91bb03ab23aac48e6a",
+  "source": "a8d26bb82e9e1580378a0e6166f87f828998e7f05dad8bf17c9e03aadc202d18",
+  "updates": 1
+ },
+ "late": {
+  "enable": 14,
+  "nmi": 98,
+  "nmi_min_sp": 235,
+  "restored_at_marker": 18,
+  "rom": "8a04e06dfd13462965078174d48a8e10ef49f82f0bdc5e051787023d3f0779bf",
+  "source": "a4f5bf03e7154dfc5dcbe952d326d04fe45ab2fa86b11574238408dff8af7c0d",
+  "updates": 2
+ },
+ "load": {
+  "enable": 14,
+  "nmi": 98,
+  "nmi_min_sp": 237,
+  "restored_at_marker": 4,
+  "rom": "dd22aa3934c7661b78e4701486e5dd808d30f4ac2a7ad3af78e14adb55de1b39",
+  "source": "fef2915697f34c65377ad6c91f8a1c959d498c984c894cde6f78a655fef34d2b",
+  "updates": 2
+ },
+ "outside-turn": {
+  "enable": 14,
+  "nmi": 98,
+  "nmi_min_sp": 237,
+  "restored_at_marker": 3,
+  "rom": "81207b1cca0de7e06f1a8e0ad3ff8fcb15efc00df481c9a0f7e3f87eb61249e4",
+  "source": "f4349eb60fd4eba185e759ff0dc14e042dc6be9135ff3bed77e1c4dbaafcc0f3",
+  "updates": 1
+ },
+ "pad": {
+  "enable": 14,
+  "nmi": 98,
+  "nmi_min_sp": 237,
+  "restored_at_marker": 4,
+  "rom": "ab20fa6de0cd0ea65d24579fe9e196b150327c986112052711daabe25ef58713",
+  "source": "f09852abdf2feaa082515985df976fe10944a4b6c45e577c75ce9a27f3103245",
+  "updates": 2
+ },
+ "restart": {
+  "enable": 14,
+  "nmi": 98,
+  "nmi_min_sp": 237,
+  "restored_at_marker": 6,
+  "rom": "cc3f4e9b5184ae26c1c04fb9ba09b4934d69ecd2505d9f186131529265edda16",
+  "source": "5c77017b08055e048d89f57c0920fead3708cb742affaf03f6390b43af7815c5",
+  "updates": 4
+ },
+ "restart-late": {
+  "enable": 14,
+  "nmi": 98,
+  "nmi_min_sp": 235,
+  "restored_at_marker": 34,
+  "rom": "7b244446180baf1f5f9622f26c45e209ef2f9e6f17ca7d109829d5104822fb37",
+  "source": "f134015f9356f9b36b7874126355d7d192c6d256309d08a6cd26619eea5e4e36",
+  "updates": 4
+ },
+ "reverse": {
+  "enable": 14,
+  "nmi": 98,
+  "nmi_min_sp": 237,
+  "restored_at_marker": 3,
+  "rom": "f5e557d718865e465093bf66face21cd450b1558fbf8e2c7134a013da00446d3",
+  "source": "78535ffe79a15fa73989e942174a3c1e8fb943e44691cfffd0e2bf317c5696df",
+  "updates": 1
+ }
+}
