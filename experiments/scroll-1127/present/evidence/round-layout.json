@@ -1,0 +1,148 @@
+{
+  "entry": {
+    "rowput": 42145,
+    "row": 42203,
+    "banka": 42278,
+    "bankb": 42430,
+    "bankc": 42582,
+    "bankd": 42734,
+    "terrain": 42886,
+    "attrput": 42964,
+    "leftpair": 43008,
+    "rgtpair": 43054,
+    "attrs": 43114,
+    "headers": 43284,
+    "prepare": 43337,
+    "apuinit": 43348,
+    "notify": 43380,
+    "tiles": 43418,
+    "attrib": 43804,
+    "pal": 43950,
+    "first": 44140,
+    "plain": 44196,
+    "whole": 44247,
+    "partial": 44831,
+    "finish": 45081,
+    "shadow": 45473,
+    "merge": 45627,
+    "init": 45653,
+    "enable": 45734,
+    "camera": 45756,
+    "sprite": 46036,
+    "delay": 46058,
+    "commit": 46118,
+    "turn": 46148,
+    "idle": 46236
+  },
+  "stop": {
+    "rowput": 42202,
+    "row": 42277,
+    "banka": 42429,
+    "bankb": 42581,
+    "bankc": 42733,
+    "bankd": 42885,
+    "terrain": 42963,
+    "attrput": 43007,
+    "leftpair": 43053,
+    "rgtpair": 43113,
+    "attrs": 43283,
+    "headers": 43336,
+    "prepare": 43347,
+    "apuinit": 43379,
+    "notify": 43417,
+    "tiles": 43803,
+    "attrib": 43949,
+    "pal": 44139,
+    "first": 44195,
+    "plain": 44246,
+    "whole": 44830,
+    "partial": 45080,
+    "finish": 45472,
+    "shadow": 45626,
+    "merge": 45652,
+    "init": 45733,
+    "enable": 45755,
+    "camera": 46035,
+    "sprite": 46057,
+    "delay": 46117,
+    "commit": 46147,
+    "turn": 46235,
+    "idle": 46246
+  },
+  "segments": {
+    "ZEROPAGE": [
+      0,
+      107,
+      108
+    ],
+    "TARGET_BSS": [
+      768,
+      1294,
+      527
+    ],
+    "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+    ],
+    "HOST_CODE": [
+      2126,
+      10346,
+      8221
+    ],
+    "HOST_RODATA": [
+      10347,
+      10415,
+      69
+    ],
+    "HOST_BSS": [
+      10416,
+      14642,
+      4227
+    ],
+    "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+    ],
+    "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+    ],
+    "ARENA": [
+      40954,
+      65529,
+      24576
+    ]
+  },
+  "end": 46550,
+  "driver": 46447,
+  "arena_bytes": 5596,
+  "spbase": 33,
+  "depth": 0,
+  "nmi": 34283,
+  "rti": 34296,
+  "reset": 34198,
+  "wait": [
+    44145,
+    44201,
+    44252,
+    44836,
+    45086
+  ],
+  "dma": [
+    44161,
+    44217,
+    44268,
+    44852,
+    45102
+  ],
+  "publish": [
+    44191,
+    44242,
+    44826,
+    45076,
+    45468
+  ]
+}
