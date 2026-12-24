@@ -1,0 +1,3 @@
+wrong-bank: output c=0 @0660 expected=01 got=1d
+top-bottom: output c=0 @0660 expected=01 got=0e
+last-mask: output c=0 @06b7 expected=9b got=8b

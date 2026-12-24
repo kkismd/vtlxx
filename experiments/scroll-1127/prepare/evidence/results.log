@@ -1,0 +1,17 @@
+CASE c=0 camera=0 terrain=3010 attr=1153 header=77 admin=24 total=4264 withJSR=4270 entrySP=F7 minSP=EF depth=2
+PAGE c=0 reads/cross BL:15/0 BR:15/0 HALF:1/0 MAPA:15/12 OFFSET:1/0 PAL:15/0 QUADBL:7/0 TL:15/0 TR:15/0
+CASE c=15 camera=180 terrain=3013 attr=1274 header=77 admin=24 total=4388 withJSR=4394 entrySP=F7 minSP=EF depth=2
+PAGE c=15 reads/cross BL:15/0 BR:15/0 HALF:1/0 MAPA:15/15 OFFSET:1/0 PAL:15/0 QUADBR:7/0 QUADTR:8/0 TL:15/0 TR:15/0
+CASE c=16 camera=192 terrain=2997 attr=1166 header=77 admin=24 total=4264 withJSR=4270 entrySP=F7 minSP=EF depth=2
+PAGE c=16 reads/cross BL:15/0 BR:15/0 HALF:1/0 MAPB:15/0 OFFSET:1/0 PAL:15/0 QUADBL:7/0 TL:15/0 TR:15/0
+CASE c=31 camera=372 terrain=2997 attr=1287 header=77 admin=24 total=4385 withJSR=4391 entrySP=F7 minSP=EF depth=2
+PAGE c=31 reads/cross BL:15/0 BR:15/0 HALF:1/0 MAPB:15/0 OFFSET:1/0 PAL:15/0 QUADBR:7/0 QUADTR:8/0 TL:15/0 TR:15/0
+CASE c=32 camera=384 terrain=2997 attr=1153 header=77 admin=24 total=4251 withJSR=4257 entrySP=F7 minSP=EF depth=2
+PAGE c=32 reads/cross BL:15/0 BR:15/0 HALF:1/0 MAPC:15/0 OFFSET:1/0 PAL:15/0 QUADBL:7/0 TL:15/0 TR:15/0
+CASE c=47 camera=564 terrain=2999 attr=1274 header=77 admin=24 total=4374 withJSR=4380 entrySP=F7 minSP=EF depth=2
+PAGE c=47 reads/cross BL:15/0 BR:15/0 HALF:1/0 MAPC:15/2 OFFSET:1/0 PAL:15/0 QUADBR:7/0 QUADTR:8/0 TL:15/0 TR:15/0
+CASE c=48 camera=576 terrain=2996 attr=1166 header=77 admin=24 total=4263 withJSR=4269 entrySP=F7 minSP=EF depth=2
+PAGE c=48 reads/cross BL:15/0 BR:15/0 HALF:1/0 MAPD:15/0 OFFSET:1/0 PAL:15/0 QUADBL:7/0 TL:15/0 TR:15/0
+CASE c=63 camera=756 terrain=3001 attr=1287 header=77 admin=24 total=4389 withJSR=4395 entrySP=F7 minSP=EF depth=2
+PAGE c=63 reads/cross BL:15/0 BR:15/0 HALF:1/0 MAPD:15/5 OFFSET:1/0 PAL:15/0 QUADBR:7/0 QUADTR:8/0 TL:15/0 TR:15/0
+E1_SCROLL_PREPARE_OK
