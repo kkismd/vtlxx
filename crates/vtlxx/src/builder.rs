@@ -6,7 +6,7 @@ use std::{
 
 use crate::executable::{
     ByteAlu, ByteCondition, ByteInstruction, ByteOperand, ByteSelector, ByteWaitCondition,
-    ExecutableBody, ExecutableId, Instruction, PureByte, StaticDataId,
+    ExecutableBody, ExecutableId, Instruction, PureByte, ShiftDirection, StaticDataId,
 };
 
 static NEXT_OWNER: AtomicUsize = AtomicUsize::new(1);
@@ -131,6 +131,11 @@ impl ByteBodyBuilder {
         self.seed_working()?;
         Self::check_operand(operand)?;
         self.code.push(ByteInstruction::Alu(op, operand));
+        Ok(())
+    }
+    pub(crate) fn shift(&mut self, direction: ShiftDirection, count: u8) -> Result<(), BuildError> {
+        self.seed_working()?;
+        self.code.push(ByteInstruction::Shift(direction, count));
         Ok(())
     }
     pub(crate) fn store(&mut self, address: u16) -> Result<(), BuildError> {

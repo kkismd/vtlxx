@@ -10,7 +10,7 @@ use crate::{
     executable::{
         ByteAlu, ByteComparison, ByteCondition, ByteInstruction, ByteOperand, ByteSelector,
         ByteWaitCondition, Executable, ExecutableBody, ExecutableId, Instruction, PureByte,
-        RuntimeError, StaticDataId,
+        RuntimeError, ShiftDirection, StaticDataId,
     },
     primitive::Primitive,
     source::{SourceError, compile_source},
@@ -464,6 +464,12 @@ impl Machine {
                         ByteAlu::Sub => value.wrapping_sub(rhs),
                     };
                 }
+                ByteInstruction::Shift(direction, count) => {
+                    value = match direction {
+                        ShiftDirection::Left => value << count,
+                        ShiftDirection::Right => value >> count,
+                    };
+                }
                 ByteInstruction::Store(address) => self.write_byte(address as Cell, value),
                 ByteInstruction::StoreIndexed(base, index) => {
                     let offset = self.registers[index] as u16 as u8;
@@ -524,6 +530,18 @@ impl Machine {
                     match next {
                         Instruction::PushConst(value) => {
                             self.value_stack.push(value);
+                            instruction += 1;
+                        }
+                        Instruction::Shift(direction, count) => {
+                            let top = self
+                                .value_stack
+                                .last_mut()
+                                .ok_or(RuntimeError::StackUnderflow)?;
+                            let bits = *top as u16;
+                            *top = match direction {
+                                ShiftDirection::Left => bits << count,
+                                ShiftDirection::Right => bits >> count,
+                            } as Cell;
                             instruction += 1;
                         }
                         Instruction::ReadRegisterByte(index, selector) => {

@@ -79,6 +79,12 @@ pub(crate) enum ByteAlu {
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ShiftDirection {
+    Left,
+    Right,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum ByteWaitCondition {
     Clear,
     AnySet,
@@ -92,6 +98,7 @@ pub(crate) enum ByteInstruction {
     LoadStatic(StaticDataId, PureByte),
     Wait(u16, NonZeroU8, ByteWaitCondition),
     Alu(ByteAlu, ByteOperand),
+    Shift(ShiftDirection, u8),
     Store(u16),
     StoreIndexed(u16, usize),
     StoreCell(usize, ByteSelector),
@@ -100,6 +107,7 @@ pub(crate) enum ByteInstruction {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Instruction {
     PushConst(Cell),
+    Shift(ShiftDirection, u8),
     ReadRegisterByte(usize, ByteSelector),
     ByteAssignment(Vec<ByteInstruction>),
     ReadStorageByte(ByteSelector),

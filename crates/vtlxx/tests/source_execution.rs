@@ -1,6 +1,170 @@
 use vtlxx::{CompileError, Machine, RuntimeError, SourceError};
 
 #[test]
+fn logical_shifts_have_width_specific_results_and_do_not_touch_the_prefix() {
+    let prefix = (1..=41).map(|n| format!("~={n} ")).collect::<String>();
+    let expected = (1..=41).collect::<Vec<i16>>();
+    for (count, left, right) in [
+        (1, 0x234E_u16, 0x48D3),
+        (4, 0x1A70, 0x091A),
+        (7, 0xD380, 0x0123),
+        (8, 0xA700, 0x0091),
+        (15, 0x8000, 1),
+    ] {
+        let source = format!("{prefix} ~=99,$91A7 A=~>>{count} B=$91A7<<{count} C=~");
+        let m = Machine::new().execute_source(&source).unwrap();
+        assert_eq!(
+            (m.register(0), m.register(1), m.register(2)),
+            (Some(right), Some(left as i16), Some(99))
+        );
+        assert_eq!(m.stack(), expected);
+    }
+    for (count, left, right) in [(1, 0x4A, 0x52), (4, 0x50, 0x0A), (7, 0x80, 1)] {
+        let source = format!(
+            "{prefix} A=$3CA5 B=$5EA5 C=$A503 D=$A504 Z=$CAFE \
+             &=p,8 [ AL=AL<<{count} DH=DH>>{count} ] p=() BL=BL>>{count} CH=CH<<{count}"
+        );
+        let m = Machine::new().execute_source(&source).unwrap();
+        for (index, bits) in [
+            (0, 0x3C00 | left),
+            (1, 0x5E00 | right),
+            (2, left * 256 + 3),
+            (3, right * 256 + 4),
+            (25, 0xCAFE_u16),
+        ] {
+            assert_eq!(m.register(index), Some(bits as i16), "{source} reg {index}");
+        }
+        assert_eq!(m.stack(), expected);
+    }
+    assert_eq!(
+        Machine::new().execute_source("A=~>>1").map(|_| ()),
+        Err(SourceError::Runtime(RuntimeError::StackUnderflow))
+    );
+}
+
+#[test]
+fn logical_shift_composes_left_to_right_and_binds_counts_in_each_owner() {
+    let mut m = Machine::new();
+    m.set_input(std::io::Cursor::new([0x51, 0xA3, 0xE2]));
+    let m = m
+        .execute_source(concat!(
+            ".FOUR:=4 .ONE:=1 &=p,8 [ ~=BL>>.FOUR+2 CL=~<<.ONE ] ",
+            "&=q [ D=($FFFF>>.FOUR)+2 EL=BL>>.ONE+2 ] ",
+            "B=$A5 A=($<<8)|$ F=$ G=-1/16 H=-1%16 I=$FFFF>>$4 ",
+            "J=1<<2+3 K=1+(2<<3) L=$91A7>>8>=145 M=2<1<<1 N=1>2 O=2<=2 ",
+            "PL=$80<<1 QL=$FF>>1 RL=$80>>7 SL=$FF<<7 T=$8000>>15 U=$8000<<1 "
+        ))
+        .unwrap()
+        .execute_source(".FOUR:=1 .ONE:=7 p=() q=()")
+        .unwrap();
+    for (index, value) in [
+        (0, 0x51A3),
+        (1, 165),
+        (2, 24),
+        (3, 4097),
+        (4, 84),
+        (5, 226),
+        (6, 0),
+        (7, -1),
+        (8, 4095),
+        (9, 7),
+        (10, 17),
+        (11, 1),
+        (12, 0),
+        (13, 0),
+        (14, 1),
+        (15, 0),
+        (16, 127),
+        (17, 1),
+        (18, 128),
+        (19, 1),
+        (20, 0),
+    ] {
+        assert_eq!(m.register(index), Some(value), "register {index}");
+    }
+    assert!(m.stack().is_empty());
+}
+
+#[test]
+fn invalid_counts_and_restricted_contexts_do_not_start_runtime() {
+    struct NoOutput;
+    impl std::io::Write for NoOutput {
+        fn write(&mut self, _: &[u8]) -> std::io::Result<usize> {
+            panic!("runtime started")
+        }
+        fn flush(&mut self) -> std::io::Result<()> {
+            Ok(())
+        }
+    }
+    let rejects = |bad: &str| {
+        let mut m = Machine::new();
+        m.set_output(NoOutput);
+        let source = format!(r#"?="before" .TABLE:=[1] .ZERO:=0 {bad}"#);
+        assert!(
+            matches!(m.execute_source(&source), Err(SourceError::Compile(_))),
+            "{source}"
+        );
+    };
+    for count in [
+        "",
+        "0",
+        "-0",
+        "-1",
+        "16",
+        "256",
+        "$0101",
+        "$FFFF",
+        "$00001",
+        "$a",
+        ".ZERO",
+        ".NO",
+        ".TABLE",
+        ".TABLE(0)",
+        "B",
+        "BL",
+        ":(1)",
+        "~",
+        "(1+2)",
+        "$",
+        "'1'",
+        "1(2)",
+        "+1",
+        ">1",
+        "１",
+        "255",
+    ] {
+        for bad in [
+            format!("A=1<<{count}"),
+            format!("AL=1>>{count}"),
+            format!("&=p,8 [ ~=1<<{count} ]"),
+        ] {
+            rejects(&bad);
+        }
+    }
+    for bad in [
+        "AL=1<<8",
+        "&=p,8 [ ~=1>>8 ]",
+        "A=1>>.NN .NN:=2",
+        "A=1< <2",
+        "AL=1> >2",
+        "A=>>1",
+        "AL=<<1",
+        "AL=1 BL=~>>1",
+        "&=p,8 [ ~=~<<1 ]",
+        ".NN:=4<<1",
+        ".TB:=[1<<1]",
+        "^=1<<1",
+        "%=AL<<1 [ ]",
+        "@L=1,2<<1",
+        "AL=@H(1<<1)",
+        "AL=.TABLE(0>>1)",
+        "&=p,8 [ ~=:(1<<1) ]",
+    ] {
+        rejects(bad);
+    }
+}
+
+#[test]
 fn bitwise_operators_follow_existing_expression_rules() {
     let mut machine = Machine::new();
     machine = machine

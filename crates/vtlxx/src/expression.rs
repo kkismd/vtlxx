@@ -16,7 +16,7 @@ pub(crate) fn compile_rhs(
     builder: &mut CodeBuilder,
 ) -> Result<(), CompileError> {
     let mut parser = Parser {
-        chars: source.chars().collect(),
+        source,
         position: 0,
         machine,
         names,
@@ -28,7 +28,8 @@ pub(crate) fn compile_rhs(
 }
 
 struct Parser<'a> {
-    chars: Vec<char>,
+    source: &'a str,
+    // Byte offset at a UTF-8 boundary, also accepted by the name/literal scanner.
     position: usize,
     machine: &'a Machine,
     names: &'a NameTable,
@@ -37,12 +38,16 @@ struct Parser<'a> {
 
 impl Parser<'_> {
     fn peek(&self) -> Option<char> {
-        self.chars.get(self.position).copied()
+        self.source[self.position..].chars().next()
+    }
+
+    fn next_char(&self) -> Option<char> {
+        self.source[self.position..].chars().nth(1)
     }
 
     fn consume(&mut self, expected: char) -> bool {
         if self.peek() == Some(expected) {
-            self.position += 1;
+            self.position += expected.len_utf8();
             true
         } else {
             false
@@ -76,6 +81,14 @@ impl Parser<'_> {
                 None => return Err(CompileError::Syntax),
                 _ => {}
             }
+            if let Some((direction, count)) =
+                self.names.shift(self.source, &mut self.position, 16)?
+            {
+                self.builder
+                    .emit(Instruction::Shift(direction, count))
+                    .map_err(|_| CompileError::Builder)?;
+                continue;
+            }
             let operator = self.operator()?;
             self.value()?;
             self.builder.emit_call(operator);
@@ -100,11 +113,10 @@ impl Parser<'_> {
         }
         if current == '$'
             && self
-                .chars
-                .get(self.position + 1)
+                .next_char()
                 .is_some_and(|c| matches!(c, '0'..='9' | 'A'..='F'))
         {
-            let (value, count) = cell::scan_hex(self.chars[self.position + 1..].iter().copied())
+            let (value, count) = cell::scan_hex(self.source[self.position + 1..].chars())
                 .map_err(|_| CompileError::Syntax)?;
             self.position += count + 1;
             self.builder
@@ -113,11 +125,7 @@ impl Parser<'_> {
             return Ok(());
         }
         if current.is_ascii_digit()
-            || (current == '-'
-                && self
-                    .chars
-                    .get(self.position + 1)
-                    .is_some_and(char::is_ascii_digit))
+            || (current == '-' && self.next_char().is_some_and(|c| c.is_ascii_digit()))
         {
             return self.literal();
         }
@@ -125,7 +133,7 @@ impl Parser<'_> {
             return Err(CompileError::Syntax);
         }
         if current == '@' {
-            let selector = match self.chars.get(self.position + 1) {
+            let selector = match self.next_char() {
                 Some('H') => Some(ByteSelector::High),
                 Some('L') => Some(ByteSelector::Low),
                 _ => None,
@@ -143,9 +151,8 @@ impl Parser<'_> {
             }
         }
         if let Some((index, selector)) = self
-            .chars
-            .get(self.position + 1)
-            .and_then(|&next| register_byte(current, next))
+            .next_char()
+            .and_then(|next| register_byte(current, next))
         {
             self.position += 2;
             self.builder
@@ -153,7 +160,7 @@ impl Parser<'_> {
                 .map_err(|_| CompileError::Builder)?;
             return Ok(());
         }
-        self.position += 1;
+        self.position += current.len_utf8();
         let role = if self.consume('(') {
             self.operand_list(Some(')'), false)?;
             SourceRole::AppliedRead
@@ -184,8 +191,8 @@ impl Parser<'_> {
         {
             self.position += 1;
         }
-        let name: String = self.chars[start..self.position].iter().collect();
-        match self.names.lookup(&name) {
+        let name = &self.source[start..self.position];
+        match self.names.lookup(name) {
             Some(NamedValue::Integer(value)) => {
                 if self.peek() == Some('(') {
                     return Err(CompileError::Syntax);
@@ -216,15 +223,11 @@ impl Parser<'_> {
     /// `'` itself between single quotes, with no escape syntax (ADR #613).
     /// It lowers to the same `PushConst` as a decimal integer literal.
     fn char_literal(&mut self) -> Result<(), CompileError> {
-        let payload = self
-            .chars
-            .get(self.position + 1)
-            .copied()
-            .ok_or(CompileError::Syntax)?;
+        let payload = self.next_char().ok_or(CompileError::Syntax)?;
         if !payload.is_ascii() || !('\u{20}'..='\u{7e}').contains(&payload) || payload == '\'' {
             return Err(CompileError::Syntax);
         }
-        if self.chars.get(self.position + 2) != Some(&'\'') {
+        if self.source.as_bytes().get(self.position + 2) != Some(&b'\'') {
             return Err(CompileError::Syntax);
         }
         self.position += 3;
@@ -242,7 +245,7 @@ impl Parser<'_> {
         while self.peek().is_some_and(|c| c.is_ascii_digit()) {
             self.position += 1;
         }
-        let text: String = self.chars[start..self.position].iter().collect();
+        let text = &self.source[start..self.position];
         let value: Cell = text.parse().map_err(|_| CompileError::Syntax)?;
         self.builder
             .emit(Instruction::PushConst(value))
@@ -252,7 +255,7 @@ impl Parser<'_> {
 
     fn operator(&mut self) -> Result<crate::executable::ExecutableId, CompileError> {
         let current = self.peek().ok_or(CompileError::Syntax)?;
-        let next = self.chars.get(self.position + 1).copied();
+        let next = self.next_char();
         let composite = match (current, next) {
             ('=', Some('=')) => Some(Primitive::Eq),
             ('!', Some('=')) => Some(Primitive::Ne),
@@ -270,7 +273,7 @@ impl Parser<'_> {
         if matches!(current, '=' | '(' | ')' | '[' | '~' | '"' | ';') {
             return Err(CompileError::Syntax);
         }
-        self.position += 1;
+        self.position += current.len_utf8();
         self.machine
             .resolve(current, SourceRole::BinaryOperator)
             .ok_or(CompileError::UndefinedBinding)
@@ -285,6 +288,31 @@ mod tests {
         let mut builder = CodeBuilder::new();
         compile_rhs(source, machine, &NameTable::default(), &mut builder).unwrap();
         builder.finish().unwrap().into_instructions()
+    }
+
+    #[test]
+    fn shift_lowers_only_the_evaluated_value_and_immediate_operations() {
+        use crate::executable::ShiftDirection::{Left, Right};
+        let mut machine = Machine::new();
+        let custom = machine
+            .publish_initial(
+                'λ',
+                SourceRole::BinaryOperator,
+                CodeBuilder::new().finish().unwrap(),
+            )
+            .unwrap();
+        assert_eq!(
+            instructions(&machine, ":(42)>>4<<$Fλ1"),
+            vec![
+                Instruction::PushConst(42),
+                Instruction::Call(machine.resolve(':', SourceRole::AppliedRead).unwrap()),
+                Instruction::Shift(Right, 4),
+                Instruction::Shift(Left, 15),
+                Instruction::PushConst(1),
+                Instruction::Call(custom),
+                Instruction::Return,
+            ]
+        );
     }
 
     #[test]
