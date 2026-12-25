@@ -1,0 +1,851 @@
+{
+  "backend": [
+    [
+      "raw",
+      0,
+      1,
+      10,
+      1,
+      1
+    ],
+    [
+      "raw",
+      0,
+      1,
+      11,
+      1,
+      0
+    ],
+    [
+      "raw",
+      0,
+      1,
+      12,
+      1,
+      0
+    ],
+    [
+      "raw",
+      1,
+      15,
+      66,
+      1,
+      1
+    ],
+    [
+      "raw",
+      1,
+      15,
+      67,
+      1,
+      0
+    ],
+    [
+      "raw",
+      1,
+      15,
+      68,
+      1,
+      0
+    ],
+    [
+      "raw",
+      2,
+      4,
+      24,
+      1,
+      3
+    ],
+    [
+      "raw",
+      1,
+      0,
+      24,
+      1,
+      3
+    ],
+    [
+      "raw",
+      0,
+      16,
+      72,
+      1,
+      3
+    ],
+    [
+      "raw",
+      0,
+      4,
+      24,
+      0,
+      3
+    ],
+    [
+      "sim",
+      0,
+      1,
+      10,
+      1,
+      1
+    ],
+    [
+      "sim",
+      0,
+      1,
+      11,
+      1,
+      0
+    ],
+    [
+      "sim",
+      0,
+      1,
+      12,
+      1,
+      0
+    ],
+    [
+      "sim",
+      1,
+      15,
+      66,
+      1,
+      1
+    ],
+    [
+      "sim",
+      1,
+      15,
+      67,
+      1,
+      0
+    ],
+    [
+      "sim",
+      1,
+      15,
+      68,
+      1,
+      0
+    ],
+    [
+      "sim",
+      2,
+      4,
+      24,
+      1,
+      3
+    ],
+    [
+      "sim",
+      1,
+      0,
+      24,
+      1,
+      3
+    ],
+    [
+      "sim",
+      0,
+      16,
+      72,
+      1,
+      3
+    ],
+    [
+      "sim",
+      0,
+      4,
+      24,
+      0,
+      3
+    ],
+    [
+      "cross",
+      0,
+      1,
+      10,
+      1,
+      1
+    ],
+    [
+      "cross",
+      0,
+      1,
+      11,
+      1,
+      0
+    ],
+    [
+      "cross",
+      0,
+      1,
+      12,
+      1,
+      0
+    ],
+    [
+      "cross",
+      1,
+      15,
+      66,
+      1,
+      1
+    ],
+    [
+      "cross",
+      1,
+      15,
+      67,
+      1,
+      0
+    ],
+    [
+      "cross",
+      1,
+      15,
+      68,
+      1,
+      0
+    ],
+    [
+      "cross",
+      2,
+      4,
+      24,
+      1,
+      3
+    ],
+    [
+      "cross",
+      1,
+      0,
+      24,
+      1,
+      3
+    ],
+    [
+      "cross",
+      0,
+      16,
+      72,
+      1,
+      3
+    ],
+    [
+      "cross",
+      0,
+      4,
+      24,
+      0,
+      3
+    ]
+  ],
+  "base": "07491c238248e9ef3e085e358178c409f34af7d3",
+  "c1_merge": "256a9b0a1c77a457af65f43a552831691af10377",
+  "c1_patch_sha256": "98e2684ab75f90b84187bcead102712660b6f75825e40de11b9434c42a3f7da9",
+  "c2_patch_sha256": "102bdb7377a5a81c3e3faaca2ebd81491e157c424ffbf5b228592498dbc102ac",
+  "cli": {
+    "framing": 21,
+    "native": 21,
+    "positives": 57,
+    "rejected": 27,
+    "runtime_failures": 2,
+    "sim": 107
+  },
+  "tools": {
+    "ca65": "1c80808a88241e9035beb1435ddfcddaf4922bab9930eb381258aff41950a215",
+    "ld65": "fcc77e1ac70ace1a9ddfdf874e6c3337a3fda6916ec88454d8f6edff9d285fa9",
+    "mesen": "95bcda9d4ff6428937183093386d993649c2d740273871ced78217d3d8f234d0",
+    "py65": "1.2.0",
+    "rust": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "sim65": "46b1c1855d379e03c4c49a84ab23e9104fc1a40ac2609bc4d0f42a7e329c1edc"
+  },
+  "variants": {
+    "C1": {
+      "products": {
+        "cross": {
+          "bytes": 10022,
+          "segments": {
+            "ARENA": [
+              40954,
+              24576
+            ],
+            "HOST_BSS": [
+              10524,
+              4227
+            ],
+            "HOST_CODE": [
+              2126,
+              8329
+            ],
+            "HOST_ENTRY": [
+              2048,
+              78
+            ],
+            "HOST_RODATA": [
+              10455,
+              69
+            ],
+            "TARGET_BSS": [
+              768,
+              527
+            ],
+            "TARGET_CODE": [
+              32768,
+              1536
+            ],
+            "TARGET_RODATA": [
+              34304,
+              10
+            ],
+            "ZEROPAGE": [
+              0,
+              108
+            ]
+          },
+          "sha256": "7ef0beb73284ba0db83899f7d1367b3596d96d2ad314d18c599cf03ee7cad00f"
+        },
+        "raw": {
+          "bytes": 9838,
+          "segments": {
+            "BSS": [
+              10350,
+              29323
+            ],
+            "CODE": [
+              529,
+              9742
+            ],
+            "ENTRY": [
+              512,
+              17
+            ],
+            "RODATA": [
+              10271,
+              79
+            ],
+            "ZEROPAGE": [
+              0,
+              108
+            ]
+          },
+          "sha256": "c9a3118040ce5414400fc6441c81f0a12e5c06756f8492c06392ad883927112d"
+        },
+        "sim": {
+          "bytes": 10368,
+          "segments": {
+            "BSS": [
+              10868,
+              29323
+            ],
+            "CODE": [
+              553,
+              10163
+            ],
+            "DATA": [
+              10797,
+              71
+            ],
+            "EXEHDR": [
+              0,
+              12
+            ],
+            "ONCE": [
+              541,
+              12
+            ],
+            "RODATA": [
+              10716,
+              81
+            ],
+            "STARTUP": [
+              512,
+              29
+            ],
+            "ZEROPAGE": [
+              0,
+              134
+            ]
+          },
+          "sha256": "b7002fce9e834d4c537ba3ba77ac502011fad81faddac3c0e009203287187f52"
+        }
+      },
+      "roms": {
+        "oldbyte": {
+          "body_B": 8,
+          "code_hex": "a5234a4a4a4a8521",
+          "compile": {
+            "cross": {
+              "arena_bytes": 59,
+              "cycles": 22191,
+              "entry_sp": 255,
+              "hw_used": 25,
+              "min_sp": 230
+            },
+            "raw": {
+              "arena_bytes": 59,
+              "cycles": 22098,
+              "entry_sp": 253,
+              "hw_used": 23,
+              "min_sp": 230
+            }
+          },
+          "guard_cross": false,
+          "rom_sha256": "fc3c05f84757d8fd83d4ef4dee55e0bd60f430310051583965c24129e3b55948",
+          "source_sha256": "b0ce6b9022731c6fb3ee700d46789b06fccf8e9ac4d4a314e30a47da3d9a9e74",
+          "target_log": "WORD_METRIC body=14 shift=0 sp=249 depth=2 peak=2 mmio=0"
+        },
+        "oldcopy": {
+          "body_B": 8,
+          "code_hex": "a523a62485218622",
+          "compile": {
+            "cross": {
+              "arena_bytes": 59,
+              "cycles": 20741,
+              "entry_sp": 255,
+              "hw_used": 21,
+              "min_sp": 234
+            },
+            "raw": {
+              "arena_bytes": 59,
+              "cycles": 20647,
+              "entry_sp": 253,
+              "hw_used": 19,
+              "min_sp": 234
+            }
+          },
+          "guard_cross": false,
+          "rom_sha256": "58557632a0c2b256036bc70f5777ce49e6952d2545e55584a37a7129b184f851",
+          "source_sha256": "e5b43890e5600eaeab0b5e3c43a87e1c5068c26ecce0f162961fdc4192f2cc24",
+          "target_log": "WORD_METRIC body=12 shift=0 sp=249 depth=2 peak=2 mmio=0"
+        },
+        "oldword": {
+          "body_B": 22,
+          "code_hex": "a523a624201e80a901a200201e80207183a200206c80",
+          "compile": {
+            "cross": {
+              "arena_bytes": 73,
+              "cycles": 22129,
+              "entry_sp": 255,
+              "hw_used": 24,
+              "min_sp": 231
+            },
+            "raw": {
+              "arena_bytes": 73,
+              "cycles": 22036,
+              "entry_sp": 253,
+              "hw_used": 22,
+              "min_sp": 231
+            }
+          },
+          "guard_cross": false,
+          "rom_sha256": "c12c3e85eedcd93d702f3321c472169196b20b675bbfe72f96b4299a74346ed0",
+          "source_sha256": "c31da094b11c985ccb7f217860e4fc43540642be265c9eb887148bb70dbf3345",
+          "target_log": "WORD_METRIC body=261 shift=0 sp=249 depth=2 peak=4 mmio=0"
+        }
+      }
+    },
+    "C2": {
+      "products": {
+        "cross": {
+          "bytes": 10141,
+          "segments": {
+            "ARENA": [
+              40954,
+              24576
+            ],
+            "HOST_BSS": [
+              10643,
+              4227
+            ],
+            "HOST_CODE": [
+              2126,
+              8440
+            ],
+            "HOST_ENTRY": [
+              2048,
+              78
+            ],
+            "HOST_RODATA": [
+              10566,
+              77
+            ],
+            "TARGET_BSS": [
+              768,
+              527
+            ],
+            "TARGET_CODE": [
+              32768,
+              1536
+            ],
+            "TARGET_RODATA": [
+              34304,
+              10
+            ],
+            "ZEROPAGE": [
+              0,
+              108
+            ]
+          },
+          "sha256": "08b159f999fead0b8f36d8c8655fc248dfec21c441401c43c16a1fa9e96b214a"
+        },
+        "raw": {
+          "bytes": 9957,
+          "segments": {
+            "BSS": [
+              10469,
+              29323
+            ],
+            "CODE": [
+              529,
+              9853
+            ],
+            "ENTRY": [
+              512,
+              17
+            ],
+            "RODATA": [
+              10382,
+              87
+            ],
+            "ZEROPAGE": [
+              0,
+              108
+            ]
+          },
+          "sha256": "5239a0f4e0736c5686528af8d490f10342b04f9827be84aa8c6e4b227e51164e"
+        },
+        "sim": {
+          "bytes": 10487,
+          "segments": {
+            "BSS": [
+              10987,
+              29323
+            ],
+            "CODE": [
+              553,
+              10274
+            ],
+            "DATA": [
+              10916,
+              71
+            ],
+            "EXEHDR": [
+              0,
+              12
+            ],
+            "ONCE": [
+              541,
+              12
+            ],
+            "RODATA": [
+              10827,
+              89
+            ],
+            "STARTUP": [
+              512,
+              29
+            ],
+            "ZEROPAGE": [
+              0,
+              134
+            ]
+          },
+          "sha256": "33df57acaa6724e28f0e6df06004c73dd1003b5b01f5f07a8dd2acc5188a5860"
+        }
+      },
+      "roms": {
+        "empty": {
+          "body_B": 11,
+          "code_hex": "a600d0034c028116003610",
+          "compile": {
+            "cross": {
+              "arena_bytes": 48,
+              "cycles": 17511,
+              "entry_sp": 255,
+              "hw_used": 26,
+              "min_sp": 229
+            },
+            "raw": {
+              "arena_bytes": 48,
+              "cycles": 17418,
+              "entry_sp": 253,
+              "hw_used": 24,
+              "min_sp": 229
+            }
+          },
+          "guard_cross": true,
+          "rom_sha256": "d152d70a2967cf987e670dd0717b732b4f76e1ece2b7893e28b583a180c93682",
+          "source_sha256": "3f6cc42d27db3021dff61a94be5edef3aee08d234002bf2964560d8c92519667",
+          "target_log": "WORD_METRIC body=8 shift=8 sp=249 depth=0 peak=0 mmio=0"
+        },
+        "left1": {
+          "body_B": 11,
+          "code_hex": "a600d0034c028116003610",
+          "compile": {
+            "cross": {
+              "arena_bytes": 55,
+              "cycles": 19871,
+              "entry_sp": 255,
+              "hw_used": 26,
+              "min_sp": 229
+            },
+            "raw": {
+              "arena_bytes": 55,
+              "cycles": 19777,
+              "entry_sp": 253,
+              "hw_used": 24,
+              "min_sp": 229
+            }
+          },
+          "guard_cross": true,
+          "rom_sha256": "28d4ebdb95a7e8954c2fca5a11cfc6613300891029787af773836c2eb9efb55d",
+          "source_sha256": "27ca61c043c034045dfd4bb46297fea76ce324f1140666954d3ebc2a40770310",
+          "target_log": "WORD_METRIC body=19 shift=19 sp=249 depth=1 peak=1 mmio=0"
+        },
+        "left15": {
+          "body_B": 67,
+          "code_hex": "a600d0034c0281160036101600361016003610160036101600361016003610160036101600361016003610160036101600361016003610160036101600361016003610",
+          "compile": {
+            "cross": {
+              "arena_bytes": 117,
+              "cycles": 26809,
+              "entry_sp": 255,
+              "hw_used": 26,
+              "min_sp": 229
+            },
+            "raw": {
+              "arena_bytes": 117,
+              "cycles": 26672,
+              "entry_sp": 253,
+              "hw_used": 24,
+              "min_sp": 229
+            }
+          },
+          "guard_cross": false,
+          "rom_sha256": "21b1eafa4b687ef0cdde5c2e7b429320897d5328ce45c549a5addb5d8fde4962",
+          "source_sha256": "546926fcc8209e56713e913922a158428fb5acb3682516a9fc8fb8124436ce21",
+          "target_log": "WORD_METRIC body=186 shift=186 sp=249 depth=1 peak=1 mmio=0"
+        },
+        "mmio": {
+          "body_B": 26,
+          "code_hex": "a916a240201e8020ac80a600d0034c028156107600a200206c80",
+          "compile": {
+            "cross": {
+              "arena_bytes": 77,
+              "cycles": 24158,
+              "entry_sp": 255,
+              "hw_used": 26,
+              "min_sp": 229
+            },
+            "raw": {
+              "arena_bytes": 77,
+              "cycles": 24063,
+              "entry_sp": 253,
+              "hw_used": 24,
+              "min_sp": 229
+            }
+          },
+          "guard_cross": false,
+          "rom_sha256": "e9b0824c3e4870095dae84c97d6c879c8fbd09e9529c5cb6bb4f7b50efdd6a38",
+          "source_sha256": "ad8a7932e1977582300ad619deff5e51aedd6139f9d090130d291ebcef24da3a",
+          "target_log": "WORD_METRIC body=182 shift=18 sp=249 depth=2 peak=3 mmio=1"
+        },
+        "oldbyte": {
+          "body_B": 8,
+          "code_hex": "a5234a4a4a4a8521",
+          "compile": {
+            "cross": {
+              "arena_bytes": 59,
+              "cycles": 22201,
+              "entry_sp": 255,
+              "hw_used": 25,
+              "min_sp": 230
+            },
+            "raw": {
+              "arena_bytes": 59,
+              "cycles": 22111,
+              "entry_sp": 253,
+              "hw_used": 23,
+              "min_sp": 230
+            }
+          },
+          "guard_cross": false,
+          "rom_sha256": "fc3c05f84757d8fd83d4ef4dee55e0bd60f430310051583965c24129e3b55948",
+          "source_sha256": "b0ce6b9022731c6fb3ee700d46789b06fccf8e9ac4d4a314e30a47da3d9a9e74",
+          "target_log": "WORD_METRIC body=14 shift=0 sp=249 depth=2 peak=2 mmio=0"
+        },
+        "oldcopy": {
+          "body_B": 8,
+          "code_hex": "a523a62485218622",
+          "compile": {
+            "cross": {
+              "arena_bytes": 59,
+              "cycles": 20750,
+              "entry_sp": 255,
+              "hw_used": 21,
+              "min_sp": 234
+            },
+            "raw": {
+              "arena_bytes": 59,
+              "cycles": 20658,
+              "entry_sp": 253,
+              "hw_used": 19,
+              "min_sp": 234
+            }
+          },
+          "guard_cross": false,
+          "rom_sha256": "58557632a0c2b256036bc70f5777ce49e6952d2545e55584a37a7129b184f851",
+          "source_sha256": "e5b43890e5600eaeab0b5e3c43a87e1c5068c26ecce0f162961fdc4192f2cc24",
+          "target_log": "WORD_METRIC body=12 shift=0 sp=249 depth=2 peak=2 mmio=0"
+        },
+        "oldword": {
+          "body_B": 22,
+          "code_hex": "a523a624201e80a901a200201e80207183a200206c80",
+          "compile": {
+            "cross": {
+              "arena_bytes": 73,
+              "cycles": 22142,
+              "entry_sp": 255,
+              "hw_used": 24,
+              "min_sp": 231
+            },
+            "raw": {
+              "arena_bytes": 73,
+              "cycles": 22052,
+              "entry_sp": 253,
+              "hw_used": 22,
+              "min_sp": 231
+            }
+          },
+          "guard_cross": false,
+          "rom_sha256": "c12c3e85eedcd93d702f3321c472169196b20b675bbfe72f96b4299a74346ed0",
+          "source_sha256": "c31da094b11c985ccb7f217860e4fc43540642be265c9eb887148bb70dbf3345",
+          "target_log": "WORD_METRIC body=261 shift=0 sp=249 depth=2 peak=4 mmio=0"
+        },
+        "right15": {
+          "body_B": 67,
+          "code_hex": "a600d0034c0281561076005610760056107600561076005610760056107600561076005610760056107600561076005610760056107600561076005610760056107600",
+          "compile": {
+            "cross": {
+              "arena_bytes": 117,
+              "cycles": 26810,
+              "entry_sp": 255,
+              "hw_used": 26,
+              "min_sp": 229
+            },
+            "raw": {
+              "arena_bytes": 117,
+              "cycles": 26673,
+              "entry_sp": 253,
+              "hw_used": 24,
+              "min_sp": 229
+            }
+          },
+          "guard_cross": false,
+          "rom_sha256": "dee2026a22323ec5d5ff456624fe44f2aa597b4fa35ea0b23de342b626b231e3",
+          "source_sha256": "916730dbcafcd4b60316ebab92afc6094be5b70520af76eea830e7c93b03cf45",
+          "target_log": "WORD_METRIC body=186 shift=186 sp=249 depth=1 peak=1 mmio=0"
+        },
+        "right4": {
+          "body_B": 23,
+          "code_hex": "a600d0034c028156107600561076005610760056107600",
+          "compile": {
+            "cross": {
+              "arena_bytes": 178,
+              "cycles": 51482,
+              "entry_sp": 255,
+              "hw_used": 26,
+              "min_sp": 229
+            },
+            "raw": {
+              "arena_bytes": 178,
+              "cycles": 51375,
+              "entry_sp": 253,
+              "hw_used": 24,
+              "min_sp": 229
+            }
+          },
+          "guard_cross": false,
+          "negative": "wrong rotate plane caught by shifted top",
+          "rom_sha256": "f75d0beec674176888038ed8d17a46983e7110c7d530817fa0c86c8ebed2df42",
+          "source_sha256": "3ab99cdcff469eff3e1cd50058ba345d9fedf268542e26c7cc357e031c65d2ef",
+          "target_log": "WORD_METRIC body=54 shift=54 sp=249 depth=16 peak=16 mmio=0"
+        },
+        "right4cross": {
+          "body_B": 23,
+          "code_hex": "a600d0034c028156107600561076005610760056107600",
+          "compile": {
+            "cross": {
+              "arena_bytes": 172,
+              "cycles": 47041,
+              "entry_sp": 255,
+              "hw_used": 26,
+              "min_sp": 229
+            },
+            "raw": {
+              "arena_bytes": 172,
+              "cycles": 46920,
+              "entry_sp": 253,
+              "hw_used": 24,
+              "min_sp": 229
+            }
+          },
+          "guard_cross": true,
+          "rom_sha256": "fb443c588e65be6d76fdd5bfaf32f0494af5264470367633cd434e8afcfbe9d5",
+          "source_sha256": "57006b508610eee9b9861929fe545628080c25aad84f47af7f82175a321f8e7c",
+          "target_log": "WORD_METRIC body=55 shift=55 sp=249 depth=16 peak=16 mmio=0"
+        },
+        "right8": {
+          "body_B": 39,
+          "code_hex": "a600d0034c02815610760056107600561076005610760056107600561076005610760056107600",
+          "compile": {
+            "cross": {
+              "arena_bytes": 89,
+              "cycles": 25468,
+              "entry_sp": 255,
+              "hw_used": 26,
+              "min_sp": 229
+            },
+            "raw": {
+              "arena_bytes": 89,
+              "cycles": 25359,
+              "entry_sp": 253,
+              "hw_used": 24,
+              "min_sp": 229
+            }
+          },
+          "guard_cross": false,
+          "rom_sha256": "1d48cc427635b56ef9eff2961cfb6c37fc8d07d0709dfe4606573e5f8a7cf6c6",
+          "source_sha256": "1933789147f521ef81c11c0c35434d353cbed4d70ab67724cb5e0f4fd1e853b8",
+          "target_log": "WORD_METRIC body=102 shift=102 sp=249 depth=1 peak=1 mmio=0"
+        },
+        "word": {
+          "body_B": 35,
+          "code_hex": "a523a624201e80a600d0034c028156107600561076005610760056107600a200206c80",
+          "compile": {
+            "cross": {
+              "arena_bytes": 86,
+              "cycles": 22954,
+              "entry_sp": 255,
+              "hw_used": 26,
+              "min_sp": 229
+            },
+            "raw": {
+              "arena_bytes": 86,
+              "cycles": 22848,
+              "entry_sp": 253,
+              "hw_used": 24,
+              "min_sp": 229
+            }
+          },
+          "guard_cross": false,
+          "rom_sha256": "bc632e567b35b178de78a9a826beb4428b0e77e9ddbf7f667ea6f397d0cc0797",
+          "source_sha256": "8cb351278e036a32d2a5ab5ebc2840708d0177ab04ea36d5cfd4b136490b13c9",
+          "target_log": "WORD_METRIC body=156 shift=54 sp=249 depth=2 peak=3 mmio=0"
+        }
+      }
+    }
+  }
+}
