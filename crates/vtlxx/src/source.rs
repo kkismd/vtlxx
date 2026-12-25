@@ -4,7 +4,8 @@ use crate::{
     cell,
     executable::{
         ByteAlu, ByteComparison, ByteCondition, ByteOperand, ByteSelector, ByteWaitCondition,
-        ExecutableId, Instruction, PureByte, RuntimeError, StaticDataId, register_byte,
+        ExecutableId, Instruction, PureByte, RuntimeError, ShiftDirection, StaticDataId,
+        register_byte,
     },
     expression::compile_rhs,
     machine::Machine,
@@ -163,6 +164,26 @@ impl NameTable {
             };
         }
         Ok(value)
+    }
+
+    // Only expression operator positions call this; counts are resolved before runtime.
+    pub(crate) fn shift(
+        &self,
+        text: &str,
+        pos: &mut usize,
+        width: i16,
+    ) -> Result<Option<(ShiftDirection, u8)>, CompileError> {
+        let direction = match text.as_bytes().get(*pos..*pos + 2) {
+            Some(b"<<") => ShiftDirection::Left,
+            Some(b">>") => ShiftDirection::Right,
+            _ => return Ok(None),
+        };
+        *pos += 2;
+        let count = self.integer_value(text, pos)?;
+        if !(1..width).contains(&count) {
+            return Err(CompileError::Syntax);
+        }
+        Ok(Some((direction, count as u8)))
     }
 
     fn integer_value(&self, expression: &str, pos: &mut usize) -> Result<i16, CompileError> {
@@ -829,6 +850,10 @@ fn compile_byte_operators(
     builder: &mut ByteBodyBuilder,
 ) -> Result<(), CompileError> {
     while pos < rhs.len() {
+        if let Some((direction, count)) = names.shift(rhs, &mut pos, 8)? {
+            builder.shift(direction, count).map_err(byte_build_error)?;
+            continue;
+        }
         let op = match rhs.as_bytes()[pos] {
             b'+' => ByteAlu::Add,
             b'-' => ByteAlu::Sub,
@@ -1259,6 +1284,27 @@ mod tests {
         assert_eq!(
             compile_source(&mut Machine::new(), "A=1 B=2+"),
             Err(CompileError::Syntax)
+        );
+    }
+
+    #[test]
+    fn byte_shift_transforms_one_load_before_the_only_destination_write() {
+        use crate::executable::{
+            ByteInstruction as B,
+            ShiftDirection::{Left, Right},
+        };
+        let mut builder = ByteBodyBuilder::new();
+        compile_ordinary_byte_rhs(":(42)>>4<<1", &NameTable::default(), &mut builder).unwrap();
+        assert_eq!(
+            builder
+                .finish_cell_assignment(1, ByteSelector::Low)
+                .unwrap(),
+            Instruction::ByteAssignment(vec![
+                B::Load(ByteOperand::Memory(42)),
+                B::Shift(Right, 4),
+                B::Shift(Left, 1),
+                B::StoreCell(1, ByteSelector::Low),
+            ])
         );
     }
 
