@@ -1,0 +1,530 @@
+;@target nes-nrom
+;@chr maze.chr
+;@nmi notify
+
+  .POSX := 1
+  .POSY := 1
+  .DIR := 8
+  .LIVE := 8
+  .REM := 15
+  .MAZE := [
+    0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+    0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0
+    0 1 0 0 0 1 0 0 0 1 0 0 0 0 1 0
+    0 1 1 1 0 1 1 1 0 1 1 1 1 0 1 0
+    0 1 0 0 0 1 0 0 0 1 0 0 0 0 1 0
+    0 1 0 1 1 1 0 1 1 1 0 1 1 1 1 0
+    0 1 0 0 0 0 0 0 0 0 0 0 0 0 1 0
+    0 1 1 1 1 1 0 1 1 1 1 1 1 0 1 0
+    0 1 0 0 0 1 0 0 0 1 0 0 0 0 1 0
+    0 1 1 1 0 1 1 1 0 1 1 1 1 0 1 0
+    0 1 0 0 0 1 0 0 0 1 0 0 0 0 1 0
+    0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0
+    0 1 0 0 0 0 0 0 0 0 0 0 0 0 1 0
+    0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+  ]
+  .XCOL := [
+    0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+    1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1
+    2 2 2 2 2 2 2 2 2 2 2 2 2 2 2 2
+    3 3 3 3 3 3 3 3 3 3 3 3 3 3 3 3
+    4 4 4 4 4 4 4 4 4 4 4 4 4 4 4 4
+    5 5 5 5 5 5 5 5 5 5 5 5 5 5 5 5
+    6 6 6 6 6 6 6 6 6 6 6 6 6 6 6 6
+    7 7 7 7 7 7 7 7 7 7 7 7 7 7 7 7
+    8 8 8 8 8 8 8 8 8 8 8 8 8 8 8 8
+    9 9 9 9 9 9 9 9 9 9 9 9 9 9 9 9
+    10 10 10 10 10 10 10 10 10 10 10 10 10 10 10 10
+    11 11 11 11 11 11 11 11 11 11 11 11 11 11 11 11
+    12 12 12 12 12 12 12 12 12 12 12 12 12 12 12 12
+    13 13 13 13 13 13 13 13 13 13 13 13 13 13 13 13
+    14 14 14 14 14 14 14 14 14 14 14 14 14 14 14 14
+    15 15 15 15 15 15 15 15 15 15 15 15 15 15 15 15
+  ]
+
+  &=tile [
+    TL=.XCOL(WL) TL=VL&240|TL TL=.MAZE(TL) TH=0
+  ]
+; ( x y dir -- x' y' success ). 0=up, 1=right, 2=down, 3=left (valid input).
+; Direct MayWrite D/Y/X/P/Q/S; tile also clobbers W/V/T. No @ reads/writes.
+; X/Y = original, P/Q = candidate top-left, never a probe point.
+; No tile clobber overlaps the live original/candidate or decision.
+  &=move [
+    D=~ Y=~ X=~
+    PL=XL QL=YL
+    %=DL==0 [
+      %=YL==0 [ #=1 ]
+      QL=QL-1 WL=PL VL=QL WH=0 VH=0 tile=()
+      %=TL [ WL=PL+7 VL=QL WH=0 VH=0 tile=() ] [ #=1 ]
+      #=2
+    ]
+    %=DL==1 [
+      %=XL>247 [ #=1 ]
+      PL=PL+1 WL=PL+7 VL=QL WH=0 VH=0 tile=()
+      %=TL [ WL=PL+7 VL=QL+7 WH=0 VH=0 tile=() ] [ #=1 ]
+      #=2
+    ]
+    %=DL==2 [
+      %=YL>215 [ #=1 ]
+      QL=QL+1 VL=QL+7 WL=PL WH=0 VH=0 tile=()
+      %=TL [ WL=PL+7 VL=QL+7 WH=0 VH=0 tile=() ] [ #=1 ]
+      #=2
+    ]
+    %=XL==0 [ #=1 ]
+    PL=PL-1 WL=PL VL=QL WH=0 VH=0 tile=()
+    %=TL [ VL=QL+7 WL=PL WH=0 VH=0 tile=() ] [ #=1 ]
+  ^=2
+    S=T
+    %=SL [ ~=PL,QL,1 #=() ]
+  ^=1
+    ~=XL,YL,0
+  ]
+; option ( -- ); W/V/M/R inputs. Private work of choose, no storage.
+; Direct M,R,N,O; transitive also tile W,V,T. N/O = best dir/priority,
+; D = reverse dir, read only here. tile reads W/V and returns a full flag in T;
+; M,R,D,N,O and choose's X,Y,I,J stay live in disjoint Cells. No spills.
+  &=option [
+    TL=.XCOL(WL) TL=VL&240|TL TL=.MAZE(TL) TH=0
+    %=TL [
+      RL=RL+2
+      %=ML==DL [ RL=1 ]
+      %=RL>OL [ NL=ML OL=RL ]
+    ]
+  ]
+; choose ( -- ); zero-extended X/Y/D/I/J in, selected direction in N. Inputs legal center, screen target.
+; Reads X/Y/I/J, updates D/N/O/PL/QL/WL; option/tile add M,R,W,V,T. No storage.
+; All four option calls preserve X,Y,D,I,J; only intended N/O updates live
+; across calls. First of equal priority wins. An adjacent center is closer
+; iff the axial goal lies strictly beyond the midpoint (valid byte coordinates).
+  &=choose [
+    DL=DL^2 N=4 O=0
+    %=YL>=16 [
+      WL=YL-16 PL=YL-8 QL=0 %=JL<PL [ QL=1 ]
+      VL=WL WL=XL WH=0 VH=0 M=0 RL=QL RH=0 option=()
+    ]
+    %=XL<=239 [
+      WL=XL+16 PL=XL+8 QL=0 %=IL>PL [ QL=1 ]
+      VL=YL WH=0 VH=0 M=1 RL=QL RH=0 option=()
+    ]
+    %=YL<=207 [
+      WL=YL+16 PL=YL+8 QL=0 %=JL>PL [ QL=1 ]
+      VL=WL WL=XL WH=0 VH=0 M=2 RL=QL RH=0 option=()
+    ]
+    %=XL>=16 [
+      WL=XL-16 PL=XL-8 QL=0 %=IL<PL [ QL=1 ]
+      VL=YL WH=0 VH=0 M=3 RL=QL RH=0 option=()
+    ]
+  ]
+; step ( -- ); zero-extended A/B/C/H/I/J/G in; A/B/C/H/G out.
+; Starts on a legal center with rem=0 or inside a previously certified segment.
+; Direct A,B,C,H,I,J,G,E,F,P,Q. Never reads or writes game storage.
+; choose adds X/Y/D/N/O/M/R/P/Q/W/V/T. Live A/B/C/H survive choice;
+; P/Q are defined afterwards. No move call or terrain probe mid-segment.
+  &=step [
+    %=H==0 [
+      XL=AL YL=BL DL=CL XH=0 YH=0 DH=0 choose=() E=N
+      %=EL==4 [ #=1 ]
+      F=15
+    ] [
+      E=C F=H-1
+      %=GL [ EL=CL^2 FL=15-HL ]
+    ]
+    ; BEGIN confirmed 1px step
+    PL=AL QL=BL
+    %=EL==0 [ QL=QL-1 ] [
+      %=EL==1 [ PL=PL+1 ] [
+        %=EL==2 [ QL=QL+1 ] [ PL=PL-1 ]
+      ]
+    ]
+    ; END confirmed 1px step
+    AL=PL BL=QL CL=EL HL=FL G=1 #=()
+  ^=1
+    G=0
+  ]
+; Actor slots: 0 player, 1 ally, 2..4 enemies.
+; nearest ( -- ): ally position in A/B. Reads only active flags, then live XY.
+; Owner-private outputs E=winning slot (7=none), I/J=goal when E!=7.
+; Direct MayWrite L,U,E,P,Q,R,S,G,I,J,W. No calls/writes to storage.
+  &=nearest [
+    E=7 U=512 L=2
+  ^=1
+    WL=LL+8 WH=@H(WL) %=WH [
+      WL=LL+1 PL=@L(WL) QL=@H(WL)
+      %=PL>=AL [ RL=PL-AL ] [ RL=AL-PL ]
+      %=QL>=BL [ SL=QL-BL ] [ SL=BL-QL ]
+      G=RL+SL
+      %=G<U [ U=G EL=LL IL=PL JL=QL ]
+    ]
+    LL=LL+1 %=LL<5 [ #=1 ]
+  ]
+; actor ( -- ): K=active NPC. A/B/C/H are an ephemeral snapshot of K.
+; nearest preserves A/B/C/H/K. I/J carry the target directly into step;
+; K alone is LiveOut across step, and outside its transitive MayWrite.
+; Direct A/B/C/H/I/J/G + WL. Transitive nearest+step; K unchanged.
+  &=actor [
+    WL=KL+1 AL=@L(WL) BL=@H(WL)
+    WL=KL+8 CL=@L(WL) WL=KL+15 HL=@L(WL)
+    IL=0 JL=0
+    %=HL==0 [
+      %=KL==1 [
+        nearest=()
+        %=EL==7 [ #=() ]
+      ] [
+        IL=@L(1) JL=@H(1)
+      ]
+    ]
+    AH=0 BH=0 CH=0 HH=0 IH=0 JH=0 G=0 step=()
+    %=GL [
+      WL=KL+1 @L=WL,AL @H=WL,BL WL=KL+8 @L=WL,CL WL=KL+15 @L=WL,HL
+    ]
+  ]
+.SCORE := 20
+.PAD := 21
+.PREV := 22
+.PHASE := 23
+.EVENT := 24
+; hit (x y -- enemy slot | 7). Read-only. A/B=point, L=enemy, P/Q=corner.
+  &=hit [
+    B=~ A=~ L=2
+  ^=1
+    WL=LL+8 WH=@H(WL) %=WH [
+      WL=LL+1 PL=@L(WL) QL=@H(WL)
+      %=AL>=PL [ RL=AL-PL %=RL<8 [ %=BL>=QL [ RL=BL-QL %=RL<8 [ ~=LL #=() ] ] ] ]
+    ]
+    LL=LL+1 %=LL<5 [ #=1 ]
+    ~=7
+  ]
+; impact ( -- ): owner-private G=hit slot; WL transfer scratch.
+  &=impact [
+    WL=@L(.EVENT)|4 @L=.EVENT,WL WL=GL+8 @H=WL,0 @=.SCORE,@(.SCORE)+100
+  ]
+; fire ( -- ): K=5/6; direct J,X,Y,G + WL/WH. Transitive tile/hit/impact.
+  &=fire [
+    WL=KL+8 WH=@H(WL) %=WH [ #=() ]
+    JL=KL-5 JH=0
+    WL=JL+8 WH=@H(WL) %=WH==0 [ #=() ]
+    WL=JL+1 XL=@L(WL)+4 YL=@H(WL)+4
+    WL=XL VL=YL WH=0 VH=0 tile=() GL=TL GH=0
+    %=GL==0 [ #=() ]
+    WL=KL-4 WH=@L(.EVENT)|WL @L=.EVENT,WH WL=KL+1 @L=WL,XL @H=WL,YL WL=JL+8 WH=@L(WL) WL=KL+8 @L=WL,WH
+    hit=XL,YL G=~
+    %=GL<5 [ impact=() ] [ WL=KL+8 @H=WL,1 ]
+  ]
+; advance ( -- ): K=5/6. Direct X/Y/D/N/G + WL/WH, transient point and steps.
+  &=advance [
+    WL=KL+8 WH=@H(WL) %=WH==0 [ #=() ]
+    WL=KL+1 XL=@L(WL) YL=@H(WL) WL=KL+8 DL=@L(WL) N=2
+  ^=1
+    WL=DL&1 %=WL [
+      %=DL==1 [ %=XL==255 [ #=2 ] XL=XL+1 ] [ %=XL==0 [ #=2 ] XL=XL-1 ]
+    ] [
+      %=DL==2 [ %=YL==223 [ #=2 ] YL=YL+1 ] [ %=YL==0 [ #=2 ] YL=YL-1 ]
+    ]
+    WL=XL VL=YL WH=0 VH=0 tile=() GL=TL GH=0
+    %=GL==0 [ #=2 ]
+    WL=DL&1 %=WL [ WL=KL+1 @L=WL,XL ] [ WL=KL+1 @H=WL,YL ]
+    hit=XL,YL G=~
+    %=GL<5 [ WL=KL+8 @H=WL,0 impact=() #=() ]
+    NL=NL-1 %=NL [ #=1 ] #=()
+  ^=2
+    WL=KL+8 @H=WL,0
+  ]
+; shots (fire0 fire1 -- ). Fire requests are independent booleans. Direct K,F.
+  &=shots [
+    F=~ K=5 %=~ [ fire=() ]
+    KL=6 %=FL [ fire=() ]
+    KL=5 advance=()
+    KL=6 advance=()
+  ]
+
+&=restart [
+@L=1,20
+@H=1,20
+@L=8,1
+@H=8,1
+@=.REM+0,0
+@L=2,84
+@H=2,20
+@L=9,1
+@H=9,1
+@=.REM+1,0
+@L=3,148
+@H=3,20
+@L=10,3
+@H=10,1
+@=.REM+2,0
+@L=4,228
+@H=4,20
+@L=11,3
+@H=11,1
+@=.REM+3,0
+@L=5,20
+@H=5,52
+@L=12,0
+@H=12,1
+@=.REM+4,0
+@L=6,0
+@H=6,0
+@L=13,0
+@H=13,0
+@L=7,0
+@H=7,0
+@L=14,0
+@H=14,0
+@=.SCORE,0 @=.PHASE,0
+]
+; Normal update begins with one captured pad on stack. All lasting state is @.
+; decide ( -- direction or 4). Only currently requested directions eligible.
+&=decide [
+ PL=@L(.PAD) DL=@L(.DIR) XL=4 YL=4
+ WL=PL&192 %=WL==128 [ XL=1 ]
+ %=WL==64 [ XL=3 ]
+ WL=PL&48 %=WL==16 [ YL=0 ]
+ %=WL==32 [ YL=2 ]
+ %=DL==YL [ ~=YL #=() ]
+ %=XL<4 [ ~=XL #=() ]
+ ~=YL
+]
+&=player [
+ decide=() Z=~
+ %=ZL==4 [ #=() ]
+ WL=ZL&1 WH=@L(8)&1 %=WL!=WH [
+   WL=@L(1)&15 %=WL!=4 [ #=() ]
+   WL=@H(1)&15 %=WL!=4 [ #=() ]
+ ]
+ move=@L(.POSX),@H(.POSY),Z G=~ B=~ A=~
+ %=GL [ @L=1,AL @H=1,BL @L=8,ZL ]
+]
+&=actors [
+ K=1
+^=1
+ WL=KL+8 WH=@H(WL) %=WH [ actor=() ]
+ KL=KL+1 %=KL<5 [ #=1 ]
+]
+; sight ( -- bool), scan after all actors moved. No state writes.
+&=sight [
+ WH=@H(9) %=WH==0 [ ~=0 #=() ]
+ AL=@L(2) BL=@H(2) DL=@L(9) L=2
+^=1
+ WL=LL+8 WH=@H(WL) %=WH [
+   WL=LL+1 PL=@L(WL) QL=@H(WL)
+   WL=DL&1 %=WL [ %=QL==BL [
+     %=DL==1 [ %=PL>AL [ #=2 ] ] [ %=PL<AL [ #=2 ] ]
+   ] ] [ %=PL==AL [
+     %=DL==2 [ %=QL>BL [ #=2 ] ] [ %=QL<BL [ #=2 ] ]
+   ] ]
+ ]
+ LL=LL+1 %=LL<5 [ #=1 ]
+ ~=0 #=()
+^=2
+ ~=1
+]
+; overlap (slot -- bool). P/Q enemy corner, K current enemy are live/caller-owned.
+&=overlap [
+ J=~ WL=JL+1 AL=@L(WL) BL=@H(WL)
+ %=AL>=PL [ RL=AL-PL ] [ RL=PL-AL ]
+ %=RL<8 [
+   %=BL>=QL [ RL=BL-QL ] [ RL=QL-BL ]
+   %=RL<8 [ ~=1 #=() ]
+ ]
+ ~=0
+]
+; resolve (dead noEnemies --). Death takes priority over victory.
+&=resolve [
+ E=~ %=~ [ @H=8,0 @L=.PHASE,2 WL=@L(.EVENT)|16 @L=.EVENT,WL #=() ]
+ %=EL [ @L=.PHASE,1 WL=@L(.EVENT)|32 @L=.EVENT,WL ]
+]
+&=contacts [
+ K=2 F=1 G=0
+^=1
+ WL=KL+8 WH=@H(WL) %=WH [
+   FL=0 WL=KL+1 PL=@L(WL) QL=@H(WL)
+   overlap=0 %=~ [ GL=1 ]
+   WH=@H(9) %=WH [
+     overlap=1 %=~ [ @H=9,0 WL=@L(.EVENT)|8 @L=.EVENT,WL ]
+   ]
+ ]
+ KL=KL+1 %=KL<5 [ #=1 ]
+ resolve=G,F
+]
+&=game [
+ P=~ @L=.PAD,PL @L=.EVENT,0
+ WL=@L(.PREV) EL=PL^WL&PL
+ @L=.PREV,PL
+ WL=@L(.PHASE) %=WL [
+   WL=EL&8 %=WL [ restart=() ] #=()
+ ]
+ ; Save fire edge beneath all calls; no A-Z value survives the update.
+ WL=EL&1 ~=WL
+ player=() actors=() sight=() shots=() contacts=()
+]
+
+; #856 Pulse 1 diagnostic, with dedicated raw tick instead of game Cells.
+&=apuinit,8 [
+ :=$4000,$B0 :=$4001,$08 :=$4002,$EF :=$0640,0 :=$4004,$5A :=$4005,$08 :=$4006,$40 :=$4015,3 :=$4003,0
+]
+&=notify,8 [
+ :=$4002,:($0640)&$10|$EF
+ :=$4000,:($0640)&$08^$08|$B0
+ :=$0640,:($0640)+1
+ :=$0610,1
+]
+; Install the fixed BG once before starting the game, PPU increment = 1.
+&=bgsetup,8 [
+ :=$2000,0 :=$2001,0 ~=:($2002)
+ :=$2006,$3F :=$2006,0
+]
+&=bgpal,8 [ :=$2007,$0F :=$2007,$01 :=$2007,$21 :=$2007,$30 ]
+&=bgaddr,8 [ :=$2006,$20 :=$2006,0 ]
+&=bgbyte,8 [ :=$2007,AL ]
+&=bginit [
+ bgsetup=()
+ I=0 *=I<8 [ bgpal=() IL=IL+1 ]
+ bgaddr=()
+ ; Each logical row is emitted twice. Tile 1 = wall, tile 2 = passage.
+ Y=0 *=Y<28 [
+   I=(Y/2)*16 X=0
+   *=X<16 [
+     AL=.MAZE(IL)+1 bgbyte=() bgbyte=()
+     IL=IL+1 XL=XL+1
+   ]
+   YL=YL+1
+ ]
+ ; Last two tile rows and all 64 attribute bytes, explicitly zero.
+ A=0 I=0 *=I<128 [ bgbyte=() IL=IL+1 ]
+]
+; PPUSTATUS read consumes an old edge. The successful wait read clears the
+; fresh flag; it cannot be used to trigger an immediate NMI at enable.
+&=enable,8 [
+ ~=:($2002) *=$2002,$80,1 ~=:($2002)
+ :=$2000,0 :=$2005,0 :=$2005,0 :=$2001,$0A :=$2000,$80
+]
+; Ordinary main owns the page. I is the offset, J is slot, K/D storage indices.
+&=oamwrite,8 [
+ :=($0200,IL),YL :=($0201,IL),TL :=($0202,IL),AL :=($0203,IL),XL
+]
+&=oamprep [
+ I=0 J=0
+ *=J<7 [
+  KL=JL+1 DL=JL+8 LL=@H(DL)
+  %=LL [
+   XL=@L(KL) YL=@H(KL)-1 AL=0
+   %=JL<5 [
+    TL=@L(DL)+3
+    %=JL==1 [ TL=TL+4 ]
+    %=JL>=2 [ TL=TL+8 ]
+   ] [ TL=15 ]
+  ] [ YL=255 TL=255 AL=255 XL=255 ]
+  oamwrite=() IL=IL+4 JL=JL+1
+ ]
+]
+; Main-only formatter. Each register is scratch after oamprep returns.
+; Digits 0..9 = tiles 16..25. S : E R U N W I D A = 26..35.
+&=hudstore,8 [
+ :=$0620,26 :=$0621,27 :=$0622,AL :=$0623,BL
+ :=$0624,CL :=$0625,DL :=$0626,EL :=$0627,0
+ :=$0628,28 :=$0629,27 :=$062A,NL :=$062B,0
+ :=$062C,FL :=$062D,GL :=$062E,HL :=$062F,JL
+]
+&=hudprep [
+ R=@(.SCORE)
+ AL=16 *=R>=10000 [ R=R-10000 AL=AL+1 ]
+ BL=16 *=R>=1000 [ R=R-1000 BL=BL+1 ]
+ CL=16 *=R>=100 [ R=R-100 CL=CL+1 ]
+ DL=16 *=R>=10 [ R=R-10 DL=DL+1 ]
+ EL=RL+16
+ NL=16 TL=@H(10) %=TL [ NL=NL+1 ]
+ TL=@H(11) %=TL [ NL=NL+1 ] TL=@H(12) %=TL [ NL=NL+1 ]
+ PL=@L(23)
+ %=PL==2 [ FL=34 GL=28 HL=35 JL=34 ] [
+  %=PL==1 [ FL=32 GL=33 HL=31 ] [ FL=29 GL=30 HL=31 ]
+  JL=0
+ ]
+ hudstore=()
+]
+
+&=firstdma,8 [
+ :=$0610,0 *=$0610,1,1 :=$2003,0 :=$4014,2
+ ~=:($2002)
+ :=$2006,$23
+ :=$2006,$80
+ :=$2007,:($0620)
+ :=$2007,:($0621)
+ :=$2007,:($0622)
+ :=$2007,:($0623)
+ :=$2007,:($0624)
+ :=$2007,:($0625)
+ :=$2007,:($0626)
+ :=$2007,:($0627)
+ :=$2007,:($0628)
+ :=$2007,:($0629)
+ :=$2007,:($062A)
+ :=$2007,:($062B)
+ :=$2007,:($062C)
+ :=$2007,:($062D)
+ :=$2007,:($062E)
+ :=$2007,:($062F)
+ :=$2000,$80
+ :=$2005,0
+ :=$2005,0 :=$2001,$1E
+]
+&=present,8 [
+ :=$0610,0 *=$0610,1,1 :=$2003,0 :=$4014,2
+ ~=:($2002)
+ :=$2006,$23
+ :=$2006,$80
+ :=$2007,:($0620)
+ :=$2007,:($0621)
+ :=$2007,:($0622)
+ :=$2007,:($0623)
+ :=$2007,:($0624)
+ :=$2007,:($0625)
+ :=$2007,:($0626)
+ :=$2007,:($0627)
+ :=$2007,:($0628)
+ :=$2007,:($0629)
+ :=$2007,:($062A)
+ :=$2007,:($062B)
+ :=$2007,:($062C)
+ :=$2007,:($062D)
+ :=$2007,:($062E)
+ :=$2007,:($062F)
+ :=$2000,$80
+ :=$2005,0
+ :=$2005,0
+]
+; RESET has zeroed this main-only byte. Make the choice BEFORE clearing.
+&=show [
+ FL=:($0613)
+ %=FL [ present=() ] [ firstdma=() :=$0613,1 ]
+]
+; Standard NES pad: capture each D0 once in serial order. Pack from right
+; back to A, using only short-lived locals, never a second bus read.
+&=sample,8 [
+ PH=0
+ :=$4016,1 :=$4016,0
+ AL=:($4016)&1 BL=:($4016)&1 CL=:($4016)&1 DL=:($4016)&1
+ EL=:($4016)&1 FL=:($4016)&1 GL=:($4016)&1 PL=:($4016)&1
+ PL=PL+PL|GL PL=PL+PL|FL PL=PL+PL|EL PL=PL+PL|DL
+ PL=PL+PL|CL PL=PL+PL|BL PL=PL+PL|AL
+]
+
+; Called once per game update, before staging the next picture.
+; No persistent state: the priority tests only inspect a single snapshot.
+&=trigger,8 [ :=$4006,AL :=$4007,BL ]
+&=effect [
+ EL=@L(.EVENT)
+ WL=EL&$10 %=WL [ AL=$C0 BL=$48 trigger=() #=() ]
+ WL=EL&$20 %=WL [ AL=$50 BL=$48 trigger=() #=() ]
+ WL=EL&$08 %=WL [ AL=$A0 BL=$38 trigger=() #=() ]
+ WL=EL&$04 %=WL [ AL=$80 BL=$38 trigger=() #=() ]
+ WL=EL&$01 %=WL [ AL=$40 BL=$28 trigger=() #=() ]
+ WL=EL&$02 %=WL [ AL=$60 BL=$28 trigger=() #=() ]
+]
+
+&=turn [ game=() effect=() oamprep=() hudprep=() show=() ]
+bginit=()
+restart=()
+apuinit=()
+enable=()
+*=1 [ sample=() turn=P ]

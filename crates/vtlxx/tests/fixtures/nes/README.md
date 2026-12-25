@@ -84,7 +84,7 @@ cargo test -p vtlxx --test nes_emulator -- --ignored --test-threads=1
 
 明示試験でツール未導入、skip、0件実行を成功扱いしない。
 
-この明示実行は既存5件と音声サンプル1件の計6件を実行する。音声検査は正式 `vtlxx6502` CLI が生成した `sound.vtl` の ROM を実行し、APUの初期設定と NMI enable 起点の64 frameを検証してから WAV を保存する。PCMの形式・長さと、enable frameからNTSC frame rateで事前に定めた発音・無音 window を解析する。WAV window は発音位置を探して選ばない。テストごとに WAV は Python の一時 directory 配下の `vtlxx-nes-sound-*` に残り、`audio_saved` event と実ファイルを対応させる。代表的な誤実装の検出は、音源未enable・初期値/書込順違い・固定volume・timer不変・無音phase欠落・周期や先頭NMIのずれに対する Lua の毎frame独立期待値、およびレジスタが正しくてもPCMが無音/DC/周波数違いになるケースに対するPCM assertionで確認する。
+この明示実行は従来の6件と迷路サンプルの独立ビルド・CHR再生成の回帰1件を実行する。音声検査は正式 `vtlxx6502` CLI が生成した `sound.vtl` の ROM を実行し、APUの初期設定と NMI enable 起点の64 frameを検証してから WAV を保存する。PCMの形式・長さと、enable frameからNTSC frame rateで事前に定めた発音・無音 window を解析する。WAV window は発音位置を探して選ばない。テストごとに WAV は Python の一時 directory 配下の `vtlxx-nes-sound-*` に残り、`audio_saved` event と実ファイルを対応させる。代表的な誤実装の検出は、音源未enable・初期値/書込順違い・固定volume・timer不変・無音phase欠落・周期や先頭NMIのずれに対する Lua の毎frame独立期待値、およびレジスタが正しくてもPCMが無音/DC/周波数違いになるケースに対するPCM assertionで確認する。
 
 各実行は Python の `tempfile.gettempdir()` 配下の独立した `vtlxx-nes-*` directory に home と出力を保存する。Windows では上記コマンドで Python が実際に選択した directory を基準に、失敗診断に表示された path の `stdout.jsonl`、`stderr.log`、PNG、WAV を確認する。controller の逆アセンブルは `nmi-disassembly.jsonl` と `disassembly-stderr.log` を確認する。成功時も失敗時も保持するため、確認後は利用者が削除できる。
 

@@ -64,3 +64,12 @@ fn nes_emulator_sound_example() {
         &[OsStr::new(env!("CARGO_BIN_EXE_vtlxx6502"))],
     );
 }
+
+#[test]
+#[ignore = "requires ca65, ld65 and Python 3"]
+fn nes_maze_example_standalone_build() {
+    check(
+        "nes_maze.py",
+        &[OsStr::new(env!("CARGO_BIN_EXE_vtlxx6502"))],
+    );
+}
