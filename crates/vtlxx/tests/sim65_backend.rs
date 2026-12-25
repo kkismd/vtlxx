@@ -559,3 +559,11 @@ fn static_byte_seed_templates_check_capacity_owner_and_fatal_state() {
         assert_eq!(out.stdout, b"P", "case {case}: {out:?}");
     }
 }
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn accumulator_shift_checks_direction_count_owner_and_exact_capacity() {
+    for case in 199..=208 {
+        expect(case, b"K");
+    }
+}

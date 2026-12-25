@@ -13,7 +13,7 @@
 .export cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
 .export cc_static_reset, cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
 .export cc_static_start, cc_static_length, cc_static_byte_seed
-.export cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
+.export cc_byte_shift, cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .import cc_reserve, cc_write_byte_raw, cc_emit_byte, cc_mark, cc_patch, cc_track_patch
 .import rt_push, rt_pop_condition, rt_store_reg, rt_print_bytes
 .import rt_read_static, rt_underflow, rt_static_bounds
@@ -258,6 +258,30 @@ byte_select_done:
 byte_bad:
     lda #3
     jmp session_backend_error
+
+; Private ABI: A=direction (0 left, 1 right), X=count (1..7). Reserve
+; the entire run before writing. em_patch / em_index are dead on return.
+cc_byte_shift:
+    sta em_patch
+    stx em_index
+    jsr owner_require_active
+    lda em_patch
+    cmp #2
+    bcs byte_bad
+    lda em_index
+    beq byte_bad
+    cmp #8
+    bcs byte_bad
+    jsr cc_reserve
+    lda #$0a                    ; ASL A
+    ldx em_patch
+    beq @emit
+    lda #$4a                    ; LSR A
+@emit:
+    jsr cc_write_byte_raw       ; preserves A, not Y
+    dec em_index
+    bne @emit
+    rts
 
 ; Private ABI: A=0 read, 1 store; X=Cell index 0..25;
 ; cc_byte_operand=raw 16-bit base. Clobbers A, X, Y, flags and the
