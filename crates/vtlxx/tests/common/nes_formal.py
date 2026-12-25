@@ -100,6 +100,11 @@ def main():
             assert generated.count(signature) == 1
             wrong = at(0x9ffa) + generated.index(signature) + len(signature) - 1
             mutate("wrong-byte-shift", [(wrong, b"\x0a")], "byte shift MMIO result")
+            # Identify four repeated word steps by opcodes and matching plane operands.
+            steps, = re.finditer(rb"(\x56.\x76.)\1{3}", generated, re.DOTALL)
+            first = at(0x9ffa) + steps.start()
+            mutate("wrong-word-direction", [(first, b"\x16")], "word shift carry or direction")
+            mutate("lost-word-carry", [(first + 2, b"\x56")], "word shift carry or direction")
             dma = instruction(bytes.fromhex("a9028d1440"))
             mutate("bad-dma", [(dma + 1, b"\x03")], "DMA page or duplicate")
             ppu = instruction(bytes.fromhex("a9018d0720"))

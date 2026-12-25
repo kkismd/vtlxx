@@ -18,7 +18,7 @@
 .import cc_load_reg_byte
 .import cc_store_const, cc_copy_cell
 .import cc_static_byte_seed
-.import cc_byte_shift, cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
+.import cc_word_shift, cc_byte_shift, cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .import cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
 .import cc_static_start, cc_static_length
 .import cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
@@ -1976,6 +1976,9 @@ shift_count:
     jsr take
     lda byte_operation
     jsr byte_expect
+; Both operator characters consumed. byte_operation = direction character,
+; byte_index_temp = exclusive bound. Read one raw16 integer, never a value.
+shift_number:
     jsr byte_number
     lda literal+1
     jne literal_error
@@ -2343,6 +2346,7 @@ operand:
     cmp #';'
     beq @done
     jsr operator
+    bcs @shift
     pha
     txa
     pha
@@ -2351,6 +2355,9 @@ operand:
     tax
     pla
     jsr cc_call
+    jmp @operators
+@shift:
+    jsr cc_word_shift
     jmp @operators
 @done:
     rts
@@ -2888,6 +2895,7 @@ operator:
     ldy operator_index
     lda operator_low,y
     ldx operator_high,y
+    clc                         ; A/X = binary runtime target
     rts
 @equal:
     lda #<rt_eq
@@ -2912,6 +2920,7 @@ operator:
     pla
     tax
     pla
+    clc                         ; A/X = binary runtime target
     rts
 @bad_double:
     pla
@@ -2938,6 +2947,9 @@ operator:
     cmp #1
     bne @single
     lda look_byte
+    ldx operator_index
+    cmp operator_chars+5,x      ; entries 5/6 are '<' / '>'
+    beq @shift
     cmp #'='
     bne @single
     jsr take
@@ -2947,13 +2959,28 @@ operator:
     bne @greater_equal
     lda #<rt_le
     ldx #>rt_le
+    clc                         ; A/X = binary runtime target
     rts
 @greater_equal:
     lda #<rt_ge
     ldx #>rt_ge
+    clc                         ; A/X = binary runtime target
     rts
 @single:
     pla
     tax
     pla
+    clc                         ; A/X = binary runtime target
+    rts
+@shift:
+    sta byte_operation
+    pla
+    pla                         ; discard saved comparison target
+    jsr take                    ; consume only the known second character
+    lda #16
+    sta byte_index_temp
+    inc byte_mode               ; use strict source transport for count only
+    jsr shift_number
+    dec byte_mode
+    sec                         ; A/X = resolved direction/count
     rts
