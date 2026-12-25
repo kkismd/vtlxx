@@ -183,6 +183,8 @@
 .PREV := 22
 .PHASE := 23
 .EVENT := 24
+.TURN := 25  ; low: queued direction (4 = none); high: has started moving
+.INPUTDIR := 26  ; previous effective choice, independent of fire/Start edges
 ; hit (x y -- enemy slot | 7). Read-only. A/B=point, L=enemy, P/Q=corner.
   &=hit [
     B=~ A=~ L=2
@@ -272,6 +274,7 @@
 @L=14,0
 @H=14,0
 @=.SCORE,0 @=.PHASE,0
+@=.TURN,4 @L=.INPUTDIR,4
 ]
 ; Normal update begins with one captured pad on stack. All lasting state is @.
 ; decide ( -- direction or 4). Only currently requested directions eligible.
@@ -286,14 +289,41 @@
  ~=YL
 ]
 &=player [
- decide=() Z=~
- %=ZL==4 [ #=() ]
- WL=ZL&1 WH=@L(8)&1 %=WL!=WH [
-   WL=@L(1)&15 %=WL!=4 [ #=() ]
-   WL=@H(1)&15 %=WL!=4 [ #=() ]
+ ; Remember changes in the effective choice, including release/invalid (4).
+ ; Only a new valid choice replaces the queue; holding A/Start is irrelevant.
+ decide=() Z=~ WL=@L(.INPUTDIR) CL=@L(.DIR)
+ %=ZL!=WL [
+   @L=.INPUTDIR,ZL
+   %=ZL<4 [
+     ; Re-entering the running heading cancels even when a wall stops us.
+     %=ZL==CL [ WL=@H(.TURN) %=WL [ @L=.TURN,4 #=1 ] ]
+     @L=.TURN,ZL
+   ]
  ]
- move=@L(.POSX),@H(.POSY),Z G=~ B=~ A=~
- %=GL [ @L=1,AL @H=1,BL @L=8,ZL ]
+ ZL=@L(.TURN)
+ %=ZL==4 [ #=1 ]
+ WL=ZL^CL&1 %=WL [
+   ; At a center all four 1px candidates still fit inside the *current* tile.
+   ; Check the adjacent passage before trying an orthogonal move.
+   WL=@L(.POSX)&15 %=WL!=4 [ #=1 ]
+   VL=@H(.POSY)&15 %=VL!=4 [ #=1 ]
+   WL=@L(.POSX) VL=@H(.POSY)
+   %=ZL==0 [ VL=VL-16 ] [ %=ZL==1 [ WL=WL+16 ] [
+     %=ZL==2 [ VL=VL+16 ] [ WL=WL-16 ]
+   ] ]
+   tile=() %=TL==0 [ #=1 ]
+ ]
+ ; Z/C survive move/tile; discard both candidate coordinates on failure.
+ ; Each move consumes its own triple and leaves the saved fire edge untouched.
+ move=@L(.POSX),@H(.POSY),ZL G=~ B=~ A=~
+ %=GL [ @L=.TURN,4 @H=.TURN,1 #=2 ]
+ %=ZL==CL [ #=() ]
+^=1
+ WL=@H(.TURN) %=WL==0 [ #=() ]
+ ZL=CL move=@L(.POSX),@H(.POSY),ZL G=~ B=~ A=~
+ %=GL==0 [ #=() ]
+^=2
+ @L=.POSX,AL @H=.POSY,BL @L=.DIR,ZL
 ]
 &=actors [
  K=1
