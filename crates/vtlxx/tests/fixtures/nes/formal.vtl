@@ -69,6 +69,8 @@
   :=$2000,$80
   :=$2001,$0A
 ]
+; Indexed MMIO read, two writes, retained fixed working value.
+&=shiftio,8 [ :=($2000,JL),:($4015,IL)|$91>>4 :=$2003,~ AL=~ ]
 &=ordinary [
   :=$0600,.NN
   A=5*7 :=$0601,A
@@ -86,6 +88,10 @@
   A=$D301 AL=.DATA(AL) AH=.DATA(2) :=$0616,AL :=$0617,AH
 ]
 ordinary=()
+I=1 J=3 A=$5A33 :=$0618,1
+shiftio=()
+:=$0618,2
+AH=AL<<1 :=$0619,AH :=$061A,AL
 setup=()
 I=0
 *=I<256 [ shadow=() I=I+1 ]

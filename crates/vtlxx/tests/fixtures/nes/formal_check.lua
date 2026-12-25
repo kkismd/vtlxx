@@ -10,6 +10,26 @@ end
 local function safe(f, expected, sl)
  return f==expected and sl>=242 and sl<=260
 end
+-- Observe the actual controller read, not the nominal reset value of the port.
+local shift_phase, port, writes, shift_done = false, nil, 0, false
+emu.addMemoryCallback(function(_,v)
+ -- RESET clears the result area before the driver sets its first marker.
+ if v==0 and not shift_phase and not shift_done then return end
+ if v==1 then assert(not shift_phase and not shift_done); shift_phase=true
+ else
+  assert(v==2 and shift_phase and port~=nil and writes==2,'byte shift access order')
+  shift_phase=false; shift_done=true
+ end
+end,emu.callbackType.write,0x618,0x618,emu.memType.nesMemory)
+emu.addMemoryCallback(function(_,v)
+ if shift_phase then assert(port==nil and writes==0,'duplicate byte shift read'); port=v end
+end,emu.callbackType.read,0x4016,0x4016,emu.memType.nesMemory)
+emu.addMemoryCallback(function(_,v)
+ if shift_phase then
+  assert(port~=nil and v==((port|0x91)>>4),'byte shift MMIO result')
+  writes=writes+1
+ end
+end,emu.callbackType.write,0x2003,0x2003,emu.memType.nesMemory)
 local entries, bodies, enabled, active = {}, {}, false, nil
 local returned, main_writes = {}, {}
 local function count(t,f) t[f]=(t[f] or 0)+1 end
@@ -105,6 +125,7 @@ emu.addEventCallback(function()
   assert(read(0x612)==0x56 and read(0x613)==0xAB,'whole storage Cell after byte writes')
   assert(read(0x614)==0x56 and read(0x615)==0xAB,'storage byte reads after writes')
   assert(read(0x616)==89 and read(0x617)==42,'ordinary static byte seeds')
+  assert(shift_done and read(0x61a)==((port|0x91)>>4) and read(0x619)==2*read(0x61a),'byte shift Cell result')
   if registered then assert(read(0x605)>0,'body side effect missing') end
   if not registered then assert(read(0x605)==0,'unregistered body ran') end
   emu.log('formal frames 100-107 verified')

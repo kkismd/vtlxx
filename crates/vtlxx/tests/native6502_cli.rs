@@ -2501,3 +2501,88 @@ fn ordinary_static_byte_seed_is_a_pure_early_bound_operand() {
         }
     }
 }
+
+#[test]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
+fn ordinary_and_fixed_byte_shifts_use_a_resolved_count_and_no_stack_slot() {
+    let temp = TestDir::new();
+    let mut src = String::from(".SH:=4 A=$5A33 ");
+    let mut expected = String::new();
+    // Arithmetic oracle does not run the Rust compiler or duplicate 6502 opcodes.
+    for v in [0u16, 1, 0x80, 0xff, 0x97] {
+        for (n, count) in [(1, "1"), (4, ".SH"), (7, "$7")] {
+            for (op, value) in [("<<", v * (1 << n) % 256), (">>", v / (1 << n))] {
+                src.push_str(&format!("B={v} AL=BL{op}{count} ?=A $=',' "));
+                expected.push_str(&format!("{},", 0x5a00 + value));
+            }
+        }
+    }
+    assert_runtime_input_output(&temp, "shift", src.as_bytes(), b"", expected.as_bytes());
+    for (src, expected) in [
+        ("A=$A181 AH=AL>>1+2<<1|AL ?=AH ?=AL", "133129"),
+        (
+            ".SH:=4 .TB:=[233 151] I=1 @L=1,197 AL=.TB(IL)>>.SH BL=@L(IL)<<1 ?=AL ?=BL",
+            "9138",
+        ),
+        (
+            ".ADDR:=$F020 .SH:=4 I=1 J=3 :=$F021,147 &=p,8 [ :=(.ADDR,JL),:(.ADDR,IL)>>.SH CL=~<<1 :=.ADDR,~ BL=~ ] p=() ?=CL ?=BL ?=:($F023) ?=:($F020)",
+            "1818918",
+        ),
+        ("A=$5A01 %=AL<=1 [ BL=8>>1 ] %=A>2 [ BH=1 ] ?=B", "260"),
+    ] {
+        assert_runtime_input_output(&temp, "shift", src.as_bytes(), b"", expected.as_bytes());
+    }
+    let prefix = (0..16)
+        .map(|i| format!("~={} ", 0x1181 + 0x103 * i))
+        .collect::<String>();
+    let drain = "?=~ $=',' ".repeat(16);
+    let src = format!("{prefix}A=$6F81 AL=AL<<1 {drain}?=A");
+    let expected = (0..16)
+        .rev()
+        .map(|i| format!("{},", 0x1181 + 0x103 * i))
+        .collect::<String>()
+        + "28418";
+    assert_runtime_input_output(
+        &temp,
+        "shift-full",
+        src.as_bytes(),
+        b"",
+        expected.as_bytes(),
+    );
+    let src = format!("{prefix}A=$6F81 AL=AL<<1 ~=1");
+    let out = run_program_with_input(&temp, "shift-overflow", src.as_bytes(), b"");
+    assert_eq!(out.status.code(), Some(2), "{out:?}");
+    for (tail, status) in [
+        ("AL=1>>0", 131),
+        ("AL=1>>-0", 131),
+        ("AL=1>>-1", 131),
+        ("AL=1>>8", 131),
+        ("AL=1>>256", 131),
+        ("AL=1>>$a", 131),
+        ("AL=1>>.XX", 130),
+        ("AL=1>>.TT", 130),
+        ("AL=1<<.FF .FF:=4", 130),
+        ("AL=1>>A", 130),
+        ("AL=1>>AH", 130),
+        ("AL=1>>~", 130),
+        ("AL=1>>:(0)", 130),
+        ("AL=1>>(1+2)", 130),
+        ("AL=1>>", 130),
+        ("AL=1>>4Z", 130),
+        ("AL=1< >1", 130),
+        ("AL=1><1", 130),
+        ("AL=1>> 1", 130),
+        ("%=AL>>1 [ ]", 130),
+        ("&=p,8 [ ~=~<<1 ]", 130),
+        ("AL=8>>1 BL=~<<1", 130),
+        ("&=p,8 [ *=$2002,1>>1,0 ]", 130),
+    ] {
+        let src = format!("?=42 .TT:=[1] {tail}");
+        let out = run_program_with_input(&temp, "shift-invalid", src.as_bytes(), b"");
+        assert_eq!(
+            (out.status.code(), out.stdout.as_slice()),
+            (Some(status), b"".as_slice()),
+            "{src}: {out:?}"
+        );
+    }
+}

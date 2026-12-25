@@ -2978,3 +2978,33 @@ fn static_byte_seed_distinguishes_missing_input_from_true_eof() {
         }
     }
 }
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn byte_shift_distinguishes_truncation_from_syntax_and_range() {
+    // Two input frames per tail: a real frame end, and one missing transport byte.
+    for (tail, eof, truncated) in [
+        ("AL=1<", 2, 1),
+        ("AL=1>>", 2, 1),
+        ("AL=1>>-", 3, 1),
+        ("AL=1>>$", 3, 1),
+        ("AL=1>>.XX", 2, 1),
+        ("AL=1>>4", 0, 1),
+        ("AL=1>>8 ", 3, 3),
+        ("AL=1><", 2, 2),
+        ("AL=1>>AH", 2, 2),
+    ] {
+        let src = format!("?=42 {tail}");
+        for (extra, expected) in [(0, eof), (1, truncated)] {
+            let mut frame = ((src.len() + extra) as u16).to_le_bytes().to_vec();
+            frame.extend_from_slice(src.as_bytes());
+            let out = build_and_run_input(&frame);
+            assert_eq!(out.status.code(), Some(expected), "{tail}: {out:?}");
+            assert_eq!(
+                out.stdout.as_slice(),
+                if expected == 0 { b"42".as_slice() } else { b"" },
+                "{tail}"
+            );
+        }
+    }
+}

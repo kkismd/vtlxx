@@ -93,6 +93,13 @@ def main():
                 return at(body) + body_data.index(pattern)
             mutate("no-nmi", [(at(0xfffa), (entry + 14).to_bytes(2, "little"))],
                    "missing or duplicate NMI")
+            # Corrupt only the final LSR A of the four. ASL A has the same
+            # size/timing, but the nonzero high nibble discriminates direction.
+            signature = bytes.fromhex("09914a4a4a4a")
+            generated = data[at(0x9ffa):at(0xfffa)]
+            assert generated.count(signature) == 1
+            wrong = at(0x9ffa) + generated.index(signature) + len(signature) - 1
+            mutate("wrong-byte-shift", [(wrong, b"\x0a")], "byte shift MMIO result")
             dma = instruction(bytes.fromhex("a9028d1440"))
             mutate("bad-dma", [(dma + 1, b"\x03")], "DMA page or duplicate")
             ppu = instruction(bytes.fromhex("a9018d0720"))

@@ -18,7 +18,7 @@
 .import cc_load_reg_byte
 .import cc_store_const, cc_copy_cell
 .import cc_static_byte_seed
-.import cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
+.import cc_byte_shift, cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .import cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
 .import cc_static_start, cc_static_length
 .import cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
@@ -1915,6 +1915,10 @@ byte_operators:
     cmp #1
     bne @end
     lda look_byte
+    cmp #'<'
+    beq @shift
+    cmp #'>'
+    beq @shift
     ldx #4
 @find:
     cmp byte_operator_chars,x
@@ -1956,6 +1960,34 @@ byte_operators:
     jsr take
     jsr byte_arg
     jmp byte_operators
+
+@shift:
+    ldx #8
+    jsr shift_count
+    jsr cc_byte_shift
+    jmp byte_operators
+
+; A = first '<' or '>' (still in lookahead), X = exclusive count bound.
+; A = direction (0 left, 1 right), X = count on return. Both scratch
+; bytes are dead between byte operators; the destination remains live.
+shift_count:
+    sta byte_operation
+    stx byte_index_temp
+    jsr take
+    lda byte_operation
+    jsr byte_expect
+    jsr byte_number
+    lda literal+1
+    jne literal_error
+    ldx literal
+    jeq literal_error
+    cpx byte_index_temp
+    jcs literal_error
+    lda #0
+    ldy byte_operation
+    cpy #'>'
+    rol a
+    rts
 
 ; Arguments remain frontend-owned until the entire statement is validated.
 byte_wait_stmt:
