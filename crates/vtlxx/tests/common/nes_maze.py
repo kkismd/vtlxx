@@ -1,11 +1,12 @@
 """Build the standalone maze from just its source and CHR, using the product CLI."""
 from pathlib import Path
+import os
 import shutil
 import subprocess
 import sys
 import tempfile
 
-from nes_runner import execute
+from nes_runner import execute, run
 
 example = Path(__file__).resolve().parents[2] / "examples" / "nes" / "maze"
 with tempfile.TemporaryDirectory(prefix="vtlxx-nes-maze-") as directory:
@@ -28,3 +29,7 @@ with tempfile.TemporaryDirectory(prefix="vtlxx-nes-maze-") as directory:
     shutil.copyfile(example / "generate_chr.py", generator / "generate_chr.py")
     subprocess.run([sys.executable, str(generator / "generate_chr.py")], check=True, timeout=15)
     assert (generator / "maze.chr").read_bytes() == data[32784:]
+
+    if "--turns" in sys.argv[2:]:
+        lua = Path(__file__).resolve().parents[1] / "fixtures/nes/maze_turns.lua"
+        run(os.environ["MESEN_AGENT"], rom, lua, 100, marker="MAZE_TURN_OK")
