@@ -13,6 +13,8 @@ end
 -- Observe the actual controller read, not the nominal reset value of the port.
 local shift_phase, port, writes, shift_done = false, nil, 0, false
 emu.addMemoryCallback(function(_,v)
+ -- RESET clears the result area before the driver sets its first marker.
+ if v==0 and not shift_phase and not shift_done then return end
  if v==1 then assert(not shift_phase and not shift_done); shift_phase=true
  else
   assert(v==2 and shift_phase and port~=nil and writes==2,'byte shift access order')
