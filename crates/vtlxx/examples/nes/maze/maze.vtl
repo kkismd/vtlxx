@@ -185,58 +185,65 @@
 .EVENT := 24
 .TURN := 25  ; low: queued direction (4 = none); high: has started moving
 .INPUTDIR := 26  ; previous effective choice, independent of fire/Start edges
-; hit (x y -- enemy slot | 7). Read-only. A/B=point, L=enemy, P/Q=corner.
+; hit ( -- ): preserve XL/YL point, set G=enemy ID or 7. No storage writes.
   &=hit [
-    B=~ A=~ L=2
+    L=2
   ^=1
     WL=LL+8 WH=@H(WL) %=WH [
-      WL=LL+1 PL=@L(WL) QL=@H(WL)
-      %=AL>=PL [ RL=AL-PL %=RL<8 [ %=BL>=QL [ RL=BL-QL %=RL<8 [ ~=LL #=() ] ] ] ]
+      WL=LL+1 PL=@L(WL) RL=XL-PL
+      ; Legal 8x8 corners never wrap: unsigned byte delta <8 iff inside.
+      %=RL<8 [ QL=@H(WL) RL=YL-QL %=RL<8 [ GL=LL GH=0 #=() ] ]
     ]
     LL=LL+1 %=LL<5 [ #=1 ]
-    ~=7
+    G=7
   ]
 ; impact ( -- ): owner-private G=hit slot; WL transfer scratch.
   &=impact [
     WL=@L(.EVENT)|4 @L=.EVENT,WL WL=GL+8 @H=WL,0 @=.SCORE,@(.SCORE)+100
   ]
-; fire ( -- ): K=5/6; direct J,X,Y,G + WL/WH. Transitive tile/hit/impact.
+; fire ( -- ): K free ID, J shooter, U event bit. F survives.
   &=fire [
-    WL=KL+8 WH=@H(WL) %=WH [ #=() ]
-    JL=KL-5 JH=0
     WL=JL+8 WH=@H(WL) %=WH==0 [ #=() ]
     WL=JL+1 XL=@L(WL)+4 YL=@H(WL)+4
-    WL=XL VL=YL WH=0 VH=0 tile=() GL=TL GH=0
-    %=GL==0 [ #=() ]
-    WL=KL-4 WH=@L(.EVENT)|WL @L=.EVENT,WH WL=KL+1 @L=WL,XL @H=WL,YL WL=JL+8 WH=@L(WL) WL=KL+8 @L=WL,WH
-    hit=XL,YL G=~
-    %=GL<5 [ impact=() ] [ WL=KL+8 @H=WL,1 ]
+    WL=XL VL=YL tile=() %=TL==0 [ #=() ]
+    WL=@L(.EVENT)|UL @L=.EVENT,WL
+    WL=KL+32 @L=WL,XL @H=WL,YL
+    WL=JL+8 WH=@L(WL) WL=KL+40 @L=WL,WH
+    hit=()
+    %=GL<5 [ impact=() ] [ WL=KL+40 @H=WL,1 ]
   ]
-; advance ( -- ): K=5/6. Direct X/Y/D/N/G + WL/WH, transient point and steps.
+; advance ( -- ): K ID; XY at 32+K, direction/active at 40+K.
   &=advance [
-    WL=KL+8 WH=@H(WL) %=WH==0 [ #=() ]
-    WL=KL+1 XL=@L(WL) YL=@H(WL) WL=KL+8 DL=@L(WL) N=2
+    WL=KL+40 WH=@H(WL) %=WH==0 [ #=() ]
+    WL=KL+32 XL=@L(WL) YL=@H(WL) WL=KL+40 DL=@L(WL) N=2
   ^=1
     WL=DL&1 %=WL [
       %=DL==1 [ %=XL==255 [ #=2 ] XL=XL+1 ] [ %=XL==0 [ #=2 ] XL=XL-1 ]
     ] [
       %=DL==2 [ %=YL==223 [ #=2 ] YL=YL+1 ] [ %=YL==0 [ #=2 ] YL=YL-1 ]
     ]
-    WL=XL VL=YL WH=0 VH=0 tile=() GL=TL GH=0
-    %=GL==0 [ #=2 ]
-    WL=DL&1 %=WL [ WL=KL+1 @L=WL,XL ] [ WL=KL+1 @H=WL,YL ]
-    hit=XL,YL G=~
-    %=GL<5 [ WL=KL+8 @H=WL,0 impact=() #=() ]
+    WL=XL VL=YL tile=()
+    %=TL==0 [ #=2 ]
+    WL=KL+32 @L=WL,XL @H=WL,YL
+    hit=()
+    %=GL<5 [ WL=KL+40 @H=WL,0 impact=() #=() ]
     NL=NL-1 %=NL [ #=1 ] #=()
   ^=2
-    WL=KL+8 @H=WL,0
+    WL=KL+40 @H=WL,0
   ]
-; shots (fire0 fire1 -- ). Fire requests are independent booleans. Direct K,F.
+; K..E-1: first free only, even on immediate hit.
+  &=tryfire [
+  ^=1
+    WL=KL+40 WH=@H(WL) %=WH==0 [ fire=() #=() ]
+    KL=KL+1 %=KL<EL [ #=1 ]
+  ]
+; shots ( player-request ally-request -- ).
   &=shots [
-    F=~ K=5 %=~ [ fire=() ]
-    KL=6 %=FL [ fire=() ]
-    KL=5 advance=()
-    KL=6 advance=()
+    F=~ %=~ [ K=0 E=4 J=0 U=1 tryfire=() ]
+    %=FL [ K=4 E=8 J=1 U=2 tryfire=() ]
+    K=0
+  ^=1
+    advance=() KL=KL+1 %=KL<8 [ #=1 ]
   ]
 
 &=restart [
@@ -265,14 +272,10 @@
 @L=12,0
 @H=12,1
 @=.REM+4,0
-@L=6,0
-@H=6,0
-@L=13,0
-@H=13,0
-@L=7,0
-@H=7,0
-@L=14,0
-@H=14,0
+K=32
+^=1
+WL=KL+8 @=KL,0 @=WL,0
+KL=KL+1 %=KL<40 [ #=1 ]
 @=.SCORE,0 @=.PHASE,0
 @=.TURN,4 @L=.INPUTDIR,4
 ]
@@ -435,18 +438,16 @@
 ]
 &=oamprep [
  I=0 J=0
- *=J<7 [
-  KL=JL+1 DL=JL+8 LL=@H(DL)
-  %=LL [
-   XL=@L(KL) YL=@H(KL)-1 AL=0
+^=1
+  %=JL<5 [ KL=JL+1 DL=JL+8 ] [ KL=JL+27 DL=JL+35 ]
+  LL=@H(DL) %=LL [
+   XL=@L(KL) YL=@H(KL)-1 AL=0 TL=15
    %=JL<5 [
     TL=@L(DL)+3
-    %=JL==1 [ TL=TL+4 ]
-    %=JL>=2 [ TL=TL+8 ]
-   ] [ TL=15 ]
+    %=JL==1 [ TL=TL+4 ] %=JL>=2 [ TL=TL+8 ]
+   ]
   ] [ YL=255 TL=255 AL=255 XL=255 ]
-  oamwrite=() IL=IL+4 JL=JL+1
- ]
+  oamwrite=() IL=IL+4 JL=JL+1 %=JL<13 [ #=1 ]
 ]
 ; Main-only formatter. Each register is scratch after oamprep returns.
 ; Digits 0..9 = tiles 16..25. S : E R U N W I D A = 26..35.

@@ -33,3 +33,7 @@ with tempfile.TemporaryDirectory(prefix="vtlxx-nes-maze-") as directory:
     if "--turns" in sys.argv[2:]:
         lua = Path(__file__).resolve().parents[1] / "fixtures/nes/maze_turns.lua"
         run(os.environ["MESEN_AGENT"], rom, lua, 100, marker="MAZE_TURN_OK")
+
+    if "--volleys" in sys.argv[2:]:
+        lua = Path(__file__).resolve().parents[1] / "fixtures/nes/maze_volleys.lua"
+        run(os.environ["MESEN_AGENT"], rom, lua, 40, marker="MAZE_VOLLEYS_OK")
