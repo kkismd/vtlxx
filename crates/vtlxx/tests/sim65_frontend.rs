@@ -2981,9 +2981,21 @@ fn static_byte_seed_distinguishes_missing_input_from_true_eof() {
 
 #[test]
 #[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
-fn byte_shift_distinguishes_truncation_from_syntax_and_range() {
+fn shifts_distinguish_truncation_from_syntax_and_range() {
     // Two input frames per tail: a real frame end, and one missing transport byte.
     for (tail, eof, truncated) in [
+        ("A=B<", 2, 1),
+        ("A=B>", 2, 1),
+        ("A=B<=", 2, 1),
+        ("A=B>=", 2, 1),
+        ("A=B>>", 2, 1),
+        ("A=B>>-", 3, 1),
+        ("A=B<<$", 3, 1),
+        ("A=B>>.XX", 2, 1),
+        ("A=B>>15", 0, 1),
+        ("A=B<<16 ", 3, 3),
+        ("A=B>>AH", 2, 2),
+        ("A=B>>(1", 2, 2),
         ("AL=1<", 2, 1),
         ("AL=1>>", 2, 1),
         ("AL=1>>-", 3, 1),

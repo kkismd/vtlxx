@@ -2586,3 +2586,98 @@ fn ordinary_and_fixed_byte_shifts_use_a_resolved_count_and_no_stack_slot() {
         );
     }
 }
+
+#[test]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
+fn word_shifts_change_only_the_top_and_evaluate_only_the_value() {
+    let temp = TestDir::new();
+    let mut src = String::from(".SH:=4 ");
+    let mut expected = String::new();
+    for value in [0u32, 1, 255, 0x8000, 0xffff, 0x81a7] {
+        for (n, count) in [(1, "1"), (4, ".SH"), (8, "$8"), (15, "$F")] {
+            for (op, result) in [("<<", value * (1 << n)), (">>", value / (1 << n))] {
+                src.push_str(&format!("B=${value:04X} ?=B{op}{count} $=',' "));
+                expected.push_str(&format!("{},", result as i16));
+            }
+        }
+    }
+    assert_runtime_input_output(
+        &temp,
+        "word-shifts",
+        src.as_bytes(),
+        b"",
+        expected.as_bytes(),
+    );
+    for (src, want, input) in [
+        ("?=-1/16 ?=$FFFF>>4", "04095", b"".as_slice()),
+        ("?=1+2<<4+5>>1 ?=(3<<4)+5", "2653", b""),
+        ("~=3,4<<8,5>>1 ?=~ ?=~ ?=~", "210243", b""),
+        ("?=$<<1 ?=$", "13066", b"AB"),
+        ("A=8 ?=A<9 ?=A<=8 ?=A>9 ?=A>=8 ?=A!=8 ?=A==8", "110101", b""),
+    ] {
+        assert_runtime_input_output(
+            &temp,
+            "word-shift-expression",
+            src.as_bytes(),
+            input,
+            want.as_bytes(),
+        );
+    }
+    let prefix = (0..16)
+        .map(|i| format!("~={} ", 0x1181 + 0x103 * i))
+        .collect::<String>();
+    let drain = "?=~ $=',' ".repeat(16);
+    let src = format!("{prefix}~=~>>8 {drain}");
+    let expected = (0..16)
+        .rev()
+        .map(|i| {
+            let v = 0x1181 + 0x103 * i;
+            format!("{},", if i == 15 { v / 256 } else { v })
+        })
+        .collect::<String>();
+    assert_runtime_input_output(
+        &temp,
+        "word-shift-full",
+        src.as_bytes(),
+        b"",
+        expected.as_bytes(),
+    );
+    for (src, status) in [(format!("{prefix} A=B>>1"), 2), ("~=~>>1".into(), 1)] {
+        let out = run_program_with_input(&temp, "word-shift-stack", src.as_bytes(), b"");
+        assert_eq!(
+            (out.status.code(), out.stdout.as_slice()),
+            (Some(status), b"".as_slice()),
+            "{src}"
+        );
+    }
+    for (stmt, status) in [
+        ("A=1>>0", 131),
+        ("A=1>>-0", 131),
+        ("A=1>>-1", 131),
+        ("A=1<<16", 131),
+        ("A=1>>256", 131),
+        ("A=1>>$FFFF", 131),
+        ("A=1>>$10000", 131),
+        ("A=1>>.XX", 130),
+        ("A=1>>.BB", 130),
+        ("A=1<<.FF .FF:=4", 130),
+        ("A=1>>AH", 130),
+        ("A=1>>B", 130),
+        ("A=1>>~", 130),
+        ("A=1>>:(0)", 130),
+        ("A=1>>(1+2)", 130),
+        ("A=1>>", 130),
+        ("A=1>>4Z", 130),
+        ("%=AL>>1 [ ]", 130),
+        (".NN:=1<<2", 130),
+        ("@L=1,2>>1", 130),
+    ] {
+        let src = format!("?=42 .BB:=[1] {stmt}");
+        let out = run_program_with_input(&temp, "word-shift-invalid", src.as_bytes(), b"");
+        assert_eq!(
+            (out.status.code(), out.stdout.as_slice()),
+            (Some(status), b"".as_slice()),
+            "{src}"
+        );
+    }
+}

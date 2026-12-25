@@ -104,10 +104,12 @@ seed_no_rts = seed_caps .and ((TEST_CASE-179) .mod 3 = 1)
 seed_bad = TEST_CASE >= 194 .and TEST_CASE <= 196
 seed_fatal = TEST_CASE = 197 .or TEST_CASE = 198
 ; #1149: n-1 / n / n+RTS for both accumulator shift directions.
-shift_caps = TEST_CASE >= 199 .and TEST_CASE <= 204
-shift_short = shift_caps .and ((TEST_CASE-199) .mod 3 = 0)
-shift_no_rts = shift_caps .and ((TEST_CASE-199) .mod 3 = 1)
-shift_bad = TEST_CASE >= 205 .and TEST_CASE <= 208
+byte_shift_caps = TEST_CASE >= 199 .and TEST_CASE <= 204
+word_shift_caps = TEST_CASE >= 209 .and TEST_CASE <= 214
+shift_caps = byte_shift_caps .or word_shift_caps
+shift_short = (byte_shift_caps .and ((TEST_CASE-199) .mod 3 = 0)) .or (word_shift_caps .and ((TEST_CASE-209) .mod 3 = 0))
+shift_no_rts = (byte_shift_caps .and ((TEST_CASE-199) .mod 3 = 1)) .or (word_shift_caps .and ((TEST_CASE-209) .mod 3 = 1))
+shift_bad = (TEST_CASE >= 205 .and TEST_CASE <= 208) .or (TEST_CASE >= 215 .and TEST_CASE <= 218)
 static_run = TEST_CASE >= 132 .and TEST_CASE <= 145
 .segment "CODE"
 _main:
@@ -2401,7 +2403,9 @@ expected_assignment:
     lda rt_regs+50
     cmp #$7b
     jne bad
-.elseif shift_caps .or shift_bad
+.elseif TEST_CASE >= 209 .and TEST_CASE <= 219
+    .include "word_shift_probe.inc"
+.elseif byte_shift_caps .or shift_bad
     .include "byte_shift_probe.inc"
 .elseif seed_caps .or seed_bad .or seed_fatal
     .include "static_byte_seed_probe.inc"

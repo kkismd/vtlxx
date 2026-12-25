@@ -92,6 +92,10 @@ I=1 J=3 A=$5A33 :=$0618,1
 shiftio=()
 :=$0618,2
 AH=AL<<1 :=$0619,AH :=$061A,AL
+; Isolate a word expression's controller read; nonzero bit 8 must reach the low byte.
+:=$061B,1
+A=(:($4016)|$91A7)>>4
+:=$061C,AL :=$061D,AH :=$061B,2
 setup=()
 I=0
 *=I<256 [ shadow=() I=I+1 ]

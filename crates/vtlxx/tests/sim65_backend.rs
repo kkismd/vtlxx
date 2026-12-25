@@ -567,3 +567,53 @@ fn accumulator_shift_checks_direction_count_owner_and_exact_capacity() {
         expect(case, b"K");
     }
 }
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn word_shift_checks_capacity_owner_and_executes_the_linked_guard() {
+    use mos6502::{
+        cpu::CPU,
+        instruction::Nmos6502,
+        memory::{Bus, Memory},
+    };
+    for case in 209..=218 {
+        expect(case, b"K");
+    }
+    let out = build_and_run(219).unwrap();
+    assert_eq!(out.status.code(), Some(0));
+    let code = &out.stdout;
+    assert_eq!(code.len(), 25);
+    assert_eq!(code[23..], [0x60, b'K']);
+    // The BNE has its own page-cross penalty; the indexed zero-page steps do not.
+    for (start, cross) in [(0x400u16, 0), (0x4f9, 1)] {
+        for depth in [0u8, 16] {
+            let mut mem = Memory::new();
+            mem.set_bytes(start, &code[..23]);
+            mem.set_byte(u16::from(code[1]), depth);
+            let hi = u16::from(code[8]) + 16;
+            let lo = u16::from(code[10]) + 16;
+            mem.set_byte(hi, 0x81);
+            mem.set_byte(lo, 0xa7);
+            let mut cpu = CPU::new(mem, Nmos6502);
+            cpu.registers.program_counter = start;
+            for _ in 0..if depth == 0 { 3 } else { 10 } {
+                assert!(cpu.single_step());
+            }
+            if depth == 0 {
+                assert_eq!(
+                    cpu.registers.program_counter,
+                    u16::from_le_bytes([code[5], code[6]])
+                );
+                assert_eq!(cpu.cycles, 8);
+            } else {
+                assert_eq!(cpu.registers.program_counter, start + 23);
+                assert_eq!(cpu.cycles, 54 + cross);
+                assert_eq!(
+                    (cpu.memory.get_byte(hi), cpu.memory.get_byte(lo)),
+                    (0x08, 0x1a)
+                );
+                assert_eq!(cpu.memory.get_byte(u16::from(code[1])), 16);
+            }
+        }
+    }
+}

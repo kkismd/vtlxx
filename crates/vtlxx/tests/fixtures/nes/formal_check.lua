@@ -30,6 +30,20 @@ emu.addMemoryCallback(function(_,v)
   writes=writes+1
  end
 end,emu.callbackType.write,0x2003,0x2003,emu.memType.nesMemory)
+local word_phase, word_port = 0, nil
+emu.addMemoryCallback(function(_,v)
+ if v==0 and word_phase==0 then return end -- RESET
+ assert(v==word_phase+1 and v<=2, 'word shift marker order')
+ word_phase=v
+ if v==2 then
+  assert(word_port~=nil, 'missing word shift MMIO read')
+  local shifted=(word_port|0x91a7)>>4
+  assert(read(0x61c)==(shifted&255) and read(0x61d)==(shifted>>8), 'word shift carry or direction')
+ end
+end,emu.callbackType.write,0x61b,0x61b,emu.memType.nesMemory)
+emu.addMemoryCallback(function(_,v)
+ if word_phase==1 then assert(word_port==nil,'duplicate word shift MMIO read'); word_port=v end
+end,emu.callbackType.read,0x4016,0x4016,emu.memType.nesMemory)
 local entries, bodies, enabled, active = {}, {}, false, nil
 local returned, main_writes = {}, {}
 local function count(t,f) t[f]=(t[f] or 0)+1 end
@@ -125,6 +139,7 @@ emu.addEventCallback(function()
   assert(read(0x612)==0x56 and read(0x613)==0xAB,'whole storage Cell after byte writes')
   assert(read(0x614)==0x56 and read(0x615)==0xAB,'storage byte reads after writes')
   assert(read(0x616)==89 and read(0x617)==42,'ordinary static byte seeds')
+  assert(word_phase==2,'missing word shift')
   assert(shift_done and read(0x61a)==((port|0x91)>>4) and read(0x619)==2*read(0x61a),'byte shift Cell result')
   if registered then assert(read(0x605)>0,'body side effect missing') end
   if not registered then assert(read(0x605)==0,'unregistered body ran') end

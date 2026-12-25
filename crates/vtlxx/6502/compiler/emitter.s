@@ -13,7 +13,7 @@
 .export cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
 .export cc_static_reset, cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
 .export cc_static_start, cc_static_length, cc_static_byte_seed
-.export cc_byte_shift, cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
+.export cc_word_shift, cc_byte_shift, cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .import cc_reserve, cc_write_byte_raw, cc_emit_byte, cc_mark, cc_patch, cc_track_patch
 .import rt_push, rt_pop_condition, rt_store_reg, rt_print_bytes
 .import rt_read_static, rt_underflow, rt_static_bounds
@@ -69,6 +69,8 @@ static_prefix:
     bne :+
     jmp rt_underflow
 :
+word_guard_size = * - static_prefix
+.assert word_guard_size = 7, error, "word shift guard size"
     dex
     lda rt_stack_hi,x
     beq :+
@@ -82,6 +84,13 @@ static_low_check:
     jmp rt_static_bounds
 :
 static_low_end:
+word_steps:
+    asl z:rt_stack_lo-1,x
+    rol z:rt_stack_hi-1,x
+    lsr z:rt_stack_hi-1,x
+    ror z:rt_stack_lo-1,x
+.assert * - word_steps = 8, error, "word shift step widths"
+
 static_256_size = static_prefix_end - static_prefix + 5 ; LDA abs,Y; STA zp,X
 static_short_size = static_256_size + 2 + static_low_end - static_low_check
 .assert static_256_size = 22 .and static_short_size = 29, error, "static read lengths"
@@ -1075,3 +1084,46 @@ cc_patch_here:
     lda em_patch
     ldx em_patch+1
     jmp cc_patch
+
+; Private compile ABI: A=direction (0 left/1 right), X=count (1..15).
+; The top is addressed with X=depth, so the runtime guard precedes all RMW.
+cc_word_shift:
+    sta em_patch
+    stx em_index
+    jsr owner_require_active
+    lda em_patch
+    cmp #2
+    bcs @bad
+    asl a
+    asl a
+    sta em_patch                ; offset in word_steps
+    lda em_index
+    beq @bad
+    cmp #16
+    bcs @bad
+    asl a
+    asl a
+    adc #word_guard_size        ; count <= 15, ASL left carry clear
+    jsr cc_reserve
+    ldx #0
+@guard:
+    lda static_prefix,x
+    jsr cc_write_byte_raw
+    inx
+    cpx #word_guard_size
+    bne @guard
+@step:
+    ldx em_patch
+@copy:
+    lda word_steps,x
+    jsr cc_write_byte_raw       ; clobbers Y, preserves X
+    inx
+    txa
+    and #3
+    bne @copy
+    dec em_index
+    bne @step
+    rts
+
+@bad:
+    jmp byte_bad
