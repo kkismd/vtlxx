@@ -1,0 +1,686 @@
+{
+  "byte_patch": "98e2684ab75f90b84187bcead102712660b6f75825e40de11b9434c42a3f7da9",
+  "links": {
+    "C0": {
+      "cross": {
+        "bytes": 9914,
+        "segments": {
+          "ARENA": [
+            40954,
+            24576
+          ],
+          "HOST_BSS": [
+            10416,
+            4227
+          ],
+          "HOST_CODE": [
+            2126,
+            8221
+          ],
+          "HOST_ENTRY": [
+            2048,
+            78
+          ],
+          "HOST_RODATA": [
+            10347,
+            69
+          ],
+          "TARGET_BSS": [
+            768,
+            527
+          ],
+          "TARGET_CODE": [
+            32768,
+            1536
+          ],
+          "TARGET_RODATA": [
+            34304,
+            10
+          ],
+          "ZEROPAGE": [
+            0,
+            108
+          ]
+        },
+        "sha256": "67cd31811af4120505b49b7cb0d36019be6f8c2a5bffaabf42614932e7e6fdc9"
+      },
+      "raw": {
+        "bytes": 9730,
+        "segments": {
+          "BSS": [
+            10242,
+            29323
+          ],
+          "CODE": [
+            529,
+            9634
+          ],
+          "ENTRY": [
+            512,
+            17
+          ],
+          "RODATA": [
+            10163,
+            79
+          ],
+          "ZEROPAGE": [
+            0,
+            108
+          ]
+        },
+        "sha256": "c6785ce4f9dc5bfa105b6990f1da1d1f535e14dcfdee82ae63320cc88121f988"
+      },
+      "sim": {
+        "bytes": 10260,
+        "segments": {
+          "BSS": [
+            10760,
+            29323
+          ],
+          "CODE": [
+            553,
+            10055
+          ],
+          "DATA": [
+            10689,
+            71
+          ],
+          "EXEHDR": [
+            0,
+            12
+          ],
+          "ONCE": [
+            541,
+            12
+          ],
+          "RODATA": [
+            10608,
+            81
+          ],
+          "STARTUP": [
+            512,
+            29
+          ],
+          "ZEROPAGE": [
+            0,
+            134
+          ]
+        },
+        "sha256": "a7d657d0b8e77232b2f7e7e5c861397b81431bf598de17bc726f3939604e4993"
+      }
+    },
+    "C1": {
+      "cross": {
+        "bytes": 10022,
+        "segments": {
+          "ARENA": [
+            40954,
+            24576
+          ],
+          "HOST_BSS": [
+            10524,
+            4227
+          ],
+          "HOST_CODE": [
+            2126,
+            8329
+          ],
+          "HOST_ENTRY": [
+            2048,
+            78
+          ],
+          "HOST_RODATA": [
+            10455,
+            69
+          ],
+          "TARGET_BSS": [
+            768,
+            527
+          ],
+          "TARGET_CODE": [
+            32768,
+            1536
+          ],
+          "TARGET_RODATA": [
+            34304,
+            10
+          ],
+          "ZEROPAGE": [
+            0,
+            108
+          ]
+        },
+        "sha256": "7ef0beb73284ba0db83899f7d1367b3596d96d2ad314d18c599cf03ee7cad00f"
+      },
+      "raw": {
+        "bytes": 9838,
+        "segments": {
+          "BSS": [
+            10350,
+            29323
+          ],
+          "CODE": [
+            529,
+            9742
+          ],
+          "ENTRY": [
+            512,
+            17
+          ],
+          "RODATA": [
+            10271,
+            79
+          ],
+          "ZEROPAGE": [
+            0,
+            108
+          ]
+        },
+        "sha256": "c9a3118040ce5414400fc6441c81f0a12e5c06756f8492c06392ad883927112d"
+      },
+      "sim": {
+        "bytes": 10368,
+        "segments": {
+          "BSS": [
+            10868,
+            29323
+          ],
+          "CODE": [
+            553,
+            10163
+          ],
+          "DATA": [
+            10797,
+            71
+          ],
+          "EXEHDR": [
+            0,
+            12
+          ],
+          "ONCE": [
+            541,
+            12
+          ],
+          "RODATA": [
+            10716,
+            81
+          ],
+          "STARTUP": [
+            512,
+            29
+          ],
+          "ZEROPAGE": [
+            0,
+            134
+          ]
+        },
+        "sha256": "b7002fce9e834d4c537ba3ba77ac502011fad81faddac3c0e009203287187f52"
+      }
+    },
+    "C2": {
+      "cross": {
+        "bytes": 10141,
+        "segments": {
+          "ARENA": [
+            40954,
+            24576
+          ],
+          "HOST_BSS": [
+            10643,
+            4227
+          ],
+          "HOST_CODE": [
+            2126,
+            8440
+          ],
+          "HOST_ENTRY": [
+            2048,
+            78
+          ],
+          "HOST_RODATA": [
+            10566,
+            77
+          ],
+          "TARGET_BSS": [
+            768,
+            527
+          ],
+          "TARGET_CODE": [
+            32768,
+            1536
+          ],
+          "TARGET_RODATA": [
+            34304,
+            10
+          ],
+          "ZEROPAGE": [
+            0,
+            108
+          ]
+        },
+        "sha256": "08b159f999fead0b8f36d8c8655fc248dfec21c441401c43c16a1fa9e96b214a"
+      },
+      "raw": {
+        "bytes": 9957,
+        "segments": {
+          "BSS": [
+            10469,
+            29323
+          ],
+          "CODE": [
+            529,
+            9853
+          ],
+          "ENTRY": [
+            512,
+            17
+          ],
+          "RODATA": [
+            10382,
+            87
+          ],
+          "ZEROPAGE": [
+            0,
+            108
+          ]
+        },
+        "sha256": "5239a0f4e0736c5686528af8d490f10342b04f9827be84aa8c6e4b227e51164e"
+      },
+      "sim": {
+        "bytes": 10487,
+        "segments": {
+          "BSS": [
+            10987,
+            29323
+          ],
+          "CODE": [
+            553,
+            10274
+          ],
+          "DATA": [
+            10916,
+            71
+          ],
+          "EXEHDR": [
+            0,
+            12
+          ],
+          "ONCE": [
+            541,
+            12
+          ],
+          "RODATA": [
+            10827,
+            89
+          ],
+          "STARTUP": [
+            512,
+            29
+          ],
+          "ZEROPAGE": [
+            0,
+            134
+          ]
+        },
+        "sha256": "33df57acaa6724e28f0e6df06004c73dd1003b5b01f5f07a8dd2acc5188a5860"
+      }
+    }
+  },
+  "predecessor": "6a0e2239978334eaaf32cc2fb81231c059cf00d4",
+  "product": "07491c238248e9ef3e085e358178c409f34af7d3",
+  "runs": {
+    "C0-D0": {
+      "body_B": 98,
+      "chr_sha256": "5c480152e4e5b580553f46d8729eefdf6fbc6b6208c11347595aa84719c469d9",
+      "clamp_entry": 40987,
+      "code_hex": "a535a636201e80a910a200201e80202084a907a200201e80207a83a20d206c80a53ba63c201e80a900a200201e80204785202f80d0034c3ca0a900853ba900853ca53ba63c201e80a920a200201e80205785202f80d0034c5da0a920853ba900853c",
+      "compile": {
+        "cross": {
+          "arena_bytes": 1200,
+          "cycles": 332434,
+          "entry_sp": 255,
+          "hw_used": 28,
+          "min_sp": 227
+        },
+        "raw": {
+          "arena_bytes": 1200,
+          "cycles": 332583,
+          "entry_sp": 253,
+          "hw_used": 26,
+          "min_sp": 227
+        }
+      },
+      "conversion_B": 32,
+      "entry": 40955,
+      "inner": [
+        40969,
+        40972
+      ],
+      "last_rts": 41053,
+      "other_arena_B": 1102,
+      "rom_sha256": "7df0d0ae6db8ef5f26f5e0940c734bd79bb388e402a0f9ea230d7d193de7a530",
+      "source_sha256": "35e7e438c1770534fbd613c65056fcd2e5a082cc97aeb3100eb265ca35d28317",
+      "table_payload_addresses": []
+    },
+    "C0-D0-use": {
+      "body_B": 98,
+      "chr_sha256": "5c480152e4e5b580553f46d8729eefdf6fbc6b6208c11347595aa84719c469d9",
+      "clamp_entry": 40987,
+      "code_hex": "a535a636201e80a910a200201e80202084a907a200201e80207a83a20d206c80a53ba63c201e80a900a200201e80204785202f80d0034c3ca0a900853ba900853ca53ba63c201e80a920a200201e80205785202f80d0034c5da0a920853ba900853c",
+      "compile": {
+        "cross": {
+          "arena_bytes": 369,
+          "cycles": 104123,
+          "entry_sp": 255,
+          "hw_used": 32,
+          "min_sp": 223
+        },
+        "raw": {
+          "arena_bytes": 369,
+          "cycles": 104137,
+          "entry_sp": 253,
+          "hw_used": 30,
+          "min_sp": 223
+        }
+      },
+      "conversion_B": 32,
+      "entry": 40955,
+      "inner": [
+        40969,
+        40972
+      ],
+      "last_rts": 41053,
+      "other_arena_B": 271,
+      "rom_sha256": "81306a29daf99b493dd60718ae0830c424b12affa214d7c89a0606435cf2bfbb",
+      "source_sha256": "0fcbe29fc7d0965d1f03d33979a398393608eb1fbaf4784e7471bc02a4161b2a",
+      "table_payload_addresses": []
+    },
+    "C0-T": {
+      "body_B": 67,
+      "chr_sha256": "5c480152e4e5b580553f46d8729eefdf6fbc6b6208c11347595aa84719c469d9",
+      "clamp_entry": 41252,
+      "code_hex": "a435b9fd9f853ba436c00490034c2081b900a18547a53b0547853ba900853ca53bc90790034c34a1a900853b4c48a1a53b38e907853ba920c53b90034c48a1a920853b",
+      "compile": {
+        "cross": {
+          "arena_bytes": 1435,
+          "cycles": 558643,
+          "entry_sp": 255,
+          "hw_used": 30,
+          "min_sp": 225
+        },
+        "raw": {
+          "arena_bytes": 1435,
+          "cycles": 558955,
+          "entry_sp": 253,
+          "hw_used": 28,
+          "min_sp": 225
+        }
+      },
+      "conversion_B": 31,
+      "entry": 41221,
+      "inner": [
+        41221,
+        41242
+      ],
+      "last_rts": 41288,
+      "other_arena_B": 1102,
+      "rom_sha256": "3206d0b50cf4c09e0c2ed0322aa8482cb96648a72bc66637eada5aeec9f8d524",
+      "source_sha256": "93a266a7fd077b816672815353bb88b21e8b722e646d43e6944a46567c4ede92",
+      "table_payload_addresses": [
+        40957,
+        41216
+      ]
+    },
+    "C0-T-use": {
+      "body_B": 67,
+      "chr_sha256": "5c480152e4e5b580553f46d8729eefdf6fbc6b6208c11347595aa84719c469d9",
+      "clamp_entry": 41252,
+      "code_hex": "a435b9fd9f853ba436c00490034c2081b900a18547a53b0547853ba900853ca53bc90790034c34a1a900853b4c48a1a53b38e907853ba920c53b90034c48a1a920853b",
+      "compile": {
+        "cross": {
+          "arena_bytes": 604,
+          "cycles": 330328,
+          "entry_sp": 255,
+          "hw_used": 32,
+          "min_sp": 223
+        },
+        "raw": {
+          "arena_bytes": 604,
+          "cycles": 330487,
+          "entry_sp": 253,
+          "hw_used": 30,
+          "min_sp": 223
+        }
+      },
+      "conversion_B": 31,
+      "entry": 41221,
+      "inner": [
+        41221,
+        41242
+      ],
+      "last_rts": 41288,
+      "other_arena_B": 271,
+      "rom_sha256": "6783029e66183e28126a7aa3342b90dd6c4bba7f9cf80e15c6bf6188d0e5aac4",
+      "source_sha256": "096f32fa5df9722e4b8b79ff5ed566a1d55c9343b396e83c82f249d997124e55",
+      "table_payload_addresses": [
+        40957,
+        41216
+      ]
+    },
+    "C1-B": {
+      "body_B": 62,
+      "chr_sha256": "5c480152e4e5b580553f46d8729eefdf6fbc6b6208c11347595aa84719c469d9",
+      "clamp_entry": 40981,
+      "code_hex": "a5354a4a4a4a853ba5360a0a0a0a8547a53b0547853ba900853ca53bc90790034c25a0a900853b4c39a0a53b38e907853ba920c53b90034c39a0a920853b",
+      "compile": {
+        "cross": {
+          "arena_bytes": 1164,
+          "cycles": 342347,
+          "entry_sp": 255,
+          "hw_used": 30,
+          "min_sp": 225
+        },
+        "raw": {
+          "arena_bytes": 1164,
+          "cycles": 342191,
+          "entry_sp": 253,
+          "hw_used": 28,
+          "min_sp": 225
+        }
+      },
+      "conversion_B": 26,
+      "entry": 40955,
+      "inner": [
+        40955,
+        40971
+      ],
+      "last_rts": 41017,
+      "negative_control": "STA NH to STA NL: full-width N mismatch",
+      "other_arena_B": 1102,
+      "rom_sha256": "fd78d161b86330c66022b81f196486a3b93c0618d2284865d1a78213067d5407",
+      "source_sha256": "3e89dcf5e393d6645dfcb086bed5e8167d1d8f9dfc7fc720df60427293a6d7c4",
+      "table_payload_addresses": []
+    },
+    "C1-B-use": {
+      "body_B": 62,
+      "chr_sha256": "5c480152e4e5b580553f46d8729eefdf6fbc6b6208c11347595aa84719c469d9",
+      "clamp_entry": 40981,
+      "code_hex": "a5354a4a4a4a853ba5360a0a0a0a8547a53b0547853ba900853ca53bc90790034c25a0a900853b4c39a0a53b38e907853ba920c53b90034c39a0a920853b",
+      "compile": {
+        "cross": {
+          "arena_bytes": 333,
+          "cycles": 113954,
+          "entry_sp": 255,
+          "hw_used": 32,
+          "min_sp": 223
+        },
+        "raw": {
+          "arena_bytes": 333,
+          "cycles": 113906,
+          "entry_sp": 253,
+          "hw_used": 30,
+          "min_sp": 223
+        }
+      },
+      "conversion_B": 26,
+      "entry": 40955,
+      "inner": [
+        40955,
+        40971
+      ],
+      "last_rts": 41017,
+      "other_arena_B": 271,
+      "rom_sha256": "1cd92012dea6750c1e489dd1b43390a97092ead1cc50f61fa00951d3a102947c",
+      "source_sha256": "64a8178fe7027e870768525e9d41c61c0589c39e987219c7802ea4f470fd293d",
+      "table_payload_addresses": []
+    },
+    "C2-D0": {
+      "body_B": 98,
+      "chr_sha256": "5c480152e4e5b580553f46d8729eefdf6fbc6b6208c11347595aa84719c469d9",
+      "clamp_entry": 40987,
+      "code_hex": "a535a636201e80a910a200201e80202084a907a200201e80207a83a20d206c80a53ba63c201e80a900a200201e80204785202f80d0034c3ca0a900853ba900853ca53ba63c201e80a920a200201e80205785202f80d0034c5da0a920853ba900853c",
+      "compile": {
+        "cross": {
+          "arena_bytes": 1200,
+          "cycles": 332803,
+          "entry_sp": 255,
+          "hw_used": 28,
+          "min_sp": 227
+        },
+        "raw": {
+          "arena_bytes": 1200,
+          "cycles": 332582,
+          "entry_sp": 253,
+          "hw_used": 26,
+          "min_sp": 227
+        }
+      },
+      "conversion_B": 32,
+      "entry": 40955,
+      "inner": [
+        40969,
+        40972
+      ],
+      "last_rts": 41053,
+      "other_arena_B": 1102,
+      "rom_sha256": "7df0d0ae6db8ef5f26f5e0940c734bd79bb388e402a0f9ea230d7d193de7a530",
+      "source_sha256": "35e7e438c1770534fbd613c65056fcd2e5a082cc97aeb3100eb265ca35d28317",
+      "table_payload_addresses": []
+    },
+    "C2-T": {
+      "body_B": 67,
+      "chr_sha256": "5c480152e4e5b580553f46d8729eefdf6fbc6b6208c11347595aa84719c469d9",
+      "clamp_entry": 41252,
+      "code_hex": "a435b9fd9f853ba436c00490034c2081b900a18547a53b0547853ba900853ca53bc90790034c34a1a900853b4c48a1a53b38e907853ba920c53b90034c48a1a920853b",
+      "compile": {
+        "cross": {
+          "arena_bytes": 1435,
+          "cycles": 559159,
+          "entry_sp": 255,
+          "hw_used": 30,
+          "min_sp": 225
+        },
+        "raw": {
+          "arena_bytes": 1435,
+          "cycles": 558807,
+          "entry_sp": 253,
+          "hw_used": 28,
+          "min_sp": 225
+        }
+      },
+      "conversion_B": 31,
+      "entry": 41221,
+      "inner": [
+        41221,
+        41242
+      ],
+      "last_rts": 41288,
+      "other_arena_B": 1102,
+      "rom_sha256": "3206d0b50cf4c09e0c2ed0322aa8482cb96648a72bc66637eada5aeec9f8d524",
+      "source_sha256": "93a266a7fd077b816672815353bb88b21e8b722e646d43e6944a46567c4ede92",
+      "table_payload_addresses": [
+        40957,
+        41216
+      ]
+    },
+    "C2-W": {
+      "body_B": 111,
+      "chr_sha256": "5c480152e4e5b580553f46d8729eefdf6fbc6b6208c11347595aa84719c469d9",
+      "clamp_entry": 41000,
+      "code_hex": "a535a636201e80a600d0034c028156107600561076005610760056107600a907a200201e80207a83a20d206c80a53ba63c201e80a900a200201e80204785202f80d0034c49a0a900853ba900853ca53ba63c201e80a920a200201e80205785202f80d0034c6aa0a920853ba900853c",
+      "compile": {
+        "cross": {
+          "arena_bytes": 1213,
+          "cycles": 333338,
+          "entry_sp": 255,
+          "hw_used": 30,
+          "min_sp": 225
+        },
+        "raw": {
+          "arena_bytes": 1213,
+          "cycles": 333102,
+          "entry_sp": 253,
+          "hw_used": 28,
+          "min_sp": 225
+        }
+      },
+      "conversion_B": 45,
+      "entry": 40955,
+      "inner": [
+        40962,
+        40985
+      ],
+      "last_rts": 41066,
+      "other_arena_B": 1102,
+      "rom_sha256": "11c7440c30952e8835174a44dbc85f9c2e2639f04a15108582106a1a852c5982",
+      "source_sha256": "0fc6152ea3b3127c6eab568d90549d69a339184059a30aed51efbbe19429cf60",
+      "table_payload_addresses": []
+    },
+    "C2-W-use": {
+      "body_B": 111,
+      "chr_sha256": "5c480152e4e5b580553f46d8729eefdf6fbc6b6208c11347595aa84719c469d9",
+      "clamp_entry": 41000,
+      "code_hex": "a535a636201e80a600d0034c028156107600561076005610760056107600a907a200201e80207a83a20d206c80a53ba63c201e80a900a200201e80204785202f80d0034c49a0a900853ba900853ca53ba63c201e80a920a200201e80205785202f80d0034c6aa0a920853ba900853c",
+      "compile": {
+        "cross": {
+          "arena_bytes": 382,
+          "cycles": 104801,
+          "entry_sp": 255,
+          "hw_used": 32,
+          "min_sp": 223
+        },
+        "raw": {
+          "arena_bytes": 382,
+          "cycles": 104717,
+          "entry_sp": 253,
+          "hw_used": 30,
+          "min_sp": 223
+        }
+      },
+      "conversion_B": 45,
+      "entry": 40955,
+      "inner": [
+        40962,
+        40985
+      ],
+      "last_rts": 41066,
+      "other_arena_B": 271,
+      "rom_sha256": "592f99e42faac6c6c1a8ea5f9af7533665f0090d91e6c934a6ef56bdcd8080ec",
+      "source_sha256": "08d7e8891b30c88acb333eb53b58ae6dcec6fbaa402a8d2c43dbcce147fbd1d2",
+      "table_payload_addresses": []
+    }
+  },
+  "scroll_commit": "79153f64e81e77baadc961b22fc37504ba6d2456",
+  "scroll_driver_sha256": "8ef4e23a5658ab6b16ba3a0d7ef011a314f324543c783a60be0b70054e084297",
+  "static_domain": 769,
+  "tools": {
+    "ca65": "1c80808a88241e9035beb1435ddfcddaf4922bab9930eb381258aff41950a215",
+    "ld65": "fcc77e1ac70ace1a9ddfdf874e6c3337a3fda6916ec88454d8f6edff9d285fa9",
+    "mesen": "95bcda9d4ff6428937183093386d993649c2d740273871ced78217d3d8f234d0",
+    "mesen_core": "fa0e7af858dce0171f5857837f8cad92090078c354631ce74f8279185df97bd1",
+    "py65": "1.2.0",
+    "rust": "rustc 1.100.1 (20ddd0171 2026-11-25)",
+    "sim65": "46b1c1855d379e03c4c49a84ab23e9104fc1a40ac2609bc4d0f42a7e329c1edc"
+  },
+  "word_patch": "102bdb7377a5a81c3e3faaca2ebd81491e157c424ffbf5b228592498dbc102ac"
+}
