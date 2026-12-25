@@ -2578,6 +2578,7 @@ fn ordinary_and_fixed_byte_shifts_use_a_resolved_count_and_no_stack_slot() {
         ("&=p,8 [ *=$2002,1>>1,0 ]", 130),
     ] {
         let src = format!("?=42 .TT:=[1] {tail}");
+        assert_rust_compile_error_without_output(&src);
         let out = run_program_with_input(&temp, "shift-invalid", src.as_bytes(), b"");
         assert_eq!(
             (out.status.code(), out.stdout.as_slice()),
@@ -2670,14 +2671,60 @@ fn word_shifts_change_only_the_top_and_evaluate_only_the_value() {
         ("A=1>>4Z", 130),
         ("%=AL>>1 [ ]", 130),
         (".NN:=1<<2", 130),
+        (".DATA:=[1<<2]", 130),
         ("@L=1,2>>1", 130),
     ] {
         let src = format!("?=42 .BB:=[1] {stmt}");
+        assert_rust_compile_error_without_output(&src);
         let out = run_program_with_input(&temp, "word-shift-invalid", src.as_bytes(), b"");
         assert_eq!(
             (out.status.code(), out.stdout.as_slice()),
             (Some(status), b"".as_slice()),
             "{src}"
         );
+    }
+}
+
+#[test]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
+fn constant_shifts_match_independent_results_on_both_product_clis() {
+    let temp = TestDir::new();
+    // Each implementation must match the literal oracle, not just the other CLI.
+    for (name, source, input, expected) in [
+        (
+            "word",
+            ".SH:=4 K=$FFFF N=(K>>.SH)-7 ?=N $=',' ?=-1/16 $=',' ?=1<<$F $=',' ?=(K>>15)>=1",
+            "",
+            "4088,0,-32768,1",
+        ),
+        (
+            "byte",
+            "A=$5A11 B=129 AL=BL>>1+2 &=p,8 [ CL=AL<<1 DH=~>>7 ] p=() ?=A $=',' ?=CL $=',' ?=DH",
+            "",
+            "23106,132,1",
+        ),
+        (
+            "input-stack",
+            "~=37,67 ~=~<<1 ?=$>>1 $=',' ?=$ $=',' ?=~ $=',' ?=~",
+            "BC",
+            "33,67,134,37",
+        ),
+        (
+            "condition",
+            "A=4 %=(AL>>1) [ $='I' ] *=AL>>1 [ $='W' AL=0 ] %=AL<=1 [ $='B' ]",
+            "",
+            "IWB",
+        ),
+    ] {
+        let target = run_program_with_input(&temp, name, source.as_bytes(), input.as_bytes());
+        let reference = Command::new(env!("CARGO_BIN_EXE_vtlxx"))
+            .arg(temp.0.join(format!("{name}.vtl")))
+            .stdin(fs::File::open(temp.0.join(format!("{name}.bin"))).unwrap())
+            .output()
+            .unwrap();
+        for output in [reference, target] {
+            assert!(output.status.success(), "{name}: {output:?}");
+            assert_eq!(output.stdout, expected.as_bytes(), "{name}");
+        }
     }
 }

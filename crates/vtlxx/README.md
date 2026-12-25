@@ -403,7 +403,7 @@ A〜Z に隣接する大文字 `H` / `L` は同じ Cell の上位 / 下位 byte 
   AH=AL         ; 旧 AL を読み終えてから AH に書く
 ```
 
-8 bit 式の先頭には 0..255 の整数（定義済み整数名を含む）、Cell の byte、固定アドレス読取り `:(.BASE)`、または下位 byte を添字にした読取り `:(.BASE,IL)` を書けます。通常文の先頭には storage の `@L(s)` / `@H(s)`、または定義済み静的バイト列の `.NAME(s)` も使えます。これらの読取りを演算子の右側や固定8bit手続きに書くことはできません。続く演算は `+ - & | ^` のみで、左から順に8 bitで計算します。演算子の右側には整数・Cell の byte・固定アドレス読取りが使えますが、添字付き読取りは使えません。raw 読取りを記述順に行い、その後で一度だけ代入します。indexed アクセスの MMIO 上の制約は固定8bit手続きと同じです。
+8 bit 式の先頭には 0..255 の整数（定義済み整数名を含む）、Cell の byte、固定アドレス読取り `:(.BASE)`、または下位 byte を添字にした読取り `:(.BASE,IL)` を書けます。通常文の先頭には storage の `@L(s)` / `@H(s)`、または定義済み静的バイト列の `.NAME(s)` も使えます。これらの読取りを演算子の右側や固定8bit手続きに書くことはできません。続く演算は `+ - & | ^ << >>` で、左から順に8 bitで計算します。シフトの右側には後述の定数だけを指定できます。他の演算子の右側には整数・Cell の byte・固定アドレス読取りが使えますが、添字付き読取りは使えません。raw 読取りを記述順に行い、その後で一度だけ代入します。indexed アクセスの MMIO 上の制約は固定8bit手続きと同じです。
 
 通常文の byte 代入は文ごとに新しい値から始めます。`AL=~`、`AL=()`、`AL=1,2`、`AL=B`、`AL=(AL+1)/2` などはエラーで、16 bit 式には切り替わりません。16 bit の計算が必要なら、例えば未使用の W を使い `W=(AL+1)/2 AL=WL` と書けます。通常の `A=~` は従来どおり値 stack を使います。固定8bit手続きでは、初期化済みの作業値 `~` を同じ手続き内で引き続き利用できます。
 
@@ -419,10 +419,25 @@ A〜Z に隣接する大文字 `H` / `L` は同じ Cell の上位 / 下位 byte 
 | `&` | bitwise AND |
 | `\|` | bitwise OR |
 | `^` | bitwise XOR |
+| `<<`, `>>` | 左論理シフト、右論理シフト（定数回） |
 | `==`, `!=` | equality |
 | `<`, `<=`, `>`, `>=` | comparison |
 
 `!` は value 位置では PRNG PrimaryRead、operator 位置の `!=` は not-equal で、両者は位置で区別されます（例: `A=!!=0` は PRNG 読取と比較、`A=1!=!` は比較の右辺での PRNG 読取）。
+
+### 定数回の論理シフト
+
+`<<` は左へ、`>>` は右へビットを移動し、空いた位置を 0 にします（正式採用 [ADR #1147](https://github.com/kkismd/vtlxx/issues/1147)）。通常式では raw 16 bit、通常の byte 代入と固定8bit手続きでは raw 8 bit の幅から出たビットを捨てます。符号拡張や回転はしません。例えば `$FFFF>>4` は `$0FFF`（4095）ですが、符号付き除算の `-1/16` は 0 です。`/` と `%` の意味は変わりません。
+
+回数には十進リテラル、大文字の16進リテラル（例：`$F`）、または先に定義した整数名を **1個** 書きます。8 bit は **1..7**、16 bit は **1..15** です。`0`・`-0`・負数・幅以上の値、Cell、入力、stack、静的バイト列、括弧で囲んだ式は回数にできません。回数はコンパイル時に確定し、実行時に読んだり stack に積んだりしません。通常16 bit では左辺を一度評価して値 stack の先頭だけを結果に置き換えます。既存の値を使う `~=~>>1` は空なら underflow、実際に値を積む式は対象の容量を超えると overflow です。byte 式のシフトは値 stack を使わず、通常の代入では文ごとに新しい作業値から始め、固定手続きでは初期化済みの `~` を続けて使えます。
+
+```vtl
+.SH := 4
+  AL=BL>>1+2     ; (BL >> 1) の後で 2 を足す。AH は変えない
+  N=(K>>.SH)-7   ; K の raw 16 bit を右へ 4 桁ずらしてから 7 を引く
+```
+
+通常の比較演算子は従来どおりです。Cell byte selector から始まる通常 IF の限定条件（例：`%=AL>>1 [ ]`）、整数宣言の右辺、静的バイト列の要素、通常8 bit 式の storage byte 読取りや部分書込みで純粋な operand を1個だけ取る位置には、シフト式を追加していません。通常16 bit 式を取る `%=(AL>>1) [ ]` や `*=AL>>1 [ AL=0 ]` は使えます。
 
 ### ASCII文字リテラル `'c'`
 
@@ -453,7 +468,7 @@ A〜Z に隣接する大文字 `H` / `L` は同じ Cell の上位 / 下位 byte 
 
 これは `14` です。
 
-bitwise 演算も同じ優先順位で、例えば `B|C&D` は `(B|C)&D` です。両 operand を左から右へ必ず評価し、短絡しません。
+bitwise 演算も同じ優先順位で、例えば `B|C&D` は `(B|C)&D` です。実行時の operand は左から右へ評価し、短絡しません。シフトの回数は実行時の operand ではありません。
 
 専用の bitwise NOT はありません。`B^-1` または `B^$FFFF` で全16 bitを反転できます。例えば mask `M` を使う操作は次のように書けます。
 
@@ -791,9 +806,9 @@ body は空でもよく、`[` と `]` は独立した form にします。通常
   *=fixed-address,mask,condition
 ```
 
-Cell の代入先には `AH` / `AL`〜`ZH` / `ZL` を使います（[ADR #1060](https://github.com/kkismd/vtlxx/issues/1060)）。裸の `A`〜`Z` への代入はできません。固定アドレスは整数リテラルまたは事前定義済みの名前付き整数の raw 16 bit です（`-1` は `$FFFF`）。indexed address の `registerL` は A〜Z Cell の下位 byte を unsigned offset として使います。実効アドレスは raw 16 bit base と offset の和を 16 bit で wrap した値です。byte 式は即値、固定読取 `:(fixed-address)`、indexed read `:(fixed-address,registerL)`、Cell の上位・下位 byte `AH` / `AL` 等、または `~` から始まり、`+`、`-`、`&`、`|`、`^` を左結合で続けられます。加減算は 256 で wrap します。即値には raw 16 bit が `0..255` の符号付き十進、16進、名前付き整数を使えます（`-0` は可、`-1`、`$FFFF`、`256` は不可）。selector は register に隣接する大文字 `H` / `L` です。RHS の評価後、指定した byte だけを更新し、他方の byte と作業値を保持します。
+Cell の代入先には `AH` / `AL`〜`ZH` / `ZL` を使います（[ADR #1060](https://github.com/kkismd/vtlxx/issues/1060)）。裸の `A`〜`Z` への代入はできません。固定アドレスは整数リテラルまたは事前定義済みの名前付き整数の raw 16 bit です（`-1` は `$FFFF`）。indexed address の `registerL` は A〜Z Cell の下位 byte を unsigned offset として使います。実効アドレスは raw 16 bit base と offset の和を 16 bit で wrap した値です。byte 式は即値、固定読取 `:(fixed-address)`、indexed read `:(fixed-address,registerL)`、Cell の上位・下位 byte `AH` / `AL` 等、または `~` から始まり、`+`、`-`、`&`、`|`、`^`、定数回の `<<` / `>>` を左結合で続けられます。加減算は 256 で wrap します。即値には raw 16 bit が `0..255` の符号付き十進、16進、名前付き整数を使えます（`-0` は可、`-1`、`$FFFF`、`256` は不可）。selector は register に隣接する大文字 `H` / `L` です。RHS の評価後、指定した byte だけを更新し、他方の byte と作業値を保持します。
 
-indexed read は、`~=` や Cell の byte 代入（`AL=`、`AH=` など）の右辺の初期値として使えます。二項演算子の右 operand には固定読取を使えますが、indexed read は使えません。indexed store の RHS は通常の byte 式で、評価が完了してから store 時点の index Cell を読みます。index は自動更新されず、作業値 `~` は読み書きの後も保持されます。例えば次は A と B の下位 byte を別々の base に使います。
+indexed read は、`~=` や Cell の byte 代入（`AL=`、`AH=` など）の右辺の初期値として使えます。シフト以外の二項演算子の右 operand には固定読取を使えますが、indexed read は使えません。indexed store の RHS は通常の byte 式で、評価が完了してから store 時点の index Cell を読みます。index は自動更新されず、作業値 `~` は読み書きの後も保持されます。例えば次は A と B の下位 byte を別々の base に使います。
 
 ```vtl
   .BASE:=$F000
@@ -812,7 +827,7 @@ indexed read は、`~=` や Cell の byte 代入（`AL=`、`AH=` など）の右
 
 `~` はこの body 内だけの単一の 8 bit 作業値です。入口では未初期化で、初期化前の `~` の使用はコンパイルエラーです。即値・固定 / indexed 読取・Cell byte の評価または bit 待機の成立で初期化されます。式の評価後も、固定 / indexed 書込みや Cell への代入後も保持され、初期化後の `~=~` は何もしません。手続き終了時には破棄されます。これは通常の 16 bit 式の stack 接続 `~` とは異なります。
 
-二項演算子の右 operand は即値・固定読取・Cell byte に限ります。indexed read は seed としてのみ使えます。アドレスを計算する式（固定整数以外）、式中の空白、一般の括弧による grouping、文字リテラル、裸の register、小文字 selector、二項演算子の右側の `~`、定数宣言、label、RETURN、手続き呼出し・汎用制御構文・入れ子の block は使えません。通常式の byte selector は同じ Cell を参照しますが、固定8bit手続きの作業値や演算規則は通常式には適用されません。
+シフトの右側は 1..7 の定数回数、他の二項演算子の右 operand は即値・固定読取・Cell byte に限ります。indexed read は seed としてのみ使えます。アドレスを計算する式（固定整数以外）、式中の空白、一般の括弧による grouping、文字リテラル、裸の register、小文字 selector、二項演算子の右側の `~`、定数宣言、label、RETURN、手続き呼出し・汎用制御構文・入れ子の block は使えません。通常式の byte selector は同じ Cell を参照しますが、固定8bit手続きの作業値や演算規則は通常式には適用されません。
 
 `*=address,mask,condition` は固定アドレスを繰り返し読み、指定 bit の状態を待ちます。各 operand は整数リテラルまたは事前定義済みの名前付き整数で、raw 16 bit 値として address は `0..65535`、mask は `1..255`、condition は `0` または `1` です。一般式、動的・indexed address、静的 byte 列は指定できません。condition が `0` なら mask 対象の全 bit が 0、`1` なら対象のいずれかの bit が 1 で成立します。成立した read の **mask 前の byte 全体**を `~` に設定し、再読せず次へ進みます。入口で `~` が未初期化でも使え、既存の作業値は置き換わります。条件が成立しなければ無期限に待機し、timeout や yield はありません。通常手続きの `*=condition [ ... ]` とは異なる構文です。
 
