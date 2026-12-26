@@ -266,7 +266,7 @@ pub(crate) fn build_rom(
     chr: &[u8],
     mirroring: crate::nes_config::Mirroring,
     nmi: Option<&[u8]>,
-    limit: u64,
+    limit: Option<u64>,
 ) -> Result<Vec<u8>, String> {
     let image = build()?;
     let artifact = compile_nes(&image, source, nmi, limit)?;
@@ -385,7 +385,7 @@ fn compile_nes(
     image: &NesLinkedImage,
     source: &[u8],
     external: Option<&[u8]>,
-    limit: u64,
+    limit: Option<u64>,
 ) -> Result<NesCompiledArtifact, String> {
     if external.is_some_and(|name| {
         name.is_empty() || name.len() > 8 || !name.iter().all(u8::is_ascii_lowercase)
@@ -530,7 +530,7 @@ fn compile(
     image: &NesLinkedImage,
     framed: Vec<u8>,
     external: Option<&[u8]>,
-    limit: u64,
+    limit: Option<u64>,
 ) -> Result<(HostOutcome, CPU<Memory, Nmos6502>), HostError> {
     compile_observed(image, framed, external, limit, &mut |_| {})
 }
@@ -539,7 +539,7 @@ fn compile_observed(
     image: &NesLinkedImage,
     framed: Vec<u8>,
     external: Option<&[u8]>,
-    limit: u64,
+    limit: Option<u64>,
     on_complete: &mut impl FnMut(&CPU<Memory, Nmos6502>),
 ) -> Result<(HostOutcome, CPU<Memory, Nmos6502>), HostError> {
     let mut cpu = CPU::new(image.memory(), Nmos6502);
@@ -557,7 +557,7 @@ fn compile_observed(
     }
     let mut input = HostInput::memory(framed);
     loop {
-        if cpu.cycles >= limit {
+        if limit.is_some_and(|limit| cpu.cycles >= limit) {
             return Ok((HostOutcome::CycleLimit { cycles: cpu.cycles }, cpu));
         }
         let pc = cpu.registers.program_counter;
