@@ -132,7 +132,7 @@ ASCII: 65
 
 対話モードの stdin は pipe や file にも接続できます。再現可能な入力を使う一括実行には `--runtime-input path/to/input.bin` を使えます。このオプションと `--interactive` は併用できません。非対話で入力を指定しない場合は EOF です。mos6502 は対話・非対話のどちらでも guest 出力を逐次送出します。
 
-実行上限は一括モードでは既定で 4,000,000 guest cycles、対話モードでは無制限です。どちらのモードでも `--cycle-limit` に正の10進数を指定できます。
+通常のコンパイル・実行の上限は一括モードでは既定で 4,000,000 guest cycles、対話モードでは無制限です。どちらのモードでも `--cycle-limit` に正の10進数を指定できます。
 
 ```sh
 cargo run -p vtlxx --bin vtlxx6502 -- \
@@ -188,7 +188,9 @@ cargo run -p vtlxx --bin vtlxx6502 -- \
 | `--mirroring horizontal\|vertical` | nametable mirroring。既定は horizontal。変更するとゲームの配置前提も変わる |
 | `--nmi NAME` | 固定8bit Write名を登録。ASCII 小文字1〜8文字。既定は未登録 |
 | `-o PATH` | 出力先。省略時は source の拡張子を `.nes` に置換 |
-| `--cycle-limit N` | ホストのコンパイルのみの上限。正の u32 十進数、既定 4000000 cycles |
+| `--cycle-limit N` | NES コンパイルのみの上限。正の u32 十進数。無指定なら上限なし |
+
+NES ビルドでは、無指定なら 4,000,000 guest cycles を超えてもコンパイルを続けます。コンパイラが正常に停止しなければ待ち続ける可能性があるため、必要に応じて `--cycle-limit` を指定するか、手動で中断してください。guest cycles はエミュレーションした 6502 のサイクル数で、実時間の制限ではありません。
 
 `--runtime-input`、`--interactive`、`--raw-tty`、`--seed` は NES ビルドでは使えません。NMI の登録だけでは NMI は有効になりません。
 

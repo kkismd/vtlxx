@@ -25,7 +25,7 @@ pub(super) struct NesConfig {
     pub mirroring: Mirroring,
     pub nmi: Option<String>,
     pub output: PathBuf,
-    pub compile_limit: u32,
+    pub compile_limit: Option<u32>,
 }
 
 impl Unresolved {
@@ -159,7 +159,7 @@ pub(super) fn resolve(
     cli: Unresolved,
     source_settings: Unresolved,
     source: &Path,
-    limit: u32,
+    limit: Option<u32>,
 ) -> Result<Option<NesConfig>, String> {
     if !cli.has_target() && !source_settings.has_target() {
         if cli.has_nes_options() || source_settings.has_nes_options() {
@@ -216,10 +216,10 @@ mod tests {
             mirroring: Mirroring::Vertical,
             nmi: Some("vblank".into()),
             output: "games/demo.nes".into(),
-            compile_limit: 123,
+            compile_limit: Some(123),
         };
         assert_eq!(
-            resolve(Unresolved::default(), parsed, source, 123).unwrap(),
+            resolve(Unresolved::default(), parsed, source, Some(123)).unwrap(),
             Some(expected)
         );
         let cli = settings(&[
@@ -231,7 +231,7 @@ mod tests {
         ]);
         let parsed = parse_source(bytes).unwrap();
         assert_eq!(
-            resolve(cli, parsed, source, 4_000_000).unwrap(),
+            resolve(cli, parsed, source, None).unwrap(),
             Some(NesConfig {
                 target: (),
                 prg: 32,
@@ -239,7 +239,7 @@ mod tests {
                 mirroring: Mirroring::Horizontal,
                 nmi: Some("tick".into()),
                 output: "result.nes".into(),
-                compile_limit: 4_000_000
+                compile_limit: None
             })
         );
         let cli = settings(&[("target", "nes-nrom"), ("chr", "assets.chr")]);
@@ -248,7 +248,7 @@ mod tests {
                 cli,
                 parse_source(b"?=\";@target bad\"\n;@chr ignored\n").unwrap(),
                 source,
-                10
+                Some(10)
             )
             .unwrap()
             .unwrap(),
@@ -259,7 +259,7 @@ mod tests {
                 mirroring: Mirroring::Horizontal,
                 nmi: None,
                 output: "games/demo.nes".into(),
-                compile_limit: 10
+                compile_limit: Some(10)
             }
         );
         assert_eq!(bytes[0], b' ');
@@ -288,11 +288,11 @@ mod tests {
                 settings(&[("chr", "x")]),
                 Unresolved::default(),
                 Path::new("a.vtl"),
-                1
+                None
             )
             .is_err()
         );
-        assert!(resolve(cli, Unresolved::default(), Path::new("a.vtl"), 1).is_err());
+        assert!(resolve(cli, Unresolved::default(), Path::new("a.vtl"), None).is_err());
     }
 
     #[test]
@@ -308,12 +308,12 @@ mod tests {
         let source =
             b";@target nes-nrom\n;@prg 32\n;@chr tiles\n;@mirroring vertical\n;@nmi tick\n";
         assert_eq!(
-            resolve(cli, Unresolved::default(), path, 4).unwrap(),
+            resolve(cli, Unresolved::default(), path, None).unwrap(),
             resolve(
                 Unresolved::default(),
                 parse_source(source).unwrap(),
                 path,
-                4
+                None
             )
             .unwrap()
         );
@@ -352,7 +352,7 @@ mod tests {
             Unresolved::default(),
             parse_source(b";@target nes-nrom\n;@chr a\xff b\n").unwrap(),
             Path::new("dir/a.vtl"),
-            1,
+            None,
         )
         .unwrap()
         .unwrap();
