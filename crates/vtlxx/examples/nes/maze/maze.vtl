@@ -2,11 +2,52 @@
 ;@chr maze.chr
 ;@nmi notify
 
-  .POSX := 1
-  .POSY := 1
-  .DIR := 8
-  .LIVE := 8
-  .REM := 15
+; Storage bases (see README).
+.STATE := 8
+.POS := 1
+.SHOT_STATE := 40
+.SHOT_POS := 32
+.REM := 15
+
+; Actor IDs and count.
+.PLAYER := 0
+.ALLY := 1
+.E1 := 2
+.E2 := 3
+.E3 := 4
+.ACTORS := .E3+1
+
+; Main-owned game state.
+.EVENT := 24
+.TURN := 25
+.PHASE := 23
+.SCORE := 20
+.PAD := 21
+.PREV := 22
+.INPUTDIR := 26
+
+; Fixed actor cells: position (X/Y), state (direction/live).
+.P_POS := .POS+.PLAYER
+.P_STATE := .STATE+.PLAYER
+.A_STATE := .STATE+.ALLY
+.A_POS := .POS+.ALLY
+.E1_STATE := .STATE+.E1
+.E2_STATE := .STATE+.E2
+.E3_STATE := .STATE+.E3
+.E1_POS := .POS+.E1
+.E2_POS := .POS+.E2
+.E3_POS := .POS+.E3
+
+; Shot IDs; OAM slots follow actors.
+.SELF_FIRST := 0
+.ALLY_FIRST := 4
+.SHOTS := 8
+.SHOT_GAP := .SHOT_STATE-.SHOT_POS
+.SHOT_END := .SHOT_POS+.SHOTS
+.OAM_POS := .SHOT_POS-.ACTORS
+.OAM_STATE := .SHOT_STATE-.ACTORS
+.OAM_SLOTS := .ACTORS+.SHOTS
+
   .MAZE := [
     0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
     0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0
@@ -45,10 +86,7 @@
   &=tile [
     TL=.XCOL(WL) TL=VL&240|TL TL=.MAZE(TL) TH=0
   ]
-; ( x y dir -- x' y' success ). 0=up, 1=right, 2=down, 3=left (valid input).
-; Direct MayWrite D/Y/X/P/Q/S; tile also clobbers W/V/T. No @ reads/writes.
-; X/Y = original, P/Q = candidate top-left, never a probe point.
-; No tile clobber overlaps the live original/candidate or decision.
+; ( x y dir -- x' y' success ); X/Y original, P/Q candidate.
   &=move [
     D=~ Y=~ X=~
     PL=XL QL=YL
@@ -79,10 +117,6 @@
   ^=1
     ~=XL,YL,0
   ]
-; option ( -- ); W/V/M/R inputs. Private work of choose, no storage.
-; Direct M,R,N,O; transitive also tile W,V,T. N/O = best dir/priority,
-; D = reverse dir, read only here. tile reads W/V and returns a full flag in T;
-; M,R,D,N,O and choose's X,Y,I,J stay live in disjoint Cells. No spills.
   &=option [
     TL=.XCOL(WL) TL=VL&240|TL TL=.MAZE(TL) TH=0
     %=TL [
@@ -91,11 +125,7 @@
       %=RL>OL [ NL=ML OL=RL ]
     ]
   ]
-; choose ( -- ); zero-extended X/Y/D/I/J in, selected direction in N. Inputs legal center, screen target.
-; Reads X/Y/I/J, updates D/N/O/PL/QL/WL; option/tile add M,R,W,V,T. No storage.
-; All four option calls preserve X,Y,D,I,J; only intended N/O updates live
-; across calls. First of equal priority wins. An adjacent center is closer
-; iff the axial goal lies strictly beyond the midpoint (valid byte coordinates).
+; X/Y/D/I/J in, N out. First tie wins.
   &=choose [
     DL=DL^2 N=4 O=0
     %=YL>=16 [
@@ -115,11 +145,7 @@
       VL=YL WH=0 VH=0 M=3 RL=QL RH=0 option=()
     ]
   ]
-; step ( -- ); zero-extended A/B/C/H/I/J/G in; A/B/C/H/G out.
-; Starts on a legal center with rem=0 or inside a previously certified segment.
-; Direct A,B,C,H,I,J,G,E,F,P,Q. Never reads or writes game storage.
-; choose adds X/Y/D/N/O/M/R/P/Q/W/V/T. Live A/B/C/H survive choice;
-; P/Q are defined afterwards. No move call or terrain probe mid-segment.
+; Probe only at centers; A/B/C/H survive choose.
   &=step [
     %=H==0 [
       XL=AL YL=BL DL=CL XH=0 YH=0 DH=0 choose=() E=N
@@ -129,93 +155,73 @@
       E=C F=H-1
       %=GL [ EL=CL^2 FL=15-HL ]
     ]
-    ; BEGIN confirmed 1px step
     PL=AL QL=BL
     %=EL==0 [ QL=QL-1 ] [
       %=EL==1 [ PL=PL+1 ] [
         %=EL==2 [ QL=QL+1 ] [ PL=PL-1 ]
       ]
     ]
-    ; END confirmed 1px step
     AL=PL BL=QL CL=EL HL=FL G=1 #=()
   ^=1
     G=0
   ]
-; Actor slots: 0 player, 1 ally, 2..4 enemies.
-; nearest ( -- ): ally position in A/B. Reads only active flags, then live XY.
-; Owner-private outputs E=winning slot (7=none), I/J=goal when E!=7.
-; Direct MayWrite L,U,E,P,Q,R,S,G,I,J,W. No calls/writes to storage.
+; E = nearest live enemy (7 if none); I/J = goal.
   &=nearest [
-    E=7 U=512 L=2
+    E=7 U=512 L=.E1
   ^=1
-    WL=LL+8 WH=@H(WL) %=WH [
-      WL=LL+1 PL=@L(WL) QL=@H(WL)
+    WL=LL+.STATE WH=@H(WL) %=WH [
+      WL=LL+.POS PL=@L(WL) QL=@H(WL)
       %=PL>=AL [ RL=PL-AL ] [ RL=AL-PL ]
       %=QL>=BL [ SL=QL-BL ] [ SL=BL-QL ]
       G=RL+SL
       %=G<U [ U=G EL=LL IL=PL JL=QL ]
     ]
-    LL=LL+1 %=LL<5 [ #=1 ]
+    LL=LL+1 %=LL<.ACTORS [ #=1 ]
   ]
-; actor ( -- ): K=active NPC. A/B/C/H are an ephemeral snapshot of K.
-; nearest preserves A/B/C/H/K. I/J carry the target directly into step;
-; K alone is LiveOut across step, and outside its transitive MayWrite.
-; Direct A/B/C/H/I/J/G + WL. Transitive nearest+step; K unchanged.
   &=actor [
-    WL=KL+1 AL=@L(WL) BL=@H(WL)
-    WL=KL+8 CL=@L(WL) WL=KL+15 HL=@L(WL)
+    WL=KL+.POS AL=@L(WL) BL=@H(WL)
+    WL=KL+.STATE CL=@L(WL) WL=KL+.REM HL=@L(WL)
     IL=0 JL=0
     %=HL==0 [
-      %=KL==1 [
+      %=KL==.ALLY [
         nearest=()
         %=EL==7 [ #=() ]
       ] [
-        IL=@L(1) JL=@H(1)
+        IL=@L(.P_POS) JL=@H(.P_POS)
       ]
     ]
     AH=0 BH=0 CH=0 HH=0 IH=0 JH=0 G=0 step=()
     %=GL [
-      WL=KL+1 @L=WL,AL @H=WL,BL WL=KL+8 @L=WL,CL WL=KL+15 @L=WL,HL
+      WL=KL+.POS @L=WL,AL @H=WL,BL WL=KL+.STATE @L=WL,CL WL=KL+.REM @L=WL,HL
     ]
   ]
-.SCORE := 20
-.PAD := 21
-.PREV := 22
-.PHASE := 23
-.EVENT := 24
-.TURN := 25  ; low: queued direction (4 = none); high: has started moving
-.INPUTDIR := 26  ; previous effective choice, independent of fire/Start edges
-; hit ( -- ): preserve XL/YL point, set G=enemy ID or 7. No storage writes.
   &=hit [
-    L=2
+    L=.E1
   ^=1
-    WL=LL+8 WH=@H(WL) %=WH [
-      WL=LL+1 PL=@L(WL) RL=XL-PL
-      ; Legal 8x8 corners never wrap: unsigned byte delta <8 iff inside.
+    WL=LL+.STATE WH=@H(WL) %=WH [
+      WL=LL+.POS PL=@L(WL) RL=XL-PL
       %=RL<8 [ QL=@H(WL) RL=YL-QL %=RL<8 [ GL=LL GH=0 #=() ] ]
     ]
-    LL=LL+1 %=LL<5 [ #=1 ]
+    LL=LL+1 %=LL<.ACTORS [ #=1 ]
     G=7
   ]
-; impact ( -- ): owner-private G=hit slot; WL transfer scratch.
   &=impact [
-    WL=@L(.EVENT)|4 @L=.EVENT,WL WL=GL+8 @H=WL,0 @=.SCORE,@(.SCORE)+100
+    WL=@L(.EVENT)|4 @L=.EVENT,WL WL=GL+.STATE @H=WL,0 @=.SCORE,@(.SCORE)+100
   ]
-; fire ( -- ): K free ID, J shooter, U event bit. F survives.
+; K = free shot, J = shooter, U = event bit.
   &=fire [
-    WL=JL+8 WH=@H(WL) %=WH==0 [ #=() ]
-    WL=JL+1 XL=@L(WL)+4 YL=@H(WL)+4
+    WL=JL+.STATE WH=@H(WL) %=WH==0 [ #=() ]
+    WL=JL+.POS XL=@L(WL)+4 YL=@H(WL)+4
     WL=XL VL=YL tile=() %=TL==0 [ #=() ]
     WL=@L(.EVENT)|UL @L=.EVENT,WL
-    WL=KL+32 @L=WL,XL @H=WL,YL
-    WL=JL+8 WH=@L(WL) WL=KL+40 @L=WL,WH
+    WL=KL+.SHOT_POS @L=WL,XL @H=WL,YL
+    WL=JL+.STATE WH=@L(WL) WL=KL+.SHOT_STATE @L=WL,WH
     hit=()
-    %=GL<5 [ impact=() ] [ WL=KL+40 @H=WL,1 ]
+    %=GL<.ACTORS [ impact=() ] [ WL=KL+.SHOT_STATE @H=WL,1 ]
   ]
-; advance ( -- ): K ID; XY at 32+K, direction/active at 40+K.
   &=advance [
-    WL=KL+40 WH=@H(WL) %=WH==0 [ #=() ]
-    WL=KL+32 XL=@L(WL) YL=@H(WL) WL=KL+40 DL=@L(WL) N=2
+    WL=KL+.SHOT_STATE WH=@H(WL) %=WH==0 [ #=() ]
+    WL=KL+.SHOT_POS XL=@L(WL) YL=@H(WL) WL=KL+.SHOT_STATE DL=@L(WL) N=2
   ^=1
     WL=DL&1 %=WL [
       %=DL==1 [ %=XL==255 [ #=2 ] XL=XL+1 ] [ %=XL==0 [ #=2 ] XL=XL-1 ]
@@ -224,65 +230,62 @@
     ]
     WL=XL VL=YL tile=()
     %=TL==0 [ #=2 ]
-    WL=KL+32 @L=WL,XL @H=WL,YL
+    WL=KL+.SHOT_POS @L=WL,XL @H=WL,YL
     hit=()
-    %=GL<5 [ WL=KL+40 @H=WL,0 impact=() #=() ]
+    %=GL<.ACTORS [ WL=KL+.SHOT_STATE @H=WL,0 impact=() #=() ]
     NL=NL-1 %=NL [ #=1 ] #=()
   ^=2
-    WL=KL+40 @H=WL,0
+    WL=KL+.SHOT_STATE @H=WL,0
   ]
-; K..E-1: first free only, even on immediate hit.
   &=tryfire [
   ^=1
-    WL=KL+40 WH=@H(WL) %=WH==0 [ fire=() #=() ]
+    WL=KL+.SHOT_STATE WH=@H(WL) %=WH==0 [ fire=() #=() ]
     KL=KL+1 %=KL<EL [ #=1 ]
   ]
-; shots ( player-request ally-request -- ).
+; ( player-request ally-request -- )
   &=shots [
-    F=~ %=~ [ K=0 E=4 J=0 U=1 tryfire=() ]
-    %=FL [ K=4 E=8 J=1 U=2 tryfire=() ]
-    K=0
+    F=~ %=~ [ K=.SELF_FIRST E=.ALLY_FIRST J=.PLAYER U=1 tryfire=() ]
+    %=FL [ K=.ALLY_FIRST E=.SHOTS J=.ALLY U=2 tryfire=() ]
+    K=.SELF_FIRST
   ^=1
-    advance=() KL=KL+1 %=KL<8 [ #=1 ]
+    advance=() KL=KL+1 %=KL<.SHOTS [ #=1 ]
   ]
 
 &=restart [
-@L=1,20
-@H=1,20
-@L=8,1
-@H=8,1
-@=.REM+0,0
-@L=2,84
-@H=2,20
-@L=9,1
-@H=9,1
-@=.REM+1,0
-@L=3,148
-@H=3,20
-@L=10,3
-@H=10,1
-@=.REM+2,0
-@L=4,228
-@H=4,20
-@L=11,3
-@H=11,1
-@=.REM+3,0
-@L=5,20
-@H=5,52
-@L=12,0
-@H=12,1
-@=.REM+4,0
-K=32
+@L=.P_POS,20
+@H=.P_POS,20
+@L=.P_STATE,1
+@H=.P_STATE,1
+@=.REM+.PLAYER,0
+@L=.A_POS,84
+@H=.A_POS,20
+@L=.A_STATE,1
+@H=.A_STATE,1
+@=.REM+.ALLY,0
+@L=.E1_POS,148
+@H=.E1_POS,20
+@L=.E1_STATE,3
+@H=.E1_STATE,1
+@=.REM+.E1,0
+@L=.E2_POS,228
+@H=.E2_POS,20
+@L=.E2_STATE,3
+@H=.E2_STATE,1
+@=.REM+.E2,0
+@L=.E3_POS,20
+@H=.E3_POS,52
+@L=.E3_STATE,0
+@H=.E3_STATE,1
+@=.REM+.E3,0
+K=.SHOT_POS
 ^=1
-WL=KL+8 @=KL,0 @=WL,0
-KL=KL+1 %=KL<40 [ #=1 ]
+WL=KL+.SHOT_GAP @=KL,0 @=WL,0
+KL=KL+1 %=KL<.SHOT_END [ #=1 ]
 @=.SCORE,0 @=.PHASE,0
 @=.TURN,4 @L=.INPUTDIR,4
 ]
-; Normal update begins with one captured pad on stack. All lasting state is @.
-; decide ( -- direction or 4). Only currently requested directions eligible.
 &=decide [
- PL=@L(.PAD) DL=@L(.DIR) XL=4 YL=4
+ PL=@L(.PAD) DL=@L(.P_STATE) XL=4 YL=4
  WL=PL&192 %=WL==128 [ XL=1 ]
  %=WL==64 [ XL=3 ]
  WL=PL&48 %=WL==16 [ YL=0 ]
@@ -292,13 +295,10 @@ KL=KL+1 %=KL<40 [ #=1 ]
  ~=YL
 ]
 &=player [
- ; Remember changes in the effective choice, including release/invalid (4).
- ; Only a new valid choice replaces the queue; holding A/Start is irrelevant.
- decide=() Z=~ WL=@L(.INPUTDIR) CL=@L(.DIR)
+ decide=() Z=~ WL=@L(.INPUTDIR) CL=@L(.P_STATE)
  %=ZL!=WL [
    @L=.INPUTDIR,ZL
    %=ZL<4 [
-     ; Re-entering the running heading cancels even when a wall stops us.
      %=ZL==CL [ WL=@H(.TURN) %=WL [ @L=.TURN,4 #=1 ] ]
      @L=.TURN,ZL
    ]
@@ -306,55 +306,52 @@ KL=KL+1 %=KL<40 [ #=1 ]
  ZL=@L(.TURN)
  %=ZL==4 [ #=1 ]
  WL=ZL^CL&1 %=WL [
-   ; At a center all four 1px candidates still fit inside the *current* tile.
-   ; Check the adjacent passage before trying an orthogonal move.
-   WL=@L(.POSX)&15 %=WL!=4 [ #=1 ]
-   VL=@H(.POSY)&15 %=VL!=4 [ #=1 ]
-   WL=@L(.POSX) VL=@H(.POSY)
+   ; Test the adjacent passage, not just a 1px move.
+   WL=@L(.P_POS)&15 %=WL!=4 [ #=1 ]
+   VL=@H(.P_POS)&15 %=VL!=4 [ #=1 ]
+   WL=@L(.P_POS) VL=@H(.P_POS)
    %=ZL==0 [ VL=VL-16 ] [ %=ZL==1 [ WL=WL+16 ] [
      %=ZL==2 [ VL=VL+16 ] [ WL=WL-16 ]
    ] ]
    tile=() %=TL==0 [ #=1 ]
  ]
- ; Z/C survive move/tile; discard both candidate coordinates on failure.
- ; Each move consumes its own triple and leaves the saved fire edge untouched.
- move=@L(.POSX),@H(.POSY),ZL G=~ B=~ A=~
+ ; Discard both coordinates on failure.
+ move=@L(.P_POS),@H(.P_POS),ZL G=~ B=~ A=~
  %=GL [ @L=.TURN,4 @H=.TURN,1 #=2 ]
  %=ZL==CL [ #=() ]
 ^=1
  WL=@H(.TURN) %=WL==0 [ #=() ]
- ZL=CL move=@L(.POSX),@H(.POSY),ZL G=~ B=~ A=~
+ ZL=CL move=@L(.P_POS),@H(.P_POS),ZL G=~ B=~ A=~
  %=GL==0 [ #=() ]
 ^=2
- @L=.POSX,AL @H=.POSY,BL @L=.DIR,ZL
+ @L=.P_POS,AL @H=.P_POS,BL @L=.P_STATE,ZL
 ]
 &=actors [
- K=1
+ K=.ALLY
 ^=1
- WL=KL+8 WH=@H(WL) %=WH [ actor=() ]
- KL=KL+1 %=KL<5 [ #=1 ]
+ WL=KL+.STATE WH=@H(WL) %=WH [ actor=() ]
+ KL=KL+1 %=KL<.ACTORS [ #=1 ]
 ]
-; sight ( -- bool), scan after all actors moved. No state writes.
 &=sight [
- WH=@H(9) %=WH==0 [ ~=0 #=() ]
- AL=@L(2) BL=@H(2) DL=@L(9) L=2
+ WH=@H(.A_STATE) %=WH==0 [ ~=0 #=() ]
+ AL=@L(.A_POS) BL=@H(.A_POS) DL=@L(.A_STATE) L=.E1
 ^=1
- WL=LL+8 WH=@H(WL) %=WH [
-   WL=LL+1 PL=@L(WL) QL=@H(WL)
+ WL=LL+.STATE WH=@H(WL) %=WH [
+   WL=LL+.POS PL=@L(WL) QL=@H(WL)
    WL=DL&1 %=WL [ %=QL==BL [
      %=DL==1 [ %=PL>AL [ #=2 ] ] [ %=PL<AL [ #=2 ] ]
    ] ] [ %=PL==AL [
      %=DL==2 [ %=QL>BL [ #=2 ] ] [ %=QL<BL [ #=2 ] ]
    ] ]
  ]
- LL=LL+1 %=LL<5 [ #=1 ]
+ LL=LL+1 %=LL<.ACTORS [ #=1 ]
  ~=0 #=()
 ^=2
  ~=1
 ]
-; overlap (slot -- bool). P/Q enemy corner, K current enemy are live/caller-owned.
+; ( slot -- bool ); preserve P/Q/K.
 &=overlap [
- J=~ WL=JL+1 AL=@L(WL) BL=@H(WL)
+ J=~ WL=JL+.POS AL=@L(WL) BL=@H(WL)
  %=AL>=PL [ RL=AL-PL ] [ RL=PL-AL ]
  %=RL<8 [
    %=BL>=QL [ RL=BL-QL ] [ RL=QL-BL ]
@@ -362,22 +359,21 @@ KL=KL+1 %=KL<40 [ #=1 ]
  ]
  ~=0
 ]
-; resolve (dead noEnemies --). Death takes priority over victory.
 &=resolve [
- E=~ %=~ [ @H=8,0 @L=.PHASE,2 WL=@L(.EVENT)|16 @L=.EVENT,WL #=() ]
+ E=~ %=~ [ @H=.P_STATE,0 @L=.PHASE,2 WL=@L(.EVENT)|16 @L=.EVENT,WL #=() ]
  %=EL [ @L=.PHASE,1 WL=@L(.EVENT)|32 @L=.EVENT,WL ]
 ]
 &=contacts [
- K=2 F=1 G=0
+ K=.E1 F=1 G=0
 ^=1
- WL=KL+8 WH=@H(WL) %=WH [
-   FL=0 WL=KL+1 PL=@L(WL) QL=@H(WL)
-   overlap=0 %=~ [ GL=1 ]
-   WH=@H(9) %=WH [
-     overlap=1 %=~ [ @H=9,0 WL=@L(.EVENT)|8 @L=.EVENT,WL ]
+ WL=KL+.STATE WH=@H(WL) %=WH [
+   FL=0 WL=KL+.POS PL=@L(WL) QL=@H(WL)
+   overlap=.PLAYER %=~ [ GL=1 ]
+   WH=@H(.A_STATE) %=WH [
+     overlap=.ALLY %=~ [ @H=.A_STATE,0 WL=@L(.EVENT)|8 @L=.EVENT,WL ]
    ]
  ]
- KL=KL+1 %=KL<5 [ #=1 ]
+ KL=KL+1 %=KL<.ACTORS [ #=1 ]
  resolve=G,F
 ]
 &=game [
@@ -387,12 +383,10 @@ KL=KL+1 %=KL<40 [ #=1 ]
  WL=@L(.PHASE) %=WL [
    WL=EL&8 %=WL [ restart=() ] #=()
  ]
- ; Save fire edge beneath all calls; no A-Z value survives the update.
  WL=EL&1 ~=WL
  player=() actors=() sight=() shots=() contacts=()
 ]
 
-; #856 Pulse 1 diagnostic, with dedicated raw tick instead of game Cells.
 &=apuinit,8 [
  :=$4000,$B0 :=$4001,$08 :=$4002,$EF :=$0640,0 :=$4004,$5A :=$4005,$08 :=$4006,$40 :=$4015,3 :=$4003,0
 ]
@@ -402,7 +396,6 @@ KL=KL+1 %=KL<40 [ #=1 ]
  :=$0640,:($0640)+1
  :=$0610,1
 ]
-; Install the fixed BG once before starting the game, PPU increment = 1.
 &=bgsetup,8 [
  :=$2000,0 :=$2001,0 ~=:($2002)
  :=$2006,$3F :=$2006,0
@@ -414,7 +407,6 @@ KL=KL+1 %=KL<40 [ #=1 ]
  bgsetup=()
  I=0 *=I<8 [ bgpal=() IL=IL+1 ]
  bgaddr=()
- ; Each logical row is emitted twice. Tile 1 = wall, tile 2 = passage.
  Y=0 *=Y<28 [
    I=(Y/2)*16 X=0
    *=X<16 [
@@ -423,34 +415,30 @@ KL=KL+1 %=KL<40 [ #=1 ]
    ]
    YL=YL+1
  ]
- ; Last two tile rows and all 64 attribute bytes, explicitly zero.
  A=0 I=0 *=I<128 [ bgbyte=() IL=IL+1 ]
 ]
-; PPUSTATUS read consumes an old edge. The successful wait read clears the
-; fresh flag; it cannot be used to trigger an immediate NMI at enable.
+; Consume fresh VBlank before enabling NMI.
 &=enable,8 [
  ~=:($2002) *=$2002,$80,1 ~=:($2002)
  :=$2000,0 :=$2005,0 :=$2005,0 :=$2001,$0A :=$2000,$80
 ]
-; Ordinary main owns the page. I is the offset, J is slot, K/D storage indices.
+; J = OAM slot, K/D = storage indices.
 &=oamwrite,8 [
  :=($0200,IL),YL :=($0201,IL),TL :=($0202,IL),AL :=($0203,IL),XL
 ]
 &=oamprep [
- I=0 J=0
+ I=0 J=.PLAYER
 ^=1
-  %=JL<5 [ KL=JL+1 DL=JL+8 ] [ KL=JL+27 DL=JL+35 ]
+  %=JL<.ACTORS [ KL=JL+.POS DL=JL+.STATE ] [ KL=JL+.OAM_POS DL=JL+.OAM_STATE ]
   LL=@H(DL) %=LL [
    XL=@L(KL) YL=@H(KL)-1 AL=0 TL=15
-   %=JL<5 [
+   %=JL<.ACTORS [
     TL=@L(DL)+3
-    %=JL==1 [ TL=TL+4 ] %=JL>=2 [ TL=TL+8 ]
+    %=JL==.ALLY [ TL=TL+4 ] %=JL>=.E1 [ TL=TL+8 ]
    ]
   ] [ YL=255 TL=255 AL=255 XL=255 ]
-  oamwrite=() IL=IL+4 JL=JL+1 %=JL<13 [ #=1 ]
+  oamwrite=() IL=IL+4 JL=JL+1 %=JL<.OAM_SLOTS [ #=1 ]
 ]
-; Main-only formatter. Each register is scratch after oamprep returns.
-; Digits 0..9 = tiles 16..25. S : E R U N W I D A = 26..35.
 &=hudstore,8 [
  :=$0620,26 :=$0621,27 :=$0622,AL :=$0623,BL
  :=$0624,CL :=$0625,DL :=$0626,EL :=$0627,0
@@ -464,9 +452,9 @@ KL=KL+1 %=KL<40 [ #=1 ]
  CL=16 *=R>=100 [ R=R-100 CL=CL+1 ]
  DL=16 *=R>=10 [ R=R-10 DL=DL+1 ]
  EL=RL+16
- NL=16 TL=@H(10) %=TL [ NL=NL+1 ]
- TL=@H(11) %=TL [ NL=NL+1 ] TL=@H(12) %=TL [ NL=NL+1 ]
- PL=@L(23)
+ NL=16 TL=@H(.E1_STATE) %=TL [ NL=NL+1 ]
+ TL=@H(.E2_STATE) %=TL [ NL=NL+1 ] TL=@H(.E3_STATE) %=TL [ NL=NL+1 ]
+ PL=@L(.PHASE)
  %=PL==2 [ FL=34 GL=28 HL=35 JL=34 ] [
   %=PL==1 [ FL=32 GL=33 HL=31 ] [ FL=29 GL=30 HL=31 ]
   JL=0
@@ -524,13 +512,10 @@ KL=KL+1 %=KL<40 [ #=1 ]
  :=$2005,0
  :=$2005,0
 ]
-; RESET has zeroed this main-only byte. Make the choice BEFORE clearing.
 &=show [
  FL=:($0613)
  %=FL [ present=() ] [ firstdma=() :=$0613,1 ]
 ]
-; Standard NES pad: capture each D0 once in serial order. Pack from right
-; back to A, using only short-lived locals, never a second bus read.
 &=sample,8 [
  PH=0
  :=$4016,1 :=$4016,0
@@ -540,8 +525,6 @@ KL=KL+1 %=KL<40 [ #=1 ]
  PL=PL+PL|CL PL=PL+PL|BL PL=PL+PL|AL
 ]
 
-; Called once per game update, before staging the next picture.
-; No persistent state: the priority tests only inspect a single snapshot.
 &=trigger,8 [ :=$4006,AL :=$4007,BL ]
 &=effect [
  EL=@L(.EVENT)
