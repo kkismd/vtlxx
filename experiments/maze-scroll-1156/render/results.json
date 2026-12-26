@@ -1,0 +1,1043 @@
+{
+  "source_git_base": "3c56e82152c98b4fc3a7f6b422102d4f2703f42e",
+  "build": {
+    "play": {
+      "rom_sha256": "c0cedb06c998dd4e02870c1d02f1bb6dd11bf424b70b4b12882ea287c4f24f10",
+      "source_sha256": "4d9c57a2e0768372e00c272890e6af52ea595292c287a93af55b40066100d1fa",
+      "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+      "source_bytes": 17072,
+      "arena_bytes": 8089,
+      "integer_names": 55,
+      "static_columns": 3,
+      "procedures": 51,
+      "compile_cycles": 5400528
+    },
+    "natural": {
+      "rom_sha256": "54c8dc3a18db2cf5f26bd6db7becd30e28a6e135676c6374e54bb747585f1c2e",
+      "source_sha256": "68470cc71ef8a5526ad927874b48e4bcc4b949e42f9f861d2539ae7322cbf0a7",
+      "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+      "source_bytes": 17540,
+      "arena_bytes": 8298,
+      "integer_names": 55,
+      "static_columns": 3,
+      "procedures": 54,
+      "compile_cycles": 5581197
+    },
+    "fixture": {
+      "rom_sha256": "ea00306c57794c45dc8ca6793625b856cf6bc461eb9bfc82329f2185ed382a2d",
+      "source_sha256": "05ed57dbcba2bb50910d7cd9cd0a3e1ee8f167371e1bfc8144e96106fbb41bc2",
+      "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+      "source_bytes": 18018,
+      "arena_bytes": 9139,
+      "integer_names": 55,
+      "static_columns": 3,
+      "procedures": 54,
+      "compile_cycles": 5760367
+    }
+  },
+  "runs": {
+    "natural": {
+      "frame_gaps": {
+        "1": 162,
+        "2": 67,
+        "3": 4
+      },
+      "observations": [
+        "INIT scene=1 clear=1920 attrs=128 resident=1920 palette=32",
+        "SAMPLE x=0 scanline=-1 dot=308 v=0 t=0 fine=0",
+        "RESOURCE minStack=01e4 valueDepth=4 DMA513=138 DMA514=96 NMIcycles=60..60 RTIchecked=322",
+        "RESULT natural scenes=1 updates=233 publications=234 clean=233 exchanges=0 equal=0 unequal=0 static=1537 pictures=312 pixels=27456 criticalPixels=0 lateNMI=0 lateImages=0 naturalLate=71 naturalBeforeClear=75 multiFrame=71 frozenFrames=4"
+      ],
+      "costs": {
+        "init": {
+          "n": 1,
+          "range": {
+            "game": [
+              0,
+              0
+            ],
+            "camera": [
+              0,
+              0
+            ],
+            "prepare": [
+              194765,
+              194765
+            ],
+            "oam": [
+              7048,
+              7048
+            ],
+            "wait": [
+              17811,
+              17811
+            ],
+            "nmi": [
+              660,
+              660
+            ],
+            "dma": [
+              532,
+              532
+            ],
+            "transfer": [
+              16720,
+              16720
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              0,
+              0
+            ],
+            "driver": [
+              90676,
+              90676
+            ],
+            "wall": [
+              328747,
+              328747
+            ],
+            "residual": [
+              1081,
+              1081
+            ]
+          },
+          "least_vblank_margin": {
+            "tag": "init1",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 15,
+            "wall": 328747,
+            "game": 0,
+            "camera": 0,
+            "prepare": 194765,
+            "oam": 7048,
+            "wait": 17811,
+            "nmi": 660,
+            "dma": 532,
+            "transfer": 16720,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 90676,
+            "residual": 1081
+          },
+          "peak_game": {
+            "tag": "init1",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 15,
+            "wall": 328747,
+            "game": 0,
+            "camera": 0,
+            "prepare": 194765,
+            "oam": 7048,
+            "wait": 17811,
+            "nmi": 660,
+            "dma": 532,
+            "transfer": 16720,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 90676,
+            "residual": 1081
+          }
+        },
+        "clean": {
+          "n": 233,
+          "range": {
+            "game": [
+              12387,
+              58450
+            ],
+            "camera": [
+              3000,
+              3000
+            ],
+            "prepare": [
+              0,
+              0
+            ],
+            "oam": [
+              5200,
+              10470
+            ],
+            "wait": [
+              1113,
+              29449
+            ],
+            "nmi": [
+              60,
+              180
+            ],
+            "dma": [
+              531,
+              532
+            ],
+            "transfer": [
+              0,
+              0
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              0,
+              0
+            ],
+            "driver": [
+              498,
+              498
+            ],
+            "wall": [
+              29746,
+              89322
+            ],
+            "residual": [
+              1084,
+              1096
+            ]
+          },
+          "least_vblank_margin": {
+            "tag": "tick58",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 77,
+            "wall": 29768,
+            "game": 16157,
+            "camera": 3000,
+            "prepare": 0,
+            "oam": 7048,
+            "wait": 1938,
+            "nmi": 60,
+            "dma": 532,
+            "transfer": 0,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 498,
+            "residual": 1084
+          },
+          "peak_game": {
+            "tag": "tick193",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 254,
+            "wall": 89320,
+            "game": 58450,
+            "camera": 3000,
+            "prepare": 0,
+            "oam": 10470,
+            "wait": 15655,
+            "nmi": 180,
+            "dma": 532,
+            "transfer": 0,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 498,
+            "residual": 1093
+          }
+        }
+      }
+    },
+    "journey": {
+      "frame_gaps": {
+        "1": 29,
+        "2": 435,
+        "3": 72,
+        "4": 3
+      },
+      "observations": [
+        "INIT scene=1 clear=1920 attrs=128 resident=1920 palette=32",
+        "SAMPLE x=0 scanline=-1 dot=308 v=0 t=0 fine=0",
+        "SAMPLE x=127 scanline=-1 dot=317 v=15 t=15 fine=7",
+        "SAMPLE x=128 scanline=-1 dot=314 v=16 t=16 fine=0",
+        "SAMPLE x=255 scanline=-1 dot=307 v=31 t=31 fine=7",
+        "SAMPLE x=256 scanline=-1 dot=313 v=1024 t=1024 fine=0",
+        "SAMPLE x=257 scanline=-1 dot=307 v=1024 t=1024 fine=1",
+        "SAMPLE x=367 scanline=-1 dot=307 v=1037 t=1037 fine=7",
+        "SAMPLE x=368 scanline=-1 dot=313 v=1038 t=1038 fine=0",
+        "RESOURCE minStack=01e4 valueDepth=4 DMA513=290 DMA514=250 NMIcycles=60..60 RTIchecked=1141",
+        "RESULT journey scenes=1 updates=539 publications=540 clean=523 exchanges=16 equal=14 unequal=2 static=1537 pictures=1131 pixels=99504 criticalPixels=0 lateNMI=0 lateImages=0 naturalLate=510 naturalBeforeClear=588 multiFrame=510 frozenFrames=4"
+      ],
+      "costs": {
+        "init": {
+          "n": 1,
+          "range": {
+            "game": [
+              0,
+              0
+            ],
+            "camera": [
+              0,
+              0
+            ],
+            "prepare": [
+              194765,
+              194765
+            ],
+            "oam": [
+              7048,
+              7048
+            ],
+            "wait": [
+              17811,
+              17811
+            ],
+            "nmi": [
+              660,
+              660
+            ],
+            "dma": [
+              532,
+              532
+            ],
+            "transfer": [
+              16720,
+              16720
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              0,
+              0
+            ],
+            "driver": [
+              90676,
+              90676
+            ],
+            "wall": [
+              328747,
+              328747
+            ],
+            "residual": [
+              1081,
+              1081
+            ]
+          },
+          "least_vblank_margin": {
+            "tag": "init1",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 15,
+            "wall": 328747,
+            "game": 0,
+            "camera": 0,
+            "prepare": 194765,
+            "oam": 7048,
+            "wait": 17811,
+            "nmi": 660,
+            "dma": 532,
+            "transfer": 16720,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 90676,
+            "residual": 1081
+          },
+          "peak_game": {
+            "tag": "init1",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 15,
+            "wall": 328747,
+            "game": 0,
+            "camera": 0,
+            "prepare": 194765,
+            "oam": 7048,
+            "wait": 17811,
+            "nmi": 660,
+            "dma": 532,
+            "transfer": 16720,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 90676,
+            "residual": 1081
+          }
+        },
+        "clean": {
+          "n": 523,
+          "range": {
+            "game": [
+              16434,
+              87343
+            ],
+            "camera": [
+              2993,
+              3005
+            ],
+            "prepare": [
+              0,
+              0
+            ],
+            "oam": [
+              7048,
+              14194
+            ],
+            "wait": [
+              57,
+              29647
+            ],
+            "nmi": [
+              60,
+              240
+            ],
+            "dma": [
+              531,
+              532
+            ],
+            "transfer": [
+              0,
+              0
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              0,
+              0
+            ],
+            "driver": [
+              498,
+              498
+            ],
+            "wall": [
+              29748,
+              119094
+            ],
+            "residual": [
+              1084,
+              1096
+            ]
+          },
+          "least_vblank_margin": {
+            "tag": "tick101",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 189,
+            "wall": 59548,
+            "game": 35029,
+            "camera": 3000,
+            "prepare": 0,
+            "oam": 9712,
+            "wait": 10122,
+            "nmi": 120,
+            "dma": 532,
+            "transfer": 0,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 498,
+            "residual": 1084
+          },
+          "peak_game": {
+            "tag": "tick193",
+            "x": 73,
+            "L": 0,
+            "dirty": -1,
+            "frame": 412,
+            "wall": 119094,
+            "game": 87343,
+            "camera": 2999,
+            "prepare": 0,
+            "oam": 14174,
+            "wait": 12773,
+            "nmi": 240,
+            "dma": 532,
+            "transfer": 0,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 498,
+            "residual": 1090
+          }
+        },
+        "dirty": {
+          "n": 16,
+          "range": {
+            "game": [
+              22201,
+              40473
+            ],
+            "camera": [
+              2730,
+              2735
+            ],
+            "prepare": [
+              6135,
+              6136
+            ],
+            "oam": [
+              7872,
+              12216
+            ],
+            "wait": [
+              1586,
+              26006
+            ],
+            "nmi": [
+              120,
+              180
+            ],
+            "dma": [
+              531,
+              532
+            ],
+            "transfer": [
+              538,
+              538
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              0,
+              0
+            ],
+            "driver": [
+              519,
+              519
+            ],
+            "wall": [
+              60078,
+              89864
+            ],
+            "residual": [
+              539,
+              546
+            ]
+          },
+          "least_vblank_margin": {
+            "tag": "tick248",
+            "x": 128,
+            "L": 1,
+            "dirty": 32,
+            "frame": 551,
+            "wall": 60092,
+            "game": 34163,
+            "camera": 2735,
+            "prepare": 6135,
+            "oam": 9676,
+            "wait": 5139,
+            "nmi": 120,
+            "dma": 532,
+            "transfer": 538,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 519,
+            "residual": 539
+          },
+          "peak_game": {
+            "tag": "tick472",
+            "x": 352,
+            "L": 15,
+            "dirty": 46,
+            "frame": 1003,
+            "wall": 89864,
+            "game": 40473,
+            "camera": 2730,
+            "prepare": 6135,
+            "oam": 12216,
+            "wait": 26006,
+            "nmi": 180,
+            "dma": 532,
+            "transfer": 538,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 519,
+            "residual": 543
+          }
+        }
+      }
+    },
+    "fixture": {
+      "frame_gaps": {
+        "1": 1027,
+        "12": 1
+      },
+      "observations": [
+        "INIT scene=1 clear=1920 attrs=128 resident=1920 palette=32",
+        "SAMPLE x=0 scanline=-1 dot=305 v=0 t=0 fine=0",
+        "PIXEL x=15 screen=0 world=15 update=17 palette=48/48/48",
+        "SAMPLE x=127 scanline=-1 dot=314 v=15 t=15 fine=7",
+        "SAMPLE x=128 scanline=-1 dot=305 v=16 t=16 fine=0",
+        "SAMPLE x=255 scanline=-1 dot=310 v=31 t=31 fine=7",
+        "PIXEL x=255 screen=0 world=255 update=257 palette=15/15/15",
+        "SAMPLE x=256 scanline=-1 dot=311 v=1024 t=1024 fine=0",
+        "SAMPLE x=257 scanline=-1 dot=316 v=1024 t=1024 fine=1",
+        "PIXEL x=257 screen=255 world=512 update=259 palette=15/15/15",
+        "SAMPLE x=367 scanline=-1 dot=307 v=1037 t=1037 fine=7",
+        "SAMPLE x=368 scanline=-1 dot=305 v=1038 t=1038 fine=0",
+        "SAMPLE x=497 scanline=-1 dot=316 v=1054 t=1054 fine=1",
+        "PIXEL x=497 screen=255 world=752 update=499 palette=48/48/48",
+        "SAMPLE x=511 scanline=-1 dot=313 v=1055 t=1055 fine=7",
+        "SAMPLE x=512 scanline=-1 dot=311 v=0 t=0 fine=0",
+        "PIXEL x=497 screen=255 world=752 update=531 palette=48/48/48",
+        "PIXEL x=257 screen=255 world=512 update=771 palette=15/15/15",
+        "PIXEL x=255 screen=0 world=255 update=773 palette=15/15/15",
+        "PIXEL x=15 screen=0 world=15 update=1013 palette=48/48/48",
+        "INIT scene=2 clear=1920 attrs=128 resident=1920 palette=32",
+        "RESOURCE minStack=01ea valueDepth=2 DMA513=534 DMA514=496 NMIcycles=60..60 RTIchecked=1064",
+        "RESULT fixture scenes=2 updates=1028 publications=1030 clean=996 exchanges=32 equal=28 unequal=4 static=1537 pictures=1044 pixels=91718 criticalPixels=24 lateNMI=11 lateImages=11 naturalLate=0 naturalBeforeClear=0 multiFrame=1 frozenFrames=4"
+      ],
+      "costs": {
+        "init": {
+          "n": 2,
+          "range": {
+            "game": [
+              0,
+              0
+            ],
+            "camera": [
+              0,
+              0
+            ],
+            "prepare": [
+              194765,
+              194765
+            ],
+            "oam": [
+              7048,
+              7048
+            ],
+            "wait": [
+              17811,
+              17811
+            ],
+            "nmi": [
+              660,
+              660
+            ],
+            "dma": [
+              531,
+              532
+            ],
+            "transfer": [
+              16720,
+              16720
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              0,
+              0
+            ],
+            "driver": [
+              89092,
+              90676
+            ],
+            "wall": [
+              327162,
+              328747
+            ],
+            "residual": [
+              1078,
+              1081
+            ]
+          },
+          "least_vblank_margin": {
+            "tag": "init2",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 1065,
+            "wall": 327162,
+            "game": 0,
+            "camera": 0,
+            "prepare": 194765,
+            "oam": 7048,
+            "wait": 17811,
+            "nmi": 660,
+            "dma": 531,
+            "transfer": 16720,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 89092,
+            "residual": 1078
+          },
+          "peak_game": {
+            "tag": "init1",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 15,
+            "wall": 328747,
+            "game": 0,
+            "camera": 0,
+            "prepare": 194765,
+            "oam": 7048,
+            "wait": 17811,
+            "nmi": 660,
+            "dma": 532,
+            "transfer": 16720,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 90676,
+            "residual": 1081
+          }
+        },
+        "clean": {
+          "n": 996,
+          "range": {
+            "game": [
+              0,
+              0
+            ],
+            "camera": [
+              2993,
+              3022
+            ],
+            "prepare": [
+              0,
+              0
+            ],
+            "oam": [
+              13820,
+              14270
+            ],
+            "wait": [
+              4193,
+              10265
+            ],
+            "nmi": [
+              60,
+              60
+            ],
+            "dma": [
+              531,
+              532
+            ],
+            "transfer": [
+              0,
+              0
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              0,
+              0
+            ],
+            "driver": [
+              684,
+              695
+            ],
+            "wall": [
+              23161,
+              29291
+            ],
+            "residual": [
+              1084,
+              1096
+            ]
+          },
+          "least_vblank_margin": {
+            "tag": "probe14",
+            "x": 13,
+            "L": 0,
+            "dirty": -1,
+            "frame": 29,
+            "wall": 28861,
+            "game": 0,
+            "camera": 2999,
+            "prepare": 0,
+            "oam": 14210,
+            "wait": 9836,
+            "nmi": 60,
+            "dma": 532,
+            "transfer": 0,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 689,
+            "residual": 1084
+          },
+          "peak_game": {
+            "tag": "probe1",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 16,
+            "wall": 23161,
+            "game": 0,
+            "camera": 2999,
+            "prepare": 0,
+            "oam": 14154,
+            "wait": 4193,
+            "nmi": 60,
+            "dma": 531,
+            "transfer": 0,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 689,
+            "residual": 1094
+          }
+        },
+        "dirty": {
+          "n": 31,
+          "range": {
+            "game": [
+              0,
+              0
+            ],
+            "camera": [
+              2730,
+              3003
+            ],
+            "prepare": [
+              6020,
+              6136
+            ],
+            "oam": [
+              13884,
+              14210
+            ],
+            "wait": [
+              3797,
+              4292
+            ],
+            "nmi": [
+              60,
+              60
+            ],
+            "dma": [
+              531,
+              532
+            ],
+            "transfer": [
+              538,
+              538
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              0,
+              0
+            ],
+            "driver": [
+              705,
+              710
+            ],
+            "wall": [
+              29391,
+              29413
+            ],
+            "residual": [
+              537,
+              547
+            ]
+          },
+          "least_vblank_margin": {
+            "tag": "probe145",
+            "x": 144,
+            "L": 2,
+            "dirty": 33,
+            "frame": 171,
+            "wall": 29411,
+            "game": 0,
+            "camera": 2735,
+            "prepare": 6135,
+            "oam": 14084,
+            "wait": 4083,
+            "nmi": 60,
+            "dma": 531,
+            "transfer": 538,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 710,
+            "residual": 537
+          },
+          "peak_game": {
+            "tag": "probe145",
+            "x": 144,
+            "L": 2,
+            "dirty": 33,
+            "frame": 171,
+            "wall": 29411,
+            "game": 0,
+            "camera": 2735,
+            "prepare": 6135,
+            "oam": 14084,
+            "wait": 4083,
+            "nmi": 60,
+            "dma": 531,
+            "transfer": 538,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 710,
+            "residual": 537
+          }
+        },
+        "forced_late": {
+          "n": 1,
+          "range": {
+            "game": [
+              0,
+              0
+            ],
+            "camera": [
+              2735,
+              2735
+            ],
+            "prepare": [
+              6135,
+              6135
+            ],
+            "oam": [
+              14270,
+              14270
+            ],
+            "wait": [
+              9671,
+              9671
+            ],
+            "nmi": [
+              720,
+              720
+            ],
+            "dma": [
+              532,
+              532
+            ],
+            "transfer": [
+              538,
+              538
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              321135,
+              321135
+            ],
+            "driver": [
+              720,
+              720
+            ],
+            "wall": [
+              356991,
+              356991
+            ],
+            "residual": [
+              537,
+              537
+            ]
+          },
+          "least_vblank_margin": {
+            "tag": "probe129",
+            "x": 128,
+            "L": 1,
+            "dirty": 32,
+            "frame": 155,
+            "wall": 356991,
+            "game": 0,
+            "camera": 2735,
+            "prepare": 6135,
+            "oam": 14270,
+            "wait": 9671,
+            "nmi": 720,
+            "dma": 532,
+            "transfer": 538,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 321135,
+            "driver": 720,
+            "residual": 537
+          },
+          "peak_game": {
+            "tag": "probe129",
+            "x": 128,
+            "L": 1,
+            "dirty": 32,
+            "frame": 155,
+            "wall": 356991,
+            "game": 0,
+            "camera": 2735,
+            "prepare": 6135,
+            "oam": 14270,
+            "wait": 9671,
+            "nmi": 720,
+            "dma": 532,
+            "transfer": 538,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 321135,
+            "driver": 720,
+            "residual": 537
+          }
+        }
+      }
+    }
+  },
+  "negative": {
+    "skip-equal-column": "dirty publication missing transfer",
+    "truncated-sprite-diff": "OAM shadow",
+    "stale-notify": "not fresh NMI"
+  }
+}

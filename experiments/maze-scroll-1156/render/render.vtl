@@ -1,0 +1,112 @@
+; G2. All camera and window values are 16-bit even at 255/256 and 511/512.
+.CAMERA := 64
+.WINDOW := 65
+.NEXT_CAMERA := 66
+.NEXT_WINDOW := 67
+.DIRTY := 68 ; high valid, low absolute world column
+&=project [
+  K=@(.PLAYER_X)-124 %=K<0 [ K=0 ] %=K>512 [ K=512 ]
+  N=(K>>4)-7 %=N<0 [ N=0 ] %=N>16 [ N=16 ]
+  @=.NEXT_CAMERA,K @=.NEXT_WINDOW,N
+]
+&=camera [
+  project=()
+  L=@(.WINDOW) C=0
+  %=N>L [ CL=NL+31 CH=1 ] [ %=N<L [ CL=NL CH=1 ] ]
+  @=.DIRTY,C
+]
+
+; prepare ( -- ): CL = absolute incoming world column. Preserve C and J.
+; The world tables have 16 entries per column, including two padding bytes.
+&=tilepair,8 [
+ :=($0660,IL),AL :=($0661,IL),AL
+ :=($0680,IL),AL :=($0681,IL),AL
+]
+&=prepare [
+  BL=CL&15<<4 IL=0
+  *=IL<28 [
+    %=CL<16 [ AL=.WEST(BL)+1 ] [ %=CL<32 [ AL=.MIDDLE(BL)+1 ] [ AL=.EAST(BL)+1 ] ]
+    tilepair=() IL=IL+2 BL=BL+1
+  ]
+  AL=0 tilepair=()
+  AL=CL&16 %=AL [ AL=$24 ] [ AL=$20 ]
+  BL=CL&15<<1
+  :=$06D0,AL :=$06D1,BL
+]
+
+; ( -- ). Clipped slots are entirely hidden. Camera and X stay full-width
+; until the signed difference has been shown to fit in one hardware byte.
+&=oamwrite,8 [
+ :=($0200,IL),YL :=($0201,IL),TL :=($0202,IL),AL :=($0203,IL),XL
+]
+&=oamprep [
+ I=0 J=0 K=@(.NEXT_CAMERA)
+^=1
+ %=JL<5 [
+   DL=JL+.ACTOR_STATE BL=JL+.ACTOR_X FL=JL+.ACTOR_Y
+ ] [
+   DL=JL-5+.SHOT_STATE BL=JL-5+.SHOT_X FL=JL-5+.SHOT_Y
+ ]
+ GL=@H(DL)
+ %=GL [
+   X=@(BL)-K %=X<0 [ GL=0 ] %=X>255 [ GL=0 ]
+ ]
+ %=GL [
+   YL=@L(FL)-1 AL=0 TL=15
+   %=JL<5 [
+     TL=@L(DL)+3 %=JL==1 [ TL=TL+4 ] %=JL>=2 [ TL=TL+8 ]
+   ]
+ ] [ YL=255 TL=255 AL=255 XL=255 ]
+ oamwrite=() IL=IL+4 JL=JL+1 %=JL<13 [ #=1 ]
+]
+
+&=notify,8 [ :=$0610,1 ]
+&=enable,8 [
+ :=$2001,0 ~=:($2002) *=$2002,$80,1 ~=:($2002) :=$2000,$80
+]
+&=blank,8 [ :=$0610,0 *=$0610,1,1 :=$2001,0 ]
+&=fresh,8 [ :=$0610,0 *=$0610,1,1 ]
+&=dma,8 [ :=$2003,0 :=$4014,2 ]
+&=maskon,8 [ :=$2001,$1E ]
+&=scroll,8 [ :=$2000,KH&1|$80 :=$2005,KL :=$2005,0 ]
+&=stripes,8 [ :=$2000,$84 ~=:($2002) ]
+
+; With rendering off, reset both name tables (960 tiles and 64 attrs each).
+; #1173's palette is unchanged; tile 0 remains in both bottom tile rows.
+&=ntaddr,8 [ :=$2000,$80 ~=:($2002) :=$2006,$20 :=$2006,0 ]
+&=palstart,8 [ ~=:($2002) :=$2006,$3F :=$2006,0 ]
+&=palgroup,8 [ :=$2007,$0F :=$2007,$01 :=$2007,$21 :=$2007,$30 ]
+&=clearnts [
+ ntaddr=() J=0 *=JL<64 [ zeroline=() JL=JL+1 ]
+ palstart=() J=0 *=JL<8 [ palgroup=() JL=JL+1 ]
+]
+&=resident [
+ stripes=() CL=@L(.NEXT_WINDOW) J=0
+ *=J<32 [ prepare=() transfer=() CL=CL+1 JL=JL+1 ]
+ I=0 YL=255 TL=255 AL=255 XL=255
+^=1
+ oamwrite=() IL=IL+4 %=IL [ #=1 ]
+]
+
+&=commit [ @=.CAMERA,K N=@(.NEXT_WINDOW) @=.WINDOW,N ]
+&=stage [
+ camera=() CH=@H(.DIRTY) %=CH [ CL=@L(.DIRTY) prepare=() ]
+ oamprep=()
+]
+&=publish [
+ K=@(.NEXT_CAMERA) CH=@H(.DIRTY)
+ fresh=() dma=()
+ %=CH [ stripes=() transfer=() ]
+ scroll=() commit=()
+]
+&=first [
+ K=@(.NEXT_CAMERA) fresh=() dma=() scroll=() maskon=() commit=()
+]
+&=scene [
+ sample=() @L=.PAD,PL @L=.PREV,PL
+ blank=() restart=() project=() @=.DIRTY,0
+ ; Use the new player position, not the preceding scene's committed window.
+ clearnts=() resident=() oamprep=() first=()
+]
+&=tick [ sample=() game=P stage=() publish=() ]
+&=idle,8 [ *=$0610,2,1 ]
