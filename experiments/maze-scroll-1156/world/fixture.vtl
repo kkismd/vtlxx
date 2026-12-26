@@ -1,0 +1,29 @@
+; Test-only port; observer supplies case inputs, never kernel return values.
+&=ready,8 [ :=$0600,177 ]
+&=observed,8 [ :=$0600,178 ]
+&=waypoint,8 [ :=$0601,179 ]
+&=finish,8 [ :=$0600,180 ]
+; Never executed. Consecutive calls identify kernel entries in the product ROM.
+&=entries [ tile=() move=() option=() choose=() step=() ]
+&=walk [
+  X=20 Y=196 D=0 L=0
+^=1
+  ~=X,Y,D move=() S=~ Y=~ X=~
+  L=L+1 waypoint=()
+  %=L==16 [ D=1 ]
+  %=L==736 [ D=3 ]
+  %=L<1456 [ #=1 ]
+]
+&=cases [
+  ~=4660,-1234
+^=1
+  ready=()
+  %=ZL==0 [ finish=() #=() ]
+  %=ZL==1 [ tile=() ]
+  %=ZL==2 [ ~=X,Y,D move=() S=~ Y=~ X=~ ]
+  %=ZL==3 [ choose=() ]
+  %=ZL==4 [ step=() ]
+  %=ZL==5 [ walk=() ]
+  observed=() #=1
+]
+cases=()

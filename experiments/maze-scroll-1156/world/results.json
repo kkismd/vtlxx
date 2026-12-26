@@ -1,0 +1,81 @@
+{
+  "fixed": {
+    "fixture_source_sha256": "4d7fc6d19a044e8fb2ea9b31476eba1643c205f025ed9903bff048bc83abae11",
+    "rom_sha256": "de66b4a682d08b1155a9dcc43e3d59265f140a73e44f85032f0e431306181308",
+    "arena_bytes": 1994,
+    "case_count": 5,
+    "kernel_entries": {
+      "tile": 41441,
+      "move": 41476,
+      "option": 41899,
+      "choose": 41978,
+      "step": 42294
+    },
+    "measurements": [
+      "LOCAL local_tile tile 48",
+      "COUNT local_tile tile:1,move:0,option:0,choose:0,step:0",
+      "LOCAL local_move move 552",
+      "COUNT local_move tile:2,move:1,option:0,choose:0,step:0",
+      "LOCAL local_choose choose 738",
+      "COUNT local_choose tile:0,move:0,option:4,choose:1,step:0",
+      "LOCAL local_center step 1180",
+      "COUNT local_center tile:0,move:0,option:4,choose:1,step:1",
+      "LOCAL local_mid step 643",
+      "COUNT local_mid tile:0,move:0,option:0,choose:0,step:1",
+      "TOTAL tile 3 48 48",
+      "TOTAL move 1 552 552",
+      "TOTAL option 8 57 97",
+      "TOTAL choose 2 738 738",
+      "TOTAL step 2 643 1180",
+      "RESOURCE fixture=5/01F2 kernel=5/01F2"
+    ],
+    "compile_cycles": 1313553,
+    "core_only_arena_bytes": 1599,
+    "core_only_compile_cycles": 1127823,
+    "core_only_rom_sha256": "29db87a824fddf2dccde3e3fefca14442ec4cccee37b2ff5f08005bd244a39cd"
+  },
+  "world": {
+    "fixture_source_sha256": "15bee65c6c2c458f97055add9da089d94a3c0464f9e44d35ceaa40c736f9def7",
+    "rom_sha256": "109fe0fec9f42138863e6725b821562daf6945501cc5e8a55267bc650d36b1f0",
+    "arena_bytes": 2472,
+    "case_count": 229,
+    "kernel_entries": {
+      "tile": 41732,
+      "move": 41835,
+      "option": 42303,
+      "choose": 42352,
+      "step": 42760
+    },
+    "measurements": [
+      "LOCAL local_tile tile 99",
+      "COUNT local_tile tile:1,move:0,option:0,choose:0,step:0",
+      "LOCAL local_move move 1399",
+      "COUNT local_move tile:2,move:1,option:0,choose:0,step:0",
+      "LOCAL local_choose choose 3015",
+      "COUNT local_choose tile:4,move:0,option:4,choose:1,step:0",
+      "LOCAL local_center step 3217",
+      "COUNT local_center tile:4,move:0,option:4,choose:1,step:1",
+      "LOCAL local_mid step 398",
+      "COUNT local_mid tile:0,move:0,option:0,choose:0,step:1",
+      "LOCAL seam_move_255_1_1 move 1417",
+      "COUNT seam_move_255_1_1 tile:2,move:1,option:0,choose:0,step:0",
+      "LOCAL seam_move_256_1_3 move 1159",
+      "COUNT seam_move_256_1_3 tile:2,move:1,option:0,choose:0,step:0",
+      "LOCAL seam_move_511_1_1 move 1421",
+      "COUNT seam_move_511_1_1 tile:2,move:1,option:0,choose:0,step:0",
+      "LOCAL seam_move_512_1_3 move 1177",
+      "COUNT seam_move_512_1_3 tile:2,move:1,option:0,choose:0,step:0",
+      "COUNT continuous_walk tile:2912,move:1456,option:0,choose:0,step:0",
+      "TOTAL tile 3457 24 110",
+      "TOTAL move 1489 353 1426",
+      "TOTAL option 422 118 173",
+      "TOTAL choose 115 1754 3029",
+      "TOTAL step 11 153 3449",
+      "RESOURCE fixture=5/01F0 kernel=5/01F0"
+    ],
+    "compile_cycles": 1204687,
+    "core_only_arena_bytes": 2077,
+    "core_only_compile_cycles": 1018992,
+    "core_only_rom_sha256": "fc22e854fe67259a4513280cfcb22d0687c875f6c682f62427a6e1463b216e09"
+  }
+}
