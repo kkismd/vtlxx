@@ -9,8 +9,8 @@ ACTORS = (
     (1, ("...##...", "..####..", ".#....#.", "##.##.##", "########", ".#.##.#.", ".#....#.", "........")),
 )
 
-# Five pixels per row, seven rows per glyph. The order is the HUD tile order.
-HUD = """\
+# Five pixels per row, seven rows per glyph. Tiles 16..35 are the original HUD; 36..44 complete the scene text.
+GLYPHS = """\
 0 0e 11 13 15 19 11 0e
 1 04 0c 04 04 04 04 0e
 2 0e 11 01 02 04 08 1f
@@ -31,6 +31,15 @@ W 11 11 11 15 15 1b 11
 I 0e 04 04 04 04 04 0e
 D 1e 11 11 11 11 11 1e
 A 0e 11 11 1f 11 11 11
+M 11 1b 15 15 11 11 11
+Z 1f 01 02 04 08 10 1f
+P 1e 11 11 1e 10 10 10
+T 1f 04 04 04 04 04 04
+G 0e 11 10 17 11 11 0e
+O 0e 11 11 11 11 11 0e
+V 11 11 11 11 11 0a 04
+C 0e 11 10 10 10 11 0e
+L 10 10 10 10 10 10 1f
 """
 
 def build_chr():
@@ -48,7 +57,7 @@ def build_chr():
             grid = list(zip(*reversed(grid)))
     # Single-pixel projectile, colour 3.
     image[15*16] = image[15*16+8] = 0x80
-    for tile, line in enumerate(HUD.splitlines(), 16):
+    for tile, line in enumerate(GLYPHS.splitlines(), 16):
         _, *rows = line.split()
         mask = bytes(int(row, 16) << 2 for row in rows) + bytes(1)
         image[tile*16:(tile+1)*16] = mask * 2

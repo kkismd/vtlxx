@@ -322,7 +322,7 @@ K=.SHOT_POS
 ^=1
 WL=KL+.SHOT_GAP @=KL,0 @=WL,0
 KL=KL+1 %=KL<.SHOT_POS_END [ #=1 ]
-@=.SCORE,0 @=.PHASE,0
+@=.SCORE,0 @=.PHASE,0 @=.EVENT,0
 @=.TURN,4 @L=.INPUTDIR,4
 ]
 ; Normal update begins with one captured pad on stack. All lasting state is @.
@@ -430,9 +430,6 @@ KL=KL+1 %=KL<.SHOT_POS_END [ #=1 ]
  P=~ @L=.PAD,PL @L=.EVENT,0
  WL=@L(.PREV) EL=PL^WL&PL
  @L=.PREV,PL
- WL=@L(.PHASE) %=WL [
-   WL=EL&8 %=WL [ restart=() ] #=()
- ]
  ; Save fire edge beneath all calls; no A-Z value survives the update.
  WL=EL&1 ~=WL
  player=() actors=() sight=() shots=() contacts=()
@@ -440,7 +437,7 @@ KL=KL+1 %=KL<.SHOT_POS_END [ #=1 ]
 
 ; #856 Pulse 1 diagnostic, with dedicated raw tick instead of game Cells.
 &=apuinit,8 [
- :=$4000,$B0 :=$4001,$08 :=$4002,$EF :=$0640,0 :=$4004,$5A :=$4005,$08 :=$4006,$40 :=$4015,3 :=$4003,0
+ :=$4000,$B0 :=$4001,$08 :=$4002,$EF :=$0640,0 :=$4004,$5A :=$4005,$08 :=$4006,$40 :=$4015,0
 ]
 &=notify,8 [
  :=$4002,:($0640)&$10|$EF
@@ -448,18 +445,20 @@ KL=KL+1 %=KL<.SHOT_POS_END [ #=1 ]
  :=$0640,:($0640)+1
  :=$0610,1
 ]
-; Install the fixed BG once before starting the game, PPU increment = 1.
+; All scenes use the same palette. Rendering is off, NMI and increment=1 stay on.
 &=bgsetup,8 [
- :=$2000,0 :=$2001,0 ~=:($2002)
+ ~=:($2002)
  :=$2006,$3F :=$2006,0
 ]
 &=bgpal,8 [ :=$2007,$0F :=$2007,$01 :=$2007,$21 :=$2007,$30 ]
 &=bgaddr,8 [ :=$2006,$20 :=$2006,0 ]
 &=bgbyte,8 [ :=$2007,AL ]
-&=bginit [
+&=palette [
  bgsetup=()
  I=0 *=I<8 [ bgpal=() IL=IL+1 ]
- bgaddr=()
+]
+&=bginit [
+ palette=() bgaddr=()
  ; Each logical row is emitted twice. Tile 1 = wall, tile 2 = passage.
  Y=0 *=Y<28 [
    I=(Y/2)*16 X=0
@@ -475,8 +474,7 @@ KL=KL+1 %=KL<.SHOT_POS_END [ #=1 ]
 ; PPUSTATUS read consumes an old edge. The successful wait read clears the
 ; fresh flag; it cannot be used to trigger an immediate NMI at enable.
 &=enable,8 [
- ~=:($2002) *=$2002,$80,1 ~=:($2002)
- :=$2000,0 :=$2005,0 :=$2005,0 :=$2001,$0A :=$2000,$80
+ :=$2001,0 ~=:($2002) *=$2002,$80,1 ~=:($2002) :=$2000,$80
 ]
 ; Ordinary main owns the page. I is the offset, J is slot, K/D storage indices.
 ; For shots J is .ACTOR_COUNT + shot ID, so the OAM offsets subtract .ACTOR_COUNT.
@@ -521,31 +519,6 @@ KL=KL+1 %=KL<.SHOT_POS_END [ #=1 ]
  hudstore=()
 ]
 
-&=firstdma,8 [
- :=$0610,0 *=$0610,1,1 :=$2003,0 :=$4014,2
- ~=:($2002)
- :=$2006,$23
- :=$2006,$80
- :=$2007,:($0620)
- :=$2007,:($0621)
- :=$2007,:($0622)
- :=$2007,:($0623)
- :=$2007,:($0624)
- :=$2007,:($0625)
- :=$2007,:($0626)
- :=$2007,:($0627)
- :=$2007,:($0628)
- :=$2007,:($0629)
- :=$2007,:($062A)
- :=$2007,:($062B)
- :=$2007,:($062C)
- :=$2007,:($062D)
- :=$2007,:($062E)
- :=$2007,:($062F)
- :=$2000,$80
- :=$2005,0
- :=$2005,0 :=$2001,$1E
-]
 &=present,8 [
  :=$0610,0 *=$0610,1,1 :=$2003,0 :=$4014,2
  ~=:($2002)
@@ -571,11 +544,6 @@ KL=KL+1 %=KL<.SHOT_POS_END [ #=1 ]
  :=$2005,0
  :=$2005,0
 ]
-; RESET has zeroed this main-only byte. Make the choice BEFORE clearing.
-&=show [
- FL=:($0613)
- %=FL [ present=() ] [ firstdma=() :=$0613,1 ]
-]
 ; Standard NES pad: capture each D0 once in serial order. Pack from right
 ; back to A, using only short-lived locals, never a second bus read.
 &=sample,8 [
@@ -600,9 +568,80 @@ KL=KL+1 %=KL<.SHOT_POS_END [ #=1 ]
  WL=EL&$02 %=WL [ AL=$60 BL=$28 trigger=() #=() ]
 ]
 
-&=turn [ game=() effect=() oamprep=() hudprep=() show=() ]
-bginit=()
-restart=()
-apuinit=()
-enable=()
-*=1 [ sample=() turn=P ]
+; No scene buffer. The main thread changes PPUMASK only after a fresh NMI.
+; fresh/blank and the fixed text emitters preserve every Cell and stack slot.
+&=fresh,8 [ :=$0610,0 *=$0610,1,1 ]
+&=blank,8 [ :=$0610,0 *=$0610,1,1 :=$2001,0 ]
+; Hide all 64 slots. Static screens never depend on the old play shadow.
+&=staticbg [
+ palette=() bgaddr=()
+ A=0 I=0
+ ^=1
+ bgbyte=() bgbyte=() bgbyte=() bgbyte=()
+ IL=IL+1 %=IL [ #=1 ]
+ I=0 X=255 Y=255 T=255 A=255
+ ^=2
+ oamwrite=() IL=IL+4 %=IL [ #=2 ]
+]
+; Row 10 title/result, row 14 score, row 18 prompt. Tile 0 is the space.
+&=titlerow,8 [
+ :=$2006,$21 :=$2006,$4B
+ :=$2007,36 :=$2007,35 :=$2007,37 :=$2007,28 :=$2007,0
+ :=$2007,32 :=$2007,35 :=$2007,29 :=$2007,26
+]
+&=deadtext,8 [
+ :=$2006,$21 :=$2006,$4B
+ :=$2007,40 :=$2007,35 :=$2007,36 :=$2007,28 :=$2007,0
+ :=$2007,41 :=$2007,42 :=$2007,28 :=$2007,29
+]
+&=wintext,8 [
+ :=$2006,$21 :=$2006,$4B
+ :=$2007,40 :=$2007,35 :=$2007,36 :=$2007,28 :=$2007,0
+ :=$2007,43 :=$2007,44 :=$2007,28 :=$2007,35 :=$2007,29
+]
+&=scorerow,8 [
+ :=$2006,$21 :=$2006,$CA
+ :=$2007,26 :=$2007,43 :=$2007,41 :=$2007,29 :=$2007,28
+ :=$2007,0 :=$2007,:($0622) :=$2007,:($0623) :=$2007,:($0624) :=$2007,:($0625)
+ :=$2007,:($0626)
+]
+&=prompt,8 [
+ :=$2006,$22 :=$2006,$4A
+ :=$2007,38 :=$2007,29 :=$2007,28 :=$2007,26 :=$2007,26
+ :=$2007,0 :=$2007,26 :=$2007,39 :=$2007,35 :=$2007,29
+ :=$2007,39
+]
+&=showtext,8 [
+ :=$0610,0 *=$0610,1,1 :=$2003,0 :=$4014,2
+ ~=:($2002) :=$2000,$80 :=$2005,0 :=$2005,0 :=$2001,$0A
+]
+; Wait for a sampled release, then a sampled press, even after RESET.
+; sample clobbers A..G/P, the mask test W. P retains the entire last pad.
+&=getstart [
+ ^=1
+ fresh=() sample=() WL=PL&8 %=WL [ #=1 ]
+ ^=2
+ fresh=() sample=() WL=PL&8 %=WL==0 [ #=2 ]
+]
+&=title [
+ blank=() :=$4015,0 staticbg=() titlerow=() prompt=() showtext=()
+ getstart=()
+]
+&=play [
+ ; The full title sample is live only until these two stores. restart and
+ ; staging can freely clobber Cell temporaries, including P in hudprep.
+ @L=.PAD,PL @L=.PREV,PL
+ blank=() restart=() bginit=() oamprep=() hudprep=()
+ :=$4015,3 :=$4003,0 present=() :=$2001,$1E
+ ^=1
+ sample=() game=P effect=() oamprep=() hudprep=() present=()
+ WL=@L(.PHASE) %=WL==0 [ #=1 ]
+]
+&=result [
+ ; Keep Pulse 2's final trigger decaying; freeze PHASE/SCORE until next play.
+ blank=() :=$4015,2 staticbg=()
+ WL=@L(.PHASE) %=WL==2 [ deadtext=() ] [ wintext=() ]
+ hudprep=() scorerow=() prompt=() showtext=() getstart=()
+]
+apuinit=() enable=()
+*=1 [ title=() play=() result=() ]
