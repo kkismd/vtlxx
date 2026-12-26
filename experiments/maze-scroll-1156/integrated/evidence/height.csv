@@ -1,0 +1,3 @@
+tag,x,L,dirty,frame,wall,game,player,actors,sight,shots,contacts,effect,camera,prepare,oam,hud,wait,nmi,dma,transfer,scroll,commit,delay,driver,residual
+init1,0,0,-1,15,328792,0,0,0,0,0,0,0,0,194765,7048,1592,15523,1078,531,16720,30,505,0,91000,1037
+probe1,0,0,-1,16,29239,0,0,0,0,0,0,0,3000,0,7936,1592,14852,98,531,0,30,505,0,695,1056

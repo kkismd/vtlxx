@@ -1,0 +1,3106 @@
+{
+  "static": {
+    "adjacent_transitions": 1537,
+    "replacements": 32,
+    "different_rows_by_pair": {
+      "0": [
+        1,
+        5,
+        11
+      ],
+      "1": [],
+      "2": [],
+      "3": [],
+      "4": [],
+      "5": [],
+      "6": [],
+      "7": [],
+      "8": [],
+      "9": [],
+      "10": [],
+      "11": [],
+      "12": [],
+      "13": [],
+      "14": [],
+      "15": [
+        1,
+        5,
+        11
+      ]
+    }
+  },
+  "build": {
+    "metadata": {
+      "arena_bytes": 9137,
+      "source_bytes": 18946,
+      "procedures": 59,
+      "static_columns": 3,
+      "integer_names": 55,
+      "source_sha256": "39da188eb675777424dba6c5a9cad95380848febc537337e2c94f3c5a947a055",
+      "rom_sha256": "d0db2685815b03b22d4b622cc5c919c9b3ab2a3bc81bd3ad478757e4bbbbdb8c",
+      "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+      "segments": {
+        "ZEROPAGE": [
+          0,
+          107,
+          108
+        ],
+        "TARGET_BSS": [
+          768,
+          1294,
+          527
+        ],
+        "HOST_ENTRY": [
+          2048,
+          2125,
+          78
+        ],
+        "HOST_CODE": [
+          2126,
+          10565,
+          8440
+        ],
+        "HOST_RODATA": [
+          10566,
+          10642,
+          77
+        ],
+        "HOST_BSS": [
+          10643,
+          14869,
+          4227
+        ],
+        "TARGET_CODE": [
+          32768,
+          34303,
+          1536
+        ],
+        "TARGET_RODATA": [
+          34304,
+          34313,
+          10
+        ],
+        "ARENA": [
+          40954,
+          65529,
+          24576
+        ]
+      }
+    },
+    "play": {
+      "arena_bytes": 8907,
+      "source_bytes": 18408,
+      "procedures": 56,
+      "static_columns": 3,
+      "integer_names": 55,
+      "source_sha256": "667865762e7a5068a391ddb5535a59a2db549dd50cd1f69b16fb971c3473ba6b",
+      "rom_sha256": "0a79ca19ed139fed1446994c0f3cf03f2d0422573419698f3698452beca793b5",
+      "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+      "segments": {
+        "ZEROPAGE": [
+          0,
+          107,
+          108
+        ],
+        "TARGET_BSS": [
+          768,
+          1294,
+          527
+        ],
+        "HOST_ENTRY": [
+          2048,
+          2125,
+          78
+        ],
+        "HOST_CODE": [
+          2126,
+          10565,
+          8440
+        ],
+        "HOST_RODATA": [
+          10566,
+          10642,
+          77
+        ],
+        "HOST_BSS": [
+          10643,
+          14869,
+          4227
+        ],
+        "TARGET_CODE": [
+          32768,
+          34303,
+          1536
+        ],
+        "TARGET_RODATA": [
+          34304,
+          34313,
+          10
+        ],
+        "ARENA": [
+          40954,
+          65529,
+          24576
+        ]
+      },
+      "compile_cycles": 5868093
+    },
+    "fixture": {
+      "arena_bytes": 9978,
+      "source_bytes": 19424,
+      "procedures": 59,
+      "static_columns": 3,
+      "integer_names": 55,
+      "source_sha256": "f722cade6ea42976251b5f58fced88cc3de746c3560fa1053a85706f83045ee7",
+      "rom_sha256": "692eb556e7dee2b012717b6096124ec7591a429a8f48c358cf86c0367d3ffea9",
+      "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+      "segments": {
+        "ZEROPAGE": [
+          0,
+          107,
+          108
+        ],
+        "TARGET_BSS": [
+          768,
+          1294,
+          527
+        ],
+        "HOST_ENTRY": [
+          2048,
+          2125,
+          78
+        ],
+        "HOST_CODE": [
+          2126,
+          10565,
+          8440
+        ],
+        "HOST_RODATA": [
+          10566,
+          10642,
+          77
+        ],
+        "HOST_BSS": [
+          10643,
+          14869,
+          4227
+        ],
+        "TARGET_CODE": [
+          32768,
+          34303,
+          1536
+        ],
+        "TARGET_RODATA": [
+          34304,
+          34313,
+          10
+        ],
+        "ARENA": [
+          40954,
+          65529,
+          24576
+        ]
+      }
+    },
+    "peak": {
+      "arena_bytes": 9658,
+      "source_bytes": 19196,
+      "procedures": 59,
+      "static_columns": 3,
+      "integer_names": 55,
+      "source_sha256": "e4d253241cbfd813005b6486b5dab6bb2fae892bc081f504b01020a999112e9c",
+      "rom_sha256": "c4cf20181d5e45b763deec59579a5ad8f3cc1b650475005775747b277120cced",
+      "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+      "segments": {
+        "ZEROPAGE": [
+          0,
+          107,
+          108
+        ],
+        "TARGET_BSS": [
+          768,
+          1294,
+          527
+        ],
+        "HOST_ENTRY": [
+          2048,
+          2125,
+          78
+        ],
+        "HOST_CODE": [
+          2126,
+          10565,
+          8440
+        ],
+        "HOST_RODATA": [
+          10566,
+          10642,
+          77
+        ],
+        "HOST_BSS": [
+          10643,
+          14869,
+          4227
+        ],
+        "TARGET_CODE": [
+          32768,
+          34303,
+          1536
+        ],
+        "TARGET_RODATA": [
+          34304,
+          34313,
+          10
+        ],
+        "ARENA": [
+          40954,
+          65529,
+          24576
+        ]
+      }
+    },
+    "height": {
+      "arena_bytes": 9179,
+      "source_bytes": 18944,
+      "procedures": 59,
+      "static_columns": 3,
+      "integer_names": 55,
+      "source_sha256": "cd8034f41a3bb11a27ba58a0b907813b4175a668fbbda5973f56db4ae623b794",
+      "rom_sha256": "172a1492167174d40438f4b141dedec04ceb85a6713d6b8fe7ecd3ce764f3e0b",
+      "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+      "segments": {
+        "ZEROPAGE": [
+          0,
+          107,
+          108
+        ],
+        "TARGET_BSS": [
+          768,
+          1294,
+          527
+        ],
+        "HOST_ENTRY": [
+          2048,
+          2125,
+          78
+        ],
+        "HOST_CODE": [
+          2126,
+          10565,
+          8440
+        ],
+        "HOST_RODATA": [
+          10566,
+          10642,
+          77
+        ],
+        "HOST_BSS": [
+          10643,
+          14869,
+          4227
+        ],
+        "TARGET_CODE": [
+          32768,
+          34303,
+          1536
+        ],
+        "TARGET_RODATA": [
+          34304,
+          34313,
+          10
+        ],
+        "ARENA": [
+          40954,
+          65529,
+          24576
+        ]
+      }
+    },
+    "collision": {
+      "arena_bytes": 9372,
+      "source_bytes": 19049,
+      "procedures": 59,
+      "static_columns": 3,
+      "integer_names": 55,
+      "source_sha256": "40a7da95f392241a5f969462eebc8210d711c4760be8f2a42a4e3a8259a37fdd",
+      "rom_sha256": "3dc376641d0cf9592c9475e5a130faa1d79ac26c152b90e6145ddd65550a5906",
+      "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+      "segments": {
+        "ZEROPAGE": [
+          0,
+          107,
+          108
+        ],
+        "TARGET_BSS": [
+          768,
+          1294,
+          527
+        ],
+        "HOST_ENTRY": [
+          2048,
+          2125,
+          78
+        ],
+        "HOST_CODE": [
+          2126,
+          10565,
+          8440
+        ],
+        "HOST_RODATA": [
+          10566,
+          10642,
+          77
+        ],
+        "HOST_BSS": [
+          10643,
+          14869,
+          4227
+        ],
+        "TARGET_CODE": [
+          32768,
+          34303,
+          1536
+        ],
+        "TARGET_RODATA": [
+          34304,
+          34313,
+          10
+        ],
+        "ARENA": [
+          40954,
+          65529,
+          24576
+        ]
+      }
+    }
+  },
+  "mutations": {
+    "moving-hud": {
+      "rejected": "OAM shadow 55",
+      "kind": "verification"
+    },
+    "shot-slot": {
+      "rejected": "OAM shadow 48",
+      "kind": "verification"
+    },
+    "stale": {
+      "rejected": "not fresh NMI",
+      "kind": "verification"
+    },
+    "swapped-digits": {
+      "rejected": "OAM shadow 53",
+      "kind": "verification"
+    },
+    "wrong-priority": {
+      "rejected": "effect priority/data",
+      "kind": "verification"
+    },
+    "terminal-retrigger": {
+      "rejected": "terminal DMA/APU/controller write",
+      "kind": "verification"
+    },
+    "silent-write": {
+      "rejected": "effect write count",
+      "kind": "verification"
+    }
+  },
+  "runs": {
+    "natural": {
+      "observations": [
+        "INIT scene=1 clear=1920 attrs=128 resident=1920 palette=32",
+        "SAMPLE x=0 scanline=-1 dot=314 v=0 t=0 fine=0",
+        "STATE maxActiveShotY=207 events=00=227,02=4,04=1,10=1 observedHUD=s0-r3-p0=211,s100-r2-p0=21,s100-r2-p2=1",
+        "G3 hudInkSamples=364 maxVisibleShotY=-1 injectedInk=0 completeTickWraps=1",
+        "RESOURCE minStack=01e4 valueDepth=4 DMA513=151 DMA514=83 NMIcycles=98..98 RTIchecked=367",
+        "RESULT natural scenes=1 updates=233 publications=234 clean=233 exchanges=0 equal=0 unequal=0 static=1537 pictures=357 pixels=31059 criticalPixels=0 lateNMI=0 lateImages=0 naturalLate=116 naturalBeforeClear=120 multiFrame=116 frozenFrames=4"
+      ],
+      "frame_gaps": {
+        "1": 117,
+        "2": 112,
+        "3": 4
+      },
+      "costs": {
+        "init": {
+          "count": 1,
+          "min_vblank_row": {
+            "tag": "init1",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 15,
+            "wall": 328793,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 0,
+            "prepare": 194765,
+            "oam": 7048,
+            "hud": 1592,
+            "wait": 15523,
+            "nmi": 1078,
+            "dma": 532,
+            "transfer": 16720,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 91000,
+            "residual": 1039,
+            "game_total": 0
+          },
+          "peak_game_row": {
+            "tag": "init1",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 15,
+            "wall": 328793,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 0,
+            "prepare": 194765,
+            "oam": 7048,
+            "hud": 1592,
+            "wait": 15523,
+            "nmi": 1078,
+            "dma": 532,
+            "transfer": 16720,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 91000,
+            "residual": 1039,
+            "game_total": 0
+          },
+          "ranges": {
+            "game_total": [
+              0,
+              0
+            ],
+            "game": [
+              0,
+              0
+            ],
+            "player": [
+              0,
+              0
+            ],
+            "actors": [
+              0,
+              0
+            ],
+            "sight": [
+              0,
+              0
+            ],
+            "shots": [
+              0,
+              0
+            ],
+            "contacts": [
+              0,
+              0
+            ],
+            "effect": [
+              0,
+              0
+            ],
+            "camera": [
+              0,
+              0
+            ],
+            "prepare": [
+              194765,
+              194765
+            ],
+            "oam": [
+              7048,
+              7048
+            ],
+            "hud": [
+              1592,
+              1592
+            ],
+            "wait": [
+              15523,
+              15523
+            ],
+            "nmi": [
+              1078,
+              1078
+            ],
+            "dma": [
+              532,
+              532
+            ],
+            "transfer": [
+              16720,
+              16720
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              0,
+              0
+            ],
+            "driver": [
+              91000,
+              91000
+            ],
+            "wall": [
+              328793,
+              328793
+            ],
+            "residual": [
+              1039,
+              1039
+            ]
+          }
+        },
+        "clean": {
+          "count": 233,
+          "min_vblank_row": {
+            "tag": "tick5",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 25,
+            "wall": 59540,
+            "game": 184,
+            "player": 1990,
+            "actors": 3789,
+            "sight": 1827,
+            "shots": 624,
+            "contacts": 8243,
+            "effect": 109,
+            "camera": 3000,
+            "prepare": 0,
+            "oam": 7048,
+            "hud": 1592,
+            "wait": 29361,
+            "nmi": 196,
+            "dma": 532,
+            "transfer": 0,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 510,
+            "residual": 1046,
+            "game_total": 16657
+          },
+          "peak_game_row": {
+            "tag": "tick193",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 299,
+            "wall": 89320,
+            "game": 184,
+            "player": 1990,
+            "actors": 20536,
+            "sight": 1296,
+            "shots": 26169,
+            "contacts": 8275,
+            "effect": 109,
+            "camera": 3000,
+            "prepare": 0,
+            "oam": 10470,
+            "hud": 1592,
+            "wait": 13829,
+            "nmi": 294,
+            "dma": 531,
+            "transfer": 0,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 510,
+            "residual": 1053,
+            "game_total": 58450
+          },
+          "ranges": {
+            "game_total": [
+              12387,
+              58450
+            ],
+            "game": [
+              184,
+              184
+            ],
+            "player": [
+              1990,
+              2350
+            ],
+            "actors": [
+              2597,
+              20738
+            ],
+            "sight": [
+              1030,
+              1827
+            ],
+            "shots": [
+              624,
+              29605
+            ],
+            "contacts": [
+              5625,
+              8276
+            ],
+            "effect": [
+              63,
+              143
+            ],
+            "camera": [
+              3000,
+              3000
+            ],
+            "prepare": [
+              0,
+              0
+            ],
+            "oam": [
+              5200,
+              10470
+            ],
+            "hud": [
+              1592,
+              2133
+            ],
+            "wait": [
+              167,
+              29614
+            ],
+            "nmi": [
+              98,
+              294
+            ],
+            "dma": [
+              531,
+              532
+            ],
+            "transfer": [
+              0,
+              0
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              0,
+              0
+            ],
+            "driver": [
+              510,
+              510
+            ],
+            "wall": [
+              29748,
+              89324
+            ],
+            "residual": [
+              1046,
+              1058
+            ]
+          }
+        }
+      }
+    },
+    "journey": {
+      "observations": [
+        "INIT scene=1 clear=1920 attrs=128 resident=1920 palette=32",
+        "SAMPLE x=0 scanline=-1 dot=311 v=0 t=0 fine=0",
+        "SAMPLE x=127 scanline=-1 dot=308 v=15 t=15 fine=7",
+        "SAMPLE x=128 scanline=-1 dot=305 v=16 t=16 fine=0",
+        "SAMPLE x=255 scanline=-1 dot=307 v=31 t=31 fine=7",
+        "SAMPLE x=256 scanline=-1 dot=310 v=1024 t=1024 fine=0",
+        "SAMPLE x=257 scanline=-1 dot=307 v=1024 t=1024 fine=1",
+        "SAMPLE x=367 scanline=-1 dot=305 v=1037 t=1037 fine=7",
+        "SAMPLE x=368 scanline=-1 dot=307 v=1038 t=1038 fine=0",
+        "STATE maxActiveShotY=207 events=00=518,01=10,02=8,04=2,24=1 observedHUD=s0-r3-p0=194,s100-r2-p0=75,s200-r1-p0=269,s300-r0-p1=1",
+        "G3 hudInkSamples=846 maxVisibleShotY=207 injectedInk=0 completeTickWraps=4",
+        "RESOURCE minStack=01e4 valueDepth=4 DMA513=279 DMA514=261 NMIcycles=98..98 RTIchecked=1235",
+        "RESULT journey scenes=1 updates=539 publications=540 clean=523 exchanges=16 equal=14 unequal=2 static=1537 pictures=1225 pixels=106543 criticalPixels=0 lateNMI=0 lateImages=0 naturalLate=539 naturalBeforeClear=682 multiFrame=539 frozenFrames=4"
+      ],
+      "frame_gaps": {
+        "2": 414,
+        "3": 107,
+        "4": 18
+      },
+      "costs": {
+        "init": {
+          "count": 1,
+          "min_vblank_row": {
+            "tag": "init1",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 15,
+            "wall": 328793,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 0,
+            "prepare": 194765,
+            "oam": 7048,
+            "hud": 1592,
+            "wait": 15523,
+            "nmi": 1078,
+            "dma": 532,
+            "transfer": 16720,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 91000,
+            "residual": 1039,
+            "game_total": 0
+          },
+          "peak_game_row": {
+            "tag": "init1",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 15,
+            "wall": 328793,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 0,
+            "prepare": 194765,
+            "oam": 7048,
+            "hud": 1592,
+            "wait": 15523,
+            "nmi": 1078,
+            "dma": 532,
+            "transfer": 16720,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 91000,
+            "residual": 1039,
+            "game_total": 0
+          },
+          "ranges": {
+            "game_total": [
+              0,
+              0
+            ],
+            "game": [
+              0,
+              0
+            ],
+            "player": [
+              0,
+              0
+            ],
+            "actors": [
+              0,
+              0
+            ],
+            "sight": [
+              0,
+              0
+            ],
+            "shots": [
+              0,
+              0
+            ],
+            "contacts": [
+              0,
+              0
+            ],
+            "effect": [
+              0,
+              0
+            ],
+            "camera": [
+              0,
+              0
+            ],
+            "prepare": [
+              194765,
+              194765
+            ],
+            "oam": [
+              7048,
+              7048
+            ],
+            "hud": [
+              1592,
+              1592
+            ],
+            "wait": [
+              15523,
+              15523
+            ],
+            "nmi": [
+              1078,
+              1078
+            ],
+            "dma": [
+              532,
+              532
+            ],
+            "transfer": [
+              16720,
+              16720
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              0,
+              0
+            ],
+            "driver": [
+              91000,
+              91000
+            ],
+            "wall": [
+              328793,
+              328793
+            ],
+            "residual": [
+              1039,
+              1039
+            ]
+          }
+        },
+        "clean": {
+          "count": 523,
+          "min_vblank_row": {
+            "tag": "tick11",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 37,
+            "wall": 59548,
+            "game": 184,
+            "player": 1767,
+            "actors": 3789,
+            "sight": 1827,
+            "shots": 624,
+            "contacts": 8243,
+            "effect": 109,
+            "camera": 3000,
+            "prepare": 0,
+            "oam": 7048,
+            "hud": 1592,
+            "wait": 29592,
+            "nmi": 196,
+            "dma": 532,
+            "transfer": 0,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 510,
+            "residual": 1046,
+            "game_total": 16434
+          },
+          "peak_game_row": {
+            "tag": "tick193",
+            "x": 73,
+            "L": 0,
+            "dirty": -1,
+            "frame": 457,
+            "wall": 119100,
+            "game": 184,
+            "player": 2300,
+            "actors": 20802,
+            "sight": 1827,
+            "shots": 53956,
+            "contacts": 8274,
+            "effect": 109,
+            "camera": 2999,
+            "prepare": 0,
+            "oam": 14174,
+            "hud": 1592,
+            "wait": 10914,
+            "nmi": 392,
+            "dma": 532,
+            "transfer": 0,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 510,
+            "residual": 1052,
+            "game_total": 87343
+          },
+          "ranges": {
+            "game_total": [
+              16434,
+              87343
+            ],
+            "game": [
+              184,
+              184
+            ],
+            "player": [
+              1767,
+              3354
+            ],
+            "actors": [
+              1615,
+              20802
+            ],
+            "sight": [
+              602,
+              1827
+            ],
+            "shots": [
+              624,
+              55461
+            ],
+            "contacts": [
+              415,
+              8277
+            ],
+            "effect": [
+              79,
+              143
+            ],
+            "camera": [
+              2993,
+              3005
+            ],
+            "prepare": [
+              0,
+              0
+            ],
+            "oam": [
+              7048,
+              14194
+            ],
+            "hud": [
+              1592,
+              3211
+            ],
+            "wait": [
+              24,
+              29702
+            ],
+            "nmi": [
+              196,
+              392
+            ],
+            "dma": [
+              531,
+              532
+            ],
+            "transfer": [
+              0,
+              0
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              0,
+              0
+            ],
+            "driver": [
+              510,
+              510
+            ],
+            "wall": [
+              58978,
+              119108
+            ],
+            "residual": [
+              1046,
+              1058
+            ]
+          }
+        },
+        "dirty": {
+          "count": 16,
+          "min_vblank_row": {
+            "tag": "tick392",
+            "x": 272,
+            "L": 10,
+            "dirty": 41,
+            "frame": 886,
+            "wall": 60086,
+            "game": 184,
+            "player": 2318,
+            "actors": 2126,
+            "sight": 602,
+            "shots": 18354,
+            "contacts": 3022,
+            "effect": 109,
+            "camera": 2730,
+            "prepare": 6135,
+            "oam": 8806,
+            "hud": 2674,
+            "wait": 10694,
+            "nmi": 196,
+            "dma": 532,
+            "transfer": 538,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 531,
+            "residual": 499,
+            "game_total": 26606
+          },
+          "peak_game_row": {
+            "tag": "tick472",
+            "x": 352,
+            "L": 15,
+            "dirty": 46,
+            "frame": 1067,
+            "wall": 89868,
+            "game": 184,
+            "player": 2318,
+            "actors": 2117,
+            "sight": 771,
+            "shots": 32061,
+            "contacts": 3022,
+            "effect": 109,
+            "camera": 2730,
+            "prepare": 6135,
+            "oam": 12216,
+            "hud": 2674,
+            "wait": 23102,
+            "nmi": 294,
+            "dma": 531,
+            "transfer": 538,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 531,
+            "residual": 501,
+            "game_total": 40473
+          },
+          "ranges": {
+            "game_total": [
+              22201,
+              40473
+            ],
+            "game": [
+              184,
+              184
+            ],
+            "player": [
+              2318,
+              2318
+            ],
+            "actors": [
+              1615,
+              3079
+            ],
+            "sight": [
+              602,
+              1099
+            ],
+            "shots": [
+              13930,
+              32061
+            ],
+            "contacts": [
+              3011,
+              5629
+            ],
+            "effect": [
+              109,
+              127
+            ],
+            "camera": [
+              2730,
+              2735
+            ],
+            "prepare": [
+              6135,
+              6136
+            ],
+            "oam": [
+              7872,
+              12216
+            ],
+            "hud": [
+              2133,
+              2674
+            ],
+            "wait": [
+              2796,
+              28393
+            ],
+            "nmi": [
+              196,
+              294
+            ],
+            "dma": [
+              531,
+              532
+            ],
+            "transfer": [
+              538,
+              538
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              0,
+              0
+            ],
+            "driver": [
+              531,
+              531
+            ],
+            "wall": [
+              60078,
+              89868
+            ],
+            "residual": [
+              499,
+              510
+            ]
+          }
+        }
+      }
+    },
+    "fixture": {
+      "observations": [
+        "INIT scene=1 clear=1920 attrs=128 resident=1920 palette=32",
+        "SAMPLE x=0 scanline=-1 dot=305 v=0 t=0 fine=0",
+        "PIXEL x=15 screen=0 world=15 update=17 palette=48/48/48",
+        "SAMPLE x=127 scanline=-1 dot=311 v=15 t=15 fine=7",
+        "SAMPLE x=128 scanline=-1 dot=308 v=16 t=16 fine=0",
+        "SAMPLE x=255 scanline=-1 dot=310 v=31 t=31 fine=7",
+        "PIXEL x=255 screen=0 world=255 update=257 palette=15/15/15",
+        "SAMPLE x=256 scanline=-1 dot=311 v=1024 t=1024 fine=0",
+        "SAMPLE x=257 scanline=-1 dot=313 v=1024 t=1024 fine=1",
+        "PIXEL x=257 screen=255 world=512 update=259 palette=15/15/15",
+        "SAMPLE x=367 scanline=-1 dot=307 v=1037 t=1037 fine=7",
+        "SAMPLE x=368 scanline=-1 dot=308 v=1038 t=1038 fine=0",
+        "SAMPLE x=497 scanline=-1 dot=313 v=1054 t=1054 fine=1",
+        "PIXEL x=497 screen=255 world=752 update=499 palette=48/48/48",
+        "SAMPLE x=511 scanline=-1 dot=313 v=1055 t=1055 fine=7",
+        "SAMPLE x=512 scanline=-1 dot=305 v=0 t=0 fine=0",
+        "PIXEL x=497 screen=255 world=752 update=531 palette=48/48/48",
+        "PIXEL x=257 screen=255 world=512 update=771 palette=15/15/15",
+        "PIXEL x=255 screen=0 world=255 update=773 palette=15/15/15",
+        "PIXEL x=15 screen=0 world=15 update=1013 palette=48/48/48",
+        "INIT scene=2 clear=1920 attrs=128 resident=1920 palette=32",
+        "STATE maxActiveShotY=-1 events= observedHUD=",
+        "G3 hudInkSamples=640 maxVisibleShotY=205 injectedInk=0 completeTickWraps=4",
+        "RESOURCE minStack=01e8 valueDepth=2 DMA513=427 DMA514=603 NMIcycles=98..98 RTIchecked=1064",
+        "RESULT fixture scenes=2 updates=1028 publications=1030 clean=996 exchanges=32 equal=28 unequal=4 static=1537 pictures=1044 pixels=90674 criticalPixels=24 lateNMI=11 lateImages=11 naturalLate=0 naturalBeforeClear=0 multiFrame=1 frozenFrames=4"
+      ],
+      "frame_gaps": {
+        "1": 1027,
+        "12": 1
+      },
+      "costs": {
+        "init": {
+          "count": 2,
+          "min_vblank_row": {
+            "tag": "init1",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 15,
+            "wall": 328792,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 0,
+            "prepare": 194765,
+            "oam": 7048,
+            "hud": 1592,
+            "wait": 15523,
+            "nmi": 1078,
+            "dma": 531,
+            "transfer": 16720,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 91000,
+            "residual": 1037,
+            "game_total": 0
+          },
+          "peak_game_row": {
+            "tag": "init1",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 15,
+            "wall": 328792,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 0,
+            "prepare": 194765,
+            "oam": 7048,
+            "hud": 1592,
+            "wait": 15523,
+            "nmi": 1078,
+            "dma": 531,
+            "transfer": 16720,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 91000,
+            "residual": 1037,
+            "game_total": 0
+          },
+          "ranges": {
+            "game_total": [
+              0,
+              0
+            ],
+            "game": [
+              0,
+              0
+            ],
+            "player": [
+              0,
+              0
+            ],
+            "actors": [
+              0,
+              0
+            ],
+            "sight": [
+              0,
+              0
+            ],
+            "shots": [
+              0,
+              0
+            ],
+            "contacts": [
+              0,
+              0
+            ],
+            "effect": [
+              0,
+              0
+            ],
+            "camera": [
+              0,
+              0
+            ],
+            "prepare": [
+              194765,
+              194765
+            ],
+            "oam": [
+              7048,
+              7048
+            ],
+            "hud": [
+              1592,
+              1592
+            ],
+            "wait": [
+              15523,
+              15523
+            ],
+            "nmi": [
+              1078,
+              1078
+            ],
+            "dma": [
+              531,
+              532
+            ],
+            "transfer": [
+              16720,
+              16720
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              0,
+              0
+            ],
+            "driver": [
+              89361,
+              91000
+            ],
+            "wall": [
+              327154,
+              328792
+            ],
+            "residual": [
+              1037,
+              1038
+            ]
+          }
+        },
+        "clean": {
+          "count": 996,
+          "min_vblank_row": {
+            "tag": "probe18",
+            "x": 17,
+            "L": 0,
+            "dirty": -1,
+            "frame": 33,
+            "wall": 28869,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 2999,
+            "prepare": 0,
+            "oam": 14210,
+            "hud": 1592,
+            "wait": 8208,
+            "nmi": 98,
+            "dma": 532,
+            "transfer": 0,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 695,
+            "residual": 1046,
+            "game_total": 0
+          },
+          "peak_game_row": {
+            "tag": "probe1",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 16,
+            "wall": 23159,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 2999,
+            "prepare": 0,
+            "oam": 14154,
+            "hud": 1592,
+            "wait": 2554,
+            "nmi": 98,
+            "dma": 532,
+            "transfer": 0,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 695,
+            "residual": 1052,
+            "game_total": 0
+          },
+          "ranges": {
+            "game_total": [
+              0,
+              0
+            ],
+            "game": [
+              0,
+              0
+            ],
+            "player": [
+              0,
+              0
+            ],
+            "actors": [
+              0,
+              0
+            ],
+            "sight": [
+              0,
+              0
+            ],
+            "shots": [
+              0,
+              0
+            ],
+            "contacts": [
+              0,
+              0
+            ],
+            "effect": [
+              0,
+              0
+            ],
+            "camera": [
+              2993,
+              3022
+            ],
+            "prepare": [
+              0,
+              0
+            ],
+            "oam": [
+              13820,
+              14270
+            ],
+            "hud": [
+              1592,
+              1592
+            ],
+            "wait": [
+              2554,
+              8626
+            ],
+            "nmi": [
+              98,
+              98
+            ],
+            "dma": [
+              531,
+              532
+            ],
+            "transfer": [
+              0,
+              0
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              0,
+              0
+            ],
+            "driver": [
+              690,
+              701
+            ],
+            "wall": [
+              23159,
+              29289
+            ],
+            "residual": [
+              1046,
+              1058
+            ]
+          }
+        },
+        "dirty": {
+          "count": 31,
+          "min_vblank_row": {
+            "tag": "probe145",
+            "x": 144,
+            "L": 2,
+            "dirty": 33,
+            "frame": 171,
+            "wall": 29409,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 2735,
+            "prepare": 6135,
+            "oam": 14084,
+            "hud": 1592,
+            "wait": 2444,
+            "nmi": 98,
+            "dma": 532,
+            "transfer": 538,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 716,
+            "residual": 499,
+            "game_total": 0
+          },
+          "peak_game_row": {
+            "tag": "probe145",
+            "x": 144,
+            "L": 2,
+            "dirty": 33,
+            "frame": 171,
+            "wall": 29409,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 2735,
+            "prepare": 6135,
+            "oam": 14084,
+            "hud": 1592,
+            "wait": 2444,
+            "nmi": 98,
+            "dma": 532,
+            "transfer": 538,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 716,
+            "residual": 499,
+            "game_total": 0
+          },
+          "ranges": {
+            "game_total": [
+              0,
+              0
+            ],
+            "game": [
+              0,
+              0
+            ],
+            "player": [
+              0,
+              0
+            ],
+            "actors": [
+              0,
+              0
+            ],
+            "sight": [
+              0,
+              0
+            ],
+            "shots": [
+              0,
+              0
+            ],
+            "contacts": [
+              0,
+              0
+            ],
+            "effect": [
+              0,
+              0
+            ],
+            "camera": [
+              2730,
+              3003
+            ],
+            "prepare": [
+              6020,
+              6136
+            ],
+            "oam": [
+              13884,
+              14210
+            ],
+            "hud": [
+              1592,
+              1592
+            ],
+            "wait": [
+              2147,
+              2653
+            ],
+            "nmi": [
+              98,
+              98
+            ],
+            "dma": [
+              531,
+              532
+            ],
+            "transfer": [
+              538,
+              538
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              0,
+              0
+            ],
+            "driver": [
+              711,
+              716
+            ],
+            "wall": [
+              29390,
+              29413
+            ],
+            "residual": [
+              499,
+              509
+            ]
+          }
+        },
+        "forced_delay": {
+          "count": 1,
+          "min_vblank_row": {
+            "tag": "probe129",
+            "x": 128,
+            "L": 1,
+            "dirty": 32,
+            "frame": 155,
+            "wall": 356999,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 2735,
+            "prepare": 6135,
+            "oam": 14270,
+            "hud": 1592,
+            "wait": 7625,
+            "nmi": 1176,
+            "dma": 532,
+            "transfer": 538,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 321135,
+            "driver": 726,
+            "residual": 499,
+            "game_total": 0
+          },
+          "peak_game_row": {
+            "tag": "probe129",
+            "x": 128,
+            "L": 1,
+            "dirty": 32,
+            "frame": 155,
+            "wall": 356999,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 2735,
+            "prepare": 6135,
+            "oam": 14270,
+            "hud": 1592,
+            "wait": 7625,
+            "nmi": 1176,
+            "dma": 532,
+            "transfer": 538,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 321135,
+            "driver": 726,
+            "residual": 499,
+            "game_total": 0
+          },
+          "ranges": {
+            "game_total": [
+              0,
+              0
+            ],
+            "game": [
+              0,
+              0
+            ],
+            "player": [
+              0,
+              0
+            ],
+            "actors": [
+              0,
+              0
+            ],
+            "sight": [
+              0,
+              0
+            ],
+            "shots": [
+              0,
+              0
+            ],
+            "contacts": [
+              0,
+              0
+            ],
+            "effect": [
+              0,
+              0
+            ],
+            "camera": [
+              2735,
+              2735
+            ],
+            "prepare": [
+              6135,
+              6135
+            ],
+            "oam": [
+              14270,
+              14270
+            ],
+            "hud": [
+              1592,
+              1592
+            ],
+            "wait": [
+              7625,
+              7625
+            ],
+            "nmi": [
+              1176,
+              1176
+            ],
+            "dma": [
+              532,
+              532
+            ],
+            "transfer": [
+              538,
+              538
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              321135,
+              321135
+            ],
+            "driver": [
+              726,
+              726
+            ],
+            "wall": [
+              356999,
+              356999
+            ],
+            "residual": [
+              499,
+              499
+            ]
+          }
+        }
+      }
+    },
+    "peak": {
+      "observations": [
+        "INIT scene=1 clear=1920 attrs=128 resident=1920 palette=32",
+        "SAMPLE x=0 scanline=-1 dot=305 v=0 t=0 fine=0",
+        "SAMPLE x=127 scanline=-1 dot=313 v=15 t=15 fine=7",
+        "SAMPLE x=128 scanline=-1 dot=313 v=16 t=16 fine=0",
+        "STATE maxActiveShotY=180 events=00=1 observedHUD=s0-r3-p0=1",
+        "G3 hudInkSamples=256 maxVisibleShotY=180 injectedInk=0 completeTickWraps=0",
+        "RESOURCE minStack=01e8 valueDepth=4 DMA513=3 DMA514=0 NMIcycles=98..98 RTIchecked=19",
+        "RESULT peak scenes=1 updates=2 publications=3 clean=1 exchanges=1 equal=0 unequal=1 static=1537 pictures=9 pixels=783 criticalPixels=0 lateNMI=0 lateImages=0 naturalLate=0 naturalBeforeClear=0 multiFrame=1 frozenFrames=4"
+      ],
+      "frame_gaps": {
+        "1": 1,
+        "4": 1
+      },
+      "costs": {
+        "init": {
+          "count": 1,
+          "min_vblank_row": {
+            "tag": "init1",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 15,
+            "wall": 328792,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 0,
+            "prepare": 194765,
+            "oam": 7048,
+            "hud": 1592,
+            "wait": 15523,
+            "nmi": 1078,
+            "dma": 531,
+            "transfer": 16720,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 91000,
+            "residual": 1037,
+            "game_total": 0
+          },
+          "peak_game_row": {
+            "tag": "init1",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 15,
+            "wall": 328792,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 0,
+            "prepare": 194765,
+            "oam": 7048,
+            "hud": 1592,
+            "wait": 15523,
+            "nmi": 1078,
+            "dma": 531,
+            "transfer": 16720,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 91000,
+            "residual": 1037,
+            "game_total": 0
+          },
+          "ranges": {
+            "game_total": [
+              0,
+              0
+            ],
+            "game": [
+              0,
+              0
+            ],
+            "player": [
+              0,
+              0
+            ],
+            "actors": [
+              0,
+              0
+            ],
+            "sight": [
+              0,
+              0
+            ],
+            "shots": [
+              0,
+              0
+            ],
+            "contacts": [
+              0,
+              0
+            ],
+            "effect": [
+              0,
+              0
+            ],
+            "camera": [
+              0,
+              0
+            ],
+            "prepare": [
+              194765,
+              194765
+            ],
+            "oam": [
+              7048,
+              7048
+            ],
+            "hud": [
+              1592,
+              1592
+            ],
+            "wait": [
+              15523,
+              15523
+            ],
+            "nmi": [
+              1078,
+              1078
+            ],
+            "dma": [
+              531,
+              531
+            ],
+            "transfer": [
+              16720,
+              16720
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              0,
+              0
+            ],
+            "driver": [
+              91000,
+              91000
+            ],
+            "wall": [
+              328792,
+              328792
+            ],
+            "residual": [
+              1037,
+              1037
+            ]
+          }
+        },
+        "clean": {
+          "count": 1,
+          "min_vblank_row": {
+            "tag": "probe1",
+            "x": 127,
+            "L": 0,
+            "dirty": -1,
+            "frame": 16,
+            "wall": 24511,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 2998,
+            "prepare": 0,
+            "oam": 14078,
+            "hud": 1592,
+            "wait": 3984,
+            "nmi": 98,
+            "dma": 531,
+            "transfer": 0,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 695,
+            "residual": 1052,
+            "game_total": 0
+          },
+          "peak_game_row": {
+            "tag": "probe1",
+            "x": 127,
+            "L": 0,
+            "dirty": -1,
+            "frame": 16,
+            "wall": 24511,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 2998,
+            "prepare": 0,
+            "oam": 14078,
+            "hud": 1592,
+            "wait": 3984,
+            "nmi": 98,
+            "dma": 531,
+            "transfer": 0,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 695,
+            "residual": 1052,
+            "game_total": 0
+          },
+          "ranges": {
+            "game_total": [
+              0,
+              0
+            ],
+            "game": [
+              0,
+              0
+            ],
+            "player": [
+              0,
+              0
+            ],
+            "actors": [
+              0,
+              0
+            ],
+            "sight": [
+              0,
+              0
+            ],
+            "shots": [
+              0,
+              0
+            ],
+            "contacts": [
+              0,
+              0
+            ],
+            "effect": [
+              0,
+              0
+            ],
+            "camera": [
+              2998,
+              2998
+            ],
+            "prepare": [
+              0,
+              0
+            ],
+            "oam": [
+              14078,
+              14078
+            ],
+            "hud": [
+              1592,
+              1592
+            ],
+            "wait": [
+              3984,
+              3984
+            ],
+            "nmi": [
+              98,
+              98
+            ],
+            "dma": [
+              531,
+              531
+            ],
+            "transfer": [
+              0,
+              0
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              0,
+              0
+            ],
+            "driver": [
+              695,
+              695
+            ],
+            "wall": [
+              24511,
+              24511
+            ],
+            "residual": [
+              1052,
+              1052
+            ]
+          }
+        },
+        "dirty": {
+          "count": 1,
+          "min_vblank_row": {
+            "tag": "tick2",
+            "x": 128,
+            "L": 1,
+            "dirty": 32,
+            "frame": 20,
+            "wall": 119666,
+            "game": 184,
+            "player": 2318,
+            "actors": 20329,
+            "sight": 1827,
+            "shots": 48022,
+            "contacts": 8247,
+            "effect": 109,
+            "camera": 2735,
+            "prepare": 6135,
+            "oam": 14078,
+            "hud": 1592,
+            "wait": 11563,
+            "nmi": 392,
+            "dma": 531,
+            "transfer": 538,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 531,
+            "residual": 502,
+            "game_total": 80927
+          },
+          "peak_game_row": {
+            "tag": "tick2",
+            "x": 128,
+            "L": 1,
+            "dirty": 32,
+            "frame": 20,
+            "wall": 119666,
+            "game": 184,
+            "player": 2318,
+            "actors": 20329,
+            "sight": 1827,
+            "shots": 48022,
+            "contacts": 8247,
+            "effect": 109,
+            "camera": 2735,
+            "prepare": 6135,
+            "oam": 14078,
+            "hud": 1592,
+            "wait": 11563,
+            "nmi": 392,
+            "dma": 531,
+            "transfer": 538,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 531,
+            "residual": 502,
+            "game_total": 80927
+          },
+          "ranges": {
+            "game_total": [
+              80927,
+              80927
+            ],
+            "game": [
+              184,
+              184
+            ],
+            "player": [
+              2318,
+              2318
+            ],
+            "actors": [
+              20329,
+              20329
+            ],
+            "sight": [
+              1827,
+              1827
+            ],
+            "shots": [
+              48022,
+              48022
+            ],
+            "contacts": [
+              8247,
+              8247
+            ],
+            "effect": [
+              109,
+              109
+            ],
+            "camera": [
+              2735,
+              2735
+            ],
+            "prepare": [
+              6135,
+              6135
+            ],
+            "oam": [
+              14078,
+              14078
+            ],
+            "hud": [
+              1592,
+              1592
+            ],
+            "wait": [
+              11563,
+              11563
+            ],
+            "nmi": [
+              392,
+              392
+            ],
+            "dma": [
+              531,
+              531
+            ],
+            "transfer": [
+              538,
+              538
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              0,
+              0
+            ],
+            "driver": [
+              531,
+              531
+            ],
+            "wall": [
+              119666,
+              119666
+            ],
+            "residual": [
+              502,
+              502
+            ]
+          }
+        }
+      }
+    },
+    "height": {
+      "observations": [
+        "INIT scene=1 clear=1920 attrs=128 resident=1920 palette=32",
+        "SAMPLE x=0 scanline=-1 dot=308 v=0 t=0 fine=0",
+        "STATE maxActiveShotY=-1 events= observedHUD=",
+        "G3 hudInkSamples=128 maxVisibleShotY=223 injectedInk=4 completeTickWraps=0",
+        "RESOURCE minStack=01e8 valueDepth=2 DMA513=2 DMA514=0 NMIcycles=98..98 RTIchecked=15",
+        "RESULT height scenes=1 updates=1 publications=2 clean=1 exchanges=0 equal=0 unequal=0 static=1537 pictures=5 pixels=435 criticalPixels=0 lateNMI=0 lateImages=0 naturalLate=0 naturalBeforeClear=0 multiFrame=0 frozenFrames=4"
+      ],
+      "frame_gaps": {
+        "1": 1
+      },
+      "costs": {
+        "init": {
+          "count": 1,
+          "min_vblank_row": {
+            "tag": "init1",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 15,
+            "wall": 328792,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 0,
+            "prepare": 194765,
+            "oam": 7048,
+            "hud": 1592,
+            "wait": 15523,
+            "nmi": 1078,
+            "dma": 531,
+            "transfer": 16720,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 91000,
+            "residual": 1037,
+            "game_total": 0
+          },
+          "peak_game_row": {
+            "tag": "init1",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 15,
+            "wall": 328792,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 0,
+            "prepare": 194765,
+            "oam": 7048,
+            "hud": 1592,
+            "wait": 15523,
+            "nmi": 1078,
+            "dma": 531,
+            "transfer": 16720,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 91000,
+            "residual": 1037,
+            "game_total": 0
+          },
+          "ranges": {
+            "game_total": [
+              0,
+              0
+            ],
+            "game": [
+              0,
+              0
+            ],
+            "player": [
+              0,
+              0
+            ],
+            "actors": [
+              0,
+              0
+            ],
+            "sight": [
+              0,
+              0
+            ],
+            "shots": [
+              0,
+              0
+            ],
+            "contacts": [
+              0,
+              0
+            ],
+            "effect": [
+              0,
+              0
+            ],
+            "camera": [
+              0,
+              0
+            ],
+            "prepare": [
+              194765,
+              194765
+            ],
+            "oam": [
+              7048,
+              7048
+            ],
+            "hud": [
+              1592,
+              1592
+            ],
+            "wait": [
+              15523,
+              15523
+            ],
+            "nmi": [
+              1078,
+              1078
+            ],
+            "dma": [
+              531,
+              531
+            ],
+            "transfer": [
+              16720,
+              16720
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              0,
+              0
+            ],
+            "driver": [
+              91000,
+              91000
+            ],
+            "wall": [
+              328792,
+              328792
+            ],
+            "residual": [
+              1037,
+              1037
+            ]
+          }
+        },
+        "clean": {
+          "count": 1,
+          "min_vblank_row": {
+            "tag": "probe1",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 16,
+            "wall": 29239,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 3000,
+            "prepare": 0,
+            "oam": 7936,
+            "hud": 1592,
+            "wait": 14852,
+            "nmi": 98,
+            "dma": 531,
+            "transfer": 0,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 695,
+            "residual": 1056,
+            "game_total": 0
+          },
+          "peak_game_row": {
+            "tag": "probe1",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 16,
+            "wall": 29239,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 3000,
+            "prepare": 0,
+            "oam": 7936,
+            "hud": 1592,
+            "wait": 14852,
+            "nmi": 98,
+            "dma": 531,
+            "transfer": 0,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 695,
+            "residual": 1056,
+            "game_total": 0
+          },
+          "ranges": {
+            "game_total": [
+              0,
+              0
+            ],
+            "game": [
+              0,
+              0
+            ],
+            "player": [
+              0,
+              0
+            ],
+            "actors": [
+              0,
+              0
+            ],
+            "sight": [
+              0,
+              0
+            ],
+            "shots": [
+              0,
+              0
+            ],
+            "contacts": [
+              0,
+              0
+            ],
+            "effect": [
+              0,
+              0
+            ],
+            "camera": [
+              3000,
+              3000
+            ],
+            "prepare": [
+              0,
+              0
+            ],
+            "oam": [
+              7936,
+              7936
+            ],
+            "hud": [
+              1592,
+              1592
+            ],
+            "wait": [
+              14852,
+              14852
+            ],
+            "nmi": [
+              98,
+              98
+            ],
+            "dma": [
+              531,
+              531
+            ],
+            "transfer": [
+              0,
+              0
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              0,
+              0
+            ],
+            "driver": [
+              695,
+              695
+            ],
+            "wall": [
+              29239,
+              29239
+            ],
+            "residual": [
+              1056,
+              1056
+            ]
+          }
+        }
+      }
+    },
+    "collision": {
+      "observations": [
+        "INIT scene=1 clear=1920 attrs=128 resident=1920 palette=32",
+        "SAMPLE x=0 scanline=-1 dot=305 v=0 t=0 fine=0",
+        "STATE maxActiveShotY=-1 events=1d=1 observedHUD=s12445-r2-p2=1",
+        "G3 hudInkSamples=332 maxVisibleShotY=-1 injectedInk=0 completeTickWraps=0",
+        "RESOURCE minStack=01e8 valueDepth=4 DMA513=2 DMA514=1 NMIcycles=98..98 RTIchecked=28",
+        "RESULT collision scenes=1 updates=2 publications=3 clean=2 exchanges=0 equal=0 unequal=0 static=1537 pictures=18 pixels=1566 criticalPixels=0 lateNMI=11 lateImages=11 naturalLate=0 naturalBeforeClear=0 multiFrame=1 frozenFrames=4"
+      ],
+      "frame_gaps": {
+        "1": 1,
+        "13": 1
+      },
+      "costs": {
+        "init": {
+          "count": 1,
+          "min_vblank_row": {
+            "tag": "init1",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 15,
+            "wall": 328792,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 0,
+            "prepare": 194765,
+            "oam": 7048,
+            "hud": 1592,
+            "wait": 15523,
+            "nmi": 1078,
+            "dma": 531,
+            "transfer": 16720,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 91000,
+            "residual": 1037,
+            "game_total": 0
+          },
+          "peak_game_row": {
+            "tag": "init1",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 15,
+            "wall": 328792,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 0,
+            "prepare": 194765,
+            "oam": 7048,
+            "hud": 1592,
+            "wait": 15523,
+            "nmi": 1078,
+            "dma": 531,
+            "transfer": 16720,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 91000,
+            "residual": 1037,
+            "game_total": 0
+          },
+          "ranges": {
+            "game_total": [
+              0,
+              0
+            ],
+            "game": [
+              0,
+              0
+            ],
+            "player": [
+              0,
+              0
+            ],
+            "actors": [
+              0,
+              0
+            ],
+            "sight": [
+              0,
+              0
+            ],
+            "shots": [
+              0,
+              0
+            ],
+            "contacts": [
+              0,
+              0
+            ],
+            "effect": [
+              0,
+              0
+            ],
+            "camera": [
+              0,
+              0
+            ],
+            "prepare": [
+              194765,
+              194765
+            ],
+            "oam": [
+              7048,
+              7048
+            ],
+            "hud": [
+              1592,
+              1592
+            ],
+            "wait": [
+              15523,
+              15523
+            ],
+            "nmi": [
+              1078,
+              1078
+            ],
+            "dma": [
+              531,
+              531
+            ],
+            "transfer": [
+              16720,
+              16720
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              0,
+              0
+            ],
+            "driver": [
+              91000,
+              91000
+            ],
+            "wall": [
+              328792,
+              328792
+            ],
+            "residual": [
+              1037,
+              1037
+            ]
+          }
+        },
+        "clean": {
+          "count": 1,
+          "min_vblank_row": {
+            "tag": "probe1",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 16,
+            "wall": 27378,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 3000,
+            "prepare": 0,
+            "oam": 7106,
+            "hud": 7062,
+            "wait": 8351,
+            "nmi": 98,
+            "dma": 531,
+            "transfer": 0,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 695,
+            "residual": 1058,
+            "game_total": 0
+          },
+          "peak_game_row": {
+            "tag": "probe1",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 16,
+            "wall": 27378,
+            "game": 0,
+            "player": 0,
+            "actors": 0,
+            "sight": 0,
+            "shots": 0,
+            "contacts": 0,
+            "effect": 0,
+            "camera": 3000,
+            "prepare": 0,
+            "oam": 7106,
+            "hud": 7062,
+            "wait": 8351,
+            "nmi": 98,
+            "dma": 531,
+            "transfer": 0,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 0,
+            "driver": 695,
+            "residual": 1058,
+            "game_total": 0
+          },
+          "ranges": {
+            "game_total": [
+              0,
+              0
+            ],
+            "game": [
+              0,
+              0
+            ],
+            "player": [
+              0,
+              0
+            ],
+            "actors": [
+              0,
+              0
+            ],
+            "sight": [
+              0,
+              0
+            ],
+            "shots": [
+              0,
+              0
+            ],
+            "contacts": [
+              0,
+              0
+            ],
+            "effect": [
+              0,
+              0
+            ],
+            "camera": [
+              3000,
+              3000
+            ],
+            "prepare": [
+              0,
+              0
+            ],
+            "oam": [
+              7106,
+              7106
+            ],
+            "hud": [
+              7062,
+              7062
+            ],
+            "wait": [
+              8351,
+              8351
+            ],
+            "nmi": [
+              98,
+              98
+            ],
+            "dma": [
+              531,
+              531
+            ],
+            "transfer": [
+              0,
+              0
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              0,
+              0
+            ],
+            "driver": [
+              695,
+              695
+            ],
+            "wall": [
+              27378,
+              27378
+            ],
+            "residual": [
+              1058,
+              1058
+            ]
+          }
+        },
+        "forced_delay": {
+          "count": 1,
+          "min_vblank_row": {
+            "tag": "tick2",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 29,
+            "wall": 387148,
+            "game": 184,
+            "player": 2350,
+            "actors": 7308,
+            "sight": 1608,
+            "shots": 3025,
+            "contacts": 4525,
+            "effect": 63,
+            "camera": 3000,
+            "prepare": 0,
+            "oam": 4330,
+            "hud": 7589,
+            "wait": 29174,
+            "nmi": 1274,
+            "dma": 532,
+            "transfer": 0,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 321135,
+            "driver": 516,
+            "residual": 1050,
+            "game_total": 19000
+          },
+          "peak_game_row": {
+            "tag": "tick2",
+            "x": 0,
+            "L": 0,
+            "dirty": -1,
+            "frame": 29,
+            "wall": 387148,
+            "game": 184,
+            "player": 2350,
+            "actors": 7308,
+            "sight": 1608,
+            "shots": 3025,
+            "contacts": 4525,
+            "effect": 63,
+            "camera": 3000,
+            "prepare": 0,
+            "oam": 4330,
+            "hud": 7589,
+            "wait": 29174,
+            "nmi": 1274,
+            "dma": 532,
+            "transfer": 0,
+            "scroll": 30,
+            "commit": 505,
+            "delay": 321135,
+            "driver": 516,
+            "residual": 1050,
+            "game_total": 19000
+          },
+          "ranges": {
+            "game_total": [
+              19000,
+              19000
+            ],
+            "game": [
+              184,
+              184
+            ],
+            "player": [
+              2350,
+              2350
+            ],
+            "actors": [
+              7308,
+              7308
+            ],
+            "sight": [
+              1608,
+              1608
+            ],
+            "shots": [
+              3025,
+              3025
+            ],
+            "contacts": [
+              4525,
+              4525
+            ],
+            "effect": [
+              63,
+              63
+            ],
+            "camera": [
+              3000,
+              3000
+            ],
+            "prepare": [
+              0,
+              0
+            ],
+            "oam": [
+              4330,
+              4330
+            ],
+            "hud": [
+              7589,
+              7589
+            ],
+            "wait": [
+              29174,
+              29174
+            ],
+            "nmi": [
+              1274,
+              1274
+            ],
+            "dma": [
+              532,
+              532
+            ],
+            "transfer": [
+              0,
+              0
+            ],
+            "scroll": [
+              30,
+              30
+            ],
+            "commit": [
+              505,
+              505
+            ],
+            "delay": [
+              321135,
+              321135
+            ],
+            "driver": [
+              516,
+              516
+            ],
+            "wall": [
+              387148,
+              387148
+            ],
+            "residual": [
+              1050,
+              1050
+            ]
+          }
+        }
+      }
+    }
+  },
+  "screens": {
+    "ink_pixels": 128,
+    "full_rgb_sha256": "d0a2fdfbe1ec0c2b52ed488c45651de46f983c3b7f5cbceb418c07b145468f2b",
+    "crop_rgb_sha256": "e1ef234c8db0fcd2a27d52a0db22c0f63a61fbc9c553feeb64c97c5e45f0ce76"
+  }
+}
