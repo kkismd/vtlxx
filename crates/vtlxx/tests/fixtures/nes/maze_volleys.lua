@@ -1,12 +1,30 @@
--- Unmodified product ROM, real 1P. The player remains at (20,20), facing
--- right along the first corridor. Fire on samples 2, 5, 7, 9; hold on 3,
--- then press a fifth time on 11. No player bullet can hit anything yet.
+-- Limited-state test on the current product ROM and map (not a route
+-- from the normal spawn). Supply real A edges on 2/5/7/9 and 11, hold on
+-- 3; the player and ally must keep their original four independent shots.
 local n, publish, scroll = 0, false, 0
 local pressed = {[2]=true,[3]=true,[5]=true,[7]=true,[9]=true,[11]=true}
 emu.addEventCallback(function()
   emu.setInput({a=pressed[n+1] or false}, 0)
 end, emu.eventType.inputPolled)
-emu.addMemoryCallback(function(_,v) if v==1 then n=n+1 end end, emu.callbackType.write, 0x4016)
+-- Place three actors once, after restart and before the first game update.
+-- Row 11 is a continuous open corridor, including columns 1, 5 and 9.
+-- The ally's nearest enemy (ID 2) is on its right; it moves right and
+-- keeps sight. Leave all headings, alive flags, other actors, counters,
+-- cooldowns, input and shot slots as initialized by the game.
+emu.addMemoryCallback(function(_,v)
+  if v~=1 then return end
+  n=n+1
+  if n~=1 then return end
+  local mem=emu.memType.nesInternalRam
+  for id,pos in ipairs({{20,196},{228,196},{52,84},{116,84},{180,84}}) do
+    assert(emu.read(0x300+id,mem)==pos[1] and emu.read(0x400+id,mem)==pos[2],
+           'unexpected actual spawn before volley setup: actor '..id)
+  end
+  for id,x in ipairs({20,84,148}) do
+    emu.write(0x300+id,x,mem)
+    emu.write(0x400+id,180,mem)
+  end
+end, emu.callbackType.write, 0x4016)
 emu.addMemoryCallback(function() publish=true;scroll=0 end, emu.callbackType.write, 0x4014)
 local function ram(i) return emu.read(i,emu.memType.nesInternalRam) end
 local function sprite(i) return emu.read(i,emu.memType.nesSpriteRam) end
@@ -23,8 +41,8 @@ emu.addMemoryCallback(function()
     if n>=born then
       local x=24+2*(n-born+1)
       assert(ram(0x428+slot)==1 and ram(0x328+slot)==1,'player slot active/right')
-      assert(ram(0x320+slot)==x and ram(0x420+slot)==24,'independent trajectory')
-      assert(sprite(i)==23 and sprite(i+1)==15 and sprite(i+2)==0 and sprite(i+3)==x,
+      assert(ram(0x320+slot)==x and ram(0x420+slot)==184,'independent trajectory')
+      assert(sprite(i)==183 and sprite(i+1)==15 and sprite(i+2)==0 and sprite(i+3)==x,
              'published player shot')
       fired=fired or n==born
     else
@@ -38,10 +56,12 @@ emu.addMemoryCallback(function()
     if n>=born then
       local x=88+born+2*(n-born+1)
       assert(ram(0x428+slot)==1 and ram(0x328+slot)==1,'ally slot active/right')
-      assert(ram(0x320+slot)==x and ram(0x420+slot)==24,'independent ally trajectory')
-      assert(sprite(4*(5+slot)+3)==x,'ally shot OAM order')
+      assert(ram(0x320+slot)==x and ram(0x420+slot)==184,'independent ally trajectory')
+      local i=4*(5+slot)
+      assert(sprite(i)==183 and sprite(i+1)==15 and sprite(i+2)==0 and sprite(i+3)==x,
+             'ally shot OAM order and trajectory')
     else
-      assert(ram(0x428+slot)==0,'premature ally shot')
+      assert(ram(0x428+slot)==0 and sprite(4*(5+slot))==255,'premature ally shot')
     end
   end
   assert((ram(0x318)&2)==(n<=4 and 2 or 0),'full ally pool does not borrow player slots')
