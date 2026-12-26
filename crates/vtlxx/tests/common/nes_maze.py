@@ -1,5 +1,6 @@
 """Build the standalone maze from just its source and CHR, using the product CLI."""
 from pathlib import Path
+import hashlib
 import os
 import shutil
 import subprocess
@@ -23,6 +24,9 @@ with tempfile.TemporaryDirectory(prefix="vtlxx-nes-maze-") as directory:
     nmi = int.from_bytes(prg[-6:-4], "little")
     assert 0x8000 <= nmi < 0xfffa and prg[nmi-0x8000] != 0x40, "missing registered NMI"
     assert data[32784:] == (example / "maze.chr").read_bytes()
+    assert hashlib.sha256(data[32784:32784+36*16]).hexdigest() == (
+        "a77443c1cfc7c455488eb708c452ba902995141e940f69241eb60149d8f25fae"
+    ), "existing tiles 0..35 changed"
     # Rebuild the artwork separately: the CLI above could not use a generator.
     generator = root / "generator"
     generator.mkdir()
@@ -30,14 +34,17 @@ with tempfile.TemporaryDirectory(prefix="vtlxx-nes-maze-") as directory:
     subprocess.run([sys.executable, str(generator / "generate_chr.py")], check=True, timeout=15)
     assert (generator / "maze.chr").read_bytes() == data[32784:]
 
-    if "--turns" in sys.argv[2:]:
-        lua = Path(__file__).resolve().parents[1] / "fixtures/nes/maze_turns.lua"
-        run(os.environ["MESEN_AGENT"], rom, lua, 120, marker="MAZE_TURN_OK")
-
-    if "--volleys" in sys.argv[2:]:
-        lua = Path(__file__).resolve().parents[1] / "fixtures/nes/maze_volleys.lua"
-        run(os.environ["MESEN_AGENT"], rom, lua, 40, marker="MAZE_VOLLEYS_OK")
-
-    if "--endings" in sys.argv[2:]:
-        lua = Path(__file__).resolve().parents[1] / "fixtures/nes/maze_endings.lua"
-        run(os.environ["MESEN_AGENT"], rom, lua, 430, marker="MAZE_ENDINGS_OK", timeout=60)
+    fixtures = Path(__file__).resolve().parents[1] / "fixtures" / "nes"
+    observer = (fixtures / "maze_scene.lua").read_text(encoding="utf-8")
+    for option, name, frames, marker in (
+        ("--turns", "maze_turns.lua", 220, "MAZE_TURN_OK"),
+        ("--volleys", "maze_volleys.lua", 150, "MAZE_VOLLEYS_OK"),
+        ("--endings", "maze_endings.lua", 900, "MAZE_ENDINGS_OK"),
+    ):
+        if option in sys.argv[2:]:
+            lua = root / name
+            lua.write_text(observer + "\n" + (fixtures / name).read_text(encoding="utf-8"),
+                           encoding="utf-8")
+            directory = run(os.environ["MESEN_AGENT"], rom, lua, frames,
+                            marker=marker, timeout=60)
+            print(f"{marker}: logs {directory}")
