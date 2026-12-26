@@ -605,7 +605,7 @@ fn wait(child: &mut Child) -> std::process::ExitStatus {
         if let Some(status) = child.try_wait().unwrap() {
             return status;
         }
-        assert!(Instant::now() < deadline, "interactive CLI timed out");
+        assert!(Instant::now() < deadline, "CLI timed out");
         std::thread::sleep(Duration::from_millis(10));
     }
 }
@@ -830,12 +830,7 @@ fn nes_cli_settings_build_identical_complete_roms_without_running_guest() {
     let source = src_dir.join("game.vtl");
     fs::write(&source, program).unwrap();
     let build = |args: &[&str]| {
-        let output = cli()
-            .current_dir(&temp.0)
-            .arg(&source)
-            .args(args)
-            .output()
-            .unwrap();
+        let output = output_with_deadline(cli().current_dir(&temp.0).arg(&source).args(args));
         assert!(output.status.success(), "{output:?}");
         assert!(!String::from_utf8_lossy(&output.stdout).contains("guest must not run"));
         output
@@ -919,6 +914,86 @@ fn nes_cli_settings_build_identical_complete_roms_without_running_guest() {
 
 #[test]
 #[ignore = "requires ca65 and ld65; run with --ignored"]
+fn nes_builds_over_four_million_cycles_are_only_limited_on_request() {
+    let temp = TestDir::new();
+    let program = "&=handler,8 [ :=$2001,21 ] A=1\n";
+    let source = temp.source(program.as_bytes());
+    let rom = temp.0.join("out.nes");
+    fs::write(temp.0.join("tiles.chr"), vec![0xa5; 8192]).unwrap();
+    let build = |from_header: bool, limit: Option<&str>| {
+        let mut command = cli();
+        command
+            .current_dir(&temp.0)
+            .arg(&source)
+            .arg("-o")
+            .arg(&rom);
+        if !from_header {
+            command.args([
+                "--target",
+                "nes-nrom",
+                "--chr",
+                "tiles.chr",
+                "--nmi",
+                "handler",
+            ]);
+        }
+        if let Some(limit) = limit {
+            command.args(["--cycle-limit", limit]);
+        }
+        output_with_deadline(&mut command)
+    };
+    let take_success = |result: Output| {
+        assert!(result.status.success(), "{result:?}");
+        let bytes = fs::read(&rom).unwrap();
+        fs::remove_file(&rom).unwrap();
+        bytes
+    };
+    // Short control: the registered NMI must call the named handler containing
+    // LDA #21; STA $2001; RTS, and include the supplied CHR, not merely produce a file.
+    let expected = take_success(build(false, Some("4000000")));
+    assert_eq!(expected.len(), 40976);
+    assert_eq!(&expected[..6], b"NES\x1a\x02\x01");
+    assert_eq!(&expected[32784..], &[0xa5; 8192]);
+    let prg = &expected[16..32784];
+    let handler = 0x8000
+        + prg
+            .windows(6)
+            .position(|w| w == [0xa9, 21, 0x8d, 1, 0x20, 0x60])
+            .unwrap() as u16;
+    let vector = usize::from(u16::from_le_bytes([prg[0x7ffa], prg[0x7ffb]]) - 0x8000);
+    let [lo, hi] = handler.to_le_bytes();
+    assert!(
+        prg[vector..vector + 32]
+            .windows(3)
+            .any(|w| w == [0x20, lo, hi])
+    );
+
+    for from_header in [false, true] {
+        let header = if from_header {
+            ";@target nes-nrom\n;@chr tiles.chr\n;@nmi handler\n"
+        } else {
+            ""
+        };
+        // The long trailing comment costs compile cycles but emits no code.
+        fs::write(
+            &source,
+            format!("{header}{program};{}\n", "x".repeat(50_000)),
+        )
+        .unwrap();
+        let rejected = build(from_header, Some("4000000"));
+        assert!(!rejected.status.success());
+        assert!(
+            String::from_utf8_lossy(&rejected.stderr).contains("compile cycle limit at"),
+            "{rejected:?}"
+        );
+        assert!(!rom.exists());
+        assert_eq!(take_success(build(from_header, None)), expected);
+        assert_eq!(take_success(build(from_header, Some("20000000"))), expected);
+    }
+}
+
+#[test]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
 fn nes_unicode_paths_and_crlf_source() {
     let temp = TestDir::new();
     let directory = temp.0.join("空白 folder");
@@ -929,14 +1004,14 @@ fn nes_unicode_paths_and_crlf_source() {
     let prefix = ";@target nes-nrom\n;@chr 素材 tiles.chr\nA=1\n";
     fs::write(&source, prefix).unwrap();
     let first = directory.join("結果 one.nes");
-    let output = cli().arg(&source).arg("-o").arg(&first).output().unwrap();
+    let output = output_with_deadline(cli().arg(&source).arg("-o").arg(&first));
     assert!(output.status.success(), "{output:?}");
     let expected = fs::read(&first).unwrap();
     assert_eq!(expected.len(), 40976);
     assert_eq!(&expected[32784..], vec![0x5a; 8192]);
     fs::write(&source, prefix.replace('\n', "\r\n")).unwrap();
     let second = directory.join("結果 two.nes");
-    let output = cli().arg(&source).arg("-o").arg(&second).output().unwrap();
+    let output = output_with_deadline(cli().arg(&source).arg("-o").arg(&second));
     assert!(output.status.success(), "{output:?}");
     assert_eq!(fs::read(second).unwrap(), expected);
 }
@@ -949,15 +1024,15 @@ fn nes_cli_rejects_invalid_inputs_without_publishing() {
     let chr = temp.0.join("tiles.chr");
     let output = temp.0.join("out.nes");
     let run = |extra: &[&str]| {
-        cli()
-            .arg(&source)
-            .args(["--target", "nes-nrom", "--chr"])
-            .arg(&chr)
-            .arg("-o")
-            .arg(&output)
-            .args(extra)
-            .output()
-            .unwrap()
+        output_with_deadline(
+            cli()
+                .arg(&source)
+                .args(["--target", "nes-nrom", "--chr"])
+                .arg(&chr)
+                .arg("-o")
+                .arg(&output)
+                .args(extra),
+        )
     };
     fs::remove_file(&source).unwrap();
     let missing_source = run(&[]);
@@ -1056,14 +1131,14 @@ fn nes_cli_preserves_existing_outputs_and_links() {
     let dangling = temp.0.join("dangling.nes");
     symlink(temp.0.join("missing"), &dangling).unwrap();
     for path in [&existing, &empty, &source, &chr, &hard, &sym, &dangling] {
-        let result = cli()
-            .arg(&source)
-            .args(["--target", "nes-nrom", "--chr"])
-            .arg(&chr)
-            .arg("-o")
-            .arg(path)
-            .output()
-            .unwrap();
+        let result = output_with_deadline(
+            cli()
+                .arg(&source)
+                .args(["--target", "nes-nrom", "--chr"])
+                .arg(&chr)
+                .arg("-o")
+                .arg(path),
+        );
         assert!(!result.status.success(), "{path:?}: {result:?}");
         assert!(!result.stderr.is_empty());
     }
@@ -1094,15 +1169,15 @@ fn nes_cli_preserves_existing_outputs_and_hardlinks() {
     let uppercase = temp.0.join("EXISTING.NES");
     let relative = PathBuf::from("existing.nes");
     for path in [&existing, &source, &chr, &hard, &uppercase, &relative] {
-        let result = cli()
-            .current_dir(&temp.0)
-            .arg(&source)
-            .args(["--target", "nes-nrom", "--chr"])
-            .arg(&chr)
-            .arg("-o")
-            .arg(path)
-            .output()
-            .unwrap();
+        let result = output_with_deadline(
+            cli()
+                .current_dir(&temp.0)
+                .arg(&source)
+                .args(["--target", "nes-nrom", "--chr"])
+                .arg(&chr)
+                .arg("-o")
+                .arg(path),
+        );
         assert_eq!(result.status.code(), Some(2), "{path:?}: {result:?}");
         assert!(!result.stderr.is_empty());
     }

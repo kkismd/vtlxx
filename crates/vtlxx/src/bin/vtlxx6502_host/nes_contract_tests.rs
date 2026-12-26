@@ -10,7 +10,7 @@ fn nrom_packaging_preserves_images_and_sets_vectors() {
         .collect();
     let source = b"&=handler,8 [ :=$2001,21 ] &=p [ C=42 ] p=() .DATA:=[11,22,33] B=.DATA(1)";
     for external in [None, Some(b"handler".as_slice())] {
-        let artifact = compile_nes(&image, source, external, 10_000_000).unwrap();
+        let artifact = compile_nes(&image, source, external, Some(10_000_000)).unwrap();
         let original_target = artifact.target.as_ref().clone();
         let original_arena = artifact.bytes.clone();
         let horizontal = pack_nrom(&artifact, &chr, Mirroring::Horizontal).unwrap();
@@ -93,7 +93,7 @@ fn nrom_packaging_preserves_images_and_sets_vectors() {
 fn nrom_packaging_rejects_invalid_ranges_entries_and_patches() {
     use crate::nes_config::Mirroring;
     let image = build().unwrap();
-    let make = || compile_nes(&image, b"A=1", None, 10_000_000).unwrap();
+    let make = || compile_nes(&image, b"A=1", None, Some(10_000_000)).unwrap();
     let chr = vec![0; 8192];
     for size in [8191, 8193] {
         assert!(
@@ -187,7 +187,7 @@ fn run(
         image,
         crate::frame_input(source, b"").unwrap(),
         name,
-        10_000_000,
+        Some(10_000_000),
         &mut |cpu| {
             assert!(driver.is_none());
             driver = Some(u16::from_le_bytes([
@@ -223,7 +223,7 @@ fn owned_artifact_contains_completed_code_and_selected_entry() {
     let source = b".NN:=3*7 .MM:=.NN+5-2 A=.MM .DATA:=[11,22,33] &=a,8 [ :=$2001,21 ] &=abcdefgh,8 [ :=$2001,24 ]";
     let image = build().unwrap();
     for (name, value) in [(b"a".as_slice(), 21), (b"abcdefgh".as_slice(), 24)] {
-        let artifact = compile_nes(&image, source, Some(name), 10_000_000).unwrap();
+        let artifact = compile_nes(&image, source, Some(name), Some(10_000_000)).unwrap();
         assert_eq!(artifact.origin, 0x9ffa);
         assert!(!artifact.target.is_empty());
         assert!(artifact.bytes.windows(3).any(|w| w == [11, 22, 33]));
@@ -237,7 +237,7 @@ fn owned_artifact_contains_completed_code_and_selected_entry() {
         let driver = usize::from(artifact.driver - artifact.origin);
         assert_eq!(artifact.bytes[driver], 0x20);
     }
-    let artifact = compile_nes(&build().unwrap(), b"A=1", None, 10_000_000).unwrap();
+    let artifact = compile_nes(&build().unwrap(), b"A=1", None, Some(10_000_000)).unwrap();
     assert_eq!(artifact.external, None);
 }
 
@@ -247,7 +247,7 @@ fn owned_artifact_rejects_invalid_requests_and_compile_failures() {
     let image = build().unwrap();
     for name in [b"".as_slice(), b"abcdefghi", b"A", b"a1", b"a8", b"\x80"] {
         assert!(
-            compile_nes(&image, b"A=1", Some(name), 10_000_000).is_err(),
+            compile_nes(&image, b"A=1", Some(name), Some(10_000_000)).is_err(),
             "{name:?}"
         );
     }
@@ -259,14 +259,14 @@ fn owned_artifact_rejects_invalid_requests_and_compile_failures() {
         b"&=target,8 [ :=$2001,1 ] &=target,8 [ :=$2001,2 ]",
     ] {
         assert!(
-            compile_nes(&image, source, Some(b"target"), 10_000_000).is_err(),
+            compile_nes(&image, source, Some(b"target"), Some(10_000_000)).is_err(),
             "{source:?}"
         );
     }
     assert!(crate::frame_input(&vec![b' '; 65535], b"").is_ok());
-    assert!(compile_nes(&image, &vec![b' '; 65536], None, 10_000_000).is_err());
+    assert!(compile_nes(&image, &vec![b' '; 65536], None, Some(10_000_000)).is_err());
     let source = format!(".DATA:=[{}]", vec!["0"; 24577].join(","));
-    let error = compile_nes(&image, source.as_bytes(), None, 100_000_000).unwrap_err();
+    let error = compile_nes(&image, source.as_bytes(), None, Some(100_000_000)).unwrap_err();
     assert!(error.contains("compile guest status $8"), "{error}");
 }
 
@@ -279,7 +279,7 @@ fn completed_callback_does_not_publish_before_guest_stop() {
         &image,
         crate::frame_input(b"A=1", b"").unwrap(),
         None,
-        10_000_000,
+        Some(10_000_000),
         &mut |cpu| completion_cycles = Some(cpu.cycles),
     )
     .unwrap();
@@ -298,12 +298,19 @@ fn completed_callback_does_not_publish_before_guest_stop() {
         &image,
         crate::frame_input(b"A=1", b"").unwrap(),
         None,
-        limit,
+        Some(limit),
     )
     .unwrap();
     assert!(matches!(outcome, HostOutcome::CycleLimit { .. }));
     assert_eq!(cpu.memory.get_byte(image.metadata.result + 6), 1);
-    assert!(compile_nes(&image, b"A=1", None, limit).is_err());
+    assert!(compile_nes(&image, b"A=1", None, Some(limit)).is_err());
+    // The stop service cannot run at equality: the cycle guard precedes it.
+    assert!(
+        compile_nes(&image, b"A=1", None, Some(cycles))
+            .unwrap_err()
+            .contains("compile cycle limit")
+    );
+    compile_nes(&image, b"A=1", None, Some(cycles + 1)).unwrap();
 }
 
 #[test]
@@ -397,12 +404,19 @@ fn compile_only_without_request_and_failures_stop_at_host() {
         assert_eq!(cpu.registers.accumulator, status);
         assert_eq!(driver.is_some(), status == 0);
     }
-    let (outcome, _) = compile(&image, vec![5, 0, b'?', b'=', b'6'], None, 10_000_000).unwrap();
+    let (outcome, _) =
+        compile(&image, vec![5, 0, b'?', b'=', b'6'], None, Some(10_000_000)).unwrap();
     assert!(matches!(
         outcome,
         HostOutcome::GuestExit { status: 0x81, .. }
     ));
-    let (outcome, _) = compile(&image, crate::frame_input(b"A=1", b"").unwrap(), None, 1).unwrap();
+    let (outcome, _) = compile(
+        &image,
+        crate::frame_input(b"A=1", b"").unwrap(),
+        None,
+        Some(1),
+    )
+    .unwrap();
     assert!(matches!(outcome, HostOutcome::CycleLimit { .. }));
 }
 
@@ -463,7 +477,7 @@ fn runtime_multiplication_and_static_read_use_same_link() {
     let code: Vec<_> = (0x9ffa..cursor)
         .map(|address| byte(&mut cpu, address))
         .collect();
-    let artifact = compile_nes(&image, source, None, 10_000_000).unwrap();
+    let artifact = compile_nes(&image, source, None, Some(10_000_000)).unwrap();
     assert_eq!(artifact.origin, 0x9ffa);
     assert_eq!(artifact.driver, driver);
     assert_eq!(artifact.bytes.len(), usize::from(cursor - artifact.origin));

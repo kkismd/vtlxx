@@ -30,7 +30,7 @@ Options:\n\
   --raw-tty               Enable raw terminal input (interactive only)\n\
   --runtime-input <path>  Supply raw runtime input bytes\n\
   --interactive           Read runtime input from stdin; default to unlimited cycles\n\
-  --cycle-limit <cycles>  Set guest cycle limit (default: 4000000; unlimited in interactive mode)\n\
+  --cycle-limit <cycles>  For normal execution: batch default 4000000, interactive default unlimited\n\
   --seed <signed16>       Set the initial PRNG seed (default: OS entropy)\n\
   --target nes-nrom       Select NES build (runtime input, interactive, raw tty, seed unsupported)\n\
   --prg 32                PRG size in KiB (default: 32)\n\
@@ -38,7 +38,7 @@ Options:\n\
   --mirroring <mode>      horizontal (default) or vertical\n\
   --nmi <name>            Register a fixed 8-bit Write (default: none)\n\
   -o <path>               Output path (default: source with .nes extension; no overwrite)\n\
-  --cycle-limit <cycles>  For NES, limit compile-only cycles (default: 4000000)\n\
+  --cycle-limit <cycles>  For NES builds, bound guest compile cycles (default: unlimited; interrupt a stuck build)\n\
   -h, --help              Show this help\n";
 
 struct TempDir(PathBuf);
@@ -102,7 +102,6 @@ fn parse_arguments(args: impl IntoIterator<Item = OsString>) -> Result<ParsedArg
     let mut runtime_input = None;
     let mut cycle_limit = None;
     let mut interactive = false;
-    let mut cycle_limit_seen = false;
     let mut seed = None;
     let mut seed_seen = false;
     let mut raw_tty = false;
@@ -130,10 +129,9 @@ fn parse_arguments(args: impl IntoIterator<Item = OsString>) -> Result<ParsedArg
                     "--runtime-input requires a path".to_string()
                 })?));
         } else if arg == "--cycle-limit" {
-            if cycle_limit_seen {
+            if cycle_limit.is_some() {
                 return Err("--cycle-limit may be specified only once".into());
             }
-            cycle_limit_seen = true;
             let value = args
                 .next()
                 .ok_or_else(|| "--cycle-limit requires a positive decimal integer".to_string())?;
@@ -212,9 +210,6 @@ fn parse_arguments(args: impl IntoIterator<Item = OsString>) -> Result<ParsedArg
     #[cfg(target_os = "linux")]
     if raw_tty && unsafe { libc::isatty(libc::STDIN_FILENO) } != 1 {
         return Err("--raw-tty requires a TTY on stdin".into());
-    }
-    if !interactive && cycle_limit.is_none() {
-        cycle_limit = Some(DEFAULT_CYCLE_LIMIT);
     }
     let source = source.ok_or_else(|| "a source file path is required".to_string())?;
     Ok(ParsedArguments::Run(Arguments {
@@ -514,6 +509,11 @@ fn select_entropy_seed(
     seed.map(|seed| seed as u16).or_else(|| provider().ok())
 }
 
+// Only normal execution inherits the batch watchdog; NES compilation is separate.
+fn run_cycle_limit(explicit: Option<u32>, interactive: bool) -> Option<u32> {
+    explicit.or((!interactive).then_some(DEFAULT_CYCLE_LIMIT))
+}
+
 fn execute_with_provider(
     arguments: Arguments,
     provider: impl FnOnce() -> io::Result<u16>,
@@ -525,7 +525,7 @@ fn execute_with_provider(
         arguments.nes,
         source_settings,
         &arguments.source,
-        arguments.cycle_limit.unwrap_or(DEFAULT_CYCLE_LIMIT),
+        arguments.cycle_limit,
     )?;
     if let Some(config) = config {
         if arguments.interactive
@@ -551,7 +551,7 @@ fn execute_with_provider(
             &chr,
             config.mirroring,
             config.nmi.as_deref().map(str::as_bytes),
-            u64::from(config.compile_limit),
+            config.compile_limit.map(u64::from),
         )?;
         if let Some(warning) = nes_io::publish(&config.output, &rom)? {
             eprintln!("vtlxx6502: warning: {warning}");
@@ -568,7 +568,7 @@ fn execute_with_provider(
     let input = frame_input(&source, &runtime_input)?;
     build_and_run(
         &input,
-        arguments.cycle_limit,
+        run_cycle_limit(arguments.cycle_limit, arguments.interactive),
         arguments.interactive,
         entropy_seed,
         arguments.raw_tty,
@@ -853,7 +853,7 @@ mod tests {
         }
         match parse(vec!["source.vtl".into()]).unwrap() {
             ParsedArguments::Run(arguments) => {
-                assert_eq!(arguments.cycle_limit, Some(DEFAULT_CYCLE_LIMIT));
+                assert_eq!(arguments.cycle_limit, None);
             }
             ParsedArguments::Help => panic!("expected run arguments"),
         }
@@ -920,6 +920,15 @@ mod tests {
     }
 
     #[test]
+    fn normal_execution_resolves_omitted_limits_by_input_mode() {
+        assert_eq!(run_cycle_limit(None, false), Some(4_000_000));
+        assert_eq!(run_cycle_limit(None, true), None);
+        for interactive in [false, true] {
+            assert_eq!(run_cycle_limit(Some(123), interactive), Some(123));
+        }
+    }
+
+    #[test]
     fn explicit_seed_bypasses_entropy_provider() {
         let mut called = false;
         assert_eq!(
@@ -964,8 +973,7 @@ mod tests {
             b";@target nes-nrom\n;@chr source.chr\n;@mirroring horizontal\n;@nmi vblank\nA=1\n";
         let settings = nes_config::parse_source(source).unwrap();
         assert_eq!(
-            nes_config::resolve(args.nes, settings, &args.source, args.cycle_limit.unwrap())
-                .unwrap(),
+            nes_config::resolve(args.nes, settings, &args.source, args.cycle_limit).unwrap(),
             Some(nes_config::NesConfig {
                 target: (),
                 prg: 32,
@@ -973,7 +981,7 @@ mod tests {
                 mirroring: nes_config::Mirroring::Vertical,
                 nmi: Some("tick".into()),
                 output: "build/game.nes".into(),
-                compile_limit: 9_876_543,
+                compile_limit: Some(9_876_543),
             })
         );
     }
@@ -1048,8 +1056,12 @@ mod tests {
         ] {
             let path = temp.0.join("input.vtl");
             fs::write(&path, source).unwrap();
-            let args = std::iter::once(path.clone().into_os_string())
-                .chain(options.into_iter().map(OsString::from));
+            let args = std::iter::once(path.clone().into_os_string()).chain(
+                options
+                    .into_iter()
+                    .chain(["--cycle-limit", "4000000"])
+                    .map(OsString::from),
+            );
             let ParsedArguments::Run(args) = parse_arguments(args).unwrap() else {
                 panic!()
             };
