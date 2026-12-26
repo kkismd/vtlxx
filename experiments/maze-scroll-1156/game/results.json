@@ -1,0 +1,49 @@
+{
+  "fixed": {
+    "case_count": 3,
+    "fixture_sha256": "635246108b209556a4e7cd67c8abd8dd6b8abbe5eb05bc29f5dbe40e2c63e16e",
+    "rom_sha256": "a1ccebb56642715a4e537c0af31d0a679e4ab25fdfb6d069b6c32fa23dc3fdcd",
+    "chr_sha256": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+    "arena_bytes": 5033,
+    "core_procedures": 22,
+    "integer_names": 46,
+    "static_columns": 2,
+    "measurements": [
+      "COST local_four_centers tile:5:243,move:1:552,option:16:1234,choose:4:2822,step:4:4550,nearest:1:2051,actor:4:7580,hit:3:867,fire:1:566,advance:8:1295,tryfire:1:606,shots:1:2297,decide:1:147,player:1:1313,actors:1:7807,sight:1:191,overlap:6:1008,resolve:1:127,contacts:1:2111,game:1:13903",
+      "COST local_mid tile:5:243,move:1:552,step:4:2572,actor:4:3460,hit:3:867,fire:1:566,advance:8:1295,tryfire:1:606,shots:1:2297,decide:1:147,player:1:1313,actors:1:3687,sight:1:191,overlap:6:1008,resolve:1:127,contacts:1:2111,game:1:9783",
+      "COST local_eight_shots tile:18:878,move:1:552,step:4:2572,actor:4:3460,hit:16:4624,advance:8:8454,tryfire:1:213,shots:1:9063,decide:1:147,player:1:1313,actors:1:3687,sight:1:191,overlap:6:1008,resolve:1:127,contacts:1:2111,game:1:16549",
+      "RESOURCE 6 01ec"
+    ],
+    "compile_cycles": 4028464,
+    "core_arena_bytes": 4456,
+    "core_compile_cycles": 3636996,
+    "core_sha256": "04ff8a83cb15cf7d3d04676760679ea0e0e109369c4799bef914c9de67fa279d",
+    "core_rom_sha256": "35713c6f26c4b0239dec2cc58335e3bf77ad6adf06a3494ccc52ec2420b1fff9"
+  },
+  "world": {
+    "case_count": 1623,
+    "fixture_sha256": "9f9c094835ed092ab0a431c7ee040322ca463fa161c38c97446b6694d61abf24",
+    "rom_sha256": "1c394aafc103dd4eaa3fface0f4a42b3710be113702a461d66701f009b6cc981",
+    "chr_sha256": "9f1dcbc35c350d6027f98be0f5c8b43b42ca52b7604459c0c42be3aa88913d47",
+    "arena_bytes": 6314,
+    "core_procedures": 22,
+    "integer_names": 50,
+    "static_columns": 3,
+    "measurements": [
+      "COST local_four_centers tile:21:2079,move:1:1399,option:16:2226,choose:4:11928,step:4:13700,nearest:1:4099,actor:4:20544,hit:3:4539,fire:1:2341,advance:8:5402,tryfire:1:2381,shots:1:8179,decide:1:147,player:1:2326,actors:1:20771,sight:1:771,overlap:6:6702,resolve:1:127,contacts:1:8279,game:1:40510",
+      "COST local_mid tile:5:495,move:1:1399,step:4:1592,actor:4:3796,hit:3:4539,fire:1:2341,advance:8:5402,tryfire:1:2381,shots:1:8179,decide:1:147,player:1:2326,actors:1:4023,sight:1:771,overlap:6:6702,resolve:1:127,contacts:1:8279,game:1:23762",
+      "COST local_eight_shots tile:18:1782,move:1:1399,step:4:1592,actor:4:3796,hit:16:24208,advance:8:41312,tryfire:1:213,shots:1:41921,decide:1:147,player:1:2326,actors:1:4023,sight:1:771,overlap:6:6702,resolve:1:127,contacts:1:8279,game:1:57504",
+      "COST seam_tick_255_1 tile:18:1880,move:1:1417,option:16:2323,choose:4:12012,step:4:13280,nearest:1:4077,actor:4:20102,advance:8:272,shots:1:624,decide:1:147,player:1:2344,actors:1:20329,sight:1:1827,overlap:6:6670,resolve:1:127,contacts:1:8247,game:1:33555",
+      "COST seam_tick_256_3 tile:18:1862,move:1:1159,option:16:2323,choose:4:12012,step:4:13280,nearest:1:4077,actor:4:20102,advance:8:272,shots:1:624,decide:1:147,player:1:2086,actors:1:20329,sight:1:1827,overlap:6:6670,resolve:1:127,contacts:1:8247,game:1:33297",
+      "COST seam_tick_511_1 tile:18:1884,move:1:1421,option:16:2323,choose:4:12018,step:4:13286,nearest:1:4077,actor:4:20108,advance:8:272,shots:1:624,decide:1:147,player:1:2348,actors:1:20335,sight:1:1827,overlap:6:6669,resolve:1:127,contacts:1:8246,game:1:33564",
+      "COST seam_tick_512_3 tile:18:1880,move:1:1177,option:16:2323,choose:4:12018,step:4:13286,nearest:1:4077,actor:4:20108,advance:8:272,shots:1:624,decide:1:147,player:1:2104,actors:1:20335,sight:1:1827,overlap:6:6669,resolve:1:127,contacts:1:8246,game:1:33320",
+      "NATURAL 104 15948 43707",
+      "RESOURCE 6 01ea"
+    ],
+    "compile_cycles": 4166287,
+    "core_arena_bytes": 5737,
+    "core_compile_cycles": 3772389,
+    "core_sha256": "8205d614ebe80df6ac534aa7f90a3ac76ee2fa2a8fee3b1aef92e116b6ef87d3",
+    "core_rom_sha256": "69f5106f226b8531c4fcf6e4924b56e58a33098ac5a583d03b17994dff16c4c0"
+  }
+}

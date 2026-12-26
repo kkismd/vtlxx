@@ -1,0 +1,28 @@
+; Wait for an input poll after selecting a test pad. No rendering or NMI.
+&=waitpad,8 [ ~=:($2002) *=$2002,$80,1 ~=:($2002) *=$2002,$80,1 ]
+&=ready,8 [ :=$0600,177 ]
+&=observed,8 [ :=$0600,178 ]
+&=finish,8 [ :=$0600,180 ]
+; Filled with JSR targets for profiling only; never called by the driver.
+&=entries [ ENTRIES ]
+&=cases [
+  ~=4660,-1234
+^=1
+  ready=()
+  %=ZL==0 [ finish=() #=() ]
+  %=ZL==1 [ waitpad=() sample=() @L=.PAD,PL @L=.PREV,PL restart=() #=2 ]
+  %=ZL==2 [ WL=@L(.PHASE) %=WL==0 [ waitpad=() sample=() game=PL ] #=2 ]
+  %=ZL==3 [ player=() #=2 ]
+  %=ZL==4 [ actor=() #=2 ]
+  %=ZL==5 [ nearest=() #=2 ]
+  %=ZL==6 [ hit=() #=2 ]
+  %=ZL==7 [ sight=() S=~ #=2 ]
+  %=ZL==8 [ overlap=J S=~ #=2 ]
+  %=ZL==9 [ shots=F,E #=2 ]
+  %=ZL==10 [ advance=() #=2 ]
+  %=ZL==11 [ contacts=() #=2 ]
+  %=ZL==12 [ resolve=G,F ]
+^=2
+  observed=() #=1
+]
+cases=()

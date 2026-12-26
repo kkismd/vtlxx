@@ -1,0 +1,303 @@
+; Actor IDs are shared by all three actor storage regions.
+.PLAYER := 0
+.ALLY := 1
+.ENEMY1 := 2
+.ENEMY2 := 3
+.ENEMY3 := 4
+.ACTOR_COUNT := .ENEMY3+1
+
+; Full X and zero-extended Y have separate storage regions.
+.ACTOR_X := 1
+.ACTOR_Y := 48
+.ACTOR_STATE := 8
+.ACTOR_REM := 15
+.PLAYER_X := .ACTOR_X+.PLAYER
+.PLAYER_Y := .ACTOR_Y+.PLAYER
+.PLAYER_STATE := .ACTOR_STATE+.PLAYER
+.ALLY_X := .ACTOR_X+.ALLY
+.ALLY_Y := .ACTOR_Y+.ALLY
+.ALLY_STATE := .ACTOR_STATE+.ALLY
+.ENEMY1_X := .ACTOR_X+.ENEMY1
+.ENEMY1_Y := .ACTOR_Y+.ENEMY1
+.ENEMY1_STATE := .ACTOR_STATE+.ENEMY1
+.ENEMY2_X := .ACTOR_X+.ENEMY2
+.ENEMY2_Y := .ACTOR_Y+.ENEMY2
+.ENEMY2_STATE := .ACTOR_STATE+.ENEMY2
+.ENEMY3_X := .ACTOR_X+.ENEMY3
+.ENEMY3_Y := .ACTOR_Y+.ENEMY3
+.ENEMY3_STATE := .ACTOR_STATE+.ENEMY3
+
+; Projectile pools are independent. Each starts at its lowest ID.
+.PLAYER_SHOT0 := 0
+.ALLY_SHOT0 := 4
+.SHOT_COUNT := 8
+.SHOT_X := 32
+.SHOT_Y := 56
+.SHOT_STATE := 40
+.SHOT_GAP := .SHOT_STATE-.SHOT_X
+.SHOT_X_END := .SHOT_X+.SHOT_COUNT
+
+; Main-owned game state.
+.SCORE := 20
+.PAD := 21
+.PREV := 22
+.PHASE := 23
+.EVENT := 24
+.TURN := 25  ; low: queued direction (4 = none); high: has started moving
+.INPUTDIR := 26  ; previous effective choice, independent of fire/Start edges
+
+; Initial positions in pixels; edit each actor and axis independently.
+.PLAYER_X0 := 20
+.PLAYER_Y0 := 196
+.ALLY_X0 := 228
+.ALLY_Y0 := 196
+.ENEMY1_X0 := 148
+.ENEMY1_Y0 := 84
+.ENEMY2_X0 := 372
+.ENEMY2_Y0 := 84
+.ENEMY3_X0 := 692
+.ENEMY3_Y0 := 84
+
+; Actor slots: 0 player, 1 ally, 2..4 enemies.
+; nearest ( -- ): ally position in A/B. Reads only active flags, then live XY.
+; Owner-private outputs E=winning slot (7=none), I/J=goal when E!=7.
+; Direct MayWrite L,U,E,P,Q,R,S,G,I,J,W. No calls/writes to storage.
+  &=nearest [
+    E=7 U=1024 L=.ENEMY1
+  ^=1
+    WL=LL+.ACTOR_STATE WH=@H(WL) %=WH [
+      WL=LL+.ACTOR_X P=@(WL) WL=LL+.ACTOR_Y QL=@L(WL)
+      %=P>=A [ R=P-A ] [ R=A-P ]
+      %=QL>=BL [ SL=QL-BL ] [ SL=BL-QL ]
+      G=R+SL
+      %=G<U [ U=G EL=LL I=P JL=QL JH=0 ]
+    ]
+    LL=LL+1 %=LL<.ACTOR_COUNT [ #=1 ]
+  ]
+; actor ( -- ): K=active NPC. A/B/C/H are an ephemeral snapshot of K.
+; nearest preserves A/B/C/H/K. I/J carry the target directly into step;
+; K alone is LiveOut across step, and outside its transitive MayWrite.
+; Direct A/B/C/H/I/J/G + WL. Transitive nearest+step; K unchanged.
+  &=actor [
+    WL=KL+.ACTOR_X A=@(WL) WL=KL+.ACTOR_Y BL=@L(WL)
+    WL=KL+.ACTOR_STATE CL=@L(WL) WL=KL+.ACTOR_REM HL=@L(WL)
+    I=0 J=0
+    %=HL==0 [
+      %=KL==.ALLY [
+        nearest=()
+        %=EL==7 [ #=() ]
+      ] [
+        I=@(.PLAYER_X) JL=@L(.PLAYER_Y)
+      ]
+    ]
+    BH=0 CH=0 HH=0 JH=0 G=0 step=()
+    %=GL [
+      WL=KL+.ACTOR_X @=WL,A WL=KL+.ACTOR_Y @L=WL,BL WL=KL+.ACTOR_STATE @L=WL,CL WL=KL+.ACTOR_REM @L=WL,HL
+    ]
+  ]
+; hit ( -- ): preserve X/Y point, set G=enemy ID or 7. No storage writes.
+  &=hit [
+    L=.ENEMY1
+  ^=1
+    WL=LL+.ACTOR_STATE WH=@H(WL) %=WH [
+      WL=LL+.ACTOR_X P=@(WL)
+      %=X>=P [ R=X-P %=R<8 [
+        WL=LL+.ACTOR_Y QL=@L(WL) RL=YL-QL
+        ; Legal actor Y <= 216: a negative point delta wraps to >= 40.
+        %=RL<8 [ GL=LL GH=0 #=() ]
+      ] ]
+    ]
+    LL=LL+1 %=LL<.ACTOR_COUNT [ #=1 ]
+    G=7
+  ]
+; impact ( -- ): owner-private G=hit slot; WL transfer scratch.
+  &=impact [
+    WL=@L(.EVENT)|4 @L=.EVENT,WL WL=GL+.ACTOR_STATE @H=WL,0 @=.SCORE,@(.SCORE)+100
+  ]
+; fire ( -- ): K free ID, J shooter, U event bit. F survives.
+  &=fire [
+    WL=JL+.ACTOR_STATE WH=@H(WL) %=WH==0 [ #=() ]
+    WL=JL+.ACTOR_X X=@(WL)+4 WL=JL+.ACTOR_Y YL=@L(WL)+4 YH=0
+    W=X V=Y tile=() %=TL==0 [ #=() ]
+    WL=@L(.EVENT)|UL @L=.EVENT,WL
+    WL=KL+.SHOT_X @=WL,X WL=KL+.SHOT_Y @L=WL,YL
+    WL=JL+.ACTOR_STATE WH=@L(WL) WL=KL+.SHOT_STATE @L=WL,WH
+    hit=()
+    %=GL<.ACTOR_COUNT [ impact=() ] [ WL=KL+.SHOT_STATE @H=WL,1 ]
+  ]
+; advance ( -- ): K ID; X/Y at .SHOT_X+K / .SHOT_Y+K.
+  &=advance [
+    WL=KL+.SHOT_STATE WH=@H(WL) %=WH==0 [ #=() ]
+    WL=KL+.SHOT_X X=@(WL) WL=KL+.SHOT_Y YL=@L(WL) YH=0 WL=KL+.SHOT_STATE DL=@L(WL) N=2
+  ^=1
+    WL=DL&1 %=WL [
+      %=DL==1 [ %=X==767 [ #=2 ] X=X+1 ] [ %=X==0 [ #=2 ] X=X-1 ]
+    ] [
+      %=DL==2 [ %=YL==223 [ #=2 ] YL=YL+1 ] [ %=YL==0 [ #=2 ] YL=YL-1 ]
+    ]
+    W=X V=Y tile=()
+    %=TL==0 [ #=2 ]
+    WL=KL+.SHOT_X @=WL,X WL=KL+.SHOT_Y @L=WL,YL
+    hit=()
+    %=GL<.ACTOR_COUNT [ WL=KL+.SHOT_STATE @H=WL,0 impact=() #=() ]
+    NL=NL-1 %=NL [ #=1 ] #=()
+  ^=2
+    WL=KL+.SHOT_STATE @H=WL,0
+  ]
+; K..E-1: first free only, even on immediate hit.
+  &=tryfire [
+  ^=1
+    WL=KL+.SHOT_STATE WH=@H(WL) %=WH==0 [ fire=() #=() ]
+    KL=KL+1 %=KL<EL [ #=1 ]
+  ]
+; shots ( player-request ally-request -- ).
+  &=shots [
+    F=~ %=~ [ K=.PLAYER_SHOT0 E=.ALLY_SHOT0 J=.PLAYER U=1 tryfire=() ]
+    %=FL [ K=.ALLY_SHOT0 E=.SHOT_COUNT J=.ALLY U=2 tryfire=() ]
+    K=.PLAYER_SHOT0
+  ^=1
+    advance=() KL=KL+1 %=KL<.SHOT_COUNT [ #=1 ]
+  ]
+
+&=restart [
+@=.PLAYER_X,.PLAYER_X0
+@=.PLAYER_Y,.PLAYER_Y0
+@L=.PLAYER_STATE,1
+@H=.PLAYER_STATE,1
+@=.ACTOR_REM+.PLAYER,0
+@=.ALLY_X,.ALLY_X0
+@=.ALLY_Y,.ALLY_Y0
+@L=.ALLY_STATE,1
+@H=.ALLY_STATE,1
+@=.ACTOR_REM+.ALLY,0
+@=.ENEMY1_X,.ENEMY1_X0
+@=.ENEMY1_Y,.ENEMY1_Y0
+@L=.ENEMY1_STATE,3
+@H=.ENEMY1_STATE,1
+@=.ACTOR_REM+.ENEMY1,0
+@=.ENEMY2_X,.ENEMY2_X0
+@=.ENEMY2_Y,.ENEMY2_Y0
+@L=.ENEMY2_STATE,3
+@H=.ENEMY2_STATE,1
+@=.ACTOR_REM+.ENEMY2,0
+@=.ENEMY3_X,.ENEMY3_X0
+@=.ENEMY3_Y,.ENEMY3_Y0
+@L=.ENEMY3_STATE,0
+@H=.ENEMY3_STATE,1
+@=.ACTOR_REM+.ENEMY3,0
+K=.SHOT_X
+^=1
+WL=KL+.SHOT_GAP @=KL,0 @=WL,0
+WL=KL+.SHOT_Y-.SHOT_X @=WL,0
+KL=KL+1 %=KL<.SHOT_X_END [ #=1 ]
+@=.SCORE,0 @=.PHASE,0 @=.EVENT,0
+@=.TURN,4 @=.INPUTDIR,4
+]
+; Normal update begins with one captured pad on stack. All lasting state is @.
+; decide ( -- direction or 4). Only currently requested directions eligible.
+&=decide [
+ PL=@L(.PAD) DL=@L(.PLAYER_STATE) XL=4 YL=4
+ WL=PL&192 %=WL==128 [ XL=1 ]
+ %=WL==64 [ XL=3 ]
+ WL=PL&48 %=WL==16 [ YL=0 ]
+ %=WL==32 [ YL=2 ]
+ %=DL==YL [ ~=YL #=() ]
+ %=XL<4 [ ~=XL #=() ]
+ ~=YL
+]
+&=player [
+ ; Remember changes in the effective choice, including release/invalid (4).
+ ; Only a new valid choice replaces the queue; holding A/Start is irrelevant.
+ decide=() Z=~ WL=@L(.INPUTDIR) CL=@L(.PLAYER_STATE)
+ %=ZL!=WL [
+   @L=.INPUTDIR,ZL
+   %=ZL<4 [
+     ; Re-entering the running heading cancels even when a wall stops us.
+     %=ZL==CL [ WL=@H(.TURN) %=WL [ @L=.TURN,4 #=1 ] ]
+     @L=.TURN,ZL
+   ]
+ ]
+ ZL=@L(.TURN)
+ %=ZL==4 [ #=1 ]
+ WL=ZL^CL&1 %=WL [
+   ; At a center all four 1px candidates still fit inside the *current* tile.
+   ; Check the adjacent passage before trying an orthogonal move.
+   W=@(.PLAYER_X) TL=WL&15 %=TL!=4 [ #=1 ]
+   V=@(.PLAYER_Y) TL=VL&15 %=TL!=4 [ #=1 ]
+   %=ZL==0 [ %=VL<16 [ #=1 ] VL=VL-16 ] [ %=ZL==1 [ %=W>751 [ #=1 ] W=W+16 ] [
+     %=ZL==2 [ %=VL>207 [ #=1 ] VL=VL+16 ] [ %=W<16 [ #=1 ] W=W-16 ]
+   ] ]
+   tile=() %=TL==0 [ #=1 ]
+ ]
+ ; Z/C survive move/tile; discard both candidate coordinates on failure.
+ ; Each move consumes its own triple and leaves the saved fire edge untouched.
+ move=@(.PLAYER_X),@L(.PLAYER_Y),ZL G=~ B=~ A=~
+ %=GL [ @L=.TURN,4 @H=.TURN,1 #=2 ]
+ %=ZL==CL [ #=() ]
+^=1
+ WL=@H(.TURN) %=WL==0 [ #=() ]
+ ZL=CL move=@(.PLAYER_X),@L(.PLAYER_Y),ZL G=~ B=~ A=~
+ %=GL==0 [ #=() ]
+^=2
+ @=.PLAYER_X,A @L=.PLAYER_Y,BL @L=.PLAYER_STATE,ZL
+]
+&=actors [
+ K=.ALLY
+^=1
+ WL=KL+.ACTOR_STATE WH=@H(WL) %=WH [ actor=() ]
+ KL=KL+1 %=KL<.ACTOR_COUNT [ #=1 ]
+]
+; sight ( -- bool), scan after all actors moved. No state writes.
+&=sight [
+ WH=@H(.ALLY_STATE) %=WH==0 [ ~=0 #=() ]
+ A=@(.ALLY_X) BL=@L(.ALLY_Y) DL=@L(.ALLY_STATE) L=.ENEMY1
+^=1
+ WL=LL+.ACTOR_STATE WH=@H(WL) %=WH [
+   WL=LL+.ACTOR_X P=@(WL) WL=LL+.ACTOR_Y QL=@L(WL)
+   WL=DL&1 %=WL [ %=QL==BL [
+     %=DL==1 [ %=P>A [ #=2 ] ] [ %=P<A [ #=2 ] ]
+   ] ] [ %=P==A [
+     %=DL==2 [ %=QL>BL [ #=2 ] ] [ %=QL<BL [ #=2 ] ]
+   ] ]
+ ]
+ LL=LL+1 %=LL<.ACTOR_COUNT [ #=1 ]
+ ~=0 #=()
+^=2
+ ~=1
+]
+; overlap (slot -- bool). P/Q enemy corner, K current enemy are live/caller-owned.
+&=overlap [
+ J=~ WL=JL+.ACTOR_X A=@(WL) WL=JL+.ACTOR_Y BL=@L(WL)
+ %=A>=P [ R=A-P ] [ R=P-A ]
+ %=R<8 [
+   %=BL>=QL [ RL=BL-QL ] [ RL=QL-BL ]
+   %=RL<8 [ ~=1 #=() ]
+ ]
+ ~=0
+]
+; resolve (dead noEnemies --). Death takes priority over victory.
+&=resolve [
+ E=~ %=~ [ @H=.PLAYER_STATE,0 @L=.PHASE,2 WL=@L(.EVENT)|16 @L=.EVENT,WL #=() ]
+ %=EL [ @L=.PHASE,1 WL=@L(.EVENT)|32 @L=.EVENT,WL ]
+]
+&=contacts [
+ K=.ENEMY1 F=1 G=0
+^=1
+ WL=KL+.ACTOR_STATE WH=@H(WL) %=WH [
+   FL=0 WL=KL+.ACTOR_X P=@(WL) WL=KL+.ACTOR_Y QL=@L(WL)
+   overlap=.PLAYER %=~ [ GL=1 ]
+   WH=@H(.ALLY_STATE) %=WH [
+     overlap=.ALLY %=~ [ @H=.ALLY_STATE,0 WL=@L(.EVENT)|8 @L=.EVENT,WL ]
+   ]
+ ]
+ KL=KL+1 %=KL<.ACTOR_COUNT [ #=1 ]
+ resolve=G,F
+]
+&=game [
+ P=~ @L=.PAD,PL @L=.EVENT,0
+ WL=@L(.PREV) EL=PL^WL&PL
+ @L=.PREV,PL
+ ; Save fire edge beneath all calls; no A-Z value survives the update.
+ WL=EL&1 ~=WL
+ player=() actors=() sight=() shots=() contacts=()
+]
