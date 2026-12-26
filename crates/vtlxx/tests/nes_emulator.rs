@@ -97,3 +97,15 @@ fn nes_maze_example_independent_shots() {
         ],
     );
 }
+
+#[test]
+#[ignore = "requires the pinned mesen-agent, ca65, ld65 and Python 3"]
+fn nes_maze_example_endings_and_restart() {
+    check(
+        "nes_maze.py",
+        &[
+            OsStr::new(env!("CARGO_BIN_EXE_vtlxx6502")),
+            OsStr::new("--endings"),
+        ],
+    );
+}
