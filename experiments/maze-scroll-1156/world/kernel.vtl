@@ -1,0 +1,86 @@
+; G1a. All coordinates are world pixels. Table cells are column-major.
+&=tile [
+  T=0
+  %=WH>2 [ #=() ]
+  %=VH [ #=() ]
+  %=VL>=224 [ #=() ]
+  TL=VL>>4 TH=WL&240 TL=TL|TH TH=0
+  %=WH==0 [ TL=.WEST(TL) #=() ]
+  %=WH==1 [ TL=.MIDDLE(TL) #=() ]
+  TL=.EAST(TL)
+]
+
+; (x y dir -- x' y' success). Only the two leading corners need probing.
+&=move [
+  D=~ Y=~ X=~
+  P=X Q=Y
+  %=DL==0 [
+    %=YL==0 [ #=1 ]
+    QL=QL-1 W=P V=Q tile=() %=TL==0 [ #=1 ]
+    W=P+7 tile=() #=2
+  ]
+  %=DL==1 [
+    %=X>=760 [ #=1 ]
+    P=P+1 W=P+7 V=Q tile=() %=TL==0 [ #=1 ]
+    VL=QL+7 tile=() #=2
+  ]
+  %=DL==2 [
+    %=YL>=216 [ #=1 ]
+    QL=QL+1 W=P VL=QL+7 VH=0 tile=() %=TL==0 [ #=1 ]
+    W=P+7 tile=() #=2
+  ]
+  %=X==0 [ #=1 ]
+  P=P-1 W=P V=Q tile=() %=TL==0 [ #=1 ]
+  VL=QL+7 tile=()
+^=2
+  %=TL [ ~=P,Q,1 #=() ]
+^=1
+  ~=X,Y,0
+]
+
+&=option [
+  tile=()
+  %=TL [
+    RL=RL+2
+    %=ML==DL [ RL=1 ]
+    %=RL>OL [ NL=ML OL=RL ]
+  ]
+]
+
+&=choose [
+  DL=DL^2 N=4 O=0
+  %=YL>=16 [
+    W=X VL=YL-16 VH=0 PL=YL-8 R=0 %=JL<PL [ RL=1 ]
+    M=0 option=()
+  ]
+  %=X<=751 [
+    W=X+16 V=Y P=X+8 R=0 %=I>P [ RL=1 ]
+    M=1 option=()
+  ]
+  %=YL<=207 [
+    W=X VL=YL+16 VH=0 PL=YL+8 R=0 %=JL>PL [ RL=1 ]
+    M=2 option=()
+  ]
+  %=X>=16 [
+    W=X-16 V=Y P=X-8 R=0 %=I<P [ RL=1 ]
+    M=3 option=()
+  ]
+]
+
+&=step [
+  %=HL==0 [
+    X=A Y=B D=C choose=() E=N
+    %=EL==4 [ G=0 #=() ]
+    F=15
+  ] [
+    E=C FL=HL-1
+    %=GL [ EL=CL^2 FL=15-HL ]
+  ]
+  P=A Q=B
+  %=EL==0 [ QL=QL-1 ] [
+    %=EL==1 [ P=P+1 ] [
+      %=EL==2 [ QL=QL+1 ] [ P=P-1 ]
+    ]
+  ]
+  A=P B=Q CL=EL HL=FL G=1
+]
