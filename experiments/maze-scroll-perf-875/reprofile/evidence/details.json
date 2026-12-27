@@ -1,0 +1,5312 @@
+{
+ "journey/32": {
+  "scopes": {
+   "driver": 510,
+   "game": 184,
+   "player": 2044,
+   "actors": 2613,
+   "sight": 1404,
+   "shots": 3961,
+   "contacts": 2427,
+   "effect": 127,
+   "camera": 2231,
+   "oam": 6380,
+   "hud": 1592,
+   "wait": 5117,
+   "nmi": 98,
+   "dma": 531,
+   "scroll": 30,
+   "commit": 505
+  },
+  "by_scope": {
+   "driver": {
+    "stack/call": 136,
+    "other": 217,
+    "storage16": 157
+   },
+   "game": {
+    "stack/call": 137,
+    "other": 47
+   },
+   "player": {
+    "stack/call": 645,
+    "other": 461,
+    "storage16": 398,
+    "compare16": 18,
+    "arithmetic16": 522
+   },
+   "actors": {
+    "other": 1584,
+    "stack/call": 102,
+    "storage16": 144,
+    "arithmetic16": 783
+   },
+   "sight": {
+    "other": 319,
+    "storage16": 208,
+    "compare16": 833,
+    "stack/call": 44
+   },
+   "shots": {
+    "stack/call": 309,
+    "other": 1858,
+    "storage16": 323,
+    "arithmetic16": 743,
+    "compare16": 728
+   },
+   "contacts": {
+    "other": 505,
+    "storage16": 153,
+    "stack/call": 1417,
+    "compare16": 232,
+    "arithmetic16": 120
+   },
+   "effect": {
+    "other": 109,
+    "stack/call": 18
+   },
+   "camera": {
+    "stack/call": 18,
+    "storage16": 765,
+    "arithmetic16": 536,
+    "compare16": 882,
+    "other": 30
+   },
+   "oam": {
+    "other": 2383,
+    "storage16": 733,
+    "arithmetic16": 1338,
+    "compare16": 1764,
+    "stack/call": 162
+   },
+   "hud": {
+    "storage16": 157,
+    "other": 311,
+    "compare16": 1106,
+    "stack/call": 18
+   },
+   "wait": {
+    "other": 5111,
+    "stack/call": 6
+   },
+   "dma": {
+    "other": 12,
+    "stack/call": 519
+   },
+   "scroll": {
+    "other": 24,
+    "stack/call": 6
+   },
+   "commit": {
+    "storage16": 499,
+    "stack/call": 6
+   }
+  },
+  "by_form": {
+   "driver": {
+    "user_JSR": 72,
+    "byte_assignment": 189,
+    "other": 12,
+    "user_RTS": 24,
+    "stack/call": 40,
+    "byte_IF": 16,
+    "storage16": 157
+   },
+   "game": {
+    "explicit_stack": 101,
+    "other": 20,
+    "byte_assignment": 27,
+    "user_JSR": 30,
+    "user_RTS": 6
+   },
+   "player": {
+    "user_JSR": 24,
+    "byte_assignment": 133,
+    "byte_IF": 202,
+    "explicit_stack": 591,
+    "user_RTS": 30,
+    "other": 56,
+    "storage16": 398,
+    "direct_if": 18,
+    "arithmetic16": 522,
+    "word_constant": 20,
+    "shift_or_shift_expression": 28,
+    "static_byte_seed": 22
+   },
+   "actors": {
+    "word_constant": 170,
+    "byte_assignment": 738,
+    "byte_IF": 292,
+    "user_JSR": 48,
+    "direct_read": 68,
+    "other": 384,
+    "user_RTS": 54,
+    "direct_write": 76,
+    "arithmetic16": 783
+   },
+   "sight": {
+    "byte_assignment": 225,
+    "byte_IF": 78,
+    "storage16": 157,
+    "word_constant": 10,
+    "direct_read": 51,
+    "compare16": 833,
+    "other": 6,
+    "explicit_stack": 38,
+    "user_RTS": 6
+   },
+   "shots": {
+    "explicit_stack": 111,
+    "word_constant": 150,
+    "user_JSR": 96,
+    "byte_assignment": 946,
+    "byte_IF": 500,
+    "storage16": 96,
+    "arithmetic16": 743,
+    "other": 187,
+    "shift_or_shift_expression": 42,
+    "static_byte_seed": 33,
+    "user_RTS": 102,
+    "direct_write": 57,
+    "direct_read": 170,
+    "direct_if": 180,
+    "compare16": 548
+   },
+   "contacts": {
+    "word_constant": 30,
+    "byte_assignment": 396,
+    "byte_IF": 70,
+    "direct_read": 153,
+    "stack/call": 308,
+    "user_JSR": 42,
+    "explicit_stack": 1019,
+    "direct_if": 232,
+    "direct_sub": 120,
+    "user_RTS": 48,
+    "other": 9
+   },
+   "effect": {
+    "byte_assignment": 57,
+    "byte_IF": 38,
+    "user_JSR": 6,
+    "other": 14,
+    "user_RTS": 12
+   },
+   "camera": {
+    "user_JSR": 6,
+    "storage16": 765,
+    "arithmetic16": 536,
+    "direct_if": 52,
+    "word_constant": 30,
+    "compare16": 830,
+    "user_RTS": 12
+   },
+   "oam": {
+    "word_constant": 20,
+    "storage16": 733,
+    "byte_IF": 504,
+    "byte_assignment": 1224,
+    "other": 635,
+    "arithmetic16": 1338,
+    "direct_if": 108,
+    "compare16": 1656,
+    "user_JSR": 78,
+    "user_RTS": 84
+   },
+   "hud": {
+    "storage16": 157,
+    "byte_assignment": 98,
+    "compare16": 1106,
+    "byte_IF": 38,
+    "user_JSR": 6,
+    "other": 175,
+    "user_RTS": 12
+   },
+   "wait": {
+    "other": 5111,
+    "user_RTS": 6
+   },
+   "dma": {
+    "other": 12,
+    "user_RTS": 519
+   },
+   "scroll": {
+    "other": 24,
+    "user_RTS": 6
+   },
+   "commit": {
+    "storage16": 499,
+    "user_RTS": 6
+   }
+  },
+  "exclusive": {
+   "tick": 76,
+   "sample": 193,
+   "game": 184,
+   "player": 754,
+   "decide": 147,
+   "move": 945,
+   "tile": 495,
+   "actors": 227,
+   "actor": 1028,
+   "step": 1358,
+   "sight": 1404,
+   "shots": 396,
+   "tryfire": 40,
+   "fire": 576,
+   "hit": 921,
+   "advance": 1731,
+   "contacts": 1027,
+   "overlap": 1273,
+   "resolve": 127,
+   "effect": 107,
+   "trigger": 20,
+   "stage": 39,
+   "camera": 651,
+   "project": 1580,
+   "oamprep": 5730,
+   "oamwrite": 650,
+   "hudprep": 1411,
+   "hudwrite": 181,
+   "publish": 202,
+   "fresh": 5117,
+   "dma": 531,
+   "scroll": 30,
+   "commit": 505
+  },
+  "inclusive": {
+   "sample": 193,
+   "decide": 147,
+   "tile": 495,
+   "move": 1143,
+   "player": 2044,
+   "step": 1358,
+   "actor": 2386,
+   "actors": 2613,
+   "sight": 1404,
+   "hit": 921,
+   "fire": 982,
+   "tryfire": 1022,
+   "advance": 2543,
+   "shots": 3961,
+   "overlap": 1273,
+   "resolve": 127,
+   "contacts": 2427,
+   "game": 12633,
+   "trigger": 20,
+   "effect": 127,
+   "project": 1580,
+   "camera": 2231,
+   "oamwrite": 650,
+   "oamprep": 6380,
+   "hudwrite": 181,
+   "hudprep": 1592,
+   "stage": 10242,
+   "fresh": 5117,
+   "dma": 531,
+   "scroll": 30,
+   "commit": 505,
+   "publish": 6385,
+   "tick": 29656
+  },
+  "calls": {
+   "tick>sample": 1,
+   "tick>game": 1,
+   "game>player": 1,
+   "player>decide": 1,
+   "player>move": 1,
+   "move>tile": 2,
+   "game>actors": 1,
+   "actors>actor": 4,
+   "actor>step": 4,
+   "game>sight": 1,
+   "game>shots": 1,
+   "shots>tryfire": 1,
+   "tryfire>fire": 1,
+   "fire>tile": 1,
+   "fire>hit": 1,
+   "shots>advance": 8,
+   "advance>tile": 2,
+   "advance>hit": 2,
+   "game>contacts": 1,
+   "contacts>overlap": 6,
+   "contacts>resolve": 1,
+   "tick>effect": 1,
+   "effect>trigger": 1,
+   "tick>stage": 1,
+   "stage>camera": 1,
+   "camera>project": 1,
+   "stage>oamprep": 1,
+   "oamprep>oamwrite": 13,
+   "stage>hudprep": 1,
+   "hudprep>hudwrite": 1,
+   "tick>publish": 1,
+   "publish>fresh": 1,
+   "publish>dma": 1,
+   "publish>scroll": 1,
+   "publish>commit": 1
+  },
+  "nmi": 1,
+  "dma_stall": 513,
+  "unmatched": 0,
+  "negative_misclass_rejected": true,
+  "state": {
+   "pad": 129,
+   "before": {
+    "x": 35,
+    "y": 180,
+    "score": 0,
+    "phase": 0,
+    "event": 0,
+    "actors": [
+     [
+      35,
+      180,
+      257,
+      0
+     ],
+     [
+      228,
+      165,
+      256,
+      1
+     ],
+     [
+      117,
+      84,
+      259,
+      1
+     ],
+     [
+      341,
+      84,
+      259,
+      1
+     ],
+     [
+      661,
+      84,
+      259,
+      1
+     ]
+    ],
+    "shots": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ]
+   },
+   "after": {
+    "x": 36,
+    "y": 180,
+    "score": 0,
+    "phase": 0,
+    "event": 1,
+    "actors": [
+     [
+      36,
+      180,
+      257,
+      0
+     ],
+     [
+      228,
+      164,
+      256,
+      0
+     ],
+     [
+      116,
+      84,
+      259,
+      0
+     ],
+     [
+      340,
+      84,
+      259,
+      0
+     ],
+     [
+      660,
+      84,
+      259,
+      0
+     ]
+    ],
+    "shots": [
+     [
+      42,
+      184,
+      257
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ]
+    ]
+   }
+  },
+  "p0_procedures": {
+   "tick": [
+    76,
+    59340
+   ],
+   "sample": [
+    193,
+    193
+   ],
+   "game": [
+    184,
+    24492
+   ],
+   "player": [
+    754,
+    2300
+   ],
+   "decide": [
+    147,
+    147
+   ],
+   "move": [
+    1201,
+    1399
+   ],
+   "tile": [
+    495,
+    495
+   ],
+   "actors": [
+    227,
+    3789
+   ],
+   "actor": [
+    2204,
+    3562
+   ],
+   "step": [
+    1358,
+    1358
+   ],
+   "sight": [
+    1827,
+    1827
+   ],
+   "shots": [
+    396,
+    8149
+   ],
+   "tryfire": [
+    40,
+    2371
+   ],
+   "fire": [
+    729,
+    2331
+   ],
+   "hit": [
+    4509,
+    4509
+   ],
+   "advance": [
+    2178,
+    5382
+   ],
+   "contacts": [
+    1450,
+    8243
+   ],
+   "overlap": [
+    6666,
+    6666
+   ],
+   "resolve": [
+    127,
+    127
+   ],
+   "effect": [
+    107,
+    127
+   ],
+   "trigger": [
+    20,
+    20
+   ],
+   "stage": [
+    39,
+    12567
+   ],
+   "camera": [
+    912,
+    3000
+   ],
+   "project": [
+    2088,
+    2088
+   ],
+   "oamprep": [
+    7286,
+    7936
+   ],
+   "oamwrite": [
+    650,
+    650
+   ],
+   "hudprep": [
+    1411,
+    1592
+   ],
+   "hudwrite": [
+    181,
+    181
+   ],
+   "publish": [
+    202,
+    21885
+   ],
+   "fresh": [
+    20616,
+    20616
+   ],
+   "dma": [
+    532,
+    532
+   ],
+   "scroll": [
+    30,
+    30
+   ],
+   "commit": [
+    505,
+    505
+   ]
+  },
+  "direct_count_cycles": {
+   "if": [
+    31,
+    590
+   ],
+   "read": [
+    26,
+    442
+   ],
+   "sub": [
+    6,
+    120
+   ],
+   "write": [
+    7,
+    133
+   ]
+  },
+  "signed_if_prior_cycles": 584,
+  "predicates": {
+   "sight:404:%=P==A": {
+    "true": 0,
+    "false": 3,
+    "body_exit_jmp": "b356",
+    "backedges": {}
+   },
+   "advance:279:%=X==767": {
+    "true": 0,
+    "false": 2,
+    "body_exit_jmp": "abef",
+    "backedges": {}
+   },
+   "project:566:%=K>512": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "b86a",
+    "backedges": {}
+   },
+   "project:567:%=N>16": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "b8d1",
+    "backedges": {}
+   },
+   "camera:573:%=N>L": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "b930",
+    "backedges": {}
+   },
+   "oamprep:610:%=X>255": {
+    "true": 2,
+    "false": 4,
+    "body_exit_jmp": "bb14",
+    "backedges": {}
+   },
+   "hudprep:652:*=R>=10000": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "bd49",
+    "backedges": {
+     "bd69": 0
+    }
+   },
+   "hudprep:653:*=R>=1000": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "bd86",
+    "backedges": {
+     "bda6": 0
+    }
+   },
+   "hudprep:654:*=R>=100": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "bdc3",
+    "backedges": {
+     "bde3": 0
+    }
+   },
+   "hudprep:655:*=R>=10": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "be00",
+    "backedges": {
+     "be20": 0
+    }
+   }
+  },
+  "helper_calls": {
+   "rt_add": 5,
+   "rt_sub": 11
+  },
+  "helper_call_cycle_histogram": {
+   "121": 16
+  },
+  "helper_overlap": {
+   "immediate": 7,
+   "immediate:cost": 847,
+   "storage_sub": 6,
+   "storage_sub:cost": 726
+  },
+  "y_first": {
+   "active": 9,
+   "x0y0": 9,
+   "omitted_x_measured": 423,
+   "added_y_static": 369,
+   "saving_static": 54
+  }
+ },
+ "journey/193": {
+  "scopes": {
+   "driver": 510,
+   "game": 184,
+   "player": 2044,
+   "actors": 14885,
+   "sight": 1404,
+   "shots": 16200,
+   "nmi": 196,
+   "contacts": 2459,
+   "effect": 109,
+   "camera": 2223,
+   "oam": 10796,
+   "hud": 1592,
+   "wait": 5865,
+   "dma": 532,
+   "scroll": 30,
+   "commit": 505
+  },
+  "by_scope": {
+   "driver": {
+    "stack/call": 136,
+    "other": 217,
+    "storage16": 157
+   },
+   "game": {
+    "stack/call": 137,
+    "other": 47
+   },
+   "player": {
+    "stack/call": 645,
+    "other": 461,
+    "storage16": 398,
+    "compare16": 18,
+    "arithmetic16": 522
+   },
+   "actors": {
+    "other": 5423,
+    "stack/call": 546,
+    "storage16": 666,
+    "compare16": 2445,
+    "arithmetic16": 5805
+   },
+   "sight": {
+    "other": 319,
+    "storage16": 208,
+    "compare16": 833,
+    "stack/call": 44
+   },
+   "shots": {
+    "stack/call": 599,
+    "other": 8041,
+    "storage16": 1256,
+    "compare16": 3616,
+    "arithmetic16": 2688
+   },
+   "contacts": {
+    "other": 543,
+    "storage16": 153,
+    "stack/call": 1417,
+    "compare16": 226,
+    "arithmetic16": 120
+   },
+   "effect": {
+    "other": 103,
+    "stack/call": 6
+   },
+   "camera": {
+    "stack/call": 18,
+    "storage16": 765,
+    "arithmetic16": 536,
+    "compare16": 884,
+    "other": 20
+   },
+   "oam": {
+    "other": 2504,
+    "storage16": 1405,
+    "arithmetic16": 2899,
+    "compare16": 3826,
+    "stack/call": 162
+   },
+   "hud": {
+    "storage16": 157,
+    "other": 311,
+    "compare16": 1106,
+    "stack/call": 18
+   },
+   "wait": {
+    "other": 5859,
+    "stack/call": 6
+   },
+   "dma": {
+    "other": 12,
+    "stack/call": 520
+   },
+   "scroll": {
+    "other": 24,
+    "stack/call": 6
+   },
+   "commit": {
+    "storage16": 499,
+    "stack/call": 6
+   }
+  },
+  "by_form": {
+   "driver": {
+    "user_JSR": 72,
+    "byte_assignment": 189,
+    "other": 12,
+    "user_RTS": 24,
+    "stack/call": 40,
+    "byte_IF": 16,
+    "storage16": 157
+   },
+   "game": {
+    "explicit_stack": 101,
+    "other": 20,
+    "byte_assignment": 27,
+    "user_JSR": 30,
+    "user_RTS": 6
+   },
+   "player": {
+    "user_JSR": 24,
+    "byte_assignment": 133,
+    "byte_IF": 202,
+    "explicit_stack": 591,
+    "user_RTS": 30,
+    "other": 56,
+    "storage16": 398,
+    "direct_if": 18,
+    "arithmetic16": 522,
+    "word_constant": 20,
+    "shift_or_shift_expression": 28,
+    "static_byte_seed": 22
+   },
+   "actors": {
+    "word_constant": 800,
+    "byte_assignment": 1823,
+    "byte_IF": 1605,
+    "user_JSR": 270,
+    "direct_read": 119,
+    "direct_if": 252,
+    "direct_sub": 60,
+    "other": 807,
+    "arithmetic16": 5745,
+    "user_RTS": 276,
+    "shift_or_shift_expression": 224,
+    "static_byte_seed": 164,
+    "compare16": 2193,
+    "direct_write": 76,
+    "storage16": 471
+   },
+   "sight": {
+    "byte_assignment": 225,
+    "byte_IF": 78,
+    "storage16": 157,
+    "word_constant": 10,
+    "direct_read": 51,
+    "compare16": 833,
+    "other": 6,
+    "explicit_stack": 38,
+    "user_RTS": 6
+   },
+   "shots": {
+    "explicit_stack": 113,
+    "byte_IF": 2426,
+    "word_constant": 570,
+    "user_JSR": 240,
+    "byte_assignment": 3888,
+    "direct_read": 952,
+    "compare16": 2192,
+    "arithmetic16": 2088,
+    "other": 773,
+    "shift_or_shift_expression": 224,
+    "static_byte_seed": 160,
+    "user_RTS": 246,
+    "direct_write": 304,
+    "direct_if": 1424,
+    "direct_sub": 600
+   },
+   "contacts": {
+    "word_constant": 30,
+    "byte_assignment": 407,
+    "byte_IF": 91,
+    "direct_read": 153,
+    "stack/call": 308,
+    "user_JSR": 42,
+    "explicit_stack": 1019,
+    "direct_if": 226,
+    "direct_sub": 120,
+    "other": 15,
+    "user_RTS": 48
+   },
+   "effect": {
+    "byte_assignment": 55,
+    "byte_IF": 48,
+    "user_RTS": 6
+   },
+   "camera": {
+    "user_JSR": 6,
+    "storage16": 765,
+    "arithmetic16": 536,
+    "direct_if": 54,
+    "compare16": 830,
+    "word_constant": 20,
+    "user_RTS": 12
+   },
+   "oam": {
+    "word_constant": 20,
+    "storage16": 1405,
+    "byte_IF": 554,
+    "byte_assignment": 1277,
+    "other": 653,
+    "arithmetic16": 2899,
+    "direct_if": 234,
+    "compare16": 3592,
+    "user_JSR": 78,
+    "user_RTS": 84
+   },
+   "hud": {
+    "storage16": 157,
+    "byte_assignment": 98,
+    "compare16": 1106,
+    "byte_IF": 38,
+    "user_JSR": 6,
+    "other": 175,
+    "user_RTS": 12
+   },
+   "wait": {
+    "other": 5859,
+    "user_RTS": 6
+   },
+   "dma": {
+    "other": 12,
+    "user_RTS": 520
+   },
+   "scroll": {
+    "other": 24,
+    "user_RTS": 6
+   },
+   "commit": {
+    "storage16": 499,
+    "user_RTS": 6
+   }
+  },
+  "exclusive": {
+   "tick": 76,
+   "sample": 193,
+   "game": 184,
+   "player": 754,
+   "decide": 147,
+   "move": 945,
+   "tile": 3626,
+   "actors": 227,
+   "actor": 1569,
+   "nearest": 1432,
+   "step": 1549,
+   "choose": 7626,
+   "option": 782,
+   "sight": 1404,
+   "shots": 352,
+   "advance": 7816,
+   "hit": 6304,
+   "contacts": 1027,
+   "overlap": 1305,
+   "resolve": 127,
+   "effect": 109,
+   "stage": 39,
+   "camera": 651,
+   "project": 1572,
+   "oamprep": 10146,
+   "oamwrite": 650,
+   "hudprep": 1411,
+   "hudwrite": 181,
+   "publish": 202,
+   "fresh": 5865,
+   "dma": 532,
+   "scroll": 30,
+   "commit": 505
+  },
+  "inclusive": {
+   "sample": 193,
+   "decide": 147,
+   "tile": 3626,
+   "move": 1143,
+   "player": 2044,
+   "nearest": 1432,
+   "option": 2482,
+   "choose": 10108,
+   "step": 11657,
+   "actor": 14658,
+   "actors": 14885,
+   "sight": 1404,
+   "hit": 6304,
+   "advance": 15848,
+   "shots": 16200,
+   "overlap": 1305,
+   "resolve": 127,
+   "contacts": 2459,
+   "game": 37176,
+   "effect": 109,
+   "project": 1572,
+   "camera": 2223,
+   "oamwrite": 650,
+   "oamprep": 10796,
+   "hudwrite": 181,
+   "hudprep": 1592,
+   "stage": 14650,
+   "fresh": 5865,
+   "dma": 532,
+   "scroll": 30,
+   "commit": 505,
+   "publish": 7134,
+   "tick": 59338
+  },
+  "calls": {
+   "tick>sample": 1,
+   "tick>game": 1,
+   "game>player": 1,
+   "player>decide": 1,
+   "player>move": 1,
+   "move>tile": 2,
+   "game>actors": 1,
+   "actors>actor": 4,
+   "actor>nearest": 1,
+   "actor>step": 4,
+   "step>choose": 4,
+   "choose>option": 16,
+   "option>tile": 16,
+   "game>sight": 1,
+   "game>shots": 1,
+   "shots>advance": 8,
+   "advance>tile": 16,
+   "advance>hit": 16,
+   "game>contacts": 1,
+   "contacts>overlap": 6,
+   "contacts>resolve": 1,
+   "tick>effect": 1,
+   "tick>stage": 1,
+   "stage>camera": 1,
+   "camera>project": 1,
+   "stage>oamprep": 1,
+   "oamprep>oamwrite": 13,
+   "stage>hudprep": 1,
+   "hudprep>hudwrite": 1,
+   "tick>publish": 1,
+   "publish>fresh": 1,
+   "publish>dma": 1,
+   "publish>scroll": 1,
+   "publish>commit": 1
+  },
+  "nmi": 2,
+  "dma_stall": 514,
+  "unmatched": 0,
+  "negative_misclass_rejected": true,
+  "state": {
+   "pad": 128,
+   "before": {
+    "x": 196,
+    "y": 180,
+    "score": 0,
+    "phase": 0,
+    "event": 0,
+    "actors": [
+     [
+      196,
+      180,
+      257,
+      0
+     ],
+     [
+      276,
+      116,
+      258,
+      0
+     ],
+     [
+      148,
+      148,
+      257,
+      0
+     ],
+     [
+      276,
+      180,
+      258,
+      0
+     ],
+     [
+      596,
+      180,
+      258,
+      0
+     ]
+    ],
+    "shots": [
+     [
+      362,
+      184,
+      257
+     ],
+     [
+      331,
+      184,
+      257
+     ],
+     [
+      300,
+      184,
+      257
+     ],
+     [
+      269,
+      184,
+      257
+     ],
+     [
+      280,
+      153,
+      258
+     ],
+     [
+      280,
+      152,
+      258
+     ],
+     [
+      280,
+      151,
+      258
+     ],
+     [
+      280,
+      150,
+      258
+     ]
+    ]
+   },
+   "after": {
+    "x": 197,
+    "y": 180,
+    "score": 0,
+    "phase": 0,
+    "event": 0,
+    "actors": [
+     [
+      197,
+      180,
+      257,
+      0
+     ],
+     [
+      276,
+      117,
+      258,
+      15
+     ],
+     [
+      149,
+      148,
+      257,
+      15
+     ],
+     [
+      275,
+      180,
+      259,
+      15
+     ],
+     [
+      595,
+      180,
+      259,
+      15
+     ]
+    ],
+    "shots": [
+     [
+      364,
+      184,
+      257
+     ],
+     [
+      333,
+      184,
+      257
+     ],
+     [
+      302,
+      184,
+      257
+     ],
+     [
+      271,
+      184,
+      257
+     ],
+     [
+      280,
+      155,
+      258
+     ],
+     [
+      280,
+      154,
+      258
+     ],
+     [
+      280,
+      153,
+      258
+     ],
+     [
+      280,
+      152,
+      258
+     ]
+    ]
+   }
+  },
+  "p0_procedures": {
+   "tick": [
+    76,
+    118708
+   ],
+   "sample": [
+    193,
+    193
+   ],
+   "game": [
+    184,
+    87343
+   ],
+   "player": [
+    754,
+    2300
+   ],
+   "decide": [
+    147,
+    147
+   ],
+   "move": [
+    1201,
+    1399
+   ],
+   "tile": [
+    3626,
+    3626
+   ],
+   "actors": [
+    227,
+    20802
+   ],
+   "actor": [
+    2745,
+    20575
+   ],
+   "nearest": [
+    4122,
+    4122
+   ],
+   "step": [
+    1549,
+    13708
+   ],
+   "choose": [
+    9677,
+    12159
+   ],
+   "option": [
+    782,
+    2482
+   ],
+   "sight": [
+    1827,
+    1827
+   ],
+   "shots": [
+    352,
+    53956
+   ],
+   "advance": [
+    11392,
+    53604
+   ],
+   "hit": [
+    40484,
+    40484
+   ],
+   "contacts": [
+    1450,
+    8274
+   ],
+   "overlap": [
+    6697,
+    6697
+   ],
+   "resolve": [
+    127,
+    127
+   ],
+   "effect": [
+    109,
+    109
+   ],
+   "stage": [
+    39,
+    18804
+   ],
+   "camera": [
+    912,
+    2999
+   ],
+   "project": [
+    2087,
+    2087
+   ],
+   "oamprep": [
+    13524,
+    14174
+   ],
+   "oamwrite": [
+    650,
+    650
+   ],
+   "hudprep": [
+    1411,
+    1592
+   ],
+   "hudwrite": [
+    181,
+    181
+   ],
+   "publish": [
+    202,
+    12183
+   ],
+   "fresh": [
+    10914,
+    10914
+   ],
+   "dma": [
+    532,
+    532
+   ],
+   "scroll": [
+    30,
+    30
+   ],
+   "commit": [
+    505,
+    505
+   ]
+  },
+  "direct_count_cycles": {
+   "if": [
+    121,
+    2208
+   ],
+   "read": [
+    75,
+    1275
+   ],
+   "sub": [
+    39,
+    780
+   ],
+   "write": [
+    20,
+    380
+   ]
+  },
+  "signed_if_prior_cycles": 2202,
+  "predicates": {
+   "choose:114:%=X<=751": {
+    "true": 4,
+    "false": 0,
+    "body_exit_jmp": "a5d7",
+    "backedges": {}
+   },
+   "choose:115:%=I>P": {
+    "true": 1,
+    "false": 3,
+    "body_exit_jmp": "a62c",
+    "backedges": {}
+   },
+   "sight:404:%=P==A": {
+    "true": 0,
+    "false": 3,
+    "body_exit_jmp": "b356",
+    "backedges": {}
+   },
+   "advance:279:%=X==767": {
+    "true": 0,
+    "false": 8,
+    "body_exit_jmp": "abef",
+    "backedges": {}
+   },
+   "project:566:%=K>512": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "b86a",
+    "backedges": {}
+   },
+   "project:567:%=N>16": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "b8d1",
+    "backedges": {}
+   },
+   "camera:573:%=N>L": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "b930",
+    "backedges": {}
+   },
+   "oamprep:610:%=X>255": {
+    "true": 3,
+    "false": 10,
+    "body_exit_jmp": "bb14",
+    "backedges": {}
+   },
+   "hudprep:652:*=R>=10000": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "bd49",
+    "backedges": {
+     "bd69": 0
+    }
+   },
+   "hudprep:653:*=R>=1000": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "bd86",
+    "backedges": {
+     "bda6": 0
+    }
+   },
+   "hudprep:654:*=R>=100": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "bdc3",
+    "backedges": {
+     "bde3": 0
+    }
+   },
+   "hudprep:655:*=R>=10": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "be00",
+    "backedges": {
+     "be20": 0
+    }
+   }
+  },
+  "helper_calls": {
+   "rt_add": 22,
+   "rt_sub": 25
+  },
+  "helper_call_cycle_histogram": {
+   "121": 47
+  },
+  "helper_overlap": {
+   "immediate": 29,
+   "immediate:cost": 3509,
+   "storage_sub": 13,
+   "storage_sub:cost": 1573
+  },
+  "y_first": {
+   "active": 48,
+   "x0y0": 16,
+   "omitted_x_measured": 1688,
+   "added_y_static": 1592,
+   "x0y1": 24,
+   "x1y0": 8,
+   "saving_static": 96
+  }
+ },
+ "journey/195": {
+  "scopes": {
+   "driver": 510,
+   "game": 184,
+   "player": 2044,
+   "actors": 2624,
+   "sight": 1404,
+   "shots": 14494,
+   "contacts": 1751,
+   "effect": 111,
+   "camera": 2223,
+   "oam": 9502,
+   "nmi": 196,
+   "hud": 2133,
+   "wait": 21298,
+   "dma": 531,
+   "scroll": 30,
+   "commit": 505
+  },
+  "by_scope": {
+   "driver": {
+    "stack/call": 136,
+    "other": 217,
+    "storage16": 157
+   },
+   "game": {
+    "stack/call": 137,
+    "other": 47
+   },
+   "player": {
+    "stack/call": 645,
+    "other": 461,
+    "storage16": 398,
+    "compare16": 18,
+    "arithmetic16": 522
+   },
+   "actors": {
+    "other": 1595,
+    "stack/call": 102,
+    "storage16": 144,
+    "arithmetic16": 783
+   },
+   "sight": {
+    "other": 319,
+    "storage16": 208,
+    "compare16": 833,
+    "stack/call": 44
+   },
+   "shots": {
+    "stack/call": 587,
+    "other": 7234,
+    "storage16": 1259,
+    "compare16": 2988,
+    "arithmetic16": 2426
+   },
+   "contacts": {
+    "other": 402,
+    "storage16": 102,
+    "stack/call": 1015,
+    "compare16": 152,
+    "arithmetic16": 80
+   },
+   "effect": {
+    "other": 93,
+    "stack/call": 18
+   },
+   "camera": {
+    "stack/call": 18,
+    "storage16": 765,
+    "arithmetic16": 536,
+    "compare16": 884,
+    "other": 20
+   },
+   "oam": {
+    "other": 2438,
+    "storage16": 1213,
+    "arithmetic16": 2453,
+    "compare16": 3236,
+    "stack/call": 162
+   },
+   "hud": {
+    "storage16": 157,
+    "other": 316,
+    "compare16": 1381,
+    "arithmetic16": 261,
+    "stack/call": 18
+   },
+   "wait": {
+    "other": 21292,
+    "stack/call": 6
+   },
+   "dma": {
+    "other": 12,
+    "stack/call": 519
+   },
+   "scroll": {
+    "other": 24,
+    "stack/call": 6
+   },
+   "commit": {
+    "storage16": 499,
+    "stack/call": 6
+   }
+  },
+  "by_form": {
+   "driver": {
+    "user_JSR": 72,
+    "byte_assignment": 189,
+    "other": 12,
+    "user_RTS": 24,
+    "stack/call": 40,
+    "byte_IF": 16,
+    "storage16": 157
+   },
+   "game": {
+    "explicit_stack": 101,
+    "other": 20,
+    "byte_assignment": 27,
+    "user_JSR": 30,
+    "user_RTS": 6
+   },
+   "player": {
+    "user_JSR": 24,
+    "byte_assignment": 133,
+    "byte_IF": 202,
+    "explicit_stack": 591,
+    "user_RTS": 30,
+    "other": 56,
+    "storage16": 398,
+    "direct_if": 18,
+    "arithmetic16": 522,
+    "word_constant": 20,
+    "shift_or_shift_expression": 28,
+    "static_byte_seed": 22
+   },
+   "actors": {
+    "word_constant": 170,
+    "byte_assignment": 738,
+    "byte_IF": 300,
+    "user_JSR": 48,
+    "direct_read": 68,
+    "other": 387,
+    "user_RTS": 54,
+    "direct_write": 76,
+    "arithmetic16": 783
+   },
+   "sight": {
+    "byte_assignment": 225,
+    "byte_IF": 78,
+    "storage16": 157,
+    "word_constant": 10,
+    "direct_read": 51,
+    "compare16": 833,
+    "other": 6,
+    "explicit_stack": 38,
+    "user_RTS": 6
+   },
+   "shots": {
+    "explicit_stack": 113,
+    "byte_IF": 2206,
+    "word_constant": 530,
+    "user_JSR": 234,
+    "byte_assignment": 3391,
+    "direct_read": 748,
+    "compare16": 1918,
+    "arithmetic16": 1986,
+    "other": 747,
+    "shift_or_shift_expression": 210,
+    "static_byte_seed": 150,
+    "user_RTS": 240,
+    "direct_write": 285,
+    "direct_if": 1070,
+    "direct_sub": 440,
+    "storage16": 226
+   },
+   "contacts": {
+    "word_constant": 30,
+    "byte_assignment": 294,
+    "byte_IF": 66,
+    "direct_read": 102,
+    "stack/call": 232,
+    "user_JSR": 30,
+    "explicit_stack": 717,
+    "direct_if": 152,
+    "direct_sub": 80,
+    "other": 12,
+    "user_RTS": 36
+   },
+   "effect": {
+    "byte_assignment": 49,
+    "byte_IF": 30,
+    "user_JSR": 6,
+    "other": 14,
+    "user_RTS": 12
+   },
+   "camera": {
+    "user_JSR": 6,
+    "storage16": 765,
+    "arithmetic16": 536,
+    "direct_if": 54,
+    "compare16": 830,
+    "word_constant": 20,
+    "user_RTS": 12
+   },
+   "oam": {
+    "word_constant": 20,
+    "storage16": 1213,
+    "byte_IF": 526,
+    "byte_assignment": 1245,
+    "other": 647,
+    "arithmetic16": 2453,
+    "direct_if": 198,
+    "compare16": 3038,
+    "user_JSR": 78,
+    "user_RTS": 84
+   },
+   "hud": {
+    "storage16": 157,
+    "byte_assignment": 98,
+    "compare16": 1381,
+    "arithmetic16": 261,
+    "other": 178,
+    "byte_IF": 40,
+    "user_JSR": 6,
+    "user_RTS": 12
+   },
+   "wait": {
+    "other": 21292,
+    "user_RTS": 6
+   },
+   "dma": {
+    "other": 12,
+    "user_RTS": 519
+   },
+   "scroll": {
+    "other": 24,
+    "user_RTS": 6
+   },
+   "commit": {
+    "storage16": 499,
+    "user_RTS": 6
+   }
+  },
+  "exclusive": {
+   "tick": 76,
+   "sample": 193,
+   "game": 184,
+   "player": 754,
+   "decide": 147,
+   "move": 945,
+   "tile": 1818,
+   "actors": 227,
+   "actor": 1028,
+   "step": 1369,
+   "sight": 1404,
+   "shots": 352,
+   "advance": 7134,
+   "hit": 4961,
+   "impact": 427,
+   "contacts": 774,
+   "overlap": 850,
+   "resolve": 127,
+   "effect": 91,
+   "trigger": 20,
+   "stage": 39,
+   "camera": 651,
+   "project": 1572,
+   "oamprep": 8852,
+   "oamwrite": 650,
+   "hudprep": 1952,
+   "hudwrite": 181,
+   "publish": 202,
+   "fresh": 21298,
+   "dma": 531,
+   "scroll": 30,
+   "commit": 505
+  },
+  "inclusive": {
+   "sample": 193,
+   "decide": 147,
+   "tile": 1818,
+   "move": 1143,
+   "player": 2044,
+   "step": 1369,
+   "actor": 2397,
+   "actors": 2624,
+   "sight": 1404,
+   "hit": 4961,
+   "advance": 14142,
+   "impact": 427,
+   "shots": 14494,
+   "overlap": 850,
+   "resolve": 127,
+   "contacts": 1751,
+   "game": 22501,
+   "trigger": 20,
+   "effect": 111,
+   "project": 1572,
+   "camera": 2223,
+   "oamwrite": 650,
+   "oamprep": 9502,
+   "hudwrite": 181,
+   "hudprep": 2133,
+   "stage": 13897,
+   "fresh": 21298,
+   "dma": 531,
+   "scroll": 30,
+   "commit": 505,
+   "publish": 22566,
+   "tick": 59344
+  },
+  "calls": {
+   "tick>sample": 1,
+   "tick>game": 1,
+   "game>player": 1,
+   "player>decide": 1,
+   "player>move": 1,
+   "move>tile": 2,
+   "game>actors": 1,
+   "actors>actor": 4,
+   "actor>step": 4,
+   "game>sight": 1,
+   "game>shots": 1,
+   "shots>advance": 8,
+   "advance>tile": 15,
+   "advance>hit": 15,
+   "advance>impact": 1,
+   "game>contacts": 1,
+   "contacts>overlap": 4,
+   "contacts>resolve": 1,
+   "tick>effect": 1,
+   "effect>trigger": 1,
+   "tick>stage": 1,
+   "stage>camera": 1,
+   "camera>project": 1,
+   "stage>oamprep": 1,
+   "oamprep>oamwrite": 13,
+   "stage>hudprep": 1,
+   "hudprep>hudwrite": 1,
+   "tick>publish": 1,
+   "publish>fresh": 1,
+   "publish>dma": 1,
+   "publish>scroll": 1,
+   "publish>commit": 1
+  },
+  "nmi": 2,
+  "dma_stall": 513,
+  "unmatched": 0,
+  "negative_misclass_rejected": true,
+  "state": {
+   "pad": 128,
+   "before": {
+    "x": 198,
+    "y": 180,
+    "score": 0,
+    "phase": 0,
+    "event": 0,
+    "actors": [
+     [
+      198,
+      180,
+      257,
+      0
+     ],
+     [
+      276,
+      118,
+      258,
+      14
+     ],
+     [
+      150,
+      148,
+      257,
+      14
+     ],
+     [
+      274,
+      180,
+      259,
+      14
+     ],
+     [
+      594,
+      180,
+      259,
+      14
+     ]
+    ],
+    "shots": [
+     [
+      366,
+      184,
+      257
+     ],
+     [
+      335,
+      184,
+      257
+     ],
+     [
+      304,
+      184,
+      257
+     ],
+     [
+      273,
+      184,
+      257
+     ],
+     [
+      280,
+      157,
+      258
+     ],
+     [
+      280,
+      156,
+      258
+     ],
+     [
+      280,
+      155,
+      258
+     ],
+     [
+      280,
+      154,
+      258
+     ]
+    ]
+   },
+   "after": {
+    "x": 199,
+    "y": 180,
+    "score": 100,
+    "phase": 0,
+    "event": 4,
+    "actors": [
+     [
+      199,
+      180,
+      257,
+      0
+     ],
+     [
+      276,
+      119,
+      258,
+      13
+     ],
+     [
+      151,
+      148,
+      257,
+      13
+     ],
+     [
+      273,
+      180,
+      3,
+      13
+     ],
+     [
+      593,
+      180,
+      259,
+      13
+     ]
+    ],
+    "shots": [
+     [
+      368,
+      184,
+      257
+     ],
+     [
+      337,
+      184,
+      257
+     ],
+     [
+      306,
+      184,
+      257
+     ],
+     [
+      274,
+      184,
+      1
+     ],
+     [
+      280,
+      159,
+      258
+     ],
+     [
+      280,
+      158,
+      258
+     ],
+     [
+      280,
+      157,
+      258
+     ],
+     [
+      280,
+      156,
+      258
+     ]
+    ]
+   }
+  },
+  "p0_procedures": {
+   "tick": [
+    76,
+    89016
+   ],
+   "sample": [
+    193,
+    193
+   ],
+   "game": [
+    184,
+    57021
+   ],
+   "player": [
+    754,
+    2300
+   ],
+   "decide": [
+    147,
+    147
+   ],
+   "move": [
+    1201,
+    1399
+   ],
+   "tile": [
+    1818,
+    1818
+   ],
+   "actors": [
+    227,
+    3800
+   ],
+   "actor": [
+    2204,
+    3573
+   ],
+   "step": [
+    1369,
+    1369
+   ],
+   "sight": [
+    1827,
+    1827
+   ],
+   "shots": [
+    352,
+    43286
+   ],
+   "advance": [
+    10557,
+    42934
+   ],
+   "hit": [
+    30330,
+    30330
+   ],
+   "impact": [
+    427,
+    427
+   ],
+   "contacts": [
+    1056,
+    5624
+   ],
+   "overlap": [
+    4441,
+    4441
+   ],
+   "resolve": [
+    127,
+    127
+   ],
+   "effect": [
+    91,
+    111
+   ],
+   "trigger": [
+    20,
+    20
+   ],
+   "stage": [
+    39,
+    17529
+   ],
+   "camera": [
+    912,
+    2999
+   ],
+   "project": [
+    2087,
+    2087
+   ],
+   "oamprep": [
+    11708,
+    12358
+   ],
+   "oamwrite": [
+    650,
+    650
+   ],
+   "hudprep": [
+    1952,
+    2133
+   ],
+   "hudwrite": [
+    181,
+    181
+   ],
+   "publish": [
+    202,
+    14086
+   ],
+   "fresh": [
+    12817,
+    12817
+   ],
+   "dma": [
+    532,
+    532
+   ],
+   "scroll": [
+    30,
+    30
+   ],
+   "commit": [
+    505,
+    505
+   ]
+  },
+  "direct_count_cycles": {
+   "if": [
+    81,
+    1492
+   ],
+   "read": [
+    57,
+    969
+   ],
+   "sub": [
+    26,
+    520
+   ],
+   "write": [
+    19,
+    361
+   ]
+  },
+  "signed_if_prior_cycles": 1488,
+  "predicates": {
+   "sight:404:%=P==A": {
+    "true": 0,
+    "false": 3,
+    "body_exit_jmp": "b356",
+    "backedges": {}
+   },
+   "advance:279:%=X==767": {
+    "true": 0,
+    "false": 7,
+    "body_exit_jmp": "abef",
+    "backedges": {}
+   },
+   "project:566:%=K>512": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "b86a",
+    "backedges": {}
+   },
+   "project:567:%=N>16": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "b8d1",
+    "backedges": {}
+   },
+   "camera:573:%=N>L": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "b930",
+    "backedges": {}
+   },
+   "oamprep:610:%=X>255": {
+    "true": 3,
+    "false": 8,
+    "body_exit_jmp": "bb14",
+    "backedges": {}
+   },
+   "hudprep:652:*=R>=10000": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "bd49",
+    "backedges": {
+     "bd69": 0
+    }
+   },
+   "hudprep:653:*=R>=1000": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "bd86",
+    "backedges": {
+     "bda6": 0
+    }
+   },
+   "hudprep:654:*=R>=100": {
+    "true": 1,
+    "false": 1,
+    "body_exit_jmp": "bdc3",
+    "backedges": {
+     "bde3": 1
+    }
+   },
+   "hudprep:655:*=R>=10": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "be00",
+    "backedges": {
+     "be20": 0
+    }
+   }
+  },
+  "helper_calls": {
+   "rt_add": 11,
+   "rt_sub": 16
+  },
+  "helper_call_cycle_histogram": {
+   "121": 27
+  },
+  "helper_overlap": {
+   "immediate": 13,
+   "immediate:cost": 1573,
+   "storage_sub": 11,
+   "storage_sub:cost": 1331
+  },
+  "y_first": {
+   "active": 36,
+   "x0y0": 22,
+   "omitted_x_measured": 1538,
+   "added_y_static": 1409,
+   "x0y1": 13,
+   "x1y1": 1,
+   "saving_static": 129
+  }
+ },
+ "journey/229": {
+  "scopes": {
+   "driver": 510,
+   "game": 184,
+   "player": 2044,
+   "actors": 2197,
+   "sight": 818,
+   "shots": 9690,
+   "contacts": 1751,
+   "effect": 109,
+   "camera": 2223,
+   "oam": 7608,
+   "hud": 2133,
+   "nmi": 196,
+   "wait": 29009,
+   "dma": 531,
+   "scroll": 30,
+   "commit": 505
+  },
+  "by_scope": {
+   "driver": {
+    "stack/call": 136,
+    "other": 217,
+    "storage16": 157
+   },
+   "game": {
+    "stack/call": 137,
+    "other": 47
+   },
+   "player": {
+    "stack/call": 645,
+    "other": 461,
+    "storage16": 398,
+    "compare16": 18,
+    "arithmetic16": 522
+   },
+   "actors": {
+    "other": 1228,
+    "stack/call": 78,
+    "storage16": 108,
+    "arithmetic16": 783
+   },
+   "sight": {
+    "other": 309,
+    "storage16": 191,
+    "compare16": 274,
+    "stack/call": 44
+   },
+   "shots": {
+    "stack/call": 407,
+    "other": 3903,
+    "storage16": 492,
+    "compare16": 2640,
+    "arithmetic16": 2248
+   },
+   "contacts": {
+    "other": 402,
+    "storage16": 102,
+    "stack/call": 1015,
+    "compare16": 152,
+    "arithmetic16": 80
+   },
+   "effect": {
+    "other": 103,
+    "stack/call": 6
+   },
+   "camera": {
+    "stack/call": 18,
+    "storage16": 765,
+    "arithmetic16": 536,
+    "compare16": 884,
+    "other": 20
+   },
+   "oam": {
+    "other": 2389,
+    "storage16": 925,
+    "arithmetic16": 1784,
+    "compare16": 2348,
+    "stack/call": 162
+   },
+   "hud": {
+    "storage16": 157,
+    "other": 316,
+    "compare16": 1381,
+    "arithmetic16": 261,
+    "stack/call": 18
+   },
+   "wait": {
+    "other": 29003,
+    "stack/call": 6
+   },
+   "dma": {
+    "other": 12,
+    "stack/call": 519
+   },
+   "scroll": {
+    "other": 24,
+    "stack/call": 6
+   },
+   "commit": {
+    "storage16": 499,
+    "stack/call": 6
+   }
+  },
+  "by_form": {
+   "driver": {
+    "user_JSR": 72,
+    "byte_assignment": 189,
+    "other": 12,
+    "user_RTS": 24,
+    "stack/call": 40,
+    "byte_IF": 16,
+    "storage16": 157
+   },
+   "game": {
+    "explicit_stack": 101,
+    "other": 20,
+    "byte_assignment": 27,
+    "user_JSR": 30,
+    "user_RTS": 6
+   },
+   "player": {
+    "user_JSR": 24,
+    "byte_assignment": 133,
+    "byte_IF": 202,
+    "explicit_stack": 591,
+    "user_RTS": 30,
+    "other": 56,
+    "storage16": 398,
+    "direct_if": 18,
+    "arithmetic16": 522,
+    "word_constant": 20,
+    "shift_or_shift_expression": 28,
+    "static_byte_seed": 22
+   },
+   "actors": {
+    "word_constant": 130,
+    "byte_assignment": 576,
+    "byte_IF": 228,
+    "user_JSR": 36,
+    "direct_read": 51,
+    "other": 294,
+    "arithmetic16": 783,
+    "user_RTS": 42,
+    "direct_write": 57
+   },
+   "sight": {
+    "byte_assignment": 187,
+    "byte_IF": 97,
+    "storage16": 157,
+    "word_constant": 10,
+    "direct_read": 34,
+    "compare16": 274,
+    "other": 15,
+    "explicit_stack": 38,
+    "user_RTS": 6
+   },
+   "shots": {
+    "explicit_stack": 113,
+    "byte_IF": 1190,
+    "word_constant": 290,
+    "user_JSR": 144,
+    "byte_assignment": 1820,
+    "direct_read": 340,
+    "compare16": 2192,
+    "arithmetic16": 2088,
+    "other": 409,
+    "shift_or_shift_expression": 112,
+    "static_byte_seed": 82,
+    "user_RTS": 150,
+    "direct_write": 152,
+    "direct_if": 448,
+    "direct_sub": 160
+   },
+   "contacts": {
+    "word_constant": 30,
+    "byte_assignment": 294,
+    "byte_IF": 66,
+    "direct_read": 102,
+    "stack/call": 232,
+    "user_JSR": 30,
+    "explicit_stack": 717,
+    "direct_if": 152,
+    "direct_sub": 80,
+    "other": 12,
+    "user_RTS": 36
+   },
+   "effect": {
+    "byte_assignment": 55,
+    "byte_IF": 48,
+    "user_RTS": 6
+   },
+   "camera": {
+    "user_JSR": 6,
+    "storage16": 765,
+    "arithmetic16": 536,
+    "direct_if": 54,
+    "compare16": 830,
+    "word_constant": 20,
+    "user_RTS": 12
+   },
+   "oam": {
+    "word_constant": 20,
+    "storage16": 925,
+    "byte_IF": 500,
+    "byte_assignment": 1234,
+    "other": 635,
+    "arithmetic16": 1784,
+    "direct_if": 144,
+    "compare16": 2204,
+    "user_JSR": 78,
+    "user_RTS": 84
+   },
+   "hud": {
+    "storage16": 157,
+    "byte_assignment": 98,
+    "compare16": 1381,
+    "arithmetic16": 261,
+    "other": 178,
+    "byte_IF": 40,
+    "user_JSR": 6,
+    "user_RTS": 12
+   },
+   "wait": {
+    "other": 29003,
+    "user_RTS": 6
+   },
+   "dma": {
+    "other": 12,
+    "user_RTS": 519
+   },
+   "scroll": {
+    "other": 24,
+    "user_RTS": 6
+   },
+   "commit": {
+    "storage16": 499,
+    "user_RTS": 6
+   }
+  },
+  "exclusive": {
+   "tick": 76,
+   "sample": 193,
+   "game": 184,
+   "player": 754,
+   "decide": 147,
+   "move": 945,
+   "tile": 1044,
+   "actors": 223,
+   "actor": 771,
+   "step": 1203,
+   "sight": 818,
+   "shots": 352,
+   "advance": 6108,
+   "hit": 2384,
+   "contacts": 774,
+   "overlap": 850,
+   "resolve": 127,
+   "effect": 109,
+   "stage": 39,
+   "camera": 651,
+   "project": 1572,
+   "oamprep": 6958,
+   "oamwrite": 650,
+   "hudprep": 1952,
+   "hudwrite": 181,
+   "publish": 202,
+   "fresh": 29009,
+   "dma": 531,
+   "scroll": 30,
+   "commit": 505
+  },
+  "inclusive": {
+   "sample": 193,
+   "decide": 147,
+   "tile": 1044,
+   "move": 1143,
+   "player": 2044,
+   "step": 1203,
+   "actor": 1974,
+   "actors": 2197,
+   "sight": 818,
+   "hit": 2384,
+   "advance": 9338,
+   "shots": 9690,
+   "overlap": 850,
+   "resolve": 127,
+   "contacts": 1751,
+   "game": 16684,
+   "effect": 109,
+   "project": 1572,
+   "camera": 2223,
+   "oamwrite": 650,
+   "oamprep": 7608,
+   "hudwrite": 181,
+   "hudprep": 2133,
+   "stage": 12003,
+   "fresh": 29009,
+   "dma": 531,
+   "scroll": 30,
+   "commit": 505,
+   "publish": 30277,
+   "tick": 59342
+  },
+  "calls": {
+   "tick>sample": 1,
+   "tick>game": 1,
+   "game>player": 1,
+   "player>decide": 1,
+   "player>move": 1,
+   "move>tile": 2,
+   "game>actors": 1,
+   "actors>actor": 3,
+   "actor>step": 3,
+   "game>sight": 1,
+   "game>shots": 1,
+   "shots>advance": 8,
+   "advance>tile": 8,
+   "advance>hit": 8,
+   "game>contacts": 1,
+   "contacts>overlap": 4,
+   "contacts>resolve": 1,
+   "tick>effect": 1,
+   "tick>stage": 1,
+   "stage>camera": 1,
+   "camera>project": 1,
+   "stage>oamprep": 1,
+   "oamprep>oamwrite": 13,
+   "stage>hudprep": 1,
+   "hudprep>hudwrite": 1,
+   "tick>publish": 1,
+   "publish>fresh": 1,
+   "publish>dma": 1,
+   "publish>scroll": 1,
+   "publish>commit": 1
+  },
+  "nmi": 2,
+  "dma_stall": 513,
+  "unmatched": 0,
+  "negative_misclass_rejected": true,
+  "state": {
+   "pad": 128,
+   "before": {
+    "x": 232,
+    "y": 180,
+    "score": 100,
+    "phase": 0,
+    "event": 0,
+    "actors": [
+     [
+      232,
+      180,
+      257,
+      0
+     ],
+     [
+      280,
+      148,
+      257,
+      12
+     ],
+     [
+      184,
+      148,
+      257,
+      12
+     ],
+     [
+      273,
+      180,
+      3,
+      13
+     ],
+     [
+      560,
+      180,
+      259,
+      12
+     ]
+    ],
+    "shots": [
+     [
+      434,
+      184,
+      257
+     ],
+     [
+      403,
+      184,
+      257
+     ],
+     [
+      372,
+      184,
+      257
+     ],
+     [
+      248,
+      184,
+      257
+     ],
+     [
+      280,
+      207,
+      2
+     ],
+     [
+      280,
+      207,
+      2
+     ],
+     [
+      280,
+      207,
+      2
+     ],
+     [
+      280,
+      207,
+      2
+     ]
+    ]
+   },
+   "after": {
+    "x": 233,
+    "y": 180,
+    "score": 100,
+    "phase": 0,
+    "event": 0,
+    "actors": [
+     [
+      233,
+      180,
+      257,
+      0
+     ],
+     [
+      281,
+      148,
+      257,
+      11
+     ],
+     [
+      185,
+      148,
+      257,
+      11
+     ],
+     [
+      273,
+      180,
+      3,
+      13
+     ],
+     [
+      559,
+      180,
+      259,
+      11
+     ]
+    ],
+    "shots": [
+     [
+      436,
+      184,
+      257
+     ],
+     [
+      405,
+      184,
+      257
+     ],
+     [
+      374,
+      184,
+      257
+     ],
+     [
+      250,
+      184,
+      257
+     ],
+     [
+      280,
+      207,
+      2
+     ],
+     [
+      280,
+      207,
+      2
+     ],
+     [
+      280,
+      207,
+      2
+     ],
+     [
+      280,
+      207,
+      2
+     ]
+    ]
+   }
+  },
+  "p0_procedures": {
+   "tick": [
+    76,
+    59338
+   ],
+   "sample": [
+    193,
+    193
+   ],
+   "game": [
+    184,
+    34142
+   ],
+   "player": [
+    754,
+    2300
+   ],
+   "decide": [
+    147,
+    147
+   ],
+   "move": [
+    1201,
+    1399
+   ],
+   "tile": [
+    1044,
+    1044
+   ],
+   "actors": [
+    223,
+    3079
+   ],
+   "actor": [
+    1653,
+    2856
+   ],
+   "step": [
+    1203,
+    1203
+   ],
+   "sight": [
+    1099,
+    1099
+   ],
+   "shots": [
+    352,
+    21856
+   ],
+   "advance": [
+    7896,
+    21504
+   ],
+   "hit": [
+    12762,
+    12762
+   ],
+   "contacts": [
+    1056,
+    5624
+   ],
+   "overlap": [
+    4441,
+    4441
+   ],
+   "resolve": [
+    127,
+    127
+   ],
+   "effect": [
+    109,
+    109
+   ],
+   "stage": [
+    39,
+    14847
+   ],
+   "camera": [
+    912,
+    2999
+   ],
+   "project": [
+    2087,
+    2087
+   ],
+   "oamprep": [
+    9026,
+    9676
+   ],
+   "oamwrite": [
+    650,
+    650
+   ],
+   "hudprep": [
+    1952,
+    2133
+   ],
+   "hudwrite": [
+    181,
+    181
+   ],
+   "publish": [
+    202,
+    9971
+   ],
+   "fresh": [
+    8703,
+    8703
+   ],
+   "dma": [
+    531,
+    531
+   ],
+   "scroll": [
+    30,
+    30
+   ],
+   "commit": [
+    505,
+    505
+   ]
+  },
+  "direct_count_cycles": {
+   "if": [
+    44,
+    816
+   ],
+   "read": [
+    31,
+    527
+   ],
+   "sub": [
+    12,
+    240
+   ],
+   "write": [
+    11,
+    209
+   ]
+  },
+  "signed_if_prior_cycles": 812,
+  "predicates": {
+   "sight:403:%=P>A": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "b320",
+    "backedges": {}
+   },
+   "advance:279:%=X==767": {
+    "true": 0,
+    "false": 8,
+    "body_exit_jmp": "abef",
+    "backedges": {}
+   },
+   "project:566:%=K>512": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "b86a",
+    "backedges": {}
+   },
+   "project:567:%=N>16": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "b8d1",
+    "backedges": {}
+   },
+   "camera:573:%=N>L": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "b930",
+    "backedges": {}
+   },
+   "oamprep:610:%=X>255": {
+    "true": 4,
+    "false": 4,
+    "body_exit_jmp": "bb14",
+    "backedges": {}
+   },
+   "hudprep:652:*=R>=10000": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "bd49",
+    "backedges": {
+     "bd69": 0
+    }
+   },
+   "hudprep:653:*=R>=1000": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "bd86",
+    "backedges": {
+     "bda6": 0
+    }
+   },
+   "hudprep:654:*=R>=100": {
+    "true": 1,
+    "false": 1,
+    "body_exit_jmp": "bdc3",
+    "backedges": {
+     "bde3": 1
+    }
+   },
+   "hudprep:655:*=R>=10": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "be00",
+    "backedges": {
+     "be20": 0
+    }
+   }
+  },
+  "helper_calls": {
+   "rt_add": 12,
+   "rt_sub": 12
+  },
+  "helper_call_cycle_histogram": {
+   "121": 24
+  },
+  "helper_overlap": {
+   "immediate": 14,
+   "immediate:cost": 1694,
+   "storage_sub": 8,
+   "storage_sub:cost": 968
+  },
+  "y_first": {
+   "active": 16,
+   "x0y0": 8,
+   "omitted_x_measured": 664,
+   "added_y_static": 640,
+   "x0y1": 8,
+   "saving_static": 24
+  }
+ },
+ "journey/360": {
+  "scopes": {
+   "driver": 531,
+   "game": 184,
+   "player": 2062,
+   "actors": 1288,
+   "sight": 730,
+   "shots": 9378,
+   "contacts": 1074,
+   "effect": 109,
+   "camera": 2213,
+   "prepare": 6135,
+   "oam": 6994,
+   "nmi": 196,
+   "hud": 2674,
+   "wait": 24917,
+   "dma": 532,
+   "transfer": 538,
+   "scroll": 30,
+   "commit": 505
+  },
+  "by_scope": {
+   "driver": {
+    "stack/call": 154,
+    "other": 220,
+    "storage16": 157
+   },
+   "game": {
+    "stack/call": 137,
+    "other": 47
+   },
+   "player": {
+    "stack/call": 645,
+    "other": 479,
+    "storage16": 398,
+    "compare16": 18,
+    "arithmetic16": 522
+   },
+   "actors": {
+    "other": 901,
+    "stack/call": 54,
+    "storage16": 72,
+    "arithmetic16": 261
+   },
+   "sight": {
+    "other": 231,
+    "storage16": 174,
+    "compare16": 281,
+    "stack/call": 44
+   },
+   "shots": {
+    "stack/call": 407,
+    "other": 3867,
+    "storage16": 356,
+    "compare16": 2500,
+    "arithmetic16": 2248
+   },
+   "contacts": {
+    "other": 296,
+    "storage16": 51,
+    "stack/call": 613,
+    "compare16": 74,
+    "arithmetic16": 40
+   },
+   "effect": {
+    "other": 103,
+    "stack/call": 6
+   },
+   "camera": {
+    "stack/call": 18,
+    "storage16": 765,
+    "arithmetic16": 536,
+    "compare16": 866,
+    "other": 28
+   },
+   "prepare": {
+    "other": 1835,
+    "compare16": 4114,
+    "stack/call": 186
+   },
+   "oam": {
+    "other": 2386,
+    "storage16": 829,
+    "arithmetic16": 1561,
+    "compare16": 2056,
+    "stack/call": 162
+   },
+   "hud": {
+    "storage16": 157,
+    "other": 321,
+    "compare16": 1656,
+    "arithmetic16": 522,
+    "stack/call": 18
+   },
+   "wait": {
+    "other": 24911,
+    "stack/call": 6
+   },
+   "dma": {
+    "other": 12,
+    "stack/call": 520
+   },
+   "transfer": {
+    "other": 522,
+    "stack/call": 16
+   },
+   "scroll": {
+    "other": 24,
+    "stack/call": 6
+   },
+   "commit": {
+    "storage16": 499,
+    "stack/call": 6
+   }
+  },
+  "by_form": {
+   "driver": {
+    "user_JSR": 90,
+    "byte_assignment": 196,
+    "other": 12,
+    "user_RTS": 24,
+    "stack/call": 40,
+    "byte_IF": 12,
+    "storage16": 157
+   },
+   "game": {
+    "explicit_stack": 101,
+    "other": 20,
+    "byte_assignment": 27,
+    "user_JSR": 30,
+    "user_RTS": 6
+   },
+   "player": {
+    "user_JSR": 24,
+    "byte_assignment": 133,
+    "byte_IF": 222,
+    "explicit_stack": 591,
+    "user_RTS": 30,
+    "other": 56,
+    "storage16": 398,
+    "direct_if": 18,
+    "arithmetic16": 522,
+    "word_constant": 20,
+    "shift_or_shift_expression": 28,
+    "static_byte_seed": 20
+   },
+   "actors": {
+    "word_constant": 90,
+    "byte_assignment": 434,
+    "byte_IF": 176,
+    "user_JSR": 24,
+    "direct_read": 34,
+    "other": 201,
+    "user_RTS": 30,
+    "direct_write": 38,
+    "arithmetic16": 261
+   },
+   "sight": {
+    "byte_assignment": 149,
+    "byte_IF": 66,
+    "storage16": 157,
+    "word_constant": 10,
+    "direct_read": 17,
+    "compare16": 281,
+    "other": 6,
+    "explicit_stack": 38,
+    "user_RTS": 6
+   },
+   "shots": {
+    "explicit_stack": 113,
+    "byte_IF": 1236,
+    "word_constant": 290,
+    "user_JSR": 144,
+    "byte_assignment": 1740,
+    "direct_read": 204,
+    "compare16": 2212,
+    "arithmetic16": 2088,
+    "other": 409,
+    "shift_or_shift_expression": 112,
+    "static_byte_seed": 80,
+    "user_RTS": 150,
+    "direct_write": 152,
+    "direct_if": 288,
+    "direct_sub": 160
+   },
+   "contacts": {
+    "word_constant": 30,
+    "byte_assignment": 192,
+    "byte_IF": 62,
+    "direct_read": 51,
+    "stack/call": 156,
+    "user_JSR": 18,
+    "explicit_stack": 415,
+    "direct_if": 74,
+    "direct_sub": 40,
+    "other": 12,
+    "user_RTS": 24
+   },
+   "effect": {
+    "byte_assignment": 55,
+    "byte_IF": 48,
+    "user_RTS": 6
+   },
+   "camera": {
+    "user_JSR": 6,
+    "storage16": 765,
+    "arithmetic16": 536,
+    "direct_if": 36,
+    "compare16": 830,
+    "user_RTS": 12,
+    "word_constant": 10,
+    "byte_assignment": 15,
+    "other": 3
+   },
+   "prepare": {
+    "shift_or_shift_expression": 26,
+    "byte_assignment": 303,
+    "compare16": 4114,
+    "byte_IF": 288,
+    "static_byte_seed": 196,
+    "user_JSR": 90,
+    "other": 1022,
+    "user_RTS": 96
+   },
+   "oam": {
+    "word_constant": 20,
+    "storage16": 829,
+    "byte_IF": 502,
+    "byte_assignment": 1229,
+    "other": 635,
+    "arithmetic16": 1561,
+    "direct_if": 126,
+    "compare16": 1930,
+    "user_JSR": 78,
+    "user_RTS": 84
+   },
+   "hud": {
+    "storage16": 157,
+    "byte_assignment": 98,
+    "compare16": 1656,
+    "arithmetic16": 522,
+    "other": 181,
+    "byte_IF": 42,
+    "user_JSR": 6,
+    "user_RTS": 12
+   },
+   "wait": {
+    "other": 24911,
+    "user_RTS": 6
+   },
+   "dma": {
+    "other": 12,
+    "user_RTS": 520
+   },
+   "transfer": {
+    "other": 522,
+    "explicit_stack": 4,
+    "user_RTS": 12
+   },
+   "scroll": {
+    "other": 24,
+    "user_RTS": 6
+   },
+   "commit": {
+    "storage16": 499,
+    "user_RTS": 6
+   }
+  },
+  "exclusive": {
+   "tick": 76,
+   "sample": 193,
+   "game": 184,
+   "player": 754,
+   "decide": 147,
+   "move": 945,
+   "tile": 1090,
+   "actors": 219,
+   "actor": 514,
+   "step": 555,
+   "sight": 730,
+   "shots": 352,
+   "advance": 6128,
+   "hit": 2024,
+   "contacts": 521,
+   "overlap": 426,
+   "resolve": 127,
+   "effect": 109,
+   "stage": 50,
+   "camera": 649,
+   "project": 1564,
+   "prepare": 5385,
+   "tilepair": 750,
+   "oamprep": 6344,
+   "oamwrite": 650,
+   "hudprep": 2493,
+   "hudwrite": 181,
+   "publish": 212,
+   "fresh": 24917,
+   "dma": 532,
+   "stripes": 16,
+   "transfer": 522,
+   "scroll": 30,
+   "commit": 505
+  },
+  "inclusive": {
+   "sample": 193,
+   "decide": 147,
+   "tile": 1090,
+   "move": 1161,
+   "player": 2062,
+   "step": 555,
+   "actor": 1069,
+   "actors": 1288,
+   "sight": 730,
+   "hit": 2024,
+   "advance": 9026,
+   "shots": 9378,
+   "overlap": 426,
+   "resolve": 127,
+   "contacts": 1074,
+   "game": 14716,
+   "effect": 109,
+   "project": 1564,
+   "camera": 2213,
+   "tilepair": 750,
+   "prepare": 6135,
+   "oamwrite": 650,
+   "oamprep": 6994,
+   "hudwrite": 181,
+   "hudprep": 2674,
+   "stage": 18066,
+   "fresh": 24917,
+   "dma": 532,
+   "stripes": 16,
+   "transfer": 522,
+   "scroll": 30,
+   "commit": 505,
+   "publish": 26734,
+   "tick": 59894
+  },
+  "calls": {
+   "tick>sample": 1,
+   "tick>game": 1,
+   "game>player": 1,
+   "player>decide": 1,
+   "player>move": 1,
+   "move>tile": 2,
+   "game>actors": 1,
+   "actors>actor": 2,
+   "actor>step": 2,
+   "game>sight": 1,
+   "game>shots": 1,
+   "shots>advance": 8,
+   "advance>tile": 8,
+   "advance>hit": 8,
+   "game>contacts": 1,
+   "contacts>overlap": 2,
+   "contacts>resolve": 1,
+   "tick>effect": 1,
+   "tick>stage": 1,
+   "stage>camera": 1,
+   "camera>project": 1,
+   "stage>prepare": 1,
+   "prepare>tilepair": 15,
+   "stage>oamprep": 1,
+   "oamprep>oamwrite": 13,
+   "stage>hudprep": 1,
+   "hudprep>hudwrite": 1,
+   "tick>publish": 1,
+   "publish>fresh": 1,
+   "publish>dma": 1,
+   "publish>stripes": 1,
+   "publish>transfer": 1,
+   "publish>scroll": 1,
+   "publish>commit": 1
+  },
+  "nmi": 2,
+  "dma_stall": 514,
+  "unmatched": 0,
+  "negative_misclass_rejected": true,
+  "state": {
+   "pad": 128,
+   "before": {
+    "x": 363,
+    "y": 180,
+    "score": 200,
+    "phase": 0,
+    "event": 0,
+    "actors": [
+     [
+      363,
+      180,
+      257,
+      0
+     ],
+     [
+      324,
+      139,
+      258,
+      9
+     ],
+     [
+      283,
+      180,
+      257,
+      9
+     ],
+     [
+      273,
+      180,
+      3,
+      13
+     ],
+     [
+      518,
+      180,
+      3,
+      2
+     ]
+    ],
+    "shots": [
+     [
+      448,
+      184,
+      257
+     ],
+     [
+      665,
+      184,
+      257
+     ],
+     [
+      634,
+      184,
+      257
+     ],
+     [
+      510,
+      184,
+      257
+     ],
+     [
+      280,
+      207,
+      2
+     ],
+     [
+      280,
+      207,
+      2
+     ],
+     [
+      280,
+      207,
+      2
+     ],
+     [
+      280,
+      207,
+      2
+     ]
+    ]
+   },
+   "after": {
+    "x": 364,
+    "y": 180,
+    "score": 200,
+    "phase": 0,
+    "event": 0,
+    "actors": [
+     [
+      364,
+      180,
+      257,
+      0
+     ],
+     [
+      324,
+      140,
+      258,
+      8
+     ],
+     [
+      284,
+      180,
+      257,
+      8
+     ],
+     [
+      273,
+      180,
+      3,
+      13
+     ],
+     [
+      518,
+      180,
+      3,
+      2
+     ]
+    ],
+    "shots": [
+     [
+      450,
+      184,
+      257
+     ],
+     [
+      667,
+      184,
+      257
+     ],
+     [
+      636,
+      184,
+      257
+     ],
+     [
+      512,
+      184,
+      257
+     ],
+     [
+      280,
+      207,
+      2
+     ],
+     [
+      280,
+      207,
+      2
+     ],
+     [
+      280,
+      207,
+      2
+     ],
+     [
+      280,
+      207,
+      2
+     ]
+    ]
+   }
+  },
+  "p0_procedures": {
+   "tick": [
+    76,
+    59890
+   ],
+   "sample": [
+    193,
+    193
+   ],
+   "game": [
+    184,
+    26623
+   ],
+   "player": [
+    754,
+    2318
+   ],
+   "decide": [
+    147,
+    147
+   ],
+   "move": [
+    1201,
+    1417
+   ],
+   "tile": [
+    1090,
+    1090
+   ],
+   "actors": [
+    219,
+    1876
+   ],
+   "actor": [
+    1102,
+    1657
+   ],
+   "step": [
+    555,
+    555
+   ],
+   "sight": [
+    871,
+    871
+   ],
+   "shots": [
+    352,
+    18353
+   ],
+   "advance": [
+    7916,
+    18001
+   ],
+   "hit": [
+    9211,
+    9211
+   ],
+   "contacts": [
+    662,
+    3021
+   ],
+   "overlap": [
+    2232,
+    2232
+   ],
+   "resolve": [
+    127,
+    127
+   ],
+   "effect": [
+    109,
+    109
+   ],
+   "stage": [
+    50,
+    20400
+   ],
+   "camera": [
+    649,
+    2735
+   ],
+   "project": [
+    2086,
+    2086
+   ],
+   "prepare": [
+    5385,
+    6135
+   ],
+   "tilepair": [
+    750,
+    750
+   ],
+   "oamprep": [
+    8156,
+    8806
+   ],
+   "oamwrite": [
+    650,
+    650
+   ],
+   "hudprep": [
+    2493,
+    2674
+   ],
+   "hudwrite": [
+    181,
+    181
+   ],
+   "publish": [
+    212,
+    12489
+   ],
+   "fresh": [
+    10672,
+    10672
+   ],
+   "dma": [
+    532,
+    532
+   ],
+   "stripes": [
+    16,
+    16
+   ],
+   "transfer": [
+    522,
+    522
+   ],
+   "scroll": [
+    30,
+    30
+   ],
+   "commit": [
+    505,
+    505
+   ]
+  },
+  "direct_count_cycles": {
+   "if": [
+    30,
+    542
+   ],
+   "read": [
+    18,
+    306
+   ],
+   "sub": [
+    10,
+    200
+   ],
+   "write": [
+    10,
+    190
+   ]
+  },
+  "signed_if_prior_cycles": 540,
+  "predicates": {
+   "sight:404:%=P==A": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "b356",
+    "backedges": {}
+   },
+   "advance:279:%=X==767": {
+    "true": 0,
+    "false": 8,
+    "body_exit_jmp": "abef",
+    "backedges": {}
+   },
+   "project:566:%=K>512": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "b86a",
+    "backedges": {}
+   },
+   "project:567:%=N>16": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "b8d1",
+    "backedges": {}
+   },
+   "camera:573:%=N>L": {
+    "true": 1,
+    "false": 0,
+    "body_exit_jmp": "b930",
+    "backedges": {}
+   },
+   "prepare:585:*=IL<28": {
+    "true": 14,
+    "false": 1,
+    "body_exit_jmp": "b9af",
+    "backedges": {
+     "b9f9": 14
+    }
+   },
+   "oamprep:610:%=X>255": {
+    "true": 3,
+    "false": 4,
+    "body_exit_jmp": "bb14",
+    "backedges": {}
+   },
+   "hudprep:652:*=R>=10000": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "bd49",
+    "backedges": {
+     "bd69": 0
+    }
+   },
+   "hudprep:653:*=R>=1000": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "bd86",
+    "backedges": {
+     "bda6": 0
+    }
+   },
+   "hudprep:654:*=R>=100": {
+    "true": 2,
+    "false": 1,
+    "body_exit_jmp": "bdc3",
+    "backedges": {
+     "bde3": 2
+    }
+   },
+   "hudprep:655:*=R>=10": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "be00",
+    "backedges": {
+     "be20": 0
+    }
+   }
+  },
+  "helper_calls": {
+   "rt_add": 11,
+   "rt_sub": 11
+  },
+  "helper_call_cycle_histogram": {
+   "121": 22
+  },
+  "helper_overlap": {
+   "immediate": 13,
+   "immediate:cost": 1573,
+   "storage_sub": 7,
+   "storage_sub:cost": 847
+  },
+  "y_first": {
+   "active": 8,
+   "x0y1": 8,
+   "omitted_x_measured": 0,
+   "added_y_static": 312,
+   "saving_static": -312
+  }
+ },
+ "natural/193": {
+  "scopes": {
+   "driver": 510,
+   "game": 184,
+   "player": 1734,
+   "actors": 14626,
+   "sight": 1014,
+   "shots": 6797,
+   "contacts": 2458,
+   "effect": 109,
+   "camera": 2231,
+   "nmi": 196,
+   "oam": 8156,
+   "hud": 1592,
+   "wait": 18867,
+   "dma": 531,
+   "scroll": 30,
+   "commit": 505
+  },
+  "by_scope": {
+   "driver": {
+    "stack/call": 136,
+    "other": 217,
+    "storage16": 157
+   },
+   "game": {
+    "stack/call": 137,
+    "other": 47
+   },
+   "player": {
+    "stack/call": 633,
+    "other": 334,
+    "storage16": 227,
+    "compare16": 18,
+    "arithmetic16": 522
+   },
+   "actors": {
+    "other": 5429,
+    "stack/call": 546,
+    "storage16": 666,
+    "compare16": 2441,
+    "arithmetic16": 5544
+   },
+   "sight": {
+    "other": 226,
+    "storage16": 191,
+    "compare16": 553,
+    "stack/call": 44
+   },
+   "shots": {
+    "stack/call": 419,
+    "other": 4710,
+    "storage16": 628,
+    "compare16": 720,
+    "arithmetic16": 320
+   },
+   "contacts": {
+    "other": 540,
+    "storage16": 153,
+    "stack/call": 1417,
+    "compare16": 228,
+    "arithmetic16": 120
+   },
+   "effect": {
+    "other": 103,
+    "stack/call": 6
+   },
+   "camera": {
+    "stack/call": 18,
+    "storage16": 765,
+    "arithmetic16": 536,
+    "compare16": 882,
+    "other": 30
+   },
+   "oam": {
+    "other": 2332,
+    "storage16": 1021,
+    "arithmetic16": 2007,
+    "compare16": 2634,
+    "stack/call": 162
+   },
+   "hud": {
+    "storage16": 157,
+    "other": 311,
+    "compare16": 1106,
+    "stack/call": 18
+   },
+   "wait": {
+    "other": 18861,
+    "stack/call": 6
+   },
+   "dma": {
+    "other": 12,
+    "stack/call": 519
+   },
+   "scroll": {
+    "other": 24,
+    "stack/call": 6
+   },
+   "commit": {
+    "storage16": 499,
+    "stack/call": 6
+   }
+  },
+  "by_form": {
+   "driver": {
+    "user_JSR": 72,
+    "byte_assignment": 189,
+    "other": 12,
+    "user_RTS": 24,
+    "stack/call": 40,
+    "byte_IF": 16,
+    "storage16": 157
+   },
+   "game": {
+    "explicit_stack": 101,
+    "other": 20,
+    "byte_assignment": 27,
+    "user_JSR": 30,
+    "user_RTS": 6
+   },
+   "player": {
+    "user_JSR": 18,
+    "byte_assignment": 101,
+    "byte_IF": 156,
+    "explicit_stack": 591,
+    "user_RTS": 24,
+    "other": 42,
+    "storage16": 227,
+    "direct_if": 18,
+    "arithmetic16": 522,
+    "word_constant": 10,
+    "shift_or_shift_expression": 14,
+    "static_byte_seed": 11
+   },
+   "actors": {
+    "word_constant": 800,
+    "byte_assignment": 1845,
+    "byte_IF": 1589,
+    "user_JSR": 270,
+    "direct_read": 119,
+    "direct_if": 250,
+    "direct_sub": 60,
+    "other": 807,
+    "arithmetic16": 5484,
+    "user_RTS": 276,
+    "shift_or_shift_expression": 224,
+    "static_byte_seed": 164,
+    "compare16": 2191,
+    "direct_write": 76,
+    "storage16": 471
+   },
+   "sight": {
+    "byte_assignment": 147,
+    "byte_IF": 63,
+    "storage16": 157,
+    "word_constant": 10,
+    "direct_read": 34,
+    "compare16": 553,
+    "other": 6,
+    "explicit_stack": 38,
+    "user_RTS": 6
+   },
+   "shots": {
+    "explicit_stack": 113,
+    "byte_IF": 1446,
+    "word_constant": 330,
+    "user_JSR": 150,
+    "byte_assignment": 2348,
+    "other": 394,
+    "user_RTS": 156,
+    "direct_read": 476,
+    "shift_or_shift_expression": 112,
+    "static_byte_seed": 80,
+    "direct_write": 152,
+    "direct_if": 720,
+    "direct_sub": 320
+   },
+   "contacts": {
+    "word_constant": 30,
+    "byte_assignment": 407,
+    "byte_IF": 91,
+    "direct_read": 153,
+    "stack/call": 308,
+    "user_JSR": 42,
+    "explicit_stack": 1019,
+    "direct_if": 228,
+    "direct_sub": 120,
+    "user_RTS": 48,
+    "other": 12
+   },
+   "effect": {
+    "byte_assignment": 55,
+    "byte_IF": 48,
+    "user_RTS": 6
+   },
+   "camera": {
+    "user_JSR": 6,
+    "storage16": 765,
+    "arithmetic16": 536,
+    "direct_if": 52,
+    "word_constant": 30,
+    "compare16": 830,
+    "user_RTS": 12
+   },
+   "oam": {
+    "word_constant": 20,
+    "storage16": 1021,
+    "byte_IF": 466,
+    "byte_assignment": 1217,
+    "other": 629,
+    "arithmetic16": 2007,
+    "direct_if": 162,
+    "compare16": 2472,
+    "user_JSR": 78,
+    "user_RTS": 84
+   },
+   "hud": {
+    "storage16": 157,
+    "byte_assignment": 98,
+    "compare16": 1106,
+    "byte_IF": 38,
+    "user_JSR": 6,
+    "other": 175,
+    "user_RTS": 12
+   },
+   "wait": {
+    "other": 18861,
+    "user_RTS": 6
+   },
+   "dma": {
+    "other": 12,
+    "user_RTS": 519
+   },
+   "scroll": {
+    "other": 24,
+    "user_RTS": 6
+   },
+   "commit": {
+    "storage16": 499,
+    "user_RTS": 6
+   }
+  },
+  "exclusive": {
+   "tick": 76,
+   "sample": 193,
+   "game": 184,
+   "player": 567,
+   "decide": 147,
+   "move": 921,
+   "tile": 2663,
+   "actors": 227,
+   "actor": 1569,
+   "nearest": 1432,
+   "step": 1308,
+   "choose": 7628,
+   "option": 762,
+   "sight": 1014,
+   "shots": 396,
+   "tryfire": 213,
+   "advance": 1980,
+   "hit": 3344,
+   "contacts": 1027,
+   "overlap": 1304,
+   "resolve": 127,
+   "effect": 109,
+   "stage": 39,
+   "camera": 651,
+   "project": 1580,
+   "oamprep": 7506,
+   "oamwrite": 650,
+   "hudprep": 1411,
+   "hudwrite": 181,
+   "publish": 202,
+   "fresh": 18867,
+   "dma": 531,
+   "scroll": 30,
+   "commit": 505
+  },
+  "inclusive": {
+   "sample": 193,
+   "decide": 147,
+   "tile": 2663,
+   "move": 1020,
+   "player": 1734,
+   "nearest": 1432,
+   "option": 2462,
+   "choose": 10090,
+   "step": 11398,
+   "actor": 14399,
+   "actors": 14626,
+   "sight": 1014,
+   "tryfire": 213,
+   "advance": 6188,
+   "hit": 3344,
+   "shots": 6797,
+   "overlap": 1304,
+   "resolve": 127,
+   "contacts": 2458,
+   "game": 26813,
+   "effect": 109,
+   "project": 1580,
+   "camera": 2231,
+   "oamwrite": 650,
+   "oamprep": 8156,
+   "hudwrite": 181,
+   "hudprep": 1592,
+   "stage": 12018,
+   "fresh": 18867,
+   "dma": 531,
+   "scroll": 30,
+   "commit": 505,
+   "publish": 20135,
+   "tick": 59344
+  },
+  "calls": {
+   "tick>sample": 1,
+   "tick>game": 1,
+   "game>player": 1,
+   "player>decide": 1,
+   "player>move": 1,
+   "move>tile": 1,
+   "game>actors": 1,
+   "actors>actor": 4,
+   "actor>nearest": 1,
+   "actor>step": 4,
+   "step>choose": 4,
+   "choose>option": 16,
+   "option>tile": 16,
+   "game>sight": 1,
+   "game>shots": 1,
+   "shots>tryfire": 1,
+   "shots>advance": 8,
+   "advance>tile": 8,
+   "advance>hit": 8,
+   "game>contacts": 1,
+   "contacts>overlap": 6,
+   "contacts>resolve": 1,
+   "tick>effect": 1,
+   "tick>stage": 1,
+   "stage>camera": 1,
+   "camera>project": 1,
+   "stage>oamprep": 1,
+   "oamprep>oamwrite": 13,
+   "stage>hudprep": 1,
+   "hudprep>hudwrite": 1,
+   "tick>publish": 1,
+   "publish>fresh": 1,
+   "publish>dma": 1,
+   "publish>scroll": 1,
+   "publish>commit": 1
+  },
+  "nmi": 2,
+  "dma_stall": 513,
+  "unmatched": 0,
+  "negative_misclass_rejected": true,
+  "state": {
+   "pad": 128,
+   "before": {
+    "x": 24,
+    "y": 196,
+    "score": 0,
+    "phase": 0,
+    "event": 0,
+    "actors": [
+     [
+      24,
+      196,
+      257,
+      0
+     ],
+     [
+      276,
+      116,
+      258,
+      0
+     ],
+     [
+      52,
+      180,
+      259,
+      0
+     ],
+     [
+      276,
+      180,
+      258,
+      0
+     ],
+     [
+      596,
+      180,
+      258,
+      0
+     ]
+    ],
+    "shots": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      280,
+      153,
+      258
+     ],
+     [
+      280,
+      152,
+      258
+     ],
+     [
+      280,
+      151,
+      258
+     ],
+     [
+      280,
+      150,
+      258
+     ]
+    ]
+   },
+   "after": {
+    "x": 24,
+    "y": 196,
+    "score": 0,
+    "phase": 0,
+    "event": 0,
+    "actors": [
+     [
+      24,
+      196,
+      257,
+      0
+     ],
+     [
+      276,
+      117,
+      258,
+      15
+     ],
+     [
+      51,
+      180,
+      259,
+      15
+     ],
+     [
+      276,
+      181,
+      258,
+      15
+     ],
+     [
+      595,
+      180,
+      259,
+      15
+     ]
+    ],
+    "shots": [
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      0,
+      0,
+      0
+     ],
+     [
+      280,
+      155,
+      258
+     ],
+     [
+      280,
+      154,
+      258
+     ],
+     [
+      280,
+      153,
+      258
+     ],
+     [
+      280,
+      152,
+      258
+     ]
+    ]
+   }
+  },
+  "direct_count_cycles": {
+   "if": [
+    79,
+    1430
+   ],
+   "read": [
+    46,
+    782
+   ],
+   "sub": [
+    25,
+    500
+   ],
+   "write": [
+    12,
+    228
+   ]
+  },
+  "predicates": {
+   "choose:114:%=X<=751": {
+    "true": 4,
+    "false": 0,
+    "body_exit_jmp": "a5d7",
+    "backedges": {}
+   },
+   "choose:115:%=I>P": {
+    "true": 0,
+    "false": 4,
+    "body_exit_jmp": "a62c",
+    "backedges": {}
+   },
+   "sight:404:%=P==A": {
+    "true": 1,
+    "false": 1,
+    "body_exit_jmp": "b356",
+    "backedges": {}
+   },
+   "project:566:%=K>512": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "b86a",
+    "backedges": {}
+   },
+   "project:567:%=N>16": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "b8d1",
+    "backedges": {}
+   },
+   "camera:573:%=N>L": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "b930",
+    "backedges": {}
+   },
+   "oamprep:610:%=X>255": {
+    "true": 7,
+    "false": 2,
+    "body_exit_jmp": "bb14",
+    "backedges": {}
+   },
+   "hudprep:652:*=R>=10000": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "bd49",
+    "backedges": {
+     "bd69": 0
+    }
+   },
+   "hudprep:653:*=R>=1000": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "bd86",
+    "backedges": {
+     "bda6": 0
+    }
+   },
+   "hudprep:654:*=R>=100": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "bdc3",
+    "backedges": {
+     "bde3": 0
+    }
+   },
+   "hudprep:655:*=R>=10": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "be00",
+    "backedges": {
+     "be20": 0
+    }
+   }
+  },
+  "helper_calls": {
+   "rt_add": 13,
+   "rt_sub": 21
+  },
+  "helper_call_cycle_histogram": {
+   "121": 34
+  },
+  "helper_overlap": {
+   "immediate": 20,
+   "immediate:cost": 2420,
+   "storage_sub": 9,
+   "storage_sub:cost": 1089
+  },
+  "y_first": {
+   "active": 24,
+   "x0y0": 16,
+   "omitted_x_measured": 1688,
+   "added_y_static": 656,
+   "x1y0": 8,
+   "saving_static": 1032
+  }
+ },
+ "peak/2": {
+  "scopes": {
+   "driver": 531,
+   "game": 184,
+   "player": 2062,
+   "actors": 14412,
+   "sight": 1404,
+   "shots": 19296,
+   "nmi": 294,
+   "contacts": 2428,
+   "effect": 109,
+   "camera": 2213,
+   "prepare": 6135,
+   "oam": 10728,
+   "hud": 1592,
+   "wait": 26886,
+   "dma": 531,
+   "transfer": 538,
+   "scroll": 30,
+   "commit": 505
+  },
+  "by_scope": {
+   "driver": {
+    "stack/call": 154,
+    "other": 220,
+    "storage16": 157
+   },
+   "game": {
+    "stack/call": 137,
+    "other": 47
+   },
+   "player": {
+    "stack/call": 645,
+    "other": 479,
+    "storage16": 398,
+    "compare16": 18,
+    "arithmetic16": 522
+   },
+   "actors": {
+    "other": 5211,
+    "stack/call": 546,
+    "storage16": 666,
+    "compare16": 2445,
+    "arithmetic16": 5544
+   },
+   "sight": {
+    "other": 319,
+    "storage16": 208,
+    "compare16": 833,
+    "stack/call": 44
+   },
+   "shots": {
+    "stack/call": 599,
+    "other": 7489,
+    "storage16": 1256,
+    "compare16": 5536,
+    "arithmetic16": 4416
+   },
+   "contacts": {
+    "other": 508,
+    "storage16": 153,
+    "stack/call": 1417,
+    "compare16": 230,
+    "arithmetic16": 120
+   },
+   "effect": {
+    "other": 103,
+    "stack/call": 6
+   },
+   "camera": {
+    "stack/call": 18,
+    "storage16": 765,
+    "arithmetic16": 536,
+    "compare16": 866,
+    "other": 28
+   },
+   "prepare": {
+    "other": 1835,
+    "compare16": 4114,
+    "stack/call": 186
+   },
+   "oam": {
+    "other": 2464,
+    "storage16": 1405,
+    "arithmetic16": 2899,
+    "compare16": 3798,
+    "stack/call": 162
+   },
+   "hud": {
+    "storage16": 157,
+    "other": 311,
+    "compare16": 1106,
+    "stack/call": 18
+   },
+   "wait": {
+    "other": 26880,
+    "stack/call": 6
+   },
+   "dma": {
+    "other": 12,
+    "stack/call": 519
+   },
+   "transfer": {
+    "other": 522,
+    "stack/call": 16
+   },
+   "scroll": {
+    "other": 24,
+    "stack/call": 6
+   },
+   "commit": {
+    "storage16": 499,
+    "stack/call": 6
+   }
+  },
+  "by_form": {
+   "driver": {
+    "user_JSR": 90,
+    "byte_assignment": 196,
+    "other": 12,
+    "user_RTS": 24,
+    "stack/call": 40,
+    "byte_IF": 12,
+    "storage16": 157
+   },
+   "game": {
+    "explicit_stack": 101,
+    "other": 20,
+    "byte_assignment": 27,
+    "user_JSR": 30,
+    "user_RTS": 6
+   },
+   "player": {
+    "user_JSR": 24,
+    "byte_assignment": 133,
+    "byte_IF": 222,
+    "explicit_stack": 591,
+    "user_RTS": 30,
+    "other": 56,
+    "storage16": 398,
+    "direct_if": 18,
+    "arithmetic16": 522,
+    "word_constant": 20,
+    "shift_or_shift_expression": 28,
+    "static_byte_seed": 20
+   },
+   "actors": {
+    "word_constant": 800,
+    "byte_assignment": 1760,
+    "byte_IF": 1485,
+    "user_JSR": 270,
+    "direct_read": 119,
+    "direct_if": 252,
+    "direct_sub": 60,
+    "arithmetic16": 5484,
+    "other": 774,
+    "user_RTS": 276,
+    "shift_or_shift_expression": 224,
+    "static_byte_seed": 168,
+    "compare16": 2193,
+    "direct_write": 76,
+    "storage16": 471
+   },
+   "sight": {
+    "byte_assignment": 225,
+    "byte_IF": 78,
+    "storage16": 157,
+    "word_constant": 10,
+    "direct_read": 51,
+    "compare16": 833,
+    "other": 6,
+    "explicit_stack": 38,
+    "user_RTS": 6
+   },
+   "shots": {
+    "explicit_stack": 113,
+    "byte_IF": 2170,
+    "word_constant": 570,
+    "user_JSR": 240,
+    "byte_assignment": 3560,
+    "direct_read": 952,
+    "compare16": 4384,
+    "arithmetic16": 4176,
+    "other": 797,
+    "shift_or_shift_expression": 224,
+    "static_byte_seed": 168,
+    "user_RTS": 246,
+    "direct_write": 304,
+    "direct_if": 1152,
+    "direct_sub": 240
+   },
+   "contacts": {
+    "word_constant": 30,
+    "byte_assignment": 396,
+    "byte_IF": 70,
+    "direct_read": 153,
+    "stack/call": 308,
+    "user_JSR": 42,
+    "explicit_stack": 1019,
+    "direct_if": 230,
+    "direct_sub": 120,
+    "other": 12,
+    "user_RTS": 48
+   },
+   "effect": {
+    "byte_assignment": 55,
+    "byte_IF": 48,
+    "user_RTS": 6
+   },
+   "camera": {
+    "user_JSR": 6,
+    "storage16": 765,
+    "arithmetic16": 536,
+    "direct_if": 36,
+    "compare16": 830,
+    "user_RTS": 12,
+    "word_constant": 10,
+    "byte_assignment": 15,
+    "other": 3
+   },
+   "prepare": {
+    "shift_or_shift_expression": 26,
+    "byte_assignment": 303,
+    "compare16": 4114,
+    "byte_IF": 288,
+    "static_byte_seed": 196,
+    "user_JSR": 90,
+    "other": 1022,
+    "user_RTS": 96
+   },
+   "oam": {
+    "word_constant": 20,
+    "storage16": 1405,
+    "byte_IF": 522,
+    "byte_assignment": 1281,
+    "other": 641,
+    "arithmetic16": 2899,
+    "direct_if": 226,
+    "compare16": 3572,
+    "user_JSR": 78,
+    "user_RTS": 84
+   },
+   "hud": {
+    "storage16": 157,
+    "byte_assignment": 98,
+    "compare16": 1106,
+    "byte_IF": 38,
+    "user_JSR": 6,
+    "other": 175,
+    "user_RTS": 12
+   },
+   "wait": {
+    "other": 26880,
+    "user_RTS": 6
+   },
+   "dma": {
+    "other": 12,
+    "user_RTS": 519
+   },
+   "transfer": {
+    "other": 522,
+    "explicit_stack": 4,
+    "user_RTS": 12
+   },
+   "scroll": {
+    "other": 24,
+    "user_RTS": 6
+   },
+   "commit": {
+    "storage16": 499,
+    "user_RTS": 6
+   }
+  },
+  "exclusive": {
+   "tick": 76,
+   "sample": 193,
+   "game": 184,
+   "player": 754,
+   "decide": 147,
+   "move": 945,
+   "tile": 3536,
+   "actors": 227,
+   "actor": 1569,
+   "nearest": 1390,
+   "step": 1268,
+   "choose": 7635,
+   "option": 659,
+   "sight": 1404,
+   "shots": 352,
+   "advance": 11944,
+   "hit": 5344,
+   "contacts": 1027,
+   "overlap": 1274,
+   "resolve": 127,
+   "effect": 109,
+   "stage": 50,
+   "camera": 649,
+   "project": 1564,
+   "prepare": 5385,
+   "tilepair": 750,
+   "oamprep": 10078,
+   "oamwrite": 650,
+   "hudprep": 1411,
+   "hudwrite": 181,
+   "publish": 212,
+   "fresh": 26886,
+   "dma": 531,
+   "stripes": 16,
+   "transfer": 522,
+   "scroll": 30,
+   "commit": 505
+  },
+  "inclusive": {
+   "sample": 193,
+   "decide": 147,
+   "tile": 3536,
+   "move": 1161,
+   "player": 2062,
+   "nearest": 1390,
+   "option": 2323,
+   "choose": 9958,
+   "step": 11226,
+   "actor": 14185,
+   "actors": 14412,
+   "sight": 1404,
+   "hit": 5344,
+   "advance": 18944,
+   "shots": 19296,
+   "overlap": 1274,
+   "resolve": 127,
+   "contacts": 2428,
+   "game": 39786,
+   "effect": 109,
+   "project": 1564,
+   "camera": 2213,
+   "tilepair": 750,
+   "prepare": 6135,
+   "oamwrite": 650,
+   "oamprep": 10728,
+   "hudwrite": 181,
+   "hudprep": 1592,
+   "stage": 20718,
+   "fresh": 26886,
+   "dma": 531,
+   "stripes": 16,
+   "transfer": 522,
+   "scroll": 30,
+   "commit": 505,
+   "publish": 28702,
+   "tick": 89584
+  },
+  "calls": {
+   "tick>sample": 1,
+   "tick>game": 1,
+   "game>player": 1,
+   "player>decide": 1,
+   "player>move": 1,
+   "move>tile": 2,
+   "game>actors": 1,
+   "actors>actor": 4,
+   "actor>nearest": 1,
+   "actor>step": 4,
+   "step>choose": 4,
+   "choose>option": 16,
+   "option>tile": 16,
+   "game>sight": 1,
+   "game>shots": 1,
+   "shots>advance": 8,
+   "advance>tile": 16,
+   "advance>hit": 16,
+   "game>contacts": 1,
+   "contacts>overlap": 6,
+   "contacts>resolve": 1,
+   "tick>effect": 1,
+   "tick>stage": 1,
+   "stage>camera": 1,
+   "camera>project": 1,
+   "stage>prepare": 1,
+   "prepare>tilepair": 15,
+   "stage>oamprep": 1,
+   "oamprep>oamwrite": 13,
+   "stage>hudprep": 1,
+   "hudprep>hudwrite": 1,
+   "tick>publish": 1,
+   "publish>fresh": 1,
+   "publish>dma": 1,
+   "publish>stripes": 1,
+   "publish>transfer": 1,
+   "publish>scroll": 1,
+   "publish>commit": 1
+  },
+  "nmi": 3,
+  "dma_stall": 513,
+  "unmatched": 0,
+  "negative_misclass_rejected": true,
+  "state": {
+   "pad": 128,
+   "before": {
+    "x": 251,
+    "y": 180,
+    "score": 0,
+    "phase": 0,
+    "event": 0,
+    "actors": [
+     [
+      251,
+      180,
+      257,
+      0
+     ],
+     [
+      228,
+      196,
+      257,
+      0
+     ],
+     [
+      148,
+      84,
+      259,
+      0
+     ],
+     [
+      372,
+      84,
+      259,
+      0
+     ],
+     [
+      692,
+      84,
+      256,
+      0
+     ]
+    ],
+    "shots": [
+     [
+      24,
+      180,
+      257
+     ],
+     [
+      48,
+      180,
+      257
+     ],
+     [
+      72,
+      180,
+      257
+     ],
+     [
+      96,
+      180,
+      257
+     ],
+     [
+      320,
+      180,
+      257
+     ],
+     [
+      352,
+      180,
+      257
+     ],
+     [
+      384,
+      180,
+      257
+     ],
+     [
+      416,
+      180,
+      257
+     ]
+    ]
+   },
+   "after": {
+    "x": 252,
+    "y": 180,
+    "score": 0,
+    "phase": 0,
+    "event": 0,
+    "actors": [
+     [
+      252,
+      180,
+      257,
+      0
+     ],
+     [
+      228,
+      195,
+      256,
+      15
+     ],
+     [
+      148,
+      83,
+      256,
+      15
+     ],
+     [
+      371,
+      84,
+      259,
+      15
+     ],
+     [
+      691,
+      84,
+      259,
+      15
+     ]
+    ],
+    "shots": [
+     [
+      26,
+      180,
+      257
+     ],
+     [
+      50,
+      180,
+      257
+     ],
+     [
+      74,
+      180,
+      257
+     ],
+     [
+      98,
+      180,
+      257
+     ],
+     [
+      322,
+      180,
+      257
+     ],
+     [
+      354,
+      180,
+      257
+     ],
+     [
+      386,
+      180,
+      257
+     ],
+     [
+      418,
+      180,
+      257
+     ]
+    ]
+   }
+  },
+  "p0_procedures": {
+   "tick": [
+    76,
+    119274
+   ],
+   "sample": [
+    193,
+    193
+   ],
+   "game": [
+    184,
+    80927
+   ],
+   "player": [
+    754,
+    2318
+   ],
+   "decide": [
+    147,
+    147
+   ],
+   "move": [
+    1201,
+    1417
+   ],
+   "tile": [
+    3536,
+    3536
+   ],
+   "actors": [
+    227,
+    20329
+   ],
+   "actor": [
+    2745,
+    20102
+   ],
+   "nearest": [
+    4077,
+    4077
+   ],
+   "step": [
+    1268,
+    13280
+   ],
+   "choose": [
+    9689,
+    12012
+   ],
+   "option": [
+    659,
+    2323
+   ],
+   "sight": [
+    1827,
+    1827
+   ],
+   "shots": [
+    352,
+    48022
+   ],
+   "advance": [
+    15520,
+    47670
+   ],
+   "hit": [
+    30494,
+    30494
+   ],
+   "contacts": [
+    1450,
+    8247
+   ],
+   "overlap": [
+    6670,
+    6670
+   ],
+   "resolve": [
+    127,
+    127
+   ],
+   "effect": [
+    109,
+    109
+   ],
+   "stage": [
+    50,
+    24590
+   ],
+   "camera": [
+    649,
+    2735
+   ],
+   "project": [
+    2086,
+    2086
+   ],
+   "prepare": [
+    5385,
+    6135
+   ],
+   "tilepair": [
+    750,
+    750
+   ],
+   "oamprep": [
+    13428,
+    14078
+   ],
+   "oamwrite": [
+    650,
+    650
+   ],
+   "hudprep": [
+    1411,
+    1592
+   ],
+   "hudwrite": [
+    181,
+    181
+   ],
+   "publish": [
+    212,
+    13379
+   ],
+   "fresh": [
+    11563,
+    11563
+   ],
+   "dma": [
+    531,
+    531
+   ],
+   "stripes": [
+    16,
+    16
+   ],
+   "transfer": [
+    522,
+    522
+   ],
+   "scroll": [
+    30,
+    30
+   ],
+   "commit": [
+    505,
+    505
+   ]
+  },
+  "direct_count_cycles": {
+   "if": [
+    102,
+    1914
+   ],
+   "read": [
+    75,
+    1275
+   ],
+   "sub": [
+    21,
+    420
+   ],
+   "write": [
+    20,
+    380
+   ]
+  },
+  "signed_if_prior_cycles": 1908,
+  "predicates": {
+   "choose:114:%=X<=751": {
+    "true": 4,
+    "false": 0,
+    "body_exit_jmp": "a5d7",
+    "backedges": {}
+   },
+   "choose:115:%=I>P": {
+    "true": 1,
+    "false": 3,
+    "body_exit_jmp": "a62c",
+    "backedges": {}
+   },
+   "sight:404:%=P==A": {
+    "true": 0,
+    "false": 3,
+    "body_exit_jmp": "b356",
+    "backedges": {}
+   },
+   "advance:279:%=X==767": {
+    "true": 0,
+    "false": 16,
+    "body_exit_jmp": "abef",
+    "backedges": {}
+   },
+   "project:566:%=K>512": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "b86a",
+    "backedges": {}
+   },
+   "project:567:%=N>16": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "b8d1",
+    "backedges": {}
+   },
+   "camera:573:%=N>L": {
+    "true": 1,
+    "false": 0,
+    "body_exit_jmp": "b930",
+    "backedges": {}
+   },
+   "prepare:585:*=IL<28": {
+    "true": 14,
+    "false": 1,
+    "body_exit_jmp": "b9af",
+    "backedges": {
+     "b9f9": 14
+    }
+   },
+   "oamprep:610:%=X>255": {
+    "true": 3,
+    "false": 10,
+    "body_exit_jmp": "bb14",
+    "backedges": {}
+   },
+   "hudprep:652:*=R>=10000": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "bd49",
+    "backedges": {
+     "bd69": 0
+    }
+   },
+   "hudprep:653:*=R>=1000": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "bd86",
+    "backedges": {
+     "bda6": 0
+    }
+   },
+   "hudprep:654:*=R>=100": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "bdc3",
+    "backedges": {
+     "bde3": 0
+    }
+   },
+   "hudprep:655:*=R>=10": {
+    "true": 0,
+    "false": 1,
+    "body_exit_jmp": "be00",
+    "backedges": {
+     "be20": 0
+    }
+   }
+  },
+  "helper_calls": {
+   "rt_add": 29,
+   "rt_sub": 25
+  },
+  "helper_call_cycle_histogram": {
+   "121": 54
+  },
+  "helper_overlap": {
+   "immediate": 36,
+   "immediate:cost": 4356,
+   "storage_sub": 13,
+   "storage_sub:cost": 1573
+  },
+  "y_first": {
+   "active": 48,
+   "x0y0": 48,
+   "omitted_x_measured": 2688,
+   "added_y_static": 1968,
+   "saving_static": 720
+  }
+ }
+}

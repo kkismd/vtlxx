@@ -1,0 +1,199 @@
+{
+ "journey": {
+  "net": {
+   "1frame": {
+    "n": 272,
+    "mean": 26554.75,
+    "median": 28317,
+    "p90": 28773,
+    "maximum": 29479,
+    "above_29780": 0
+   },
+   "1frame/clean": {
+    "n": 272,
+    "mean": 26554.75,
+    "median": 28317,
+    "p90": 28773,
+    "maximum": 29479,
+    "above_29780": 0
+   },
+   "2frame": {
+    "n": 267,
+    "mean": 36386.68,
+    "median": 36928,
+    "p90": 40775,
+    "maximum": 53669,
+    "above_29780": 267
+   },
+   "2frame/clean": {
+    "n": 251,
+    "mean": 36334.22,
+    "median": 36929,
+    "p90": 40774,
+    "maximum": 53669,
+    "above_29780": 251
+   },
+   "2frame/dirty": {
+    "n": 16,
+    "mean": 37209.69,
+    "median": 35171,
+    "p90": 43622,
+    "maximum": 46429,
+    "above_29780": 16
+   },
+   "all": {
+    "n": 539,
+    "mean": 31425.11,
+    "median": 29328,
+    "p90": 39833,
+    "maximum": 53669,
+    "above_29780": 267
+   },
+   "clean": {
+    "n": 523,
+    "mean": 31248.15,
+    "median": 29067,
+    "p90": 39833,
+    "maximum": 53669,
+    "above_29780": 251
+   },
+   "dirty": {
+    "n": 16,
+    "mean": 37209.69,
+    "median": 35171,
+    "p90": 43622,
+    "maximum": 46429,
+    "above_29780": 16
+   }
+  },
+  "hud": {
+   "unchanged": 536,
+   "unchanged_cycles": 1183322,
+   "changed": 3,
+   "changed_cycles": 8018,
+   "saving_lo": 1175788,
+   "saving_hi": 1175791
+  },
+  "hud_changed_ticks": [
+   195,
+   270,
+   539
+  ],
+  "publications": 540,
+  "min_vblank": 498,
+  "max_game": 37176
+ },
+ "natural": {
+  "net": {
+   "1frame": {
+    "n": 219,
+    "mean": 21749.04,
+    "median": 19846,
+    "p90": 28082,
+    "maximum": 29202,
+    "above_29780": 0
+   },
+   "1frame/clean": {
+    "n": 219,
+    "mean": 21749.04,
+    "median": 19846,
+    "p90": 28082,
+    "maximum": 29202,
+    "above_29780": 0
+   },
+   "2frame": {
+    "n": 14,
+    "mean": 34116.86,
+    "median": 32102,
+    "p90": 40314,
+    "maximum": 40673,
+    "above_29780": 14
+   },
+   "2frame/clean": {
+    "n": 14,
+    "mean": 34116.86,
+    "median": 32102,
+    "p90": 40314,
+    "maximum": 40673,
+    "above_29780": 14
+   },
+   "all": {
+    "n": 233,
+    "mean": 22492.17,
+    "median": 19846,
+    "p90": 28333,
+    "maximum": 40673,
+    "above_29780": 14
+   },
+   "clean": {
+    "n": 233,
+    "mean": 22492.17,
+    "median": 19846,
+    "p90": 28333,
+    "maximum": 40673,
+    "above_29780": 14
+   }
+  },
+  "hud": {
+   "unchanged": 231,
+   "unchanged_cycles": 378572,
+   "changed": 2,
+   "changed_cycles": 4257,
+   "saving_lo": 375318,
+   "saving_hi": 375320
+  },
+  "hud_changed_ticks": [
+   212,
+   233
+  ],
+  "publications": 234,
+  "min_vblank": 1039,
+  "max_game": 26813
+ },
+ "peak": {
+  "net": {
+   "3frame": {
+    "n": 1,
+    "mean": 62992.0,
+    "median": 62992,
+    "p90": 62992,
+    "maximum": 62992,
+    "above_29780": 1
+   },
+   "3frame/dirty": {
+    "n": 1,
+    "mean": 62992.0,
+    "median": 62992,
+    "p90": 62992,
+    "maximum": 62992,
+    "above_29780": 1
+   },
+   "all": {
+    "n": 1,
+    "mean": 62992.0,
+    "median": 62992,
+    "p90": 62992,
+    "maximum": 62992,
+    "above_29780": 1
+   },
+   "dirty": {
+    "n": 1,
+    "mean": 62992.0,
+    "median": 62992,
+    "p90": 62992,
+    "maximum": 62992,
+    "above_29780": 1
+   }
+  },
+  "hud": {
+   "unchanged": 1,
+   "unchanged_cycles": 1592,
+   "saving_lo": 1578,
+   "saving_hi": 1578
+  },
+  "hud_changed_ticks": [],
+  "publications": 3,
+  "min_vblank": 505,
+  "max_game": 39786
+ }
+}
