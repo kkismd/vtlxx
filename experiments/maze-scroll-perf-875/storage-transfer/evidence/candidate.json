@@ -1,0 +1,688 @@
+{
+ "products": {
+  "play": {
+   "info": {
+    "arena_bytes": 8751,
+    "source_bytes": 18408,
+    "procedures": 56,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "667865762e7a5068a391ddb5535a59a2db549dd50cd1f69b16fb971c3473ba6b",
+    "rom_sha256": "c0203b31e754a4ecc82ad5a4ccee691e6d3cd60cf3cf87dd5c4e846cda83bff8",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      11353,
+      9228
+     ],
+     "HOST_RODATA": [
+      11354,
+      11430,
+      77
+     ],
+     "HOST_BSS": [
+      11431,
+      15657,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   },
+   "map": "11eefdb7be8c7f394ec958de45c96a08546e4017729f3d06c00329bf356d90d4",
+   "labels": "22e8629fc2ff7f652643ec8aae4b65f2fa84f93c3dd3611dbc6570ebe113a8c2"
+  },
+  "metadata": {
+   "info": {
+    "arena_bytes": 8981,
+    "source_bytes": 18946,
+    "procedures": 59,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "39da188eb675777424dba6c5a9cad95380848febc537337e2c94f3c5a947a055",
+    "rom_sha256": "f66e2c78f68d85e263ddacaa0cc716679388bb5ce2888e1dfe2cb4a34a34163a",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      11353,
+      9228
+     ],
+     "HOST_RODATA": [
+      11354,
+      11430,
+      77
+     ],
+     "HOST_BSS": [
+      11431,
+      15657,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   },
+   "map": "11eefdb7be8c7f394ec958de45c96a08546e4017729f3d06c00329bf356d90d4",
+   "labels": "22e8629fc2ff7f652643ec8aae4b65f2fa84f93c3dd3611dbc6570ebe113a8c2"
+  },
+  "peak": {
+   "info": {
+    "arena_bytes": 9502,
+    "source_bytes": 19196,
+    "procedures": 59,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "e4d253241cbfd813005b6486b5dab6bb2fae892bc081f504b01020a999112e9c",
+    "rom_sha256": "745e04609a5cee3011489617f65dcc4e4fefabc6acaf89711212847fead5c38e",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      11353,
+      9228
+     ],
+     "HOST_RODATA": [
+      11354,
+      11430,
+      77
+     ],
+     "HOST_BSS": [
+      11431,
+      15657,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   },
+   "map": "11eefdb7be8c7f394ec958de45c96a08546e4017729f3d06c00329bf356d90d4",
+   "labels": "22e8629fc2ff7f652643ec8aae4b65f2fa84f93c3dd3611dbc6570ebe113a8c2"
+  },
+  "map-only": {
+   "info": {
+    "arena_bytes": 13743,
+    "source_bytes": 27144,
+    "procedures": 56,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "60be98cd8bffc46aaedaa57e0834230684de14de45431d503b21c741abbfe248",
+    "rom_sha256": "fb1ffffe161de54fc169d42788e2d50ad82b51b14e8bdcf9bde672de2e1ebc49",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      11353,
+      9228
+     ],
+     "HOST_RODATA": [
+      11354,
+      11430,
+      77
+     ],
+     "HOST_BSS": [
+      11431,
+      15657,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   },
+   "map": "11eefdb7be8c7f394ec958de45c96a08546e4017729f3d06c00329bf356d90d4",
+   "labels": "22e8629fc2ff7f652643ec8aae4b65f2fa84f93c3dd3611dbc6570ebe113a8c2"
+  }
+ },
+ "routes": {
+  "peak": {
+   "publications": 3,
+   "frame_intervals": {
+    "1": 1,
+    "3": 1
+   },
+   "min_vblank": 501,
+   "max_game": 44883,
+   "state": "STATE maxActiveShotY=180 events=00=1 observedHUD=s0-r3-p0=1",
+   "resource": "RESOURCE minStack=01e8 valueDepth=4 DMA513=3 DMA514=0 NMIcycles=98..98 RTIchecked=18",
+   "selected": {
+    "tick2": {
+     "game": 44883,
+     "wall": 89882,
+     "nmi": 3,
+     "wait": 21793,
+     "dma": 531,
+     "residual": 501,
+     "totals": {
+      "read": [
+       75,
+       1275,
+       0
+      ],
+      "write": [
+       20,
+       380,
+       0
+      ]
+     },
+     "sites": {
+      "actor:227:A=@(WL)": [
+       4,
+       68,
+       0
+      ],
+      "nearest:214:P=@(WL)": [
+       3,
+       51,
+       0
+      ],
+      "actor:240:@=WL,A": [
+       4,
+       76,
+       0
+      ],
+      "sight:401:P=@(WL)": [
+       3,
+       51,
+       0
+      ],
+      "advance:276:X=@(WL)": [
+       8,
+       136,
+       0
+      ],
+      "advance:285:@=WL,X": [
+       16,
+       304,
+       0
+      ],
+      "hit:248:P=@(WL)": [
+       48,
+       816,
+       0
+      ],
+      "contacts:432:P=@(WL)": [
+       3,
+       51,
+       0
+      ],
+      "overlap:415:A=@(WL)": [
+       6,
+       102,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "journey": {
+   "publications": 540,
+   "frame_intervals": {
+    "1": 111,
+    "2": 426,
+    "3": 2
+   },
+   "min_vblank": 499,
+   "max_game": 46647,
+   "state": "STATE maxActiveShotY=207 events=00=518,01=10,02=8,04=2,24=1 observedHUD=s0-r3-p0=194,s100-r2-p0=75,s200-r1-p0=269,s300-r0-p1=1",
+   "resource": "RESOURCE minStack=01e6 valueDepth=4 DMA513=276 DMA514=264 NMIcycles=98..98 RTIchecked=983",
+   "selected": {
+    "tick193": {
+     "game": 46647,
+     "wall": 89320,
+     "nmi": 3,
+     "wait": 26083,
+     "dma": 531,
+     "residual": 1048,
+     "totals": {
+      "read": [
+       75,
+       1275,
+       0
+      ],
+      "write": [
+       20,
+       380,
+       0
+      ]
+     },
+     "sites": {
+      "actor:227:A=@(WL)": [
+       4,
+       68,
+       0
+      ],
+      "nearest:214:P=@(WL)": [
+       3,
+       51,
+       0
+      ],
+      "actor:240:@=WL,A": [
+       4,
+       76,
+       0
+      ],
+      "sight:401:P=@(WL)": [
+       3,
+       51,
+       0
+      ],
+      "advance:276:X=@(WL)": [
+       8,
+       136,
+       0
+      ],
+      "advance:285:@=WL,X": [
+       16,
+       304,
+       0
+      ],
+      "hit:248:P=@(WL)": [
+       48,
+       816,
+       0
+      ],
+      "contacts:432:P=@(WL)": [
+       3,
+       51,
+       0
+      ],
+      "overlap:415:A=@(WL)": [
+       6,
+       102,
+       0
+      ]
+     }
+    },
+    "tick229": {
+     "game": 19595,
+     "wall": 59534,
+     "nmi": 2,
+     "wait": 26094,
+     "dma": 531,
+     "residual": 1050,
+     "totals": {
+      "read": [
+       31,
+       527,
+       0
+      ],
+      "write": [
+       11,
+       209,
+       0
+      ]
+     },
+     "sites": {
+      "actor:227:A=@(WL)": [
+       3,
+       51,
+       0
+      ],
+      "actor:240:@=WL,A": [
+       3,
+       57,
+       0
+      ],
+      "sight:401:P=@(WL)": [
+       2,
+       34,
+       0
+      ],
+      "advance:276:X=@(WL)": [
+       4,
+       68,
+       0
+      ],
+      "advance:285:@=WL,X": [
+       8,
+       152,
+       0
+      ],
+      "hit:248:P=@(WL)": [
+       16,
+       272,
+       0
+      ],
+      "contacts:432:P=@(WL)": [
+       2,
+       34,
+       0
+      ],
+      "overlap:415:A=@(WL)": [
+       4,
+       68,
+       0
+      ]
+     }
+    },
+    "tick360": {
+     "game": 17144,
+     "wall": 60086,
+     "nmi": 2,
+     "wait": 22486,
+     "dma": 531,
+     "residual": 507,
+     "totals": {
+      "read": [
+       18,
+       306,
+       0
+      ],
+      "write": [
+       10,
+       190,
+       0
+      ]
+     },
+     "sites": {
+      "actor:227:A=@(WL)": [
+       2,
+       34,
+       0
+      ],
+      "actor:240:@=WL,A": [
+       2,
+       38,
+       0
+      ],
+      "sight:401:P=@(WL)": [
+       1,
+       17,
+       0
+      ],
+      "advance:276:X=@(WL)": [
+       4,
+       68,
+       0
+      ],
+      "advance:285:@=WL,X": [
+       8,
+       152,
+       0
+      ],
+      "hit:248:P=@(WL)": [
+       8,
+       136,
+       0
+      ],
+      "contacts:432:P=@(WL)": [
+       1,
+       17,
+       0
+      ],
+      "overlap:415:A=@(WL)": [
+       2,
+       34,
+       0
+      ]
+     }
+    },
+    "tick32": {
+     "game": 14085,
+     "wall": 29766,
+     "nmi": 1,
+     "wait": 3676,
+     "dma": 532,
+     "residual": 1048,
+     "totals": {
+      "read": [
+       26,
+       442,
+       0
+      ],
+      "write": [
+       7,
+       133,
+       0
+      ]
+     },
+     "sites": {
+      "actor:227:A=@(WL)": [
+       4,
+       68,
+       0
+      ],
+      "actor:240:@=WL,A": [
+       4,
+       76,
+       0
+      ],
+      "sight:401:P=@(WL)": [
+       3,
+       51,
+       0
+      ],
+      "fire:268:@=WL,X": [
+       1,
+       19,
+       0
+      ],
+      "hit:248:P=@(WL)": [
+       9,
+       153,
+       0
+      ],
+      "advance:276:X=@(WL)": [
+       1,
+       17,
+       0
+      ],
+      "advance:285:@=WL,X": [
+       2,
+       38,
+       0
+      ],
+      "contacts:432:P=@(WL)": [
+       3,
+       51,
+       0
+      ],
+      "overlap:415:A=@(WL)": [
+       6,
+       102,
+       0
+      ]
+     }
+    },
+    "tick195": {
+     "game": 28815,
+     "wall": 59540,
+     "nmi": 2,
+     "wait": 14984,
+     "dma": 531,
+     "residual": 1048,
+     "totals": {
+      "read": [
+       57,
+       969,
+       0
+      ],
+      "write": [
+       19,
+       361,
+       0
+      ]
+     },
+     "sites": {
+      "actor:227:A=@(WL)": [
+       4,
+       68,
+       0
+      ],
+      "actor:240:@=WL,A": [
+       4,
+       76,
+       0
+      ],
+      "sight:401:P=@(WL)": [
+       3,
+       51,
+       0
+      ],
+      "advance:276:X=@(WL)": [
+       8,
+       136,
+       0
+      ],
+      "advance:285:@=WL,X": [
+       15,
+       285,
+       0
+      ],
+      "hit:248:P=@(WL)": [
+       36,
+       612,
+       0
+      ],
+      "contacts:432:P=@(WL)": [
+       2,
+       34,
+       0
+      ],
+      "overlap:415:A=@(WL)": [
+       4,
+       68,
+       0
+      ]
+     }
+    }
+   }
+  },
+  "natural": {
+   "publications": 234,
+   "frame_intervals": {
+    "1": 173,
+    "2": 60
+   },
+   "min_vblank": 1039,
+   "max_game": 32882,
+   "state": "STATE maxActiveShotY=207 events=00=227,02=4,04=1,10=1 observedHUD=s0-r3-p0=211,s100-r2-p0=21,s100-r2-p2=1",
+   "resource": "RESOURCE minStack=01e8 valueDepth=4 DMA513=140 DMA514=94 NMIcycles=98..98 RTIchecked=307",
+   "selected": {}
+  }
+ },
+ "templates": {
+  "nearest:214:P=@(WL)": "a44db90003853fb900048540",
+  "actor:227:A=@(WL)": "a44db900038521b900048522",
+  "actor:240:@=WL,A": "a44da521990003a522990004",
+  "hit:248:P=@(WL)": "a44db90003853fb900048540",
+  "fire:268:@=WL,X": "a44da54f990003a550990004",
+  "advance:276:X=@(WL)": "a44db90003854fb900048550",
+  "advance:285:@=WL,X": "a44da54f990003a550990004",
+  "sight:401:P=@(WL)": "a44db90003853fb900048540",
+  "overlap:415:A=@(WL)": "a44db900038521b900048522",
+  "contacts:432:P=@(WL)": "a44db90003853fb900048540"
+ }
+}

@@ -6,7 +6,7 @@
 .export cc_store_const, cc_copy_cell
 .export cc_load_reg, cc_store_reg
 .export cc_load_reg_byte
-.export cc_storage_transfer
+.export cc_storage_transfer, cc_storage_word
 .import rt_storage
 .export cc_byte_branch, cc_signed_branch
 .export cc_jump_placeholder, cc_jz_placeholder, cc_patch_here, cc_jump_to
@@ -869,6 +869,70 @@ cc_jump_placeholder:
     lda em_patch
     ldx em_patch+1
     rts
+
+; A=read/write (0/1), X=logical index selector, Y=full Cell. Both
+; templates snapshot the index *before* the first store (including alias).
+; cc_write_byte_raw preserves X, not Y. Reserve both planes in one check.
+cc_storage_word:
+    sta em_index
+    stx em_word
+    sty em_word+1
+    jsr owner_require_active
+    lda em_index
+    cmp #2
+    bcs @invalid
+    lda em_word
+    cmp #52
+    bcs @invalid
+    clc
+    adc #<rt_regs
+    sta em_word
+    lda em_word+1
+    cmp #26
+    bcs @invalid
+    asl a
+    adc #<rt_regs
+    sta em_word+1
+    lda #12
+    jsr cc_reserve
+    lda #$a4                    ; LDY zp
+    jsr cc_write_byte_raw
+    lda em_word
+    jsr cc_write_byte_raw
+    ldx #0
+@plane:
+    lda em_index
+    beq @read
+    lda #$a5                    ; LDA zp; STA abs,Y
+    jsr cc_write_byte_raw
+    lda em_word+1
+    jsr cc_write_byte_raw
+    lda #$99
+    jsr @address
+    jmp @next
+@read:
+    lda #$b9                    ; LDA abs,Y; STA zp
+    jsr @address
+    lda #$85
+    jsr cc_write_byte_raw
+    lda em_word+1
+    jsr cc_write_byte_raw
+@next:
+    inc em_word+1
+    inx
+    cpx #2
+    bne @plane
+    rts
+@address:
+    jsr cc_write_byte_raw
+    lda #<rt_storage
+    jsr cc_write_byte_raw
+    txa
+    clc
+    adc #>rt_storage
+    jmp cc_write_byte_raw
+@invalid:
+    jmp byte_bad
 
 ; A=plane (low/high 0/1); X=index kind (immediate/selector 0/1);
 ; Y=read / store immediate / store selector (0/1/2). cc_byte_operand holds
