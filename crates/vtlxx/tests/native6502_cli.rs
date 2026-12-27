@@ -2728,3 +2728,116 @@ fn constant_shifts_match_independent_results_on_both_product_clis() {
         }
     }
 }
+
+#[test]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
+fn signed_if_direct_and_ordinary_fallbacks() {
+    let temp = TestDir::new();
+    let check = |src: &str, input: &[u8], want: &[u8]| {
+        let mut rust = vtlxx::Machine::new();
+        rust.set_input(std::io::Cursor::new(input.to_vec()));
+        assert_eq!(
+            rust.execute_source(src)
+                .unwrap_or_else(|e| panic!("{src}: {e:?}"))
+                .output(),
+            want,
+            "{src}"
+        );
+        assert_runtime_input_output(&temp, "signed-if", src.as_bytes(), input, want);
+    };
+    let bounds = [
+        -32768i16, -32767, -257, -256, -255, -1, 0, 1, 127, 128, 255, 256, 257, 32766, 32767,
+    ];
+    for a in bounds {
+        let mut src = format!(".MIN:=$8000 A={a} ");
+        let mut expected = Vec::new();
+        for b in bounds {
+            src += &format!("B={b} ");
+            for (rhs, n) in [
+                ("B".to_owned(), b),
+                (b.to_string(), b),
+                ("A".into(), a),
+                (".MIN".into(), i16::MIN),
+                ("$FFFF".into(), -1),
+            ] {
+                for (op, r) in [("<", a < n), (">=", a >= n)] {
+                    src += &format!("%=A{op}{rhs} [ ?=\"t\" ] [ ?=\"f\" ] ");
+                    expected.push(if r { b't' } else { b'f' });
+                }
+            }
+        }
+        check(&src, b"", &expected);
+    }
+    for depth in [0, 15, 16] {
+        let prefix = (0..depth)
+            .map(|v| format!("~={} ", 100 + v))
+            .collect::<String>();
+        let drain = "?=~ ?=\",\" ".repeat(depth);
+        let long = "CL=CL+1 ".repeat(40);
+        let src = format!(
+            "A=$8000 Z=32767 {prefix} &=p [ %=A>=Z [ {long} ] [ %=Z>=A [ D=17 ] ] ] p=() {drain} ?=A ?=\",\" ?=Z ?=\",\" ?=D"
+        );
+        let mut want = (0..depth)
+            .rev()
+            .map(|i| format!("{},", 100 + i))
+            .collect::<String>();
+        want += "-32768,32767,17";
+        check(&src, b"", want.as_bytes());
+    }
+    // With A=7, B=1, a dropped +1 incorrectly selects the false arm.
+    let mut src = String::from(".KK:=1 .TB:=[0,8] A=7 B=1 C=0 @=2,9 :=$F000,8 ");
+    let mut want = Vec::new();
+    for (expr, yes) in [
+        ("A<B+1", true),
+        ("A<B<C", false),
+        ("A<BL", false),
+        ("A<.KK+1", true),
+        ("A<.TB(1)", true),
+        ("A<@(2)", true),
+        ("A<:($F000)", true),
+        ("A<(B+8)", true),
+        ("A<'X'", true),
+        ("A<$", true),
+        ("A<$8000", false),
+        ("A<<1", true),
+        ("A>>1", true),
+        ("A<=B", false),
+        ("A>B", true),
+        ("A==B", false),
+        ("A!=B", true),
+        ("A", true),
+        ("(A<B)", false),
+    ] {
+        src += &format!("%={expr} [ ?=\"t\" ] [ ?=\"f\" ] ");
+        want.push(if yes { b't' } else { b'f' });
+    }
+    src += "?=$ ~=1 %=~ [ ?=\"z\" ] C=A<B ?=C A=0 *=A<B [ A=A+1 ] ?=A";
+    want.extend_from_slice(b"66z01");
+    check(&src, b"AB", &want);
+    let full = "~=1 ".repeat(16);
+    for (src, status) in [
+        (format!("{full} %=A<B+1 [ ]"), 2),
+        (format!("{full} %=A<B [ ] ~=0"), 2),
+        ("%=~ [ ]".into(), 1),
+    ] {
+        let out = run_program_with_input(&temp, "signed-real-stack", src.as_bytes(), b"");
+        assert_eq!(out.status.code(), Some(status), "{out:?}");
+    }
+    for invalid in [
+        "A<B,",
+        "A<B)",
+        "A<.MISSING",
+        "A<.K+1",
+        "A<.KK(0)",
+        "A<",
+        "AH<B",
+    ] {
+        let s = format!(".KK:=1 ?=42 %={invalid} [ ]");
+        assert_rust_compile_error_without_output(&s);
+        let out = run_program_with_input(&temp, "signed-invalid", s.as_bytes(), b"");
+        assert!(
+            !out.status.success() && out.stdout.is_empty(),
+            "{invalid}: {out:?}"
+        );
+    }
+}

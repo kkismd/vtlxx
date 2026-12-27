@@ -1,0 +1,706 @@
+{
+ "products": {
+  "play": {
+   "info": {
+    "arena_bytes": 8907,
+    "source_bytes": 18408,
+    "procedures": 56,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "667865762e7a5068a391ddb5535a59a2db549dd50cd1f69b16fb971c3473ba6b",
+    "rom_sha256": "0a79ca19ed139fed1446994c0f3cf03f2d0422573419698f3698452beca793b5",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      10565,
+      8440
+     ],
+     "HOST_RODATA": [
+      10566,
+      10642,
+      77
+     ],
+     "HOST_BSS": [
+      10643,
+      14869,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   },
+   "map": "9a0a76b7f6b74720a922fca6cb9a47c452667687dcd928075b43a5b8215c0bfb",
+   "labels": "a3d5633d83ed2a6093a97152a153b5f9a866f5edf766807af686467931aa03d8"
+  },
+  "metadata": {
+   "info": {
+    "arena_bytes": 9137,
+    "source_bytes": 18946,
+    "procedures": 59,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "39da188eb675777424dba6c5a9cad95380848febc537337e2c94f3c5a947a055",
+    "rom_sha256": "d0db2685815b03b22d4b622cc5c919c9b3ab2a3bc81bd3ad478757e4bbbbdb8c",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      10565,
+      8440
+     ],
+     "HOST_RODATA": [
+      10566,
+      10642,
+      77
+     ],
+     "HOST_BSS": [
+      10643,
+      14869,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   },
+   "map": "9a0a76b7f6b74720a922fca6cb9a47c452667687dcd928075b43a5b8215c0bfb",
+   "labels": "a3d5633d83ed2a6093a97152a153b5f9a866f5edf766807af686467931aa03d8"
+  },
+  "peak": {
+   "info": {
+    "arena_bytes": 9658,
+    "source_bytes": 19196,
+    "procedures": 59,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "e4d253241cbfd813005b6486b5dab6bb2fae892bc081f504b01020a999112e9c",
+    "rom_sha256": "c4cf20181d5e45b763deec59579a5ad8f3cc1b650475005775747b277120cced",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      10565,
+      8440
+     ],
+     "HOST_RODATA": [
+      10566,
+      10642,
+      77
+     ],
+     "HOST_BSS": [
+      10643,
+      14869,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   },
+   "map": "9a0a76b7f6b74720a922fca6cb9a47c452667687dcd928075b43a5b8215c0bfb",
+   "labels": "a3d5633d83ed2a6093a97152a153b5f9a866f5edf766807af686467931aa03d8"
+  },
+  "map-only": {
+   "info": {
+    "arena_bytes": 13899,
+    "source_bytes": 27144,
+    "procedures": 56,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "60be98cd8bffc46aaedaa57e0834230684de14de45431d503b21c741abbfe248",
+    "rom_sha256": "e41312c933fecc945de880d635a63c6e764c62c83321221981dc2ecfe467aa7e",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      10565,
+      8440
+     ],
+     "HOST_RODATA": [
+      10566,
+      10642,
+      77
+     ],
+     "HOST_BSS": [
+      10643,
+      14869,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   },
+   "map": "9a0a76b7f6b74720a922fca6cb9a47c452667687dcd928075b43a5b8215c0bfb",
+   "labels": "a3d5633d83ed2a6093a97152a153b5f9a866f5edf766807af686467931aa03d8"
+  }
+ },
+ "routes": {
+  "peak": {
+   "publications": 3,
+   "frame_intervals": {
+    "1": 1,
+    "4": 1
+   },
+   "min_vblank": 502,
+   "max_game": 80927,
+   "state": "STATE maxActiveShotY=180 events=00=1 observedHUD=s0-r3-p0=1",
+   "resource": "RESOURCE minStack=01e8 valueDepth=4 DMA513=3 DMA514=0 NMIcycles=98..98 RTIchecked=19",
+   "selected": {
+    "tick2": {
+     "if_count": 102,
+     "if_cycles": 28189,
+     "while_count": 4,
+     "while_cycles": 1106,
+     "game": 80927,
+     "wall": 119666,
+     "nmi": 4,
+     "wait": 11563,
+     "dma": 531,
+     "residual": 502,
+     "sites": {
+      "move:81:%=X>=760": [
+       1,
+       274
+      ],
+      "nearest:215:%=P>=A": [
+       3,
+       825
+      ],
+      "nearest:218:%=G<U": [
+       3,
+       824
+      ],
+      "choose:122:%=X>=16": [
+       4,
+       1090
+      ],
+      "choose:123:%=I<P": [
+       4,
+       1102
+      ],
+      "hit:249:%=X>=P": [
+       48,
+       13280
+      ],
+      "hit:249:%=R<8": [
+       12,
+       3338
+      ],
+      "overlap:416:%=A>=P": [
+       6,
+       1658
+      ],
+      "overlap:417:%=R<8": [
+       6,
+       1664
+      ],
+      "project:566:%=K<0": [
+       1,
+       279
+      ],
+      "project:567:%=N<0": [
+       1,
+       279
+      ],
+      "oamprep:610:%=X<0": [
+       13,
+       3576
+      ],
+      "hudprep:652:*=R>=10000": [
+       1,
+       274
+      ],
+      "hudprep:653:*=R>=1000": [
+       1,
+       274
+      ],
+      "hudprep:654:*=R>=100": [
+       1,
+       279
+      ],
+      "hudprep:655:*=R>=10": [
+       1,
+       279
+      ]
+     }
+    }
+   }
+  },
+  "journey": {
+   "publications": 540,
+   "frame_intervals": {
+    "2": 414,
+    "3": 107,
+    "4": 18
+   },
+   "min_vblank": 499,
+   "max_game": 87343,
+   "state": "STATE maxActiveShotY=207 events=00=518,01=10,02=8,04=2,24=1 observedHUD=s0-r3-p0=194,s100-r2-p0=75,s200-r1-p0=269,s300-r0-p1=1",
+   "resource": "RESOURCE minStack=01e4 valueDepth=4 DMA513=279 DMA514=261 NMIcycles=98..98 RTIchecked=1235",
+   "selected": {
+    "tick193": {
+     "if_count": 121,
+     "if_cycles": 33417,
+     "while_count": 4,
+     "while_cycles": 1106,
+     "game": 87343,
+     "wall": 119100,
+     "nmi": 4,
+     "wait": 10914,
+     "dma": 532,
+     "residual": 1052,
+     "sites": {
+      "move:81:%=X>=760": [
+       1,
+       274
+      ],
+      "nearest:215:%=P>=A": [
+       3,
+       825
+      ],
+      "nearest:218:%=G<U": [
+       3,
+       825
+      ],
+      "choose:122:%=X>=16": [
+       4,
+       1085
+      ],
+      "choose:123:%=I<P": [
+       4,
+       1106
+      ],
+      "hit:249:%=X>=P": [
+       48,
+       13208
+      ],
+      "hit:249:%=R<8": [
+       30,
+       8338
+      ],
+      "overlap:416:%=A>=P": [
+       6,
+       1654
+      ],
+      "overlap:417:%=R<8": [
+       6,
+       1660
+      ],
+      "project:566:%=K<0": [
+       1,
+       279
+      ],
+      "project:567:%=N<0": [
+       1,
+       270
+      ],
+      "camera:573:%=N<L": [
+       1,
+       281
+      ],
+      "oamprep:610:%=X<0": [
+       13,
+       3612
+      ],
+      "hudprep:652:*=R>=10000": [
+       1,
+       274
+      ],
+      "hudprep:653:*=R>=1000": [
+       1,
+       274
+      ],
+      "hudprep:654:*=R>=100": [
+       1,
+       279
+      ],
+      "hudprep:655:*=R>=10": [
+       1,
+       279
+      ]
+     }
+    },
+    "tick229": {
+     "if_count": 44,
+     "if_cycles": 12149,
+     "while_count": 5,
+     "while_cycles": 1381,
+     "game": 34142,
+     "wall": 59534,
+     "nmi": 2,
+     "wait": 8703,
+     "dma": 531,
+     "residual": 1057,
+     "sites": {
+      "move:81:%=X>=760": [
+       1,
+       274
+      ],
+      "hit:249:%=X>=P": [
+       16,
+       4394
+      ],
+      "hit:249:%=R<8": [
+       8,
+       2232
+      ],
+      "overlap:416:%=A>=P": [
+       4,
+       1101
+      ],
+      "overlap:417:%=R<8": [
+       4,
+       1106
+      ],
+      "project:566:%=K<0": [
+       1,
+       279
+      ],
+      "project:567:%=N<0": [
+       1,
+       270
+      ],
+      "camera:573:%=N<L": [
+       1,
+       281
+      ],
+      "oamprep:610:%=X<0": [
+       8,
+       2212
+      ],
+      "hudprep:652:*=R>=10000": [
+       1,
+       274
+      ],
+      "hudprep:653:*=R>=1000": [
+       1,
+       274
+      ],
+      "hudprep:654:*=R>=100": [
+       2,
+       554
+      ],
+      "hudprep:655:*=R>=10": [
+       1,
+       279
+      ]
+     }
+    },
+    "tick360": {
+     "if_count": 30,
+     "if_cycles": 8285,
+     "while_count": 6,
+     "while_cycles": 1656,
+     "game": 26623,
+     "wall": 60086,
+     "nmi": 2,
+     "wait": 10672,
+     "dma": 532,
+     "residual": 501,
+     "sites": {
+      "move:81:%=X>=760": [
+       1,
+       274
+      ],
+      "hit:249:%=X>=P": [
+       8,
+       2191
+      ],
+      "hit:249:%=R<8": [
+       8,
+       2212
+      ],
+      "overlap:416:%=A>=P": [
+       2,
+       554
+      ],
+      "overlap:417:%=R<8": [
+       2,
+       558
+      ],
+      "project:566:%=K<0": [
+       1,
+       279
+      ],
+      "project:567:%=N<0": [
+       1,
+       279
+      ],
+      "oamprep:610:%=X<0": [
+       7,
+       1938
+      ],
+      "hudprep:652:*=R>=10000": [
+       1,
+       274
+      ],
+      "hudprep:653:*=R>=1000": [
+       1,
+       274
+      ],
+      "hudprep:654:*=R>=100": [
+       3,
+       829
+      ],
+      "hudprep:655:*=R>=10": [
+       1,
+       279
+      ]
+     }
+    },
+    "tick32": {
+     "if_count": 31,
+     "if_cycles": 8579,
+     "while_count": 4,
+     "while_cycles": 1106,
+     "game": 24492,
+     "wall": 59536,
+     "nmi": 2,
+     "wait": 20616,
+     "dma": 532,
+     "residual": 1055,
+     "sites": {
+      "move:81:%=X>=760": [
+       1,
+       274
+      ],
+      "hit:249:%=X>=P": [
+       9,
+       2499
+      ],
+      "overlap:416:%=A>=P": [
+       6,
+       1662
+      ],
+      "overlap:417:%=R<8": [
+       6,
+       1659
+      ],
+      "project:566:%=K<0": [
+       1,
+       270
+      ],
+      "project:567:%=N<0": [
+       1,
+       270
+      ],
+      "camera:573:%=N<L": [
+       1,
+       281
+      ],
+      "oamprep:610:%=X<0": [
+       6,
+       1664
+      ],
+      "hudprep:652:*=R>=10000": [
+       1,
+       274
+      ],
+      "hudprep:653:*=R>=1000": [
+       1,
+       274
+      ],
+      "hudprep:654:*=R>=100": [
+       1,
+       279
+      ],
+      "hudprep:655:*=R>=10": [
+       1,
+       279
+      ]
+     }
+    },
+    "tick195": {
+     "if_count": 81,
+     "if_cycles": 22382,
+     "while_count": 5,
+     "while_cycles": 1381,
+     "game": 57021,
+     "wall": 89310,
+     "nmi": 3,
+     "wait": 12817,
+     "dma": 532,
+     "residual": 1054,
+     "sites": {
+      "move:81:%=X>=760": [
+       1,
+       274
+      ],
+      "hit:249:%=X>=P": [
+       36,
+       9883
+      ],
+      "hit:249:%=R<8": [
+       22,
+       6134
+      ],
+      "overlap:416:%=A>=P": [
+       4,
+       1101
+      ],
+      "overlap:417:%=R<8": [
+       4,
+       1106
+      ],
+      "project:566:%=K<0": [
+       1,
+       279
+      ],
+      "project:567:%=N<0": [
+       1,
+       270
+      ],
+      "camera:573:%=N<L": [
+       1,
+       281
+      ],
+      "oamprep:610:%=X<0": [
+       11,
+       3054
+      ],
+      "hudprep:652:*=R>=10000": [
+       1,
+       274
+      ],
+      "hudprep:653:*=R>=1000": [
+       1,
+       274
+      ],
+      "hudprep:654:*=R>=100": [
+       2,
+       554
+      ],
+      "hudprep:655:*=R>=10": [
+       1,
+       279
+      ]
+     }
+    }
+   }
+  },
+  "natural": {
+   "publications": 234,
+   "frame_intervals": {
+    "1": 117,
+    "2": 112,
+    "3": 4
+   },
+   "min_vblank": 1039,
+   "max_game": 58450,
+   "state": "STATE maxActiveShotY=207 events=00=227,02=4,04=1,10=1 observedHUD=s0-r3-p0=211,s100-r2-p0=21,s100-r2-p2=1",
+   "resource": "RESOURCE minStack=01e4 valueDepth=4 DMA513=151 DMA514=83 NMIcycles=98..98 RTIchecked=367",
+   "selected": {}
+  }
+ }
+}
