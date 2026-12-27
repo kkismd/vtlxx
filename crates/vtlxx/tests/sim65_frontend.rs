@@ -3192,3 +3192,60 @@ fn word_transfer_does_not_discard_suffix_or_extra_comma() {
         }
     }
 }
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn whole_cell_arithmetic_eof_transport_and_competing_errors() {
+    for (tail, eof, short) in [
+        ("D=L", 0, 1),
+        ("D=L+", 2, 1),
+        ("D=L-R", 0, 1),
+        ("D=L-RH", 0, 1),
+        ("D=L-R*", 2, 1),
+        ("D=L-R,", 2, 1),
+        ("D=L-R!", 2, 2),
+    ] {
+        let src = format!("?=42 {tail}");
+        let mut frame = ((src.len() + 1) as u16).to_le_bytes().to_vec();
+        frame.extend(src.bytes());
+        for (o, code) in [
+            (build_and_run(src.as_bytes(), b""), eof),
+            (build_and_run_input(&frame), short),
+        ] {
+            assert_eq!(o.status.code(), Some(code), "{tail}: {o:?}");
+            assert_eq!(o.stdout, if code == 0 { b"42".as_slice() } else { b"" });
+        }
+    }
+    // No synthetic reservation for the old left load while the right Cell
+    // has yet to be classified. Truncating its selector lookahead is source
+    // error; a real EOF completes the candidate, whose real reserve fails.
+    let src = format!("{}D=L-R", "A=0 ".repeat(3072));
+    expect(&src, 4, b"");
+    let mut frame = ((src.len() + 1) as u16).to_le_bytes().to_vec();
+    frame.extend(src.bytes());
+    let out = build_and_run_input(&frame);
+    assert_eq!(out.status.code(), Some(1));
+    assert!(out.stdout.is_empty());
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn cell_arithmetic_cannot_swallow_comma() {
+    let src = "L=8 R=3 S=42 ~=91 D=L-R,S ?=D ?=\",\" ?=~";
+    let anchor = "    bcc @both";
+    let basic = stack_probe_basic();
+    assert_eq!(basic.matches(anchor).count(), 1);
+    let mutant = basic.replace(anchor, &format!("    bcs :+\n    lda look_byte\n    cmp #','\n    bne :++\n    jsr take\n    jsr peek\n    jsr take\n    jsr peek\n    ldy #3\n    sec\n:\n:\n{anchor}"));
+    let mut frame = (src.len() as u16).to_le_bytes().to_vec();
+    frame.extend(src.bytes());
+    for (asm, want) in [(&basic, "42,5"), (&mutant, "5,91")] {
+        let o = build_and_run_custom(
+            &frame,
+            "tests/fixtures/sim65/frontend_basic.s",
+            Some(asm),
+            None,
+        );
+        assert_eq!(o.status.code(), Some(0), "{o:?}");
+        assert_eq!(o.stdout, want.as_bytes());
+    }
+}

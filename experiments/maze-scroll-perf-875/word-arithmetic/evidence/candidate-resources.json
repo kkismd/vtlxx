@@ -1,0 +1,30 @@
+{
+ "raw": {
+  "bytes": 10991,
+  "sha256": "a6a704222f805c55b51cdb8bca7cbc0ab939c696eb53e94fe77776c30a58662e",
+  "segments": {
+   "ZEROPAGE": 108,
+   "ENTRY": 17,
+   "CODE": 10887,
+   "RODATA": 87,
+   "BSS": 29323
+  }
+ },
+ "sim6502": {
+  "bytes": 11521,
+  "sha256": "59a61eca1127d83403c08b26e4892b8b3ff336e33183b0af1bc9237ceed1c6f7",
+  "segments": {
+   "EXEHDR": 12,
+   "ZEROPAGE": 134,
+   "STARTUP": 29,
+   "ONCE": 12,
+   "CODE": 11308,
+   "RODATA": 89,
+   "DATA": 71,
+   "BSS": 29323
+  }
+ },
+ "nes_compile_cycles": 5855318,
+ "smallest_successful_limit": 5855319,
+ "nes_compile_min_s": 213
+}
