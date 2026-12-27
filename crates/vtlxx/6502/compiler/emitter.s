@@ -6,7 +6,7 @@
 .export cc_store_const, cc_copy_cell
 .export cc_load_reg, cc_store_reg
 .export cc_load_reg_byte
-.export cc_storage_transfer, cc_storage_word
+.export cc_storage_transfer, cc_storage_word, cc_cell_arithmetic
 .import rt_storage
 .export cc_byte_branch, cc_signed_branch
 .export cc_jump_placeholder, cc_jz_placeholder, cc_patch_here, cc_jump_to
@@ -869,6 +869,71 @@ cc_jump_placeholder:
     lda em_patch
     ldx em_patch+1
     rts
+
+; Pure whole-Cell assignment. A=0 add / 1 subtract; X=left, Y=right,
+; cc_byte_operand=destination. All IDs are logical. Non-overlapping words
+; (or identical aliases) make the low store safe before either high read.
+cc_cell_arithmetic:
+    sta em_index
+    stx em_word
+    sty em_word+1
+    jsr owner_require_active
+    lda em_index
+    cmp #2
+    bcs @invalid
+    lda cc_byte_operand
+    cmp #26
+    bcs @invalid
+    asl a
+    adc #<rt_regs
+    sta em_patch
+    ldx #1
+@source:
+    lda em_word,x
+    cmp #26
+    bcs @invalid
+    asl a
+    adc #<rt_regs
+    sta em_word,x
+    dex
+    bpl @source
+    lda #13
+    jsr cc_reserve
+    ldx em_index
+    lda #$18                    ; CLC for ADC; SEC for SBC
+    cpx #0
+    beq :+
+    lda #$38
+:
+    jsr cc_write_byte_raw
+    lda #$65                    ; ADC zp / SBC zp
+    cpx #0
+    beq :+
+    lda #$e5
+:
+    sta em_index
+    ldx #2
+@plane:
+    lda #$a5
+    jsr cc_write_byte_raw
+    lda em_word
+    jsr cc_write_byte_raw
+    lda em_index
+    jsr cc_write_byte_raw
+    lda em_word+1
+    jsr cc_write_byte_raw
+    lda #$85
+    jsr cc_write_byte_raw
+    lda em_patch
+    jsr cc_write_byte_raw
+    inc em_word
+    inc em_word+1
+    inc em_patch
+    dex
+    bne @plane
+    rts
+@invalid:
+    jmp byte_bad
 
 ; A=read/write (0/1), X=logical index selector, Y=full Cell. Both
 ; templates snapshot the index *before* the first store (including alias).

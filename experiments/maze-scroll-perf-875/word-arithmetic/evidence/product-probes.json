@@ -1,0 +1,108 @@
+{
+ "baseline": {
+  "raw": {
+   "registers": 41,
+   "entry": 14365,
+   "add": {
+    "code": "a529a62a202426a55ba65c202426207729a219207226",
+    "cycles": [
+     263
+    ]
+   },
+   "sub": {
+    "code": "a55ba65c202426a529a62a202426208029a200207226",
+    "cycles": [
+     263
+    ]
+   }
+  },
+  "sim6502": {
+   "registers": 41,
+   "entry": 14879,
+   "add": {
+    "code": "a529a62a204d26a55ba65c204d2620a029a219209b26",
+    "cycles": [
+     263
+    ]
+   },
+   "sub": {
+    "code": "a55ba65c204d26a529a62a204d2620a929a200209b26",
+    "cycles": [
+     263
+    ]
+   }
+  },
+  "nes": {
+   "registers": 33,
+   "entry": 40955,
+   "add": {
+    "code": "a521a622201e80a553a654201e80207183a219206c80",
+    "cycles": [
+     263
+    ]
+   },
+   "sub": {
+    "code": "a553a654201e80a521a622201e80207a83a200206c80",
+    "cycles": [
+     263
+    ]
+   }
+  }
+ },
+ "candidate": {
+  "raw": {
+   "registers": 41,
+   "entry": 14611,
+   "add": {
+    "code": "18a529655b855ba52a655c855c",
+    "cycles": [
+     20
+    ],
+    "lost_carry_result": 0
+   },
+   "sub": {
+    "code": "38a55be5298529a55ce52a852a",
+    "cycles": [
+     20
+    ],
+    "lost_carry_result": 0
+   }
+  },
+  "sim6502": {
+   "registers": 41,
+   "entry": 15125,
+   "add": {
+    "code": "18a529655b855ba52a655c855c",
+    "cycles": [
+     20
+    ],
+    "lost_carry_result": 0
+   },
+   "sub": {
+    "code": "38a55be5298529a55ce52a852a",
+    "cycles": [
+     20
+    ],
+    "lost_carry_result": 0
+   }
+  },
+  "nes": {
+   "registers": 33,
+   "entry": 40955,
+   "add": {
+    "code": "18a52165538553a52265548554",
+    "cycles": [
+     20
+    ],
+    "lost_carry_result": 0
+   },
+   "sub": {
+    "code": "38a553e5218521a554e5228522",
+    "cycles": [
+     20
+    ],
+    "lost_carry_result": 0
+   }
+  }
+ }
+}

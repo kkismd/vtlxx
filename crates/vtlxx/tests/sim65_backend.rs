@@ -723,3 +723,11 @@ fn full_storage_templates_require_owner_and_twelve_bytes() {
         expect(case, b"K");
     }
 }
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn cell_arithmetic_checks_owner_operands_and_actual_thirteen_bytes() {
+    for case in 241..=251 {
+        expect(case, b"K");
+    }
+}

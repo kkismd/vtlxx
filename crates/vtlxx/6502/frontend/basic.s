@@ -16,7 +16,7 @@
 .import cc_name, cc_name_len
 .import cc_push_const, cc_call, cc_load_reg, cc_store_reg
 .import cc_load_reg_byte
-.import cc_store_const, cc_copy_cell
+.import cc_store_const, cc_copy_cell, cc_cell_arithmetic
 .import cc_static_byte_seed
 .import cc_word_shift, cc_byte_shift, cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .import cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
@@ -2585,7 +2585,7 @@ value:
     jsr cc_copy_cell
     jmp assignment_emitted
 :
-    jmp cc_load_reg
+    jmp try_cell_arithmetic
 @named:
     jsr take
     jsr scan_constant_name
@@ -2819,6 +2819,69 @@ value:
     dec nesting
 @done:
     rts
+
+; Only the first whole Cell of an ordinary whole-Cell assignment reaches
+; this candidate. Left ID and kind live in otherwise inactive byte/IF
+; scratch until the RHS is classified. No source rewind, speculative
+; output, or state carried into nested value parsing.
+try_cell_arithmetic:
+    lda assignment
+    cmp #1
+    bne @load
+    lda look_byte               ; whole Cell cached the next byte
+    cmp #'+'
+    beq @operator
+    cmp #'-'
+    bne @load
+@operator:
+    stx byte_target
+    jsr operator                ; the existing resolver consumes + or -
+    lda operator_index          ; 0=add, 1=subtract
+    sta byte_operation
+    jsr peek
+    jsr cell_ahead
+    bcc @other
+    jsr cell_atom
+    stx byte_target_index
+    bcs @byte
+    jsr direct_destination
+    bcc @both
+    sty cc_byte_operand
+    ldy byte_target_index
+    ldx byte_target
+    lda byte_operation
+    jsr cc_cell_arithmetic
+    jmp assignment_emitted
+@load:
+    jmp cc_load_reg
+@both:
+    ldx byte_target
+    jsr cc_load_reg
+    ldx byte_target_index
+    jsr cc_load_reg
+    jmp @call
+@byte:
+    ldx byte_target
+    jsr cc_load_reg
+    ldx byte_target_index
+    jsr cc_load_reg_byte
+@call:
+    ldy byte_operation
+@resolved:
+    lda operator_low,y
+    ldx operator_high,y
+    jmp cc_call
+@other:
+    ldx byte_target
+    jsr cc_load_reg
+    lda #0
+    sta assignment              ; value may be recursive or side-effectful
+    lda byte_operation
+    pha
+    jsr value
+    pla
+    tay
+    jmp @resolved
 
 ; C set iff a cached byte starts an ordinary Cell atom.
 cell_ahead:
