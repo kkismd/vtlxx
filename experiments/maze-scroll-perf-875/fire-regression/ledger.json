@@ -1,0 +1,97 @@
+{
+  "right-down": {
+    "updates": 22,
+    "samples": 23,
+    "trace_sha256": "f96368e861824f9794dc97d3de70d9f4eadf96be192ed7d30c83bc3ce0ad45dd",
+    "player_edges": 0,
+    "player_events": 0,
+    "ally_events": 0,
+    "horizontal_to_down": [
+      21
+    ]
+  },
+  "left-down": {
+    "updates": 20,
+    "samples": 21,
+    "trace_sha256": "1e7bf3cc79923caf557b34bfeac6ab7c5b4f7319a8ad179415265868b005abcc",
+    "player_edges": 0,
+    "player_events": 0,
+    "ally_events": 0,
+    "horizontal_to_down": [
+      19
+    ]
+  },
+  "right-chord": {
+    "updates": 25,
+    "samples": 26,
+    "trace_sha256": "0231e41028fb550305d48f2765fef8368f9d4fb48b74686699142410f14e8ae4",
+    "player_edges": 0,
+    "player_events": 0,
+    "ally_events": 0,
+    "horizontal_to_down": []
+  },
+  "left-chord": {
+    "updates": 25,
+    "samples": 26,
+    "trace_sha256": "8548b95507313d3a1fbafbed281081bf0c1c103cc4ca7d03498cf7732d212aea",
+    "player_edges": 0,
+    "player_events": 0,
+    "ally_events": 0,
+    "horizontal_to_down": []
+  },
+  "released": {
+    "updates": 22,
+    "samples": 23,
+    "trace_sha256": "76492f87a63bcb84da24c2723cfe7da3ba622bde57539123872677d381f67e7b",
+    "player_edges": 0,
+    "player_events": 0,
+    "ally_events": 0,
+    "horizontal_to_down": [
+      21
+    ]
+  },
+  "ally-visible": {
+    "updates": 226,
+    "samples": 227,
+    "trace_sha256": "99509da6ca62fd2d7edcd43341fdd2095c465615a0611fb405fcab34aafedb61",
+    "player_edges": 0,
+    "player_events": 0,
+    "ally_events": 4,
+    "horizontal_to_down": [
+      225
+    ]
+  },
+  "reserved": {
+    "updates": 52,
+    "samples": 53,
+    "trace_sha256": "d49ecc37bd8d5d0af91a2feeb6971cdb53c9f6e3ae1015fcb9aec17d94f94d9e",
+    "player_edges": 0,
+    "player_events": 0,
+    "ally_events": 0,
+    "horizontal_to_down": [
+      51
+    ]
+  },
+  "fresh-held": {
+    "updates": 22,
+    "samples": 23,
+    "trace_sha256": "ea13e6d7f8ce1fc678262a7c377a2476dcdc42c447a5cacc6aa8d49859077b08",
+    "player_edges": 1,
+    "player_events": 1,
+    "ally_events": 0,
+    "horizontal_to_down": [
+      19
+    ]
+  },
+  "already-held": {
+    "updates": 21,
+    "samples": 22,
+    "trace_sha256": "6ffe2f1c9dc21cce409f60285c79df47a034a9c0eb470e9522af0c03454a4b3c",
+    "player_edges": 1,
+    "player_events": 1,
+    "ally_events": 0,
+    "horizontal_to_down": [
+      19
+    ]
+  }
+}
