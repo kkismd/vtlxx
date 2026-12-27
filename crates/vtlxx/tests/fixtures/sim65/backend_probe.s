@@ -8,7 +8,7 @@
 .import cc_load_reg, cc_store_reg, cc_load_reg_byte
 .import cc_store_const, cc_copy_cell
 .import cc_storage_transfer
-.import cc_byte_branch, cc_signed_branch
+.import cc_byte_branch, cc_signed_branch, cc_storage_word
 .import cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .importzp rt_regs, rt_stack_lo, rt_stack_hi
 .import cc_jump_placeholder, cc_jz_placeholder, cc_patch_here, cc_jump_to
@@ -96,10 +96,13 @@ branch_short = TEST_CASE = 148 .or TEST_CASE = 151 .or TEST_CASE = 220 .or TEST_
 branch_no_rts = TEST_CASE = 149 .or TEST_CASE = 152 .or TEST_CASE = 222
 branch_bad = (TEST_CASE >= 154 .and TEST_CASE <= 158) .or signed_bad
 storage_cases = TEST_CASE >= 161 .and TEST_CASE <= 178
-storage_caps = TEST_CASE >= 161 .and TEST_CASE <= 172
-storage_short = storage_caps .and ((TEST_CASE-161) .mod 3 = 0)
-storage_no_rts = storage_caps .and ((TEST_CASE-161) .mod 3 = 1)
-storage_bad = TEST_CASE >= 173 .and TEST_CASE <= 178
+transfer_caps = TEST_CASE >= 231 .and TEST_CASE <= 236
+transfer_bad = TEST_CASE >= 237 .and TEST_CASE <= 240
+byte_storage_caps = TEST_CASE >= 161 .and TEST_CASE <= 172
+storage_caps = byte_storage_caps .or transfer_caps
+storage_short = (byte_storage_caps .and ((TEST_CASE-161) .mod 3 = 0)) .or (transfer_caps .and ((TEST_CASE-231) .mod 3 = 0))
+storage_no_rts = (byte_storage_caps .and ((TEST_CASE-161) .mod 3 = 1)) .or (transfer_caps .and ((TEST_CASE-231) .mod 3 = 1))
+storage_bad = (TEST_CASE >= 173 .and TEST_CASE <= 178) .or transfer_bad
 ; #1093: fixed, fixed OOB, dynamic empty, dynamic short and dynamic long.
 seed_caps = TEST_CASE >= 179 .and TEST_CASE <= 193
 seed_short = seed_caps .and ((TEST_CASE-179) .mod 3 = 0)
@@ -2412,6 +2415,25 @@ expected_assignment:
     .include "byte_shift_probe.inc"
 .elseif seed_caps .or seed_bad .or seed_fatal
     .include "static_byte_seed_probe.inc"
+.elseif transfer_caps .or transfer_bad
+.if transfer_caps
+    room = 11 + ((TEST_CASE-231) .mod 3)
+    WORD cc_arena+$6000-room
+    sta cc_cursor
+    stx cc_cursor+1
+.endif
+.if TEST_CASE <> 237
+    jsr cc_begin_owner
+.endif
+    lda #((TEST_CASE>=234 .and TEST_CASE<=236) + 2*(TEST_CASE=238))
+    ldx #(51+(TEST_CASE=239))
+    ldy #(25+(TEST_CASE=240))
+    jsr cc_storage_word
+    inc phase
+    jsr cc_complete_owner
+    NAME 'p'
+    jsr cc_publish
+    jsr cc_resolve
 .elseif storage_cases
 .if storage_caps
     indexed = ((TEST_CASE-161) / 3) .mod 2

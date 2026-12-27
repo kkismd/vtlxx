@@ -3116,3 +3116,79 @@ fn signed_if_does_not_drop_suffix_or_reserve_unknown_template() {
         assert!(out.stdout.is_empty());
     }
 }
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn word_transfer_preserves_eof_transport_and_first_error() {
+    // Golden pairs from the prior product link, not from the new parser.
+    for (tail, eof, short) in [
+        ("A=@", 2, 2),
+        ("A=@(", 2, 1),
+        ("A=@(W", 2, 1),
+        ("A=@(WL", 2, 1),
+        ("A=@(WL)", 0, 1),
+        ("A=@(WL)!", 2, 2),
+        ("@=", 2, 2),
+        ("@=WL,", 2, 1),
+        ("@=WL,X", 0, 1),
+        ("@=WL,X!", 2, 2),
+        ("A=@(WZ)", 2, 2),
+        ("@=WL,X,", 2, 1),
+    ] {
+        let src = format!("?=42 {tail}");
+        let mut frame = ((src.len() + 1) as u16).to_le_bytes().to_vec();
+        frame.extend(src.bytes());
+        for (out, status) in [
+            (build_and_run(src.as_bytes(), b""), eof),
+            (build_and_run_input(&frame), short),
+        ] {
+            assert_eq!(out.status.code(), Some(status), "{tail}: {out:?}");
+            assert_eq!(out.stdout, if status == 0 { b"42".as_slice() } else { b"" });
+        }
+    }
+    // No speculative 7-byte reservation: with no room the already invalid
+    // syntax/reader at the second Cell can be known before a template exists.
+    let fill = "A=0 ".repeat(3072);
+    for tail in ["A=@(WL)", "@=WL,X", "A=@(WL+32768)", "@=WL,0"] {
+        let src = fill.clone() + tail;
+        expect(&src, 4, b"");
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn word_transfer_does_not_discard_suffix_or_extra_comma() {
+    let basic = stack_probe_basic();
+    for (anchor, suffix, source, correct, wrong) in [
+        (
+            "    bcc @storage_suffix",
+            "+",
+            "W=2 @=2,17 D=@(WL)+1 ?=D",
+            "18",
+            "17",
+        ),
+        (
+            "    bcc @whole_rhs",
+            ",",
+            "W=2 X=3 Y=9 ~=42 @=WL,X,Y ?=@(2) ?=\",\" ?=@(3) ?=\",\" ?=~",
+            "0,9,2",
+            "3,0,42",
+        ),
+    ] {
+        assert_eq!(basic.matches(anchor).count(), 1);
+        // Deliberately swallow the two source bytes and pretend it was exact.
+        let mutation=basic.replace(anchor,&format!("    bcs :+\n    lda look_byte\n    cmp #'{}'\n    bne :++\n    jsr take\n    jsr peek\n    jsr take\n    jsr peek\n    sec\n:\n:\n{anchor}",suffix));
+        let mut frame = (source.len() as u16).to_le_bytes().to_vec();
+        frame.extend(source.bytes());
+        for (asm, want) in [(&basic, correct), (&mutation, wrong)] {
+            let out = build_and_run_custom(
+                &frame,
+                "tests/fixtures/sim65/frontend_basic.s",
+                Some(asm),
+                None,
+            );
+            assert_eq!(out.status.code(), Some(0), "{out:?}");
+            assert_eq!(out.stdout, want.as_bytes());
+        }
+    }
+}

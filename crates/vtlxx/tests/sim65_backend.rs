@@ -715,3 +715,11 @@ fn signed_high_subtraction_with_low_borrow_matches_i16() {
         }
     }
 }
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn full_storage_templates_require_owner_and_twelve_bytes() {
+    for case in 231..=240 {
+        expect(case, b"K");
+    }
+}
