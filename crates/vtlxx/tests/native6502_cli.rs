@@ -3053,7 +3053,7 @@ fn direct_cell_arithmetic_preserves_aliases_carry_and_real_stack_effects() {
     );
     let full = "~=7 ".repeat(16);
     for tail in [
-        "D=L+1", "D=L-(R)", "D=L+RL", "D=L+R+1", "D=L+R,S", "D=(L+R)", "~=9",
+        "D=L+1+R", "D=L-(R)", "D=L+RL", "D=L+R+1", "D=L+R,S", "D=(L+R)", "~=9",
     ] {
         let src = format!("{full}{tail}");
         let o = run_program_with_input(&temp, "real-overflow", src.as_bytes(), &[]);
@@ -3061,4 +3061,82 @@ fn direct_cell_arithmetic_preserves_aliases_carry_and_real_stack_effects() {
     }
     let o = run_program_with_input(&temp, "real-underflow", b"D=~", &[]);
     assert_eq!(o.status.code(), Some(1));
+}
+
+#[test]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
+fn cell_immediate_preserves_signed_wrap_aliases_and_every_prefix() {
+    let temp = TestDir::new();
+    let reg = |n: usize| char::from(b'A' + n as u8);
+    let constants = [0i16, 1, 255, 256, 32767, -1, -32768];
+    let words = [0u16, 1, 255, 256, 65535, 32767, 32768, 0x8123, 0x12fe];
+    for op in ['+', '-'] {
+        for depth in [0, 15, 16] {
+            for (i, imm) in constants.into_iter().enumerate() {
+                let mut src = String::new();
+                let mut cells = [0u16; 26];
+                for (n, v) in cells.iter_mut().enumerate() {
+                    *v = words[n % words.len()];
+                    src += &format!("{}=${:04X} ", reg(n), *v);
+                }
+                for n in 0..depth {
+                    src += &format!("~={} ", n + 101);
+                }
+                src += "&=p [ ";
+                for d in 0..26 {
+                    let l = if (d + i) % 2 == 0 { d } else { (d + 25) % 26 };
+                    src += &format!("{}={}{}{} ", reg(d), reg(l), op, imm);
+                    cells[d] = if op == '+' {
+                        cells[l].wrapping_add(imm as u16)
+                    } else {
+                        cells[l].wrapping_sub(imm as u16)
+                    };
+                }
+                src += "] p=() ";
+                let mut want = String::new();
+                for n in (0..depth).rev() {
+                    src += "?=~ ?=\",\" ";
+                    want += &format!("{},", n + 101);
+                }
+                for (d, v) in cells.into_iter().enumerate() {
+                    src += &format!("?={} ?=\",\" ", reg(d));
+                    want += &format!("{},", v as i16);
+                }
+                let rust = vtlxx::Machine::new();
+                assert_eq!(rust.execute_source(&src).unwrap().output(), want.as_bytes());
+                assert_runtime_input_output(
+                    &temp,
+                    "word-immediate",
+                    src.as_bytes(),
+                    &[],
+                    want.as_bytes(),
+                );
+            }
+        }
+    }
+    let src = ".NN:=3 L=8 R=3 S=42 D=L+1+R ?=D ?=\",\" ~=91 D=L-1,S ?=D ?=\",\" ?=~ ?=\",\" ?=~ ?=\",\" D=L+$03 ?=D ?=\",\" D=L+.NN ?=D ?=\",\" D=L+'c' ?=D ?=\",\" D=L+1+$ ?=D ?=\",\" ?=$";
+    assert_runtime_input_output(
+        &temp,
+        "word-immediate-fallback",
+        src.as_bytes(),
+        b"AB",
+        b"12,42,7,91,11,11,107,74,66",
+    );
+    let full = "~=7 ".repeat(16);
+    for tail in [
+        "D=L+1+R", "D=L-1,S", "D=L+$01", "D=L+'c'", "D=L+.NN", "D=L+(1)", "~=9",
+    ] {
+        let src = format!(".NN:=1 {full}{tail}");
+        let out = run_program_with_input(&temp, "word-immediate-overflow", src.as_bytes(), &[]);
+        assert_eq!(out.status.code(), Some(2), "{tail}: {out:?}");
+    }
+    for tail in ["D=L+1", "D=L--32768"] {
+        let src = format!("{full}{tail}");
+        let out = run_program_with_input(&temp, "word-immediate-eof", src.as_bytes(), &[]);
+        assert_eq!(out.status.code(), Some(0), "{tail}: {out:?}");
+    }
+    let out = run_program_with_input(&temp, "word-immediate-underflow", b"D=L+1 D=~", &[]);
+    // The optimized statement must leave the value stack empty; the real
+    // subsequent pop still underflows.
+    assert_eq!(out.status.code(), Some(1));
 }
