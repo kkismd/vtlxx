@@ -1,0 +1,43 @@
+row,standalone alternative,executions,baseline,new_low,new_high,saved_low,saved_high
+journey/193,P2 compare non-hit,47,12977,786,1021,11956,12191
+journey/193,P2 arithmetic self+1,10,2610,80,130,2480,2530
+journey/193,P2 storage indexed read,75,11850,1275,1275,10575,10575
+journey/193,P2 arithmetic reg-reg,39,10257,780,780,9477,9477
+journey/193,P2 storage indexed write,20,3440,380,380,3060,3060
+journey/193,P2 compare hit,78,21546,1344,1734,19812,20202
+journey/193,P2 alternate stack add/sub helper ONLY,86,10406,4558,4644,5762,5848
+journey/229,P2 compare non-hit,25,6904,410,535,6369,6494
+journey/229,P2 arithmetic self+1,11,2871,88,143,2728,2783
+journey/229,P2 storage indexed read,31,4898,527,527,4371,4371
+journey/229,P2 storage indexed write,11,1892,209,209,1683,1683
+journey/229,P2 compare hit,24,6626,416,536,6090,6210
+journey/229,P2 arithmetic reg-reg,12,3156,240,240,2916,2916
+journey/229,P2 alternate stack add/sub helper ONLY,36,4356,1908,1944,2412,2448
+journey/360,P2 compare non-hit,20,5538,324,424,5114,5214
+journey/360,P2 arithmetic self+1,10,2610,80,130,2480,2530
+journey/360,P2 storage indexed read,18,2844,306,306,2538,2538
+journey/360,P2 storage indexed write,10,1720,190,190,1530,1530
+journey/360,P2 compare hit,16,4403,272,352,4051,4131
+journey/360,P2 arithmetic reg-reg,10,2630,200,200,2430,2430
+journey/360,P2 alternate stack add/sub helper ONLY,32,3872,1696,1728,2144,2176
+journey/32,P2 compare non-hit,26,7186,430,560,6626,6756
+journey/32,P2 arithmetic self+1,3,783,24,39,744,759
+journey/32,P2 storage indexed read,26,4108,442,442,3666,3666
+journey/32,P2 storage indexed write,7,1204,133,133,1071,1071
+journey/32,P2 compare hit,9,2499,162,207,2292,2337
+journey/32,P2 arithmetic reg-reg,6,1578,120,120,1458,1458
+journey/32,P2 alternate stack add/sub helper ONLY,22,2662,1166,1188,1474,1496
+journey/195,P2 compare non-hit,28,7746,458,598,7148,7288
+journey/195,P2 arithmetic self+1,9,2349,72,117,2232,2277
+journey/195,P2 storage indexed read,57,9006,969,969,8037,8037
+journey/195,P2 storage indexed write,19,3268,361,361,2907,2907
+journey/195,P2 compare hit,58,16017,1000,1290,14727,15017
+journey/195,P2 arithmetic reg-reg,26,6838,520,520,6318,6318
+journey/195,P2 alternate stack add/sub helper ONLY,53,6413,2809,2862,3551,3604
+peak/2,P2 compare non-hit,46,12677,768,998,11679,11909
+peak/2,P2 arithmetic self+1,17,4437,136,221,4216,4301
+peak/2,P2 storage indexed read,75,11850,1275,1275,10575,10575
+peak/2,P2 arithmetic reg-reg,21,5523,420,420,5103,5103
+peak/2,P2 storage indexed write,20,3440,380,380,3060,3060
+peak/2,P2 compare hit,60,16618,1056,1356,15262,15562
+peak/2,P2 alternate stack add/sub helper ONLY,75,9075,3975,4050,5025,5100
