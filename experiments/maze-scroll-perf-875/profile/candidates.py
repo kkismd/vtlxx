@@ -9,6 +9,18 @@ from pathlib import Path
 from capture import G3, ROOT, g, write_json
 from analyse import table
 
+def digest(p, checkout=ROOT):
+    data=p.read_bytes()
+    if p.name=='cross.map':
+        # ld65 prints the checkout path in the import provenance. Retain
+        # the entire map, including source paths relative to the root and
+        # line numbers; only the absolute checkout prefix is machine-local.
+        before, heading, imports=data.partition(b'Imports list:\n')
+        prefix=str(checkout).encode()+b'/'
+        assert heading and prefix in imports
+        data=before+heading+imports.replace(prefix,b'<ROOT>/')
+    return hashlib.sha256(data).hexdigest()
+
 def main():
     p=argparse.ArgumentParser();p.add_argument('raw',type=Path);p.add_argument('out',type=Path);args=p.parse_args()
     d,out=args.raw,args.out;summary=json.loads((out/'rows.json').read_text())
@@ -74,9 +86,8 @@ def main():
         route[mode]=dict(ticks=ticks,hud_changed=changed,unchanged=ticks-len(changed),unchanged_hud_cycles=cost,
              unchanged_minus_guard_and_changed_guard=cost-14*(ticks-len(changed))-9*len(changed))
     write_json(out/'routes.json',dict(hud=route,state=snapshots))
-    sha=lambda p:hashlib.sha256(p.read_bytes()).hexdigest()
-    files={name:{f:sha(d/name/f) for f in ['integrated.vtl','integrated.nes','maze.chr','cross.map','cross.lbl']} for name in ['play','peak','metadata','map-only']}
-    files['inputs']={str(p.relative_to(ROOT)):sha(p) for p in [G3/k for k in ['source.py','verify.py','observe.lua','report.py','evidence/journey.csv','evidence/natural.csv','evidence/peak.csv']]}
+    files={name:{f:digest(d/name/f) for f in ['integrated.vtl','integrated.nes','maze.chr','cross.map','cross.lbl']} for name in ['play','peak','metadata','map-only']}
+    files['inputs']={str(p.relative_to(ROOT)):digest(p) for p in [G3/k for k in ['source.py','verify.py','observe.lua','report.py','evidence/journey.csv','evidence/natural.csv','evidence/peak.csv']]}
     write_json(out/'digests.json',files)
 
 if __name__=='__main__':main()

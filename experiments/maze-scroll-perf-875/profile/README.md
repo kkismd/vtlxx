@@ -71,7 +71,7 @@ G1bの[同じ局所条件](../../maze-scroll-1156/game/results.json)は**既存�
 
 NTSC約29,780 cycles/frame。保存済み勝利539行は平均約26.5更新/s、wait控除後平均51,382.65、最大108,186。平均で約42%、最大約72.5%減が1 frameと比較する目安。限定同時は119,666−11,563=108,103（うちNMI392）。一方、描画はVBlank約2,273の枠に収まり、G3自然最小残499。描画の余裕はゲーム側のCPU余裕ではない。実行時間が変われば割込回数・位相・DMA・待ちも変わる。この実験には最適化後の計測も60Hz達成保証もない。
 
-Linux x64 / Python 3.12.16、Rust/Cargo 1.101.0、cc65 V2.19 git 5552824（表示V2.18）、Mesen Agent v0.1.0、実行ファイルSHA-256 `95bcda9d4ff6428937183093386d993649c2d740273871ced78217d3d8f234d0`。[固定ツール導入](../../../crates/vtlxx/tests/fixtures/nes/README.md)。[入力/ROM/CHR/正式link map・labelsのdigest](evidence/digests.json)。通常ROMの生成手続きはmetadataと限定ROMの同一位置・同一bytes、実行にmarkerを入れない。
+Linux x64 / Python 3.12.16、Rust/Cargo 1.101.0、cc65 V2.19 git 5552824（表示V2.18）、Mesen Agent v0.1.0、実行ファイルSHA-256 `95bcda9d4ff6428937183093386d993649c2d740273871ced78217d3d8f234d0`。[固定ツール導入](../../../crates/vtlxx/tests/fixtures/nes/README.md)。[入力/ROM/CHR/正式link map・labelsのdigest](evidence/digests.json)。cross.mapのSHA-256だけはld65のImports list内に現れるcheckout絶対prefixを `<ROOT>/` に置換して算出する。source相対path、行番号、他のmap内容は保持し、他ファイルは元bytesのSHA-256。通常ROMの生成手続きはmetadataと限定ROMの同一位置・同一bytes、実行にmarkerを入れない。
 
 ```sh
 cargo build --locked -p vtlxx --bin vtlxx6502
