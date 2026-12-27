@@ -16,7 +16,7 @@
 .import cc_name, cc_name_len
 .import cc_push_const, cc_call, cc_load_reg, cc_store_reg
 .import cc_load_reg_byte
-.import cc_store_const, cc_copy_cell, cc_cell_arithmetic
+.import cc_store_const, cc_copy_cell, cc_cell_arithmetic, cc_cell_immediate
 .import cc_static_byte_seed
 .import cc_word_shift, cc_byte_shift, cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .import cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
@@ -2840,7 +2840,7 @@ try_cell_arithmetic:
     sta byte_operation
     jsr peek
     jsr cell_ahead
-    bcc @other
+    bcc @not_cell
     jsr cell_atom
     stx byte_target_index
     bcs @byte
@@ -2871,6 +2871,43 @@ try_cell_arithmetic:
     lda operator_low,y
     ldx operator_high,y
     jmp cc_call
+; The operator is already consumed. Only a real cached source byte can
+; start a decimal literal; never interpret look_byte left over at EOF/error.
+@not_cell:
+    lda look_state
+    cmp #1
+    bne @other
+    lda look_byte
+    cmp #'-'
+    beq @decimal
+    cmp #'0'
+    bcc @other
+    cmp #'9'+1
+    bcs @other
+@decimal:
+    ; Tail-entered from guarded value. parse_literal owns literal/digit/
+    ; negative, not byte_target/byte_operation. It retains the ordinary
+    ; distinction between a malformed negative, frame EOF, and transport.
+    jsr parse_literal
+    jsr direct_destination
+    bcc @decimal_prefix
+    lda literal
+    sta cc_byte_operand
+    lda literal+1
+    sta cc_byte_operand+1
+    ldx byte_target
+    lda byte_operation
+    jsr cc_cell_immediate
+    jmp assignment_emitted
+@decimal_prefix:
+    lda #0
+    sta assignment
+    ldx byte_target
+    jsr cc_load_reg
+    lda literal
+    ldx literal+1
+    jsr cc_push_const
+    jmp @call
 @other:
     ldx byte_target
     jsr cc_load_reg

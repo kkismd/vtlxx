@@ -1,0 +1,1584 @@
+{
+ "products": {
+  "play": {
+   "info": {
+    "arena_bytes": 8706,
+    "source_bytes": 18408,
+    "procedures": 56,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "667865762e7a5068a391ddb5535a59a2db549dd50cd1f69b16fb971c3473ba6b",
+    "rom_sha256": "619f38290490660301ae8d6003a41de135019501e8f7a101e62c5c7ce76150e1",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      11599,
+      9474
+     ],
+     "HOST_RODATA": [
+      11600,
+      11676,
+      77
+     ],
+     "HOST_BSS": [
+      11677,
+      15903,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   },
+   "map": "705f0a24667e404f2b07ca15a1507cd0277eee63ffb59997fb748ba18e53e165",
+   "labels": "9774ab59566939fdc97e852df0f1eb077f9ce98188ec1441b514426226a6578b"
+  },
+  "metadata": {
+   "info": {
+    "arena_bytes": 8936,
+    "source_bytes": 18946,
+    "procedures": 59,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "39da188eb675777424dba6c5a9cad95380848febc537337e2c94f3c5a947a055",
+    "rom_sha256": "bd9532bec2320583181aa8ed097cabbb27740fcfea9edb4a2fec2fd51dc26ac0",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      11599,
+      9474
+     ],
+     "HOST_RODATA": [
+      11600,
+      11676,
+      77
+     ],
+     "HOST_BSS": [
+      11677,
+      15903,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   },
+   "map": "705f0a24667e404f2b07ca15a1507cd0277eee63ffb59997fb748ba18e53e165",
+   "labels": "9774ab59566939fdc97e852df0f1eb077f9ce98188ec1441b514426226a6578b"
+  },
+  "peak": {
+   "info": {
+    "arena_bytes": 9457,
+    "source_bytes": 19196,
+    "procedures": 59,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "e4d253241cbfd813005b6486b5dab6bb2fae892bc081f504b01020a999112e9c",
+    "rom_sha256": "6cd91b07a27bb987cde399a17ce40cf897974812f83d7ec566cb3c4b56cfeacc",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      11599,
+      9474
+     ],
+     "HOST_RODATA": [
+      11600,
+      11676,
+      77
+     ],
+     "HOST_BSS": [
+      11677,
+      15903,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   },
+   "map": "705f0a24667e404f2b07ca15a1507cd0277eee63ffb59997fb748ba18e53e165",
+   "labels": "9774ab59566939fdc97e852df0f1eb077f9ce98188ec1441b514426226a6578b"
+  },
+  "map-only": {
+   "info": {
+    "arena_bytes": 13698,
+    "source_bytes": 27144,
+    "procedures": 56,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "60be98cd8bffc46aaedaa57e0834230684de14de45431d503b21c741abbfe248",
+    "rom_sha256": "351775c76d0d051712aba60e8da6c329850160e2ab79bce2176d6932c1ce3c8d",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      11599,
+      9474
+     ],
+     "HOST_RODATA": [
+      11600,
+      11676,
+      77
+     ],
+     "HOST_BSS": [
+      11677,
+      15903,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   },
+   "map": "705f0a24667e404f2b07ca15a1507cd0277eee63ffb59997fb748ba18e53e165",
+   "labels": "9774ab59566939fdc97e852df0f1eb077f9ce98188ec1441b514426226a6578b"
+  }
+ },
+ "routes": {
+  "peak": {
+   "publications": 3,
+   "frame_intervals": {
+    "1": 1,
+    "3": 1
+   },
+   "min_vblank": 505,
+   "max_game": 39786,
+   "state": "STATE maxActiveShotY=180 events=00=1 observedHUD=s0-r3-p0=1",
+   "resource": "RESOURCE minStack=01e8 valueDepth=4 DMA513=3 DMA514=0 NMIcycles=98..98 RTIchecked=18",
+   "selected": {
+    "tick2": {
+     "game": 39786,
+     "wall": 89878,
+     "nmi": 3,
+     "wait": 26886,
+     "dma": 531,
+     "residual": 505,
+     "sites": {
+      "move:82:P=P+1": [
+       1,
+       261,
+       7
+      ],
+      "move:82:W=P+7": [
+       1,
+       261,
+       7
+      ],
+      "choose:115:W=X+16": [
+       4,
+       1044,
+       28
+      ],
+      "choose:115:P=X+8": [
+       4,
+       1044,
+       28
+      ],
+      "choose:123:W=X-16": [
+       4,
+       1044,
+       28
+      ],
+      "choose:123:P=X-8": [
+       4,
+       1044,
+       28
+      ],
+      "step:140:P=P-1": [
+       2,
+       522,
+       14
+      ],
+      "advance:279:X=X+1": [
+       16,
+       4176,
+       112
+      ]
+     },
+     "totals": {
+      "add": [
+       26,
+       6786,
+       182
+      ],
+      "sub": [
+       10,
+       2610,
+       70
+      ]
+     },
+     "predicted_saving": 8748
+    }
+   },
+   "stats": {
+    "net": {
+     "n": 1,
+     "mean": 62992.0,
+     "median": 62992,
+     "p90": 62992,
+     "maximum": 62992,
+     "above_29780": 1
+    },
+    "game": {
+     "n": 1,
+     "mean": 39786.0,
+     "median": 39786,
+     "p90": 39786,
+     "maximum": 39786,
+     "above_29780": 1
+    },
+    "wall": {
+     "n": 1,
+     "mean": 89878.0,
+     "median": 89878,
+     "p90": 89878,
+     "maximum": 89878,
+     "above_29780": 1
+    },
+    "draw": {
+     "n": 1,
+     "mean": 22272.0,
+     "median": 22272,
+     "p90": 22272,
+     "maximum": 22272,
+     "above_29780": 0
+    }
+   }
+  },
+  "journey": {
+   "publications": 540,
+   "frame_intervals": {
+    "1": 272,
+    "2": 267
+   },
+   "min_vblank": 498,
+   "max_game": 37176,
+   "state": "STATE maxActiveShotY=207 events=00=518,01=10,02=8,04=2,24=1 observedHUD=s0-r3-p0=194,s100-r2-p0=75,s200-r1-p0=269,s300-r0-p1=1",
+   "resource": "RESOURCE minStack=01e8 valueDepth=4 DMA513=277 DMA514=263 NMIcycles=98..98 RTIchecked=820",
+   "selected": {
+    "tick193": {
+     "game": 37176,
+     "wall": 59534,
+     "nmi": 2,
+     "wait": 5865,
+     "dma": 532,
+     "residual": 1055,
+     "sites": {
+      "move:82:P=P+1": [
+       1,
+       261,
+       7
+      ],
+      "move:82:W=P+7": [
+       1,
+       261,
+       7
+      ],
+      "choose:115:W=X+16": [
+       4,
+       1044,
+       28
+      ],
+      "choose:115:P=X+8": [
+       4,
+       1044,
+       28
+      ],
+      "choose:123:W=X-16": [
+       4,
+       1044,
+       28
+      ],
+      "choose:123:P=X-8": [
+       4,
+       1044,
+       28
+      ],
+      "step:139:P=P+1": [
+       1,
+       261,
+       7
+      ],
+      "step:140:P=P-1": [
+       2,
+       522,
+       14
+      ],
+      "advance:279:X=X+1": [
+       8,
+       2088,
+       56
+      ]
+     },
+     "totals": {
+      "add": [
+       19,
+       4959,
+       133
+      ],
+      "sub": [
+       10,
+       2610,
+       70
+      ]
+     },
+     "predicted_saving": 7047
+    },
+    "tick229": {
+     "game": 16684,
+     "wall": 59538,
+     "nmi": 2,
+     "wait": 29009,
+     "dma": 531,
+     "residual": 1051,
+     "sites": {
+      "move:82:P=P+1": [
+       1,
+       261,
+       7
+      ],
+      "move:82:W=P+7": [
+       1,
+       261,
+       7
+      ],
+      "step:139:P=P+1": [
+       2,
+       522,
+       14
+      ],
+      "step:140:P=P-1": [
+       1,
+       261,
+       7
+      ],
+      "advance:279:X=X+1": [
+       8,
+       2088,
+       56
+      ],
+      "hudprep:654:R=R-100": [
+       1,
+       261,
+       7
+      ]
+     },
+     "totals": {
+      "add": [
+       12,
+       3132,
+       84
+      ],
+      "sub": [
+       2,
+       522,
+       14
+      ]
+     },
+     "predicted_saving": 3402
+    },
+    "tick360": {
+     "game": 14716,
+     "wall": 60090,
+     "nmi": 2,
+     "wait": 24917,
+     "dma": 532,
+     "residual": 498,
+     "sites": {
+      "move:82:P=P+1": [
+       1,
+       261,
+       7
+      ],
+      "move:82:W=P+7": [
+       1,
+       261,
+       7
+      ],
+      "step:139:P=P+1": [
+       1,
+       261,
+       7
+      ],
+      "advance:279:X=X+1": [
+       8,
+       2088,
+       56
+      ],
+      "hudprep:654:R=R-100": [
+       2,
+       522,
+       14
+      ]
+     },
+     "totals": {
+      "add": [
+       11,
+       2871,
+       77
+      ],
+      "sub": [
+       2,
+       522,
+       14
+      ]
+     },
+     "predicted_saving": 3159
+    },
+    "tick32": {
+     "game": 12633,
+     "wall": 29754,
+     "nmi": 1,
+     "wait": 5117,
+     "dma": 531,
+     "residual": 1054,
+     "sites": {
+      "move:82:P=P+1": [
+       1,
+       261,
+       7
+      ],
+      "move:82:W=P+7": [
+       1,
+       261,
+       7
+      ],
+      "step:140:P=P-1": [
+       3,
+       783,
+       21
+      ],
+      "advance:279:X=X+1": [
+       2,
+       522,
+       14
+      ]
+     },
+     "totals": {
+      "add": [
+       4,
+       1044,
+       28
+      ],
+      "sub": [
+       3,
+       783,
+       21
+      ]
+     },
+     "predicted_saving": 1701
+    },
+    "tick195": {
+     "game": 22501,
+     "wall": 59540,
+     "nmi": 2,
+     "wait": 21298,
+     "dma": 531,
+     "residual": 1051,
+     "sites": {
+      "move:82:P=P+1": [
+       1,
+       261,
+       7
+      ],
+      "move:82:W=P+7": [
+       1,
+       261,
+       7
+      ],
+      "step:139:P=P+1": [
+       1,
+       261,
+       7
+      ],
+      "step:140:P=P-1": [
+       2,
+       522,
+       14
+      ],
+      "advance:279:X=X+1": [
+       7,
+       1827,
+       49
+      ],
+      "hudprep:654:R=R-100": [
+       1,
+       261,
+       7
+      ]
+     },
+     "totals": {
+      "add": [
+       10,
+       2610,
+       70
+      ],
+      "sub": [
+       3,
+       783,
+       21
+      ]
+     },
+     "predicted_saving": 3159
+    }
+   },
+   "stats": {
+    "net": {
+     "n": 539,
+     "mean": 31425.11,
+     "median": 29328,
+     "p90": 39833,
+     "maximum": 53669,
+     "above_29780": 267
+    },
+    "game": {
+     "n": 539,
+     "mean": 17211.65,
+     "median": 15826,
+     "p90": 23580,
+     "maximum": 37176,
+     "above_29780": 6
+    },
+    "wall": {
+     "n": 539,
+     "mean": 44508.64,
+     "median": 29768,
+     "p90": 59542,
+     "maximum": 60092,
+     "above_29780": 267
+    },
+    "draw": {
+     "n": 539,
+     "mean": 13446.5,
+     "median": 12963,
+     "p90": 15438,
+     "maximum": 22017,
+     "above_29780": 0
+    }
+   },
+   "updates_per_second_60": 40.12
+  },
+  "natural": {
+   "publications": 234,
+   "frame_intervals": {
+    "1": 219,
+    "2": 14
+   },
+   "min_vblank": 1039,
+   "max_game": 26813,
+   "state": "STATE maxActiveShotY=207 events=00=227,02=4,04=1,10=1 observedHUD=s0-r3-p0=211,s100-r2-p0=21,s100-r2-p2=1",
+   "resource": "RESOURCE minStack=01e8 valueDepth=4 DMA513=156 DMA514=78 NMIcycles=98..98 RTIchecked=261",
+   "selected": {
+    "tick193": {
+     "game": 26813,
+     "wall": 59540,
+     "nmi": 2,
+     "wait": 18867,
+     "dma": 531,
+     "residual": 1054,
+     "sites": {
+      "move:82:P=P+1": [
+       1,
+       261,
+       7
+      ],
+      "move:82:W=P+7": [
+       1,
+       261,
+       7
+      ],
+      "choose:115:W=X+16": [
+       4,
+       1044,
+       28
+      ],
+      "choose:115:P=X+8": [
+       4,
+       1044,
+       28
+      ],
+      "choose:123:W=X-16": [
+       4,
+       1044,
+       28
+      ],
+      "choose:123:P=X-8": [
+       4,
+       1044,
+       28
+      ],
+      "step:140:P=P-1": [
+       2,
+       522,
+       14
+      ]
+     },
+     "totals": {
+      "add": [
+       10,
+       2610,
+       70
+      ],
+      "sub": [
+       10,
+       2610,
+       70
+      ]
+     },
+     "predicted_saving": 4860
+    }
+   },
+   "stats": {
+    "net": {
+     "n": 233,
+     "mean": 22492.17,
+     "median": 19846,
+     "p90": 28333,
+     "maximum": 40673,
+     "above_29780": 14
+    },
+    "game": {
+     "n": 233,
+     "mean": 10567.4,
+     "median": 8529,
+     "p90": 14570,
+     "maximum": 26813,
+     "above_29780": 0
+    },
+    "wall": {
+     "n": 233,
+     "mean": 31545.9,
+     "median": 29756,
+     "p90": 29764,
+     "maximum": 59544,
+     "above_29780": 14
+    },
+    "draw": {
+     "n": 233,
+     "mean": 11201.48,
+     "median": 10642,
+     "p90": 13045,
+     "maximum": 13046,
+     "above_29780": 0
+    }
+   },
+   "updates_per_second_60": 56.6
+  }
+ },
+ "templates": {
+  "move:78:W=P+7": "a53fa640201e80a907a200201e80207183a216206c80",
+  "move:82:P=P+1": "a53fa640201e80a901a200201e80207183a20f206c80",
+  "move:82:W=P+7": "a53fa640201e80a907a200201e80207183a216206c80",
+  "move:88:W=P+7": "a53fa640201e80a907a200201e80207183a216206c80",
+  "move:91:P=P-1": "a53fa640201e80a901a200201e80207a83a20f206c80",
+  "choose:115:W=X+16": "a54fa650201e80a910a200201e80207183a216206c80",
+  "choose:115:P=X+8": "a54fa650201e80a908a200201e80207183a20f206c80",
+  "choose:123:W=X-16": "a54fa650201e80a910a200201e80207a83a216206c80",
+  "choose:123:P=X-8": "a54fa650201e80a908a200201e80207a83a20f206c80",
+  "step:139:P=P+1": "a53fa640201e80a901a200201e80207183a20f206c80",
+  "step:140:P=P-1": "a53fa640201e80a901a200201e80207a83a20f206c80",
+  "advance:279:X=X+1": "a54fa650201e80a901a200201e80207183a217206c80",
+  "advance:279:X=X-1": "a54fa650201e80a901a200201e80207a83a217206c80",
+  "player:372:W=W+16": "a54da64e201e80a910a200201e80207183a216206c80",
+  "player:373:W=W-16": "a54da64e201e80a910a200201e80207a83a216206c80",
+  "hudprep:652:R=R-10000": "a543a644201e80a910a227201e80207a83a211206c80",
+  "hudprep:653:R=R-1000": "a543a644201e80a9e8a203201e80207a83a211206c80",
+  "hudprep:654:R=R-100": "a543a644201e80a964a200201e80207a83a211206c80",
+  "hudprep:655:R=R-10": "a543a644201e80a90aa200201e80207a83a211206c80"
+ },
+ "fire": {
+  "pc": {
+   "actors": "0xb566",
+   "sight": "0xb569",
+   "shots": "0xb56c",
+   "saved": "0xb563",
+   "pop": "0xad2a",
+   "attempt": "0xacf5",
+   "fire": "0xaa9b",
+   "sample": "0xb574",
+   "commit": "0xc012",
+   "reg": "0x21",
+   "lo": "0x1",
+   "hi": "0x11",
+   "depth": "0x0"
+  },
+  "right-down": {
+   "summary": {
+    "updates": 22,
+    "samples": 23,
+    "trace_sha256": "f96368e861824f9794dc97d3de70d9f4eadf96be192ed7d30c83bc3ce0ad45dd",
+    "player_edges": 0,
+    "player_events": 0,
+    "ally_events": 0,
+    "horizontal_to_down": [
+     21
+    ]
+   },
+   "events": [
+    {
+     "tick": 17,
+     "pad": 128,
+     "bus": "HL00000001",
+     "from_dir": 0,
+     "to_dir": 1,
+     "xy0": [
+      20,
+      180
+     ],
+     "xy1": [
+      21,
+      180
+     ],
+     "turn": [
+      260,
+      260
+     ],
+     "inputdir": [
+      0,
+      1
+     ],
+     "stack": [
+      0,
+      0,
+      0
+     ],
+     "event": 0,
+     "fire": [],
+     "effect": "",
+     "active": []
+    },
+    {
+     "tick": 18,
+     "pad": 64,
+     "bus": "HL00000010",
+     "from_dir": 1,
+     "to_dir": 3,
+     "xy0": [
+      21,
+      180
+     ],
+     "xy1": [
+      20,
+      180
+     ],
+     "turn": [
+      260,
+      260
+     ],
+     "inputdir": [
+      1,
+      3
+     ],
+     "stack": [
+      0,
+      0,
+      0
+     ],
+     "event": 0,
+     "fire": [],
+     "effect": "",
+     "active": []
+    },
+    {
+     "tick": 19,
+     "pad": 64,
+     "bus": "HL00000010",
+     "from_dir": 3,
+     "to_dir": 3,
+     "xy0": [
+      20,
+      180
+     ],
+     "xy1": [
+      19,
+      180
+     ],
+     "turn": [
+      260,
+      260
+     ],
+     "inputdir": [
+      3,
+      3
+     ],
+     "stack": [
+      0,
+      0,
+      0
+     ],
+     "event": 0,
+     "fire": [],
+     "effect": "",
+     "active": []
+    },
+    {
+     "tick": 20,
+     "pad": 128,
+     "bus": "HL00000001",
+     "from_dir": 3,
+     "to_dir": 1,
+     "xy0": [
+      19,
+      180
+     ],
+     "xy1": [
+      20,
+      180
+     ],
+     "turn": [
+      260,
+      260
+     ],
+     "inputdir": [
+      3,
+      1
+     ],
+     "stack": [
+      0,
+      0,
+      0
+     ],
+     "event": 0,
+     "fire": [],
+     "effect": "",
+     "active": []
+    },
+    {
+     "tick": 21,
+     "pad": 32,
+     "bus": "HL00000100",
+     "from_dir": 1,
+     "to_dir": 2,
+     "xy0": [
+      20,
+      180
+     ],
+     "xy1": [
+      20,
+      181
+     ],
+     "turn": [
+      260,
+      260
+     ],
+     "inputdir": [
+      1,
+      2
+     ],
+     "stack": [
+      0,
+      0,
+      0
+     ],
+     "event": 0,
+     "fire": [],
+     "effect": "",
+     "active": []
+    },
+    {
+     "tick": 22,
+     "pad": 0,
+     "bus": "HL00000000",
+     "from_dir": 2,
+     "to_dir": 2,
+     "xy0": [
+      20,
+      181
+     ],
+     "xy1": [
+      20,
+      182
+     ],
+     "turn": [
+      260,
+      260
+     ],
+     "inputdir": [
+      2,
+      4
+     ],
+     "stack": [
+      0,
+      0,
+      0
+     ],
+     "event": 0,
+     "fire": [],
+     "effect": "",
+     "active": []
+    }
+   ]
+  },
+  "left-down": {
+   "summary": {
+    "updates": 20,
+    "samples": 21,
+    "trace_sha256": "1e7bf3cc79923caf557b34bfeac6ab7c5b4f7319a8ad179415265868b005abcc",
+    "player_edges": 0,
+    "player_events": 0,
+    "ally_events": 0,
+    "horizontal_to_down": [
+     19
+    ]
+   },
+   "events": [
+    {
+     "tick": 17,
+     "pad": 128,
+     "bus": "HL00000001",
+     "from_dir": 0,
+     "to_dir": 1,
+     "xy0": [
+      20,
+      180
+     ],
+     "xy1": [
+      21,
+      180
+     ],
+     "turn": [
+      260,
+      260
+     ],
+     "inputdir": [
+      0,
+      1
+     ],
+     "stack": [
+      0,
+      0,
+      0
+     ],
+     "event": 0,
+     "fire": [],
+     "effect": "",
+     "active": []
+    },
+    {
+     "tick": 18,
+     "pad": 64,
+     "bus": "HL00000010",
+     "from_dir": 1,
+     "to_dir": 3,
+     "xy0": [
+      21,
+      180
+     ],
+     "xy1": [
+      20,
+      180
+     ],
+     "turn": [
+      260,
+      260
+     ],
+     "inputdir": [
+      1,
+      3
+     ],
+     "stack": [
+      0,
+      0,
+      0
+     ],
+     "event": 0,
+     "fire": [],
+     "effect": "",
+     "active": []
+    },
+    {
+     "tick": 19,
+     "pad": 32,
+     "bus": "HL00000100",
+     "from_dir": 3,
+     "to_dir": 2,
+     "xy0": [
+      20,
+      180
+     ],
+     "xy1": [
+      20,
+      181
+     ],
+     "turn": [
+      260,
+      260
+     ],
+     "inputdir": [
+      3,
+      2
+     ],
+     "stack": [
+      0,
+      0,
+      0
+     ],
+     "event": 0,
+     "fire": [],
+     "effect": "",
+     "active": []
+    },
+    {
+     "tick": 20,
+     "pad": 0,
+     "bus": "HL00000000",
+     "from_dir": 2,
+     "to_dir": 2,
+     "xy0": [
+      20,
+      181
+     ],
+     "xy1": [
+      20,
+      182
+     ],
+     "turn": [
+      260,
+      260
+     ],
+     "inputdir": [
+      2,
+      4
+     ],
+     "stack": [
+      0,
+      0,
+      0
+     ],
+     "event": 0,
+     "fire": [],
+     "effect": "",
+     "active": []
+    }
+   ]
+  },
+  "fresh-held": {
+   "summary": {
+    "updates": 22,
+    "samples": 23,
+    "trace_sha256": "ea13e6d7f8ce1fc678262a7c377a2476dcdc42c447a5cacc6aa8d49859077b08",
+    "player_edges": 1,
+    "player_events": 1,
+    "ally_events": 0,
+    "horizontal_to_down": [
+     19
+    ]
+   },
+   "events": [
+    {
+     "tick": 17,
+     "pad": 128,
+     "bus": "HL00000001",
+     "from_dir": 0,
+     "to_dir": 1,
+     "xy0": [
+      20,
+      180
+     ],
+     "xy1": [
+      21,
+      180
+     ],
+     "turn": [
+      260,
+      260
+     ],
+     "inputdir": [
+      0,
+      1
+     ],
+     "stack": [
+      0,
+      0,
+      0
+     ],
+     "event": 0,
+     "fire": [],
+     "effect": "",
+     "active": []
+    },
+    {
+     "tick": 18,
+     "pad": 64,
+     "bus": "HL00000010",
+     "from_dir": 1,
+     "to_dir": 3,
+     "xy0": [
+      21,
+      180
+     ],
+     "xy1": [
+      20,
+      180
+     ],
+     "turn": [
+      260,
+      260
+     ],
+     "inputdir": [
+      1,
+      3
+     ],
+     "stack": [
+      0,
+      0,
+      0
+     ],
+     "event": 0,
+     "fire": [],
+     "effect": "",
+     "active": []
+    },
+    {
+     "tick": 19,
+     "pad": 33,
+     "bus": "HL10000100",
+     "from_dir": 3,
+     "to_dir": 2,
+     "xy0": [
+      20,
+      180
+     ],
+     "xy1": [
+      20,
+      181
+     ],
+     "turn": [
+      260,
+      260
+     ],
+     "inputdir": [
+      3,
+      2
+     ],
+     "stack": [
+      1,
+      0,
+      1
+     ],
+     "event": 1,
+     "fire": [
+      [
+       0,
+       0
+      ]
+     ],
+     "effect": "4006=40,4007=28",
+     "active": [
+      0
+     ]
+    },
+    {
+     "tick": 20,
+     "pad": 33,
+     "bus": "HL10000100",
+     "from_dir": 2,
+     "to_dir": 2,
+     "xy0": [
+      20,
+      181
+     ],
+     "xy1": [
+      20,
+      182
+     ],
+     "turn": [
+      260,
+      260
+     ],
+     "inputdir": [
+      2,
+      2
+     ],
+     "stack": [
+      0,
+      0,
+      0
+     ],
+     "event": 0,
+     "fire": [],
+     "effect": "",
+     "active": [
+      0
+     ]
+    },
+    {
+     "tick": 21,
+     "pad": 32,
+     "bus": "HL00000100",
+     "from_dir": 2,
+     "to_dir": 2,
+     "xy0": [
+      20,
+      182
+     ],
+     "xy1": [
+      20,
+      183
+     ],
+     "turn": [
+      260,
+      260
+     ],
+     "inputdir": [
+      2,
+      2
+     ],
+     "stack": [
+      0,
+      0,
+      0
+     ],
+     "event": 0,
+     "fire": [],
+     "effect": "",
+     "active": [
+      0
+     ]
+    },
+    {
+     "tick": 22,
+     "pad": 0,
+     "bus": "HL00000000",
+     "from_dir": 2,
+     "to_dir": 2,
+     "xy0": [
+      20,
+      183
+     ],
+     "xy1": [
+      20,
+      184
+     ],
+     "turn": [
+      260,
+      260
+     ],
+     "inputdir": [
+      2,
+      4
+     ],
+     "stack": [
+      0,
+      0,
+      0
+     ],
+     "event": 0,
+     "fire": [],
+     "effect": "",
+     "active": [
+      0
+     ]
+    }
+   ]
+  },
+  "already-held": {
+   "summary": {
+    "updates": 21,
+    "samples": 22,
+    "trace_sha256": "6ffe2f1c9dc21cce409f60285c79df47a034a9c0eb470e9522af0c03454a4b3c",
+    "player_edges": 1,
+    "player_events": 1,
+    "ally_events": 0,
+    "horizontal_to_down": [
+     19
+    ]
+   },
+   "events": [
+    {
+     "tick": 17,
+     "pad": 128,
+     "bus": "HL00000001",
+     "from_dir": 0,
+     "to_dir": 1,
+     "xy0": [
+      20,
+      180
+     ],
+     "xy1": [
+      21,
+      180
+     ],
+     "turn": [
+      260,
+      260
+     ],
+     "inputdir": [
+      0,
+      1
+     ],
+     "stack": [
+      0,
+      0,
+      0
+     ],
+     "event": 0,
+     "fire": [],
+     "effect": "",
+     "active": []
+    },
+    {
+     "tick": 18,
+     "pad": 65,
+     "bus": "HL10000010",
+     "from_dir": 1,
+     "to_dir": 3,
+     "xy0": [
+      21,
+      180
+     ],
+     "xy1": [
+      20,
+      180
+     ],
+     "turn": [
+      260,
+      260
+     ],
+     "inputdir": [
+      1,
+      3
+     ],
+     "stack": [
+      1,
+      0,
+      1
+     ],
+     "event": 1,
+     "fire": [
+      [
+       0,
+       0
+      ]
+     ],
+     "effect": "4006=40,4007=28",
+     "active": [
+      0
+     ]
+    },
+    {
+     "tick": 19,
+     "pad": 33,
+     "bus": "HL10000100",
+     "from_dir": 3,
+     "to_dir": 2,
+     "xy0": [
+      20,
+      180
+     ],
+     "xy1": [
+      20,
+      181
+     ],
+     "turn": [
+      260,
+      260
+     ],
+     "inputdir": [
+      3,
+      2
+     ],
+     "stack": [
+      0,
+      0,
+      0
+     ],
+     "event": 0,
+     "fire": [],
+     "effect": "",
+     "active": [
+      0
+     ]
+    },
+    {
+     "tick": 20,
+     "pad": 32,
+     "bus": "HL00000100",
+     "from_dir": 2,
+     "to_dir": 2,
+     "xy0": [
+      20,
+      181
+     ],
+     "xy1": [
+      20,
+      182
+     ],
+     "turn": [
+      260,
+      260
+     ],
+     "inputdir": [
+      2,
+      2
+     ],
+     "stack": [
+      0,
+      0,
+      0
+     ],
+     "event": 0,
+     "fire": [],
+     "effect": "",
+     "active": [
+      0
+     ]
+    },
+    {
+     "tick": 21,
+     "pad": 0,
+     "bus": "HL00000000",
+     "from_dir": 2,
+     "to_dir": 2,
+     "xy0": [
+      20,
+      182
+     ],
+     "xy1": [
+      20,
+      183
+     ],
+     "turn": [
+      260,
+      260
+     ],
+     "inputdir": [
+      2,
+      4
+     ],
+     "stack": [
+      0,
+      0,
+      0
+     ],
+     "event": 0,
+     "fire": [],
+     "effect": "",
+     "active": [
+      0
+     ]
+    }
+   ]
+  }
+ },
+ "classification": {
+  "immediate": 19,
+  "by_operator": {
+   "add": 9,
+   "sub": 10
+  },
+  "cell_cell": 5,
+  "byte": 114
+ }
+}
