@@ -11,7 +11,7 @@
 .import fe_init, fe_next, cc_init, cc_begin_owner, cc_complete_owner
 .import cc_define_label, cc_label_jump, cc_return
 .import cc_mark, cc_jz_placeholder, cc_jump_placeholder, cc_patch_here
-.import cc_byte_branch, cc_jump_to
+.import cc_byte_branch, cc_signed_branch, cc_jump_to
 .import cc_is_bound, cc_publish, cc_resolve
 .import cc_name, cc_name_len
 .import cc_push_const, cc_call, cc_load_reg, cc_store_reg
@@ -61,6 +61,8 @@ STORAGE_WRITE_HIGH = 54
 target_index = zp_phase + 11
 nesting = zp_phase + 12
 structured_depth = zp_phase + 13
+; Nonzero only between a naked IF left Cell and its first resolved RHS.
+if_pending = zp_phase + 14
 while_offset = zp_phase + 16
 patch_scratch = zp_phase + 17
 while_word = zp_phase + 19
@@ -213,6 +215,7 @@ fe_compile_common:
     sta chunk_count
     sta constant_count
     sta byte_mode
+    sta if_pending
     sta external_found
     jsr fe_init
     jcs source_error
@@ -842,6 +845,18 @@ statement:
     cmp #'L'
     beq @condition_byte
 @condition_cell:
+    lda look_state
+    cmp #1
+    bne @cell_normal
+    lda look_byte
+    cmp #'<'
+    beq @cell_angle
+    cmp #'>'
+    bne @cell_normal
+@cell_angle:
+    jsr signed_if
+    jmp @condition_patch
+@cell_normal:
     ldx byte_target
     jsr cc_load_reg             ; not an assignment/direct-copy candidate
     lda #1                      ; operand takes the incoming Z flag
@@ -2106,6 +2121,107 @@ byte_condition:
     ldx byte_target
     jmp cc_byte_branch
 
+; Ordinary IF only. The inactive byte-destination scratch (byte_target,
+; byte_address and byte_target_index) holds the left Cell, resolved runtime
+; comparison and RHS kind. No recursive value may inherit if_pending.
+signed_if:
+    compile_stack_guard
+    lda #1
+    sta if_pending
+    jsr operator                ; consumes exactly the normal operator
+    bcc @comparison
+    jsr cc_word_shift           ; operator flushed left before count parsing
+    jmp @tail
+@comparison:
+    sta byte_address
+    stx byte_address+1
+    cmp #<rt_lt
+    bne :+
+    cpx #>rt_lt
+    beq @candidate
+:
+    cmp #<rt_ge
+    bne @not_pure
+    cpx #>rt_ge
+    bne @not_pure
+@candidate:
+    jsr peek
+    lda look_state
+    cmp #1
+    bne @read                   ; value owns EOF/transport diagnostics
+    lda look_byte
+    cmp #'$'
+    beq @read
+    cmp #'-'
+    beq @read
+    cmp #'.'
+    beq @read
+    cmp #'0'
+    bcc @not_pure
+    cmp #'9'+1
+    bcc @read
+    cmp #'A'
+    bcc @not_pure
+    cmp #'Z'+1
+    bcc @read
+@not_pure:
+    jsr flush_if_left
+@read:
+    jsr value                   ; only three leaf exits may remain pending
+    lda if_pending
+    beq @call
+    lda look_state
+    cmp #2
+    beq @direct
+    lda look_byte
+    jsr is_statement_separator
+    beq @direct
+    ; An additional operator or invalid suffix remains in lookahead.
+    jsr flush_if_left
+    ldx cc_byte_operand
+    lda byte_target_index
+    beq @literal
+    jsr cc_load_reg
+    jmp @call
+@literal:
+    txa
+    ldx cc_byte_operand+1
+    jsr cc_push_const
+@call:
+    lda byte_address
+    ldx byte_address+1
+    jsr cc_call
+@tail:
+    lda #1
+    jsr operand
+    jsr statement_end
+    jmp cc_jz_placeholder
+@direct:
+    lda #0
+    sta if_pending
+    ldx byte_address
+    cpx #<rt_lt
+    bne @ge
+    ldx byte_address+1
+    cpx #>rt_lt
+    beq @emit
+@ge:
+    lda #1
+@emit:
+    ldx byte_target
+    ldy byte_target_index
+    jmp cc_signed_branch
+
+; When called at a disqualifying leaf this is a no-op outside signed_if.
+flush_if_left:
+    lda if_pending
+    beq @done
+    dec if_pending
+    ldx byte_target
+    jmp cc_load_reg
+@done:
+    rts
+
 ; Read one unsigned byte or adjacent Cell selector (Y=0/1, A=value).
 ; Lookahead caches the following byte. Callers set byte_mode for the
 ; ordinary integer reader and check their own required delimiter.
@@ -2409,12 +2525,14 @@ value:
     beq @high_reg
     cmp #'L'
     bne @whole_reg
+    jsr flush_if_left
     jsr take
     pla
     asl a
     tax
     jmp cc_load_reg_byte
 @high_reg:
+    jsr flush_if_left
     jsr take
     pla
     asl a
@@ -2424,6 +2542,12 @@ value:
 @whole_reg:
     pla
     tax
+    lda if_pending
+    beq :+
+    stx cc_byte_operand
+    sta byte_target_index       ; 1 = full Cell
+    rts
+:
     jsr direct_destination
     bcc :+
     jsr cc_copy_cell
@@ -2449,6 +2573,7 @@ value:
     jsr constant_load_value
     jmp emit_assignment_literal
 @named_data:
+    jsr flush_if_left
     lda #0
     sta assignment
     lda look_state
@@ -2586,6 +2711,7 @@ value:
     jsr parse_hex
     jmp emit_assignment_literal
 @input:
+    jsr flush_if_left
     lda #<rt_read_char
     ldx #>rt_read_char
     jmp cc_call
@@ -2638,6 +2764,16 @@ direct_destination:
     rts
 
 emit_assignment_literal:
+    lda if_pending
+    beq :+
+    lda literal
+    sta cc_byte_operand
+    lda literal+1
+    sta cc_byte_operand+1
+    lda #0
+    sta byte_target_index       ; 0 = integer
+    rts
+:
     jsr direct_destination
     lda literal
     ldx literal+1
@@ -2976,6 +3112,7 @@ operator:
     sta byte_operation
     pla
     pla                         ; discard saved comparison target
+    jsr flush_if_left           ; before reading the (possibly invalid) count
     jsr take                    ; consume only the known second character
     lda #16
     sta byte_index_temp
