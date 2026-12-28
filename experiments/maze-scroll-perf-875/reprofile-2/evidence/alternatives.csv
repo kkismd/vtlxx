@@ -1,0 +1,121 @@
+mode,group,updates,candidate,measured_sum,saved_low,saved_high,mean_low,mean_high,cross_budget_low,cross_budget_high
+journey,all,539,HUD,1044886,1029148,1029151,1909.37,1909.37,27,27
+journey,all,539,storage-sub,1412851,1302126,1302126,2415.82,2415.82,35,35
+journey,all,539,while8,65824,63648,63872,118.09,118.5,3,3
+journey,all,539,while16,765529,713477,716865,1323.71,1329.99,2,2
+journey,all,539,storage-two-existing,1412851,1248978,1248978,2317.21,2317.21,33,33
+journey,no exchange,523,HUD,1010378,994912,994915,1902.32,1902.32,26,26
+journey,no exchange,523,storage-sub,1373295,1265670,1265670,2420.02,2420.02,32,32
+journey,no exchange,523,while8,0,0,0,0.0,0.0,0,0
+journey,no exchange,523,while16,739583,689287,692551,1317.95,1324.19,2,2
+journey,no exchange,523,storage-two-existing,1373295,1214010,1214010,2321.24,2321.24,32,32
+journey,same HUD,536,HUD,1038308,1029196,1029196,1920.14,1920.14,27,27
+journey,same HUD,536,storage-sub,1404557,1294482,1294482,2415.08,2415.08,35,35
+journey,same HUD,536,while8,65824,63648,63872,118.75,119.16,3,3
+journey,same HUD,536,while16,760566,708850,712214,1322.48,1328.76,2,2
+journey,same HUD,536,storage-two-existing,1404557,1241646,1241646,2316.5,2316.5,33,33
+journey,over,38,HUD,63406,62760,62760,1651.58,1651.58,27,27
+journey,over,38,storage-sub,152801,140826,140826,3705.95,3705.95,35,35
+journey,over,38,while8,12342,11934,11976,314.05,315.16,3,3
+journey,over,38,while16,44503,41453,41623,1090.87,1095.34,2,2
+journey,over,38,storage-two-existing,152801,135078,135078,3554.68,3554.68,33,33
+journey,over no exchange,35,HUD,56824,56229,56229,1606.54,1606.54,26,26
+journey,over no exchange,35,storage-sub,142593,131418,131418,3754.8,3754.8,32,32
+journey,over no exchange,35,while8,0,0,0,0.0,0.0,0,0
+journey,over no exchange,35,while16,39535,36821,36967,1052.03,1056.2,2,2
+journey,over no exchange,35,storage-two-existing,142593,126054,126054,3601.54,3601.54,32,32
+journey,161..194,34,HUD,54332,53754,53754,1581.0,1581.0,24,24
+journey,161..194,34,storage-sub,139084,128184,128184,3770.12,3770.12,30,30
+journey,161..194,34,while8,0,0,0,0.0,0.0,0,0
+journey,161..194,34,while16,37604,35020,35156,1030.0,1034.0,1,1
+journey,161..194,34,storage-two-existing,139084,122952,122952,3616.24,3616.24,30,30
+journey,maximum,1,HUD,1598,1581,1581,1581.0,1581.0,0,0
+journey,maximum,1,storage-sub,4147,3822,3822,3822.0,3822.0,0,0
+journey,maximum,1,while8,0,0,0,0.0,0.0,0,0
+journey,maximum,1,while16,1106,1030,1034,1030.0,1034.0,0,0
+journey,maximum,1,storage-two-existing,4147,3666,3666,3666.0,3666.0,0,0
+journey,changed HUD,3,HUD,6578,-48,-45,-16.0,-15.0,0,0
+journey,changed HUD,3,storage-sub,8294,7644,7644,2548.0,2548.0,0,0
+journey,changed HUD,3,while8,0,0,0,0.0,0.0,0,0
+journey,changed HUD,3,while16,4963,4627,4651,1542.33,1550.33,0,0
+journey,changed HUD,3,storage-two-existing,8294,7332,7332,2444.0,2444.0,0,0
+journey,exchange,16,HUD,34508,34236,34236,2139.75,2139.75,1,1
+journey,exchange,16,storage-sub,39556,36456,36456,2278.5,2278.5,3,3
+journey,exchange,16,while8,65824,63648,63872,3978.0,3992.0,3,3
+journey,exchange,16,while16,25946,24190,24314,1511.88,1519.62,0,0
+journey,exchange,16,storage-two-existing,39556,34968,34968,2185.5,2185.5,1,1
+journey,over exchange,3,HUD,6582,6531,6531,2177.0,2177.0,1,1
+journey,over exchange,3,storage-sub,10208,9408,9408,3136.0,3136.0,3,3
+journey,over exchange,3,while8,12342,11934,11976,3978.0,3992.0,3,3
+journey,over exchange,3,while16,4968,4632,4656,1544.0,1552.0,0,0
+journey,over exchange,3,storage-two-existing,10208,9024,9024,3008.0,3008.0,1,1
+natural,all,233,HUD,378881,371139,371141,1592.87,1592.88,3,3
+natural,all,233,storage-sub,435754,401604,401604,1723.62,1723.62,3,3
+natural,all,233,while8,0,0,0,0.0,0.0,0,0
+natural,all,233,while16,263748,245644,246620,1054.27,1058.45,3,3
+natural,all,233,storage-two-existing,435754,385212,385212,1653.27,1653.27,3,3
+natural,no exchange,233,HUD,378881,371139,371141,1592.87,1592.88,3,3
+natural,no exchange,233,storage-sub,435754,401604,401604,1723.62,1723.62,3,3
+natural,no exchange,233,while8,0,0,0,0.0,0.0,0,0
+natural,no exchange,233,while16,263748,245644,246620,1054.27,1058.45,3,3
+natural,no exchange,233,storage-two-existing,435754,385212,385212,1653.27,1653.27,3,3
+natural,same HUD,231,HUD,375098,371171,371171,1606.8,1606.8,3,3
+natural,same HUD,231,storage-sub,432564,398664,398664,1725.82,1725.82,3,3
+natural,same HUD,231,while8,0,0,0,0.0,0.0,0,0
+natural,same HUD,231,while16,260986,243070,244034,1052.25,1056.42,3,3
+natural,same HUD,231,storage-two-existing,432564,382392,382392,1655.38,1655.38,3,3
+natural,161..194,34,HUD,54332,53754,53754,1581.0,1581.0,2,2
+natural,161..194,34,storage-sub,95700,88200,88200,2594.12,2594.12,2,2
+natural,161..194,34,while8,0,0,0,0.0,0.0,0,0
+natural,161..194,34,while16,37604,35020,35156,1030.0,1034.0,2,2
+natural,161..194,34,storage-two-existing,95700,84600,84600,2488.24,2488.24,2,2
+natural,over,3,HUD,4794,4743,4743,1581.0,1581.0,3,3
+natural,over,3,storage-sub,8613,7938,7938,2646.0,2646.0,3,3
+natural,over,3,while8,0,0,0,0.0,0.0,0,0
+natural,over,3,while16,3318,3090,3102,1030.0,1034.0,3,3
+natural,over,3,storage-two-existing,8613,7614,7614,2538.0,2538.0,3,3
+natural,over no exchange,3,HUD,4794,4743,4743,1581.0,1581.0,3,3
+natural,over no exchange,3,storage-sub,8613,7938,7938,2646.0,2646.0,3,3
+natural,over no exchange,3,while8,0,0,0,0.0,0.0,0,0
+natural,over no exchange,3,while16,3318,3090,3102,1030.0,1034.0,3,3
+natural,over no exchange,3,storage-two-existing,8613,7614,7614,2538.0,2538.0,3,3
+natural,maximum,1,HUD,1598,1581,1581,1581.0,1581.0,1,1
+natural,maximum,1,storage-sub,2871,2646,2646,2646.0,2646.0,1,1
+natural,maximum,1,while8,0,0,0,0.0,0.0,0,0
+natural,maximum,1,while16,1106,1030,1034,1030.0,1034.0,1,1
+natural,maximum,1,storage-two-existing,2871,2538,2538,2538.0,2538.0,1,1
+natural,changed HUD,2,HUD,3783,-32,-30,-16.0,-15.0,0,0
+natural,changed HUD,2,storage-sub,3190,2940,2940,1470.0,1470.0,0,0
+natural,changed HUD,2,while8,0,0,0,0.0,0.0,0,0
+natural,changed HUD,2,while16,2762,2574,2586,1287.0,1293.0,0,0
+natural,changed HUD,2,storage-two-existing,3190,2820,2820,1410.0,1410.0,0,0
+peak,all,1,HUD,1598,1581,1581,1581.0,1581.0,0,0
+peak,all,1,storage-sub,4147,3822,3822,3822.0,3822.0,0,0
+peak,all,1,while8,4114,3978,3992,3978.0,3992.0,0,0
+peak,all,1,while16,1106,1030,1034,1030.0,1034.0,0,0
+peak,all,1,storage-two-existing,4147,3666,3666,3666.0,3666.0,0,0
+peak,exchange,1,HUD,1598,1581,1581,1581.0,1581.0,0,0
+peak,exchange,1,storage-sub,4147,3822,3822,3822.0,3822.0,0,0
+peak,exchange,1,while8,4114,3978,3992,3978.0,3992.0,0,0
+peak,exchange,1,while16,1106,1030,1034,1030.0,1034.0,0,0
+peak,exchange,1,storage-two-existing,4147,3666,3666,3666.0,3666.0,0,0
+peak,same HUD,1,HUD,1598,1581,1581,1581.0,1581.0,0,0
+peak,same HUD,1,storage-sub,4147,3822,3822,3822.0,3822.0,0,0
+peak,same HUD,1,while8,4114,3978,3992,3978.0,3992.0,0,0
+peak,same HUD,1,while16,1106,1030,1034,1030.0,1034.0,0,0
+peak,same HUD,1,storage-two-existing,4147,3666,3666,3666.0,3666.0,0,0
+peak,over,1,HUD,1598,1581,1581,1581.0,1581.0,0,0
+peak,over,1,storage-sub,4147,3822,3822,3822.0,3822.0,0,0
+peak,over,1,while8,4114,3978,3992,3978.0,3992.0,0,0
+peak,over,1,while16,1106,1030,1034,1030.0,1034.0,0,0
+peak,over,1,storage-two-existing,4147,3666,3666,3666.0,3666.0,0,0
+peak,over exchange,1,HUD,1598,1581,1581,1581.0,1581.0,0,0
+peak,over exchange,1,storage-sub,4147,3822,3822,3822.0,3822.0,0,0
+peak,over exchange,1,while8,4114,3978,3992,3978.0,3992.0,0,0
+peak,over exchange,1,while16,1106,1030,1034,1030.0,1034.0,0,0
+peak,over exchange,1,storage-two-existing,4147,3666,3666,3666.0,3666.0,0,0
+peak,maximum,1,HUD,1598,1581,1581,1581.0,1581.0,0,0
+peak,maximum,1,storage-sub,4147,3822,3822,3822.0,3822.0,0,0
+peak,maximum,1,while8,4114,3978,3992,3978.0,3992.0,0,0
+peak,maximum,1,while16,1106,1030,1034,1030.0,1034.0,0,0
+peak,maximum,1,storage-two-existing,4147,3666,3666,3666.0,3666.0,0,0
