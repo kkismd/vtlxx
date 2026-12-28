@@ -1,0 +1,1292 @@
+{
+ "products": [
+  {
+   "fixture": {
+    "arena_bytes": 9467,
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "integer_names": 55,
+    "procedures": 59,
+    "rom_sha256": "342660d8d5b880c23ba176d931f97a26ec128ec097421cea57e119909391eae4",
+    "segments": {
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ],
+     "HOST_BSS": [
+      11891,
+      16117,
+      4227
+     ],
+     "HOST_CODE": [
+      2126,
+      11795,
+      9670
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_RODATA": [
+      11796,
+      11890,
+      95
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ]
+    },
+    "source_bytes": 19424,
+    "source_sha256": "f722cade6ea42976251b5f58fced88cc3de746c3560fa1053a85706f83045ee7",
+    "static_columns": 3
+   },
+   "map-only": {
+    "arena_bytes": 13423,
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "integer_names": 55,
+    "procedures": 56,
+    "rom_sha256": "b46af06bc7a4fa2a84e2d51ac28764f4a55a08274173c2c2602e8361dc6b4c6f",
+    "segments": {
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ],
+     "HOST_BSS": [
+      11891,
+      16117,
+      4227
+     ],
+     "HOST_CODE": [
+      2126,
+      11795,
+      9670
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_RODATA": [
+      11796,
+      11890,
+      95
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ]
+    },
+    "source_bytes": 27144,
+    "source_sha256": "60be98cd8bffc46aaedaa57e0834230684de14de45431d503b21c741abbfe248",
+    "static_columns": 3
+   },
+   "metadata": {
+    "arena_bytes": 8642,
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "integer_names": 55,
+    "procedures": 59,
+    "rom_sha256": "67883ccacb5ea0fd66e6d3d491c83f8700f92930cac719daaa15f03a8a650abf",
+    "segments": {
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ],
+     "HOST_BSS": [
+      11891,
+      16117,
+      4227
+     ],
+     "HOST_CODE": [
+      2126,
+      11795,
+      9670
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_RODATA": [
+      11796,
+      11890,
+      95
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ]
+    },
+    "source_bytes": 18946,
+    "source_sha256": "39da188eb675777424dba6c5a9cad95380848febc537337e2c94f3c5a947a055",
+    "static_columns": 3
+   },
+   "peak": {
+    "arena_bytes": 9163,
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "integer_names": 55,
+    "procedures": 59,
+    "rom_sha256": "309702b55c3ea261d7d3bdfafa14cfe40832f3975e0b49b4c39bc8e01585c37d",
+    "segments": {
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ],
+     "HOST_BSS": [
+      11891,
+      16117,
+      4227
+     ],
+     "HOST_CODE": [
+      2126,
+      11795,
+      9670
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_RODATA": [
+      11796,
+      11890,
+      95
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ]
+    },
+    "source_bytes": 19196,
+    "source_sha256": "e4d253241cbfd813005b6486b5dab6bb2fae892bc081f504b01020a999112e9c",
+    "static_columns": 3
+   },
+   "play": {
+    "arena_bytes": 8431,
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "integer_names": 55,
+    "procedures": 56,
+    "rom_sha256": "0245f20706c4818be855c74af9237f9d12d5e9ce03b18d3e5ee1096aac2f9ea3",
+    "segments": {
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ],
+     "HOST_BSS": [
+      11891,
+      16117,
+      4227
+     ],
+     "HOST_CODE": [
+      2126,
+      11795,
+      9670
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_RODATA": [
+      11796,
+      11890,
+      95
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ]
+    },
+    "source_bytes": 18408,
+    "source_sha256": "667865762e7a5068a391ddb5535a59a2db549dd50cd1f69b16fb971c3473ba6b",
+    "static_columns": 3
+   }
+  },
+  {
+   "fixture": {
+    "arena_bytes": 9467,
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "integer_names": 55,
+    "procedures": 59,
+    "rom_sha256": "2db03d591655fda8adeca7647b62850791ff00d33c190301af1786375b7ae22c",
+    "segments": {
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ],
+     "HOST_BSS": [
+      11891,
+      16117,
+      4227
+     ],
+     "HOST_CODE": [
+      2126,
+      11795,
+      9670
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_RODATA": [
+      11796,
+      11890,
+      95
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ]
+    },
+    "source_bytes": 19428,
+    "source_sha256": "865d83f669338223421f11879aee1d144733f531fb8046e53ffc37f3e73c427d",
+    "static_columns": 3
+   },
+   "map-only": {
+    "arena_bytes": 13427,
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "integer_names": 55,
+    "procedures": 56,
+    "rom_sha256": "d7f03ba9077f5707401ee1f2a28388164a99f433b43e3ae4044644acf398061d",
+    "segments": {
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ],
+     "HOST_BSS": [
+      11891,
+      16117,
+      4227
+     ],
+     "HOST_CODE": [
+      2126,
+      11795,
+      9670
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_RODATA": [
+      11796,
+      11890,
+      95
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ]
+    },
+    "source_bytes": 27155,
+    "source_sha256": "a26bfd05989e25a28751d7fa46dc0236d21c714a00992f5fe4f000fd376b0581",
+    "static_columns": 3
+   },
+   "metadata": {
+    "arena_bytes": 8642,
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "integer_names": 55,
+    "procedures": 59,
+    "rom_sha256": "68957cdfed043394154ffcea7ab0bfe88cdc5c8b07e0ad03b67b77d7fe334de4",
+    "segments": {
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ],
+     "HOST_BSS": [
+      11891,
+      16117,
+      4227
+     ],
+     "HOST_CODE": [
+      2126,
+      11795,
+      9670
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_RODATA": [
+      11796,
+      11890,
+      95
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ]
+    },
+    "source_bytes": 18950,
+    "source_sha256": "e3634ccaa68ceddf375ea587c0987f023389006d14af980d5ff8c456c3da9692",
+    "static_columns": 3
+   },
+   "peak": {
+    "arena_bytes": 9163,
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "integer_names": 55,
+    "procedures": 59,
+    "rom_sha256": "1063e6b5a6922f5a7789069a1099fcb2273cea7b0c701b45ac5fab2dfc863fef",
+    "segments": {
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ],
+     "HOST_BSS": [
+      11891,
+      16117,
+      4227
+     ],
+     "HOST_CODE": [
+      2126,
+      11795,
+      9670
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_RODATA": [
+      11796,
+      11890,
+      95
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ]
+    },
+    "source_bytes": 19200,
+    "source_sha256": "fbec7242e81e0283fb26a5ca1365aaf7a5cb43dd673692ddf017e8c8eb52c635",
+    "static_columns": 3
+   },
+   "play": {
+    "arena_bytes": 8431,
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "integer_names": 55,
+    "procedures": 56,
+    "rom_sha256": "adc361e56b400944662625d769fbad15c35699dcf412944961c3c0960476ae57",
+    "segments": {
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ],
+     "HOST_BSS": [
+      11891,
+      16117,
+      4227
+     ],
+     "HOST_CODE": [
+      2126,
+      11795,
+      9670
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_RODATA": [
+      11796,
+      11890,
+      95
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ]
+    },
+    "source_bytes": 18412,
+    "source_sha256": "7976025d2c4afd137b5887f595a205b1a2cdaecfdc3929645eeefc9c94e68e15",
+    "static_columns": 3
+   }
+  }
+ ],
+ "resources": [
+  {
+   "nes_compile_cycles": 5846769,
+   "nes_compile_min_s": 213,
+   "raw": {
+    "bytes": 11205,
+    "segments": {
+     "BSS": 29323,
+     "CODE": 11083,
+     "ENTRY": 17,
+     "RODATA": 105,
+     "ZEROPAGE": 108
+    },
+    "sha256": "74f9004f214dc0e553c53a2982a00ec24653a62d8e67646da84dbc16d4a5aa7d"
+   },
+   "sim6502": {
+    "bytes": 11735,
+    "segments": {
+     "BSS": 29323,
+     "CODE": 11504,
+     "DATA": 71,
+     "EXEHDR": 12,
+     "ONCE": 12,
+     "RODATA": 107,
+     "STARTUP": 29,
+     "ZEROPAGE": 134
+    },
+    "sha256": "ecc796753a21d9fd95a9e3b102a24fb9437ded23c5948c3b72194ef48563e382"
+   },
+   "smallest_successful_limit": 5846770
+  },
+  {
+   "nes_compile_cycles": 5847644,
+   "nes_compile_min_s": 213,
+   "raw": {
+    "bytes": 11205,
+    "segments": {
+     "BSS": 29323,
+     "CODE": 11083,
+     "ENTRY": 17,
+     "RODATA": 105,
+     "ZEROPAGE": 108
+    },
+    "sha256": "74f9004f214dc0e553c53a2982a00ec24653a62d8e67646da84dbc16d4a5aa7d"
+   },
+   "sim6502": {
+    "bytes": 11735,
+    "segments": {
+     "BSS": 29323,
+     "CODE": 11504,
+     "DATA": 71,
+     "EXEHDR": 12,
+     "ONCE": 12,
+     "RODATA": 107,
+     "STARTUP": 29,
+     "ZEROPAGE": 134
+    },
+    "sha256": "ecc796753a21d9fd95a9e3b102a24fb9437ded23c5948c3b72194ef48563e382"
+   },
+   "smallest_successful_limit": 5847645
+  }
+ ],
+ "routes": [
+  {
+   "fire": {
+    "already-held": {
+     "ally_events": 0,
+     "horizontal_to_down": [
+      19
+     ],
+     "player_edges": 1,
+     "player_events": 1,
+     "samples": 22,
+     "timing": {
+      "elapsed_cycles": 625384,
+      "first_commit": 415262,
+      "intervals": {
+       "1": 21
+      },
+      "last_commit": 1040646
+     },
+     "trace_sha256": "6ffe2f1c9dc21cce409f60285c79df47a034a9c0eb470e9522af0c03454a4b3c",
+     "updates": 21
+    },
+    "fresh-held": {
+     "ally_events": 0,
+     "horizontal_to_down": [
+      19
+     ],
+     "player_edges": 1,
+     "player_events": 1,
+     "samples": 23,
+     "timing": {
+      "elapsed_cycles": 655166,
+      "first_commit": 415262,
+      "intervals": {
+       "1": 22
+      },
+      "last_commit": 1070428
+     },
+     "trace_sha256": "ea13e6d7f8ce1fc678262a7c377a2476dcdc42c447a5cacc6aa8d49859077b08",
+     "updates": 22
+    },
+    "left-down": {
+     "ally_events": 0,
+     "horizontal_to_down": [
+      19
+     ],
+     "player_edges": 0,
+     "player_events": 0,
+     "samples": 21,
+     "timing": {
+      "elapsed_cycles": 595598,
+      "first_commit": 415262,
+      "intervals": {
+       "1": 20
+      },
+      "last_commit": 1010860
+     },
+     "trace_sha256": "1e7bf3cc79923caf557b34bfeac6ab7c5b4f7319a8ad179415265868b005abcc",
+     "updates": 20
+    },
+    "right-down": {
+     "ally_events": 0,
+     "horizontal_to_down": [
+      21
+     ],
+     "player_edges": 0,
+     "player_events": 0,
+     "samples": 23,
+     "timing": {
+      "elapsed_cycles": 655156,
+      "first_commit": 415262,
+      "intervals": {
+       "1": 22
+      },
+      "last_commit": 1070418
+     },
+     "trace_sha256": "f96368e861824f9794dc97d3de70d9f4eadf96be192ed7d30c83bc3ce0ad45dd",
+     "updates": 22
+    }
+   },
+   "fixture": {
+    "resources": "minStack=01ea valueDepth=2 DMA513=471 DMA514=559 NMIcycles=98..98 RTIchecked=1059",
+    "result": "fixture scenes=2 updates=1028 publications=1030 clean=996 exchanges=32 equal=28 unequal=4 static=1537 pictures=1039 pixels=90244 criticalPixels=24 lateNMI=6 lateImages=6 naturalLate=0 naturalBeforeClear=0 multiFrame=1 frozenFrames=4",
+    "state": "maxActiveShotY=-1 events= observedHUD=",
+    "witnesses": {
+     "-1": "2,128,129,-1",
+     "0": "2,128,128,0",
+     "255": "3,255,0,255",
+     "256": "4,256,0,256",
+     "borrow": "4,256,1,255",
+     "high": "4,256,1,255",
+     "low-only": "4,372,0,372",
+     "no-borrow": "4,256,1,255"
+    }
+   },
+   "journey": {
+    "calls": 4429,
+    "components": {
+     "camera": {
+      "maximum": 1457,
+      "mean": 1446.61
+     },
+     "dma": {
+      "maximum": 532,
+      "mean": 531.5
+     },
+     "game_group": {
+      "maximum": 25175,
+      "mean": 11672.86
+     },
+     "hud": {
+      "maximum": 2482,
+      "mean": 1932.56
+     },
+     "nmi": {
+      "maximum": 196,
+      "mean": 104.91
+     },
+     "oam": {
+      "maximum": 7444,
+      "mean": 5627.56
+     },
+     "prepare": {
+      "maximum": 6136,
+      "mean": 182.12
+     }
+    },
+    "cycles": 1412851,
+    "exchanges": {
+     "exchange": {
+      "above": 3,
+      "n": 16
+     },
+     "no_exchange": {
+      "above": 35,
+      "n": 523
+     }
+    },
+    "hz": 56.05,
+    "intervals": {
+     "1": 501,
+     "2": 38
+    },
+    "min_vblank": 498,
+    "net": {
+     "above_29780": 38,
+     "maximum": 37530,
+     "mean": 22669.5,
+     "median": 21683,
+     "n": 539,
+     "p90": 27094
+    },
+    "over": [
+     "tick161",
+     "tick163",
+     "tick164",
+     "tick165",
+     "tick166",
+     "tick167",
+     "tick168",
+     "tick169",
+     "tick170",
+     "tick171",
+     "tick172",
+     "tick173",
+     "tick174",
+     "tick175",
+     "tick176",
+     "tick177",
+     "tick178",
+     "tick179",
+     "tick180",
+     "tick181",
+     "tick182",
+     "tick183",
+     "tick184",
+     "tick185",
+     "tick186",
+     "tick187",
+     "tick188",
+     "tick189",
+     "tick190",
+     "tick191",
+     "tick192",
+     "tick193",
+     "tick194",
+     "tick209",
+     "tick456",
+     "tick472",
+     "tick488",
+     "tick497"
+    ],
+    "resources": "minStack=01e8 valueDepth=4 DMA513=272 DMA514=268 NMIcycles=98..98 RTIchecked=591",
+    "result": "journey scenes=1 updates=539 publications=540 clean=523 exchanges=16 equal=14 unequal=2 static=1537 pictures=581 pixels=50531 criticalPixels=0 lateNMI=0 lateImages=0 naturalLate=38 naturalBeforeClear=38 multiFrame=38 frozenFrames=4",
+    "state": "maxActiveShotY=207 events=00=518,01=10,02=8,04=2,24=1 observedHUD=s0-r3-p0=194,s100-r2-p0=75,s200-r1-p0=269,s300-r0-p1=1",
+    "witnesses": {
+     "-1": "36,373,374,-1",
+     "0": "2,286,286,0",
+     "255": "32,292,37,255",
+     "256": "4,286,30,256",
+     "borrow": "32,256,19,237",
+     "high": "4,315,1,314",
+     "low-only": "4,372,0,372",
+     "no-borrow": "32,256,19,237"
+    }
+   },
+   "natural": {
+    "calls": 1366,
+    "components": {
+     "camera": {
+      "maximum": 1457,
+      "mean": 1457.0
+     },
+     "dma": {
+      "maximum": 532,
+      "mean": 531.48
+     },
+     "game_group": {
+      "maximum": 19380,
+      "mean": 8729.9
+     },
+     "hud": {
+      "maximum": 1890,
+      "mean": 1620.1
+     },
+     "nmi": {
+      "maximum": 196,
+      "mean": 99.26
+     },
+     "oam": {
+      "maximum": 5832,
+      "mean": 4745.94
+     },
+     "prepare": {
+      "maximum": 0,
+      "mean": 0.0
+     }
+    },
+    "cycles": 435754,
+    "exchanges": {
+     "no_exchange": {
+      "above": 3,
+      "n": 233
+     }
+    },
+    "hz": 59.24,
+    "intervals": {
+     "1": 230,
+     "2": 3
+    },
+    "min_vblank": 1041,
+    "net": {
+     "above_29780": 3,
+     "maximum": 30143,
+     "mean": 18338.07,
+     "median": 16264,
+     "n": 233,
+     "p90": 23730
+    },
+    "over": [
+     "tick177",
+     "tick193",
+     "tick209"
+    ],
+    "resources": "minStack=01ec valueDepth=4 DMA513=123 DMA514=111 NMIcycles=98..98 RTIchecked=250",
+    "result": "natural scenes=1 updates=233 publications=234 clean=233 exchanges=0 equal=0 unequal=0 static=1537 pictures=240 pixels=20880 criticalPixels=0 lateNMI=0 lateImages=0 naturalLate=3 naturalBeforeClear=3 multiFrame=3 frozenFrames=4",
+    "state": "maxActiveShotY=207 events=00=227,02=4,04=1,10=1 observedHUD=s0-r3-p0=211,s100-r2-p0=21,s100-r2-p2=1",
+    "witnesses": {
+     "255": "2,255,0,255",
+     "256": "2,256,0,256",
+     "low-only": "4,372,0,372"
+    }
+   },
+   "peak": {
+    "calls": 13,
+    "components": {
+     "camera": {
+      "maximum": 1437,
+      "mean": 1437.0
+     },
+     "dma": {
+      "maximum": 531,
+      "mean": 531.0
+     },
+     "game_group": {
+      "maximum": 23980,
+      "mean": 23980.0
+     },
+     "hud": {
+      "maximum": 1592,
+      "mean": 1592.0
+     },
+     "nmi": {
+      "maximum": 196,
+      "mean": 196.0
+     },
+     "oam": {
+      "maximum": 7384,
+      "mean": 7384.0
+     },
+     "prepare": {
+      "maximum": 6135,
+      "mean": 6135.0
+     }
+    },
+    "cycles": 4147,
+    "exchanges": {
+     "exchange": {
+      "above": 1,
+      "n": 1
+     }
+    },
+    "hz": 30.0,
+    "intervals": {
+     "2": 1
+    },
+    "min_vblank": 503,
+    "net": {
+     "above_29780": 1,
+     "maximum": 42968,
+     "mean": 42968.0,
+     "median": 42968,
+     "n": 1,
+     "p90": 42968
+    },
+    "over": [
+     "tick2"
+    ],
+    "resources": "minStack=01ea valueDepth=4 DMA513=1 DMA514=2 NMIcycles=98..98 RTIchecked=17",
+    "result": "peak scenes=1 updates=2 publications=3 clean=1 exchanges=1 equal=0 unequal=1 static=1537 pictures=7 pixels=609 criticalPixels=0 lateNMI=0 lateImages=0 naturalLate=0 naturalBeforeClear=0 multiFrame=1 frozenFrames=4",
+    "state": "maxActiveShotY=180 events=00=1 observedHUD=s0-r3-p0=1",
+    "witnesses": {
+     "borrow": "4,372,127,245",
+     "high": "4,372,127,245",
+     "low-only": "4,372,0,372",
+     "no-borrow": "4,372,127,245"
+    }
+   }
+  },
+  {
+   "fire": {
+    "already-held": {
+     "ally_events": 0,
+     "horizontal_to_down": [
+      19
+     ],
+     "player_edges": 1,
+     "player_events": 1,
+     "samples": 22,
+     "timing": {
+      "elapsed_cycles": 625378,
+      "first_commit": 415260,
+      "intervals": {
+       "1": 21
+      },
+      "last_commit": 1040638
+     },
+     "trace_sha256": "6ffe2f1c9dc21cce409f60285c79df47a034a9c0eb470e9522af0c03454a4b3c",
+     "updates": 21
+    },
+    "fresh-held": {
+     "ally_events": 0,
+     "horizontal_to_down": [
+      19
+     ],
+     "player_edges": 1,
+     "player_events": 1,
+     "samples": 23,
+     "timing": {
+      "elapsed_cycles": 655158,
+      "first_commit": 415260,
+      "intervals": {
+       "1": 22
+      },
+      "last_commit": 1070418
+     },
+     "trace_sha256": "ea13e6d7f8ce1fc678262a7c377a2476dcdc42c447a5cacc6aa8d49859077b08",
+     "updates": 22
+    },
+    "left-down": {
+     "ally_events": 0,
+     "horizontal_to_down": [
+      19
+     ],
+     "player_edges": 0,
+     "player_events": 0,
+     "samples": 21,
+     "timing": {
+      "elapsed_cycles": 595600,
+      "first_commit": 415260,
+      "intervals": {
+       "1": 20
+      },
+      "last_commit": 1010860
+     },
+     "trace_sha256": "1e7bf3cc79923caf557b34bfeac6ab7c5b4f7319a8ad179415265868b005abcc",
+     "updates": 20
+    },
+    "right-down": {
+     "ally_events": 0,
+     "horizontal_to_down": [
+      21
+     ],
+     "player_edges": 0,
+     "player_events": 0,
+     "samples": 23,
+     "timing": {
+      "elapsed_cycles": 655164,
+      "first_commit": 415260,
+      "intervals": {
+       "1": 22
+      },
+      "last_commit": 1070424
+     },
+     "trace_sha256": "f96368e861824f9794dc97d3de70d9f4eadf96be192ed7d30c83bc3ce0ad45dd",
+     "updates": 22
+    }
+   },
+   "fixture": {
+    "resources": "minStack=01ea valueDepth=2 DMA513=445 DMA514=585 NMIcycles=98..98 RTIchecked=1059",
+    "result": "fixture scenes=2 updates=1028 publications=1030 clean=996 exchanges=32 equal=28 unequal=4 static=1537 pictures=1039 pixels=90244 criticalPixels=24 lateNMI=6 lateImages=6 naturalLate=0 naturalBeforeClear=0 multiFrame=1 frozenFrames=4",
+    "state": "maxActiveShotY=-1 events= observedHUD=",
+    "witnesses": {
+     "-1": "2,128,129,-1",
+     "0": "2,128,128,0",
+     "255": "3,255,0,255",
+     "256": "4,256,0,256",
+     "borrow": "4,256,1,255",
+     "high": "4,256,1,255",
+     "low-only": "4,372,0,372",
+     "no-borrow": "4,256,1,255"
+    }
+   },
+   "journey": {
+    "calls": 4429,
+    "components": {
+     "camera": {
+      "maximum": 1457,
+      "mean": 1446.61
+     },
+     "dma": {
+      "maximum": 532,
+      "mean": 531.53
+     },
+     "game_group": {
+      "maximum": 25175,
+      "mean": 11672.86
+     },
+     "hud": {
+      "maximum": 2482,
+      "mean": 1932.56
+     },
+     "nmi": {
+      "maximum": 196,
+      "mean": 98.55
+     },
+     "oam": {
+      "maximum": 3778,
+      "mean": 3310.35
+     },
+     "prepare": {
+      "maximum": 6136,
+      "mean": 182.12
+     }
+    },
+    "cycles": 163873,
+    "exchanges": {
+     "exchange": {
+      "above": 0,
+      "n": 16
+     },
+     "no_exchange": {
+      "above": 3,
+      "n": 523
+     }
+    },
+    "hz": 59.67,
+    "intervals": {
+     "1": 536,
+     "2": 3
+    },
+    "min_vblank": 501,
+    "net": {
+     "above_29780": 3,
+     "maximum": 33863,
+     "mean": 20345.95,
+     "median": 19427,
+     "n": 539,
+     "p90": 24968
+    },
+    "over": [
+     "tick161",
+     "tick177",
+     "tick193"
+    ],
+    "resources": "minStack=01ec valueDepth=4 DMA513=256 DMA514=284 NMIcycles=98..98 RTIchecked=556",
+    "result": "journey scenes=1 updates=539 publications=540 clean=523 exchanges=16 equal=14 unequal=2 static=1537 pictures=546 pixels=47494 criticalPixels=0 lateNMI=0 lateImages=0 naturalLate=3 naturalBeforeClear=3 multiFrame=3 frozenFrames=4",
+    "state": "maxActiveShotY=207 events=00=518,01=10,02=8,04=2,24=1 observedHUD=s0-r3-p0=194,s100-r2-p0=75,s200-r1-p0=269,s300-r0-p1=1",
+    "witnesses": {
+     "-1": "36,373,374,-1",
+     "0": "2,286,286,0",
+     "255": "32,292,37,255",
+     "256": "4,286,30,256",
+     "borrow": "32,256,19,237",
+     "high": "4,315,1,314",
+     "low-only": "4,372,0,372",
+     "no-borrow": "32,256,19,237"
+    }
+   },
+   "natural": {
+    "calls": 1366,
+    "components": {
+     "camera": {
+      "maximum": 1457,
+      "mean": 1457.0
+     },
+     "dma": {
+      "maximum": 532,
+      "mean": 531.39
+     },
+     "game_group": {
+      "maximum": 19380,
+      "mean": 8729.9
+     },
+     "hud": {
+      "maximum": 1890,
+      "mean": 1620.1
+     },
+     "nmi": {
+      "maximum": 98,
+      "mean": 98.0
+     },
+     "oam": {
+      "maximum": 3294,
+      "mean": 3092.67
+     },
+     "prepare": {
+      "maximum": 0,
+      "mean": 0.0
+     }
+    },
+    "cycles": 50542,
+    "exchanges": {
+     "no_exchange": {
+      "above": 0,
+      "n": 233
+     }
+    },
+    "hz": 60.0,
+    "intervals": {
+     "1": 233
+    },
+    "min_vblank": 1043,
+    "net": {
+     "above_29780": 0,
+     "maximum": 27506,
+     "mean": 16683.45,
+     "median": 14854,
+     "n": 233,
+     "p90": 21192
+    },
+    "over": [],
+    "resources": "minStack=01ec valueDepth=4 DMA513=143 DMA514=91 NMIcycles=98..98 RTIchecked=247",
+    "result": "natural scenes=1 updates=233 publications=234 clean=233 exchanges=0 equal=0 unequal=0 static=1537 pictures=237 pixels=20619 criticalPixels=0 lateNMI=0 lateImages=0 naturalLate=0 naturalBeforeClear=0 multiFrame=0 frozenFrames=4",
+    "state": "maxActiveShotY=207 events=00=227,02=4,04=1,10=1 observedHUD=s0-r3-p0=211,s100-r2-p0=21,s100-r2-p2=1",
+    "witnesses": {
+     "255": "2,255,0,255",
+     "256": "2,256,0,256",
+     "low-only": "4,372,0,372"
+    }
+   },
+   "peak": {
+    "calls": 13,
+    "components": {
+     "camera": {
+      "maximum": 1437,
+      "mean": 1437.0
+     },
+     "dma": {
+      "maximum": 532,
+      "mean": 532.0
+     },
+     "game_group": {
+      "maximum": 23980,
+      "mean": 23980.0
+     },
+     "hud": {
+      "maximum": 1592,
+      "mean": 1592.0
+     },
+     "nmi": {
+      "maximum": 196,
+      "mean": 196.0
+     },
+     "oam": {
+      "maximum": 3718,
+      "mean": 3718.0
+     },
+     "prepare": {
+      "maximum": 6135,
+      "mean": 6135.0
+     }
+    },
+    "cycles": 481,
+    "exchanges": {
+     "exchange": {
+      "above": 1,
+      "n": 1
+     }
+    },
+    "hz": 30.0,
+    "intervals": {
+     "2": 1
+    },
+    "min_vblank": 499,
+    "net": {
+     "above_29780": 1,
+     "maximum": 39303,
+     "mean": 39303.0,
+     "median": 39303,
+     "n": 1,
+     "p90": 39303
+    },
+    "over": [
+     "tick2"
+    ],
+    "resources": "minStack=01ea valueDepth=4 DMA513=0 DMA514=3 NMIcycles=98..98 RTIchecked=17",
+    "result": "peak scenes=1 updates=2 publications=3 clean=1 exchanges=1 equal=0 unequal=1 static=1537 pictures=7 pixels=609 criticalPixels=0 lateNMI=0 lateImages=0 naturalLate=0 naturalBeforeClear=0 multiFrame=1 frozenFrames=4",
+    "state": "maxActiveShotY=180 events=00=1 observedHUD=s0-r3-p0=1",
+    "witnesses": {
+     "borrow": "4,372,127,245",
+     "high": "4,372,127,245",
+     "low-only": "4,372,0,372",
+     "no-borrow": "4,372,127,245"
+    }
+   }
+  }
+ ],
+ "site": [
+  {
+   "code": "a523a200201e80208180a535a636201e80207a83a217206c80",
+   "nmi": "488a48984820d4ba68a868aa6840",
+   "notify": "ad4006291009ef8d0240ad40062908490809b08d0040ad40061869018d4006a9018d100660",
+   "pc": 47593
+  },
+  {
+   "code": "a423b90003854fb90004855038a54fe535854fa550e5368550",
+   "nmi": "488a48984820d4ba68a868aa6840",
+   "notify": "ad4006291009ef8d0240ad40062908490809b08d0040ad40061869018d4006a9018d100660",
+   "pc": 47593
+  }
+ ]
+}
