@@ -2749,24 +2749,26 @@ fn signed_if_direct_and_ordinary_fallbacks() {
         -32768i16, -32767, -257, -256, -255, -1, 0, 1, 127, 128, 255, 256, 257, 32766, 32767,
     ];
     for a in bounds {
-        let mut src = format!(".MIN:=$8000 A={a} ");
-        let mut expected = Vec::new();
-        for b in bounds {
-            src += &format!("B={b} ");
-            for (rhs, n) in [
-                ("B".to_owned(), b),
-                (b.to_string(), b),
-                ("A".into(), a),
-                (".MIN".into(), i16::MIN),
-                ("$FFFF".into(), -1),
-            ] {
-                for (op, r) in [("<", a < n), (">=", a >= n)] {
-                    src += &format!("%=A{op}{rhs} [ ?=\"t\" ] [ ?=\"f\" ] ");
-                    expected.push(if r { b't' } else { b'f' });
+        for chunk in bounds.chunks(7) {
+            let mut src = format!(".MIN:=$8000 A={a} ");
+            let mut expected = Vec::new();
+            for &b in chunk {
+                src += &format!("B={b} ");
+                for (rhs, n) in [
+                    ("B".to_owned(), b),
+                    (b.to_string(), b),
+                    ("A".into(), a),
+                    (".MIN".into(), i16::MIN),
+                    ("$FFFF".into(), -1),
+                ] {
+                    for (op, r) in [("<", a < n), (">=", a >= n), (">", a > n), ("<=", a <= n)] {
+                        src += &format!("%=A{op}{rhs} [ ?=\"t\" ] [ ?=\"f\" ] ");
+                        expected.push(if r { b't' } else { b'f' });
+                    }
                 }
             }
+            check(&src, b"", &expected);
         }
-        check(&src, b"", &expected);
     }
     for depth in [0, 15, 16] {
         let prefix = (0..depth)
@@ -2775,7 +2777,7 @@ fn signed_if_direct_and_ordinary_fallbacks() {
         let drain = "?=~ ?=\",\" ".repeat(depth);
         let long = "CL=CL+1 ".repeat(40);
         let src = format!(
-            "A=$8000 Z=32767 {prefix} &=p [ %=A>=Z [ {long} ] [ %=Z>=A [ D=17 ] ] ] p=() {drain} ?=A ?=\",\" ?=Z ?=\",\" ?=D"
+            "A=$8000 Z=32767 {prefix} &=p [ %=A>=Z [ {long} ] [ %=Z>A [ %=A<=-32768 [ D=17 ] ] ] ] p=() {drain} ?=A ?=\",\" ?=Z ?=\",\" ?=D"
         );
         let mut want = (0..depth)
             .rev()
@@ -2803,6 +2805,14 @@ fn signed_if_direct_and_ordinary_fallbacks() {
         ("A>>1", true),
         ("A<=B", false),
         ("A>B", true),
+        ("A>B-1", false),
+        ("A<=B+1", true),
+        ("A>BL", true),
+        ("A>($0008)", false),
+        ("A<=.KK+1", true),
+        ("A<=.TB(1)", true),
+        ("A>$", false),
+        ("A<=@(2)", true),
         ("A==B", false),
         ("A!=B", true),
         ("A", true),
@@ -2812,12 +2822,14 @@ fn signed_if_direct_and_ordinary_fallbacks() {
         want.push(if yes { b't' } else { b'f' });
     }
     src += "?=$ ~=1 %=~ [ ?=\"z\" ] C=A<B ?=C A=0 *=A<B [ A=A+1 ] ?=A";
-    want.extend_from_slice(b"66z01");
-    check(&src, b"AB", &want);
+    want.extend_from_slice(b"67z01");
+    check(&src, b"ABC", &want);
     let full = "~=1 ".repeat(16);
     for (src, status) in [
         (format!("{full} %=A<B+1 [ ]"), 2),
         (format!("{full} %=A<B [ ] ~=0"), 2),
+        (format!("{full} %=A>B+1 [ ]"), 2),
+        (format!("{full} %=A<=B [ ] ~=0"), 2),
         ("%=~ [ ]".into(), 1),
     ] {
         let out = run_program_with_input(&temp, "signed-real-stack", src.as_bytes(), b"");
@@ -2825,6 +2837,8 @@ fn signed_if_direct_and_ordinary_fallbacks() {
     }
     for invalid in [
         "A<B,",
+        "A<=B,",
+        "A>B)",
         "A<B)",
         "A<.MISSING",
         "A<.K+1",

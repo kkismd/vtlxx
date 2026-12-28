@@ -1,0 +1,9 @@
+{
+ "targets": 8,
+ "byte_identical": 3100,
+ "relocated_jmp_jsr": 322,
+ "verified_non_target_edges": {
+  "relative": 172,
+  "absolute": 646
+ }
+}
