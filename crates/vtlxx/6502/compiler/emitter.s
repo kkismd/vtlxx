@@ -59,6 +59,8 @@ cc_byte_operand: .res 2
 .endif
 ; Immediate opcode bases; STORE immediate is rejected before selection.
 condition_opcode: .byte $d0,$f0,$d0,$90,$b0,$90,$b0 ; NZ, EQ, NE, LT, GE, GT, LE
+signed_load: .byte $a5,$a5,$a9   ; zp/imm, zp/zp, imm/zp
+signed_cmp:  .byte $c9,$c5,$c5
 byte_base: .byte $a9, $89, $29, $09, $49, $69, $e9
 
 ; ROM bytes for the ordinary static read. Local branches bypass the absolute
@@ -1207,7 +1209,7 @@ branch_false_patch:
     jsr cc_write_byte_raw
     jmp track_em_patch
 
-; Ordinary signed IF: A=LT(0)/GE(1), X=logical full left Cell,
+; Ordinary signed IF: A=LT(0)/GE(1)/GT(2)/LE(3), X=logical full left Cell,
 ; Y=immediate(0)/full Cell(1), cc_byte_operand=word/Cell index.
 ; CMP supplies the low-byte no-borrow carry to SBC. BVC bypasses EOR
 ; exactly when the high-byte sign is already the signed difference.
@@ -1217,7 +1219,7 @@ cc_signed_branch:
     sty em_patch
     jsr owner_require_active
     lda em_index
-    cmp #2
+    cmp #4
     bcc :+
     jmp byte_bad
 :
@@ -1229,6 +1231,8 @@ cc_signed_branch:
     asl a
     adc #<rt_regs               ; valid Cell means carry clear
     sta em_word
+    adc #1                      ; last zero-page Cell is below $ff
+    sta em_word+1
     lda em_patch
     cmp #2
     bcc :+
@@ -1250,28 +1254,39 @@ cc_signed_branch:
 @immediate:
     lda #17
     jsr cc_reserve
-    lda #$a5                    ; LDA lhs low
+    ldx em_patch                ; 0: zp vs #imm; 1: zp vs zp
+    lda em_index
+    cmp #2
+    bcc @ordered
+    ; Reverse resolved data only; opcode index 2 is #imm vs zp.
+    ldy #1
+@swap:
+    lda em_word,y
+    sta em_patch+1              ; dead until branch_false_patch sets the patch
+    lda cc_byte_operand,y
+    sta em_word,y
+    lda em_patch+1
+    sta cc_byte_operand,y
+    dey
+    bpl @swap
+    cpx #0
+    bne @ordered
+    ldx #2
+@ordered:
+    lda signed_load,x
     jsr cc_write_byte_raw
     lda em_word
     jsr cc_write_byte_raw
-    lda #$c9                    ; CMP #lo or CMP zp
-    ldx em_patch
-    beq :+
-    lda #$c5
-:
+    lda signed_cmp,x
     jsr cc_write_byte_raw
     lda cc_byte_operand
     jsr cc_write_byte_raw
-    lda #$a5                    ; LDA lhs high (preserves carry)
+    lda signed_load,x           ; LDA high preserves the generated CMP carry
     jsr cc_write_byte_raw
-    inc em_word
-    lda em_word
+    lda em_word+1
     jsr cc_write_byte_raw
-    lda #$e9                    ; SBC #hi or SBC zp
-    cpx #0
-    beq :+
-    lda #$e5
-:
+    lda signed_cmp,x
+    ora #$20                    ; CMP immediate/zp -> SBC immediate/zp
     jsr cc_write_byte_raw
     lda cc_byte_operand+1
     jsr cc_write_byte_raw
@@ -1283,9 +1298,9 @@ cc_signed_branch:
     jsr cc_write_byte_raw
     lda #$80
     jsr cc_write_byte_raw
-    lda #$30                    ; BMI +3 / BPL +3
-    ldx em_index
-    beq :+
+    lsr em_index                ; bit 0 selects BMI / BPL after ordering
+    lda #$30
+    bcc :+
     lda #$10
 :
     jmp branch_false_patch

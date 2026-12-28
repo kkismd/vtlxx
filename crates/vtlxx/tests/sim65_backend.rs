@@ -639,11 +639,16 @@ fn signed_if_capacity_owner_and_6502_overflow_borrow_page_boundaries() {
         instruction::Nmos6502,
         memory::{Bus, Memory},
     };
-    for case in 220..=228 {
+    for case in (220..=228).chain(265..=267) {
         expect(case, b"K");
     }
     // Header bytes are from the real emitter, not a model of its instructions.
-    for (case, ge) in [(229, false), (230, true)] {
+    for (case, ge, reverse) in [
+        (229, false, false),
+        (230, true, false),
+        (263, false, true),
+        (264, true, true),
+    ] {
         let out = build_and_run(case).unwrap();
         assert_eq!(out.status.code(), Some(0));
         assert_eq!(out.stdout.len(), 18);
@@ -675,8 +680,14 @@ fn signed_if_capacity_owner_and_6502_overflow_borrow_page_boundaries() {
                     code[15..].copy_from_slice(&0x700u16.to_le_bytes());
                     let mut m = Memory::new();
                     m.set_bytes(start, &code);
-                    m.set_bytes(bytes[1].into(), &a.to_le_bytes());
-                    m.set_bytes(bytes[3].into(), &i16::to_le_bytes(b));
+                    let (left, right) = if reverse {
+                        (bytes[3], bytes[1])
+                    } else {
+                        (bytes[1], bytes[3])
+                    };
+                    assert_eq!(right, left + 2, "source Cells A, B in physical order");
+                    m.set_bytes(left.into(), &a.to_le_bytes());
+                    m.set_bytes(right.into(), &i16::to_le_bytes(b));
                     let mut cpu = CPU::new(m, Nmos6502);
                     // A real SEC before the measurement to poison carry for mutation 2.
                     cpu.memory.set_byte(start - 1, 0x38);
@@ -692,7 +703,13 @@ fn signed_if_capacity_owner_and_6502_overflow_borrow_page_boundaries() {
                         trace.push(pc - start);
                         cpu.single_step();
                     }
-                    let truth = (a >= b) == ge;
+                    let truth = match case {
+                        229 => a < b,
+                        230 => a >= b,
+                        263 => a > b,
+                        264 => a <= b,
+                        _ => unreachable!(),
+                    };
                     let actual = cpu.registers.program_counter;
                     let expect = if truth { start + 17 } else { 0x700 };
                     if mutation == 0 {
@@ -703,7 +720,8 @@ fn signed_if_capacity_owner_and_6502_overflow_borrow_page_boundaries() {
                         let n = 12 + if corrected { 4 } else { 3 } + if truth { 3 } else { 5 };
                         assert_eq!(cpu.cycles - begin, n + u64::from(bcvc) + u64::from(bct));
                     } else if (mutation == 1 && a == i16::MIN && b == 1)
-                        || (mutation == 2 && a == 0 && b == 1)
+                        || (mutation == 2
+                            && ((!reverse && a == 0 && b == 1) || (reverse && a == 1 && b == 0)))
                     {
                         assert_ne!(actual, expect, "mutation {mutation} escaped");
                     }
