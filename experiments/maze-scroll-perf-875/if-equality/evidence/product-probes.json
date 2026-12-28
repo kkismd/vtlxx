@@ -1,0 +1,526 @@
+{
+ "baseline": {
+  "%=A==Z": {
+   "raw": {
+    "pc": 14754,
+    "code": "a529a62a209b27a55ba65c209b2720b62c20ac27d0034cbf39",
+    "cycles": {
+     "equal": [
+      277
+     ],
+     "low_mismatch": [
+      276,
+      281
+     ],
+     "high_mismatch": [
+      276
+     ]
+    },
+    "page_crossing_cases": {},
+    "mutation_disagreements": {}
+   },
+   "sim6502": {
+    "pc": 15268,
+    "code": "a529a62a20c427a55ba65c20c42720df2c20d527d0034cc13b",
+    "cycles": {
+     "equal": [
+      278
+     ],
+     "low_mismatch": [
+      277,
+      282
+     ],
+     "high_mismatch": [
+      277
+     ]
+    },
+    "page_crossing_cases": {},
+    "mutation_disagreements": {}
+   },
+   "nes": {
+    "pc": 40955,
+    "code": "a521a622201e80a553a654201e80203985202f80d0034c18a0",
+    "cycles": {
+     "equal": [
+      277
+     ],
+     "low_mismatch": [
+      276,
+      281
+     ],
+     "high_mismatch": [
+      276
+     ]
+    },
+    "page_crossing_cases": {},
+    "mutation_disagreements": {}
+   }
+  },
+  "%=Z!=A": {
+   "raw": {
+    "pc": 14754,
+    "code": "a55ba65c209b27a529a62a209b2720bd2c20ac27d0034cbf39",
+    "cycles": {
+     "equal": [
+      281
+     ],
+     "low_mismatch": [
+      272,
+      277
+     ],
+     "high_mismatch": [
+      272
+     ]
+    },
+    "page_crossing_cases": {},
+    "mutation_disagreements": {}
+   },
+   "sim6502": {
+    "pc": 15268,
+    "code": "a55ba65c20c427a529a62a20c42720e62c20d527d0034cc13b",
+    "cycles": {
+     "equal": [
+      282
+     ],
+     "low_mismatch": [
+      273,
+      278
+     ],
+     "high_mismatch": [
+      273
+     ]
+    },
+    "page_crossing_cases": {},
+    "mutation_disagreements": {}
+   },
+   "nes": {
+    "pc": 40955,
+    "code": "a553a654201e80a521a622201e80204085202f80d0034c18a0",
+    "cycles": {
+     "equal": [
+      281
+     ],
+     "low_mismatch": [
+      272,
+      277
+     ],
+     "high_mismatch": [
+      272
+     ]
+    },
+    "page_crossing_cases": {},
+    "mutation_disagreements": {}
+   }
+  },
+  "%=X==767": {
+   "raw": {
+    "pc": 14754,
+    "code": "a557a658209b27a9ffa202209b2720b62c20ac27d0034cbf39",
+    "cycles": {
+     "low_mismatch": [
+      274,
+      279
+     ],
+     "high_mismatch": [
+      274
+     ],
+     "equal": [
+      275
+     ]
+    },
+    "page_crossing_cases": {},
+    "mutation_disagreements": {}
+   },
+   "sim6502": {
+    "pc": 15268,
+    "code": "a557a65820c427a9ffa20220c42720df2c20d527d0034cc13b",
+    "cycles": {
+     "low_mismatch": [
+      275,
+      280
+     ],
+     "high_mismatch": [
+      275
+     ],
+     "equal": [
+      276
+     ]
+    },
+    "page_crossing_cases": {},
+    "mutation_disagreements": {}
+   },
+   "nes": {
+    "pc": 40955,
+    "code": "a54fa650201e80a9ffa202201e80203985202f80d0034c18a0",
+    "cycles": {
+     "low_mismatch": [
+      274,
+      279
+     ],
+     "high_mismatch": [
+      274
+     ],
+     "equal": [
+      275
+     ]
+    },
+    "page_crossing_cases": {},
+    "mutation_disagreements": {}
+   }
+  },
+  "%=X!=767": {
+   "raw": {
+    "pc": 14754,
+    "code": "a557a658209b27a9ffa202209b2720bd2c20ac27d0034cbf39",
+    "cycles": {
+     "low_mismatch": [
+      270,
+      275
+     ],
+     "high_mismatch": [
+      270
+     ],
+     "equal": [
+      279
+     ]
+    },
+    "page_crossing_cases": {},
+    "mutation_disagreements": {}
+   },
+   "sim6502": {
+    "pc": 15268,
+    "code": "a557a65820c427a9ffa20220c42720e62c20d527d0034cc13b",
+    "cycles": {
+     "low_mismatch": [
+      271,
+      276
+     ],
+     "high_mismatch": [
+      271
+     ],
+     "equal": [
+      280
+     ]
+    },
+    "page_crossing_cases": {},
+    "mutation_disagreements": {}
+   },
+   "nes": {
+    "pc": 40955,
+    "code": "a54fa650201e80a9ffa202201e80204085202f80d0034c18a0",
+    "cycles": {
+     "low_mismatch": [
+      270,
+      275
+     ],
+     "high_mismatch": [
+      270
+     ],
+     "equal": [
+      279
+     ]
+    },
+    "page_crossing_cases": {},
+    "mutation_disagreements": {}
+   }
+  }
+ },
+ "candidate": {
+  "%=A==Z": {
+   "raw": {
+    "pc": 14825,
+    "code": "a529c55bd006a52ac55cf0034cfc39",
+    "cycles": {
+     "equal": [
+      17
+     ],
+     "low_mismatch": [
+      12
+     ],
+     "high_mismatch": [
+      19
+     ]
+    },
+    "page_crossing_cases": {
+     "high": 11,
+     "low": 98
+    },
+    "mutation_disagreements": {
+     "ignore_low": 17,
+     "ignore_high": 34,
+     "invert_high": 45
+    }
+   },
+   "sim6502": {
+    "pc": 15339,
+    "code": "a529c55bd006a52ac55cf0034cfe3b",
+    "cycles": {
+     "equal": [
+      17
+     ],
+     "low_mismatch": [
+      12
+     ],
+     "high_mismatch": [
+      19
+     ]
+    },
+    "page_crossing_cases": {
+     "high": 11,
+     "low": 98
+    },
+    "mutation_disagreements": {
+     "ignore_low": 17,
+     "ignore_high": 34,
+     "invert_high": 45
+    }
+   },
+   "nes": {
+    "pc": 40955,
+    "code": "a521c553d006a522c554f0034c0ea0",
+    "cycles": {
+     "equal": [
+      17
+     ],
+     "low_mismatch": [
+      12
+     ],
+     "high_mismatch": [
+      19
+     ]
+    },
+    "page_crossing_cases": {
+     "high": 11,
+     "low": 98
+    },
+    "mutation_disagreements": {
+     "ignore_low": 17,
+     "ignore_high": 34,
+     "invert_high": 45
+    }
+   }
+  },
+  "%=Z!=A": {
+   "raw": {
+    "pc": 14825,
+    "code": "a55bc529d009a55cc52ad0034cfc39",
+    "cycles": {
+     "equal": [
+      19
+     ],
+     "low_mismatch": [
+      9
+     ],
+     "high_mismatch": [
+      17
+     ]
+    },
+    "page_crossing_cases": {
+     "low": 196,
+     "high": 34
+    },
+    "mutation_disagreements": {
+     "ignore_low": 17,
+     "ignore_high": 34,
+     "invert_high": 45
+    }
+   },
+   "sim6502": {
+    "pc": 15339,
+    "code": "a55bc529d009a55cc52ad0034cfe3b",
+    "cycles": {
+     "equal": [
+      19
+     ],
+     "low_mismatch": [
+      9
+     ],
+     "high_mismatch": [
+      17
+     ]
+    },
+    "page_crossing_cases": {
+     "low": 196,
+     "high": 34
+    },
+    "mutation_disagreements": {
+     "ignore_low": 17,
+     "ignore_high": 34,
+     "invert_high": 45
+    }
+   },
+   "nes": {
+    "pc": 40955,
+    "code": "a553c521d009a554c522d0034c0ea0",
+    "cycles": {
+     "equal": [
+      19
+     ],
+     "low_mismatch": [
+      9
+     ],
+     "high_mismatch": [
+      17
+     ]
+    },
+    "page_crossing_cases": {
+     "low": 196,
+     "high": 34
+    },
+    "mutation_disagreements": {
+     "ignore_low": 17,
+     "ignore_high": 34,
+     "invert_high": 45
+    }
+   }
+  },
+  "%=X==767": {
+   "raw": {
+    "pc": 14825,
+    "code": "a557c9ffd006a558c902f0034cfc39",
+    "cycles": {
+     "low_mismatch": [
+      11
+     ],
+     "high_mismatch": [
+      17
+     ],
+     "equal": [
+      15
+     ]
+    },
+    "page_crossing_cases": {
+     "high": 1,
+     "low": 8
+    },
+    "mutation_disagreements": {
+     "ignore_low": 1,
+     "ignore_high": 4,
+     "invert_high": 5
+    }
+   },
+   "sim6502": {
+    "pc": 15339,
+    "code": "a557c9ffd006a558c902f0034cfe3b",
+    "cycles": {
+     "low_mismatch": [
+      11
+     ],
+     "high_mismatch": [
+      17
+     ],
+     "equal": [
+      15
+     ]
+    },
+    "page_crossing_cases": {
+     "high": 1,
+     "low": 8
+    },
+    "mutation_disagreements": {
+     "ignore_low": 1,
+     "ignore_high": 4,
+     "invert_high": 5
+    }
+   },
+   "nes": {
+    "pc": 40955,
+    "code": "a54fc9ffd006a550c902f0034c0ea0",
+    "cycles": {
+     "low_mismatch": [
+      11
+     ],
+     "high_mismatch": [
+      17
+     ],
+     "equal": [
+      15
+     ]
+    },
+    "page_crossing_cases": {
+     "high": 1,
+     "low": 8
+    },
+    "mutation_disagreements": {
+     "ignore_low": 1,
+     "ignore_high": 4,
+     "invert_high": 5
+    }
+   }
+  },
+  "%=X!=767": {
+   "raw": {
+    "pc": 14825,
+    "code": "a557c9ffd009a558c902d0034cfc39",
+    "cycles": {
+     "low_mismatch": [
+      8
+     ],
+     "high_mismatch": [
+      15
+     ],
+     "equal": [
+      17
+     ]
+    },
+    "page_crossing_cases": {
+     "low": 16,
+     "high": 4
+    },
+    "mutation_disagreements": {
+     "ignore_low": 1,
+     "ignore_high": 4,
+     "invert_high": 5
+    }
+   },
+   "sim6502": {
+    "pc": 15339,
+    "code": "a557c9ffd009a558c902d0034cfe3b",
+    "cycles": {
+     "low_mismatch": [
+      8
+     ],
+     "high_mismatch": [
+      15
+     ],
+     "equal": [
+      17
+     ]
+    },
+    "page_crossing_cases": {
+     "low": 16,
+     "high": 4
+    },
+    "mutation_disagreements": {
+     "ignore_low": 1,
+     "ignore_high": 4,
+     "invert_high": 5
+    }
+   },
+   "nes": {
+    "pc": 40955,
+    "code": "a54fc9ffd009a550c902d0034c0ea0",
+    "cycles": {
+     "low_mismatch": [
+      8
+     ],
+     "high_mismatch": [
+      15
+     ],
+     "equal": [
+      17
+     ]
+    },
+    "page_crossing_cases": {
+     "low": 16,
+     "high": 4
+    },
+    "mutation_disagreements": {
+     "ignore_low": 1,
+     "ignore_high": 4,
+     "invert_high": 5
+    }
+   }
+  }
+ }
+}

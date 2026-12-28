@@ -3027,6 +3027,14 @@ fn signed_if_preserves_reader_status_and_guard_entry() {
     // Ordinary (not byte-mode) minus/name diagnostics are intentionally
     // distinct: preserve their actual baseline status on truncated frames.
     for (tail, eof, short) in [
+        ("A==", 2, 1),
+        ("A!=", 2, 1),
+        ("A==B", 2, 1),
+        ("A!=$FF", 2, 1),
+        ("A==.NN", 2, 1),
+        ("A!=-", 3, 3),
+        ("A==B)", 2, 2),
+        ("A!=B+", 2, 1),
         ("A<", 2, 1),
         ("A>", 2, 1),
         ("A>=", 2, 1),
@@ -3076,9 +3084,11 @@ fn signed_if_preserves_reader_status_and_guard_entry() {
     assert_eq!(basic.matches(marker).count(), 1);
     for (s, want) in [(24, 132), (25, 0)] {
         let probe=basic.replace(marker,&format!("signed_if:\n    ldx #{s}\n    cpx #25\n    bcs :+\n    jmp compile_stack_exhausted\n:\n    compile_stack_guard\n"));
-        let out = run_stack_probe("?=42 %=A<B [ ]", &probe);
-        assert_eq!(out.status.code(), Some(want), "{out:?}");
-        assert_eq!(out.stdout, if want == 0 { b"42".as_slice() } else { b"" });
+        for source in ["?=42 %=A<B [ ]", "?=42 %=A==0 [ ]", "?=42 %=A!=Z [ ]"] {
+            let out = run_stack_probe(source, &probe);
+            assert_eq!(out.status.code(), Some(want), "{source}: {out:?}");
+            assert_eq!(out.stdout, if want == 0 { b"42".as_slice() } else { b"" });
+        }
     }
 }
 
@@ -3110,6 +3120,10 @@ fn signed_if_does_not_drop_suffix_or_reserve_unknown_template() {
     // must flush left (and fail immediately), not read to a later syntax error.
     let fill = "A=0 ".repeat(3072);
     for (rhs, code) in [
+        ("A==-32769", 3),
+        ("A!=.QQ(0)", 2),
+        ("A==%", 4),
+        ("A!=B", 4),
         ("A<-32769", 3),
         ("A<.QQ(0)", 2),
         ("A<<0", 4),
