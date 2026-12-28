@@ -1209,7 +1209,7 @@ branch_false_patch:
     jsr cc_write_byte_raw
     jmp track_em_patch
 
-; Ordinary signed IF: A=LT(0)/GE(1)/GT(2)/LE(3), X=logical full left Cell,
+; Ordinary word IF: A=LT(0)/GE(1)/GT(2)/LE(3)/EQ(4)/NE(5), X=logical full left Cell,
 ; Y=immediate(0)/full Cell(1), cc_byte_operand=word/Cell index.
 ; CMP supplies the low-byte no-borrow carry to SBC. BVC bypasses EOR
 ; exactly when the high-byte sign is already the signed difference.
@@ -1219,7 +1219,7 @@ cc_signed_branch:
     sty em_patch
     jsr owner_require_active
     lda em_index
-    cmp #4
+    cmp #6
     bcc :+
     jmp byte_bad
 :
@@ -1252,10 +1252,17 @@ cc_signed_branch:
     adc #1
     sta cc_byte_operand+1
 @immediate:
+    ldx em_index
     lda #17
+    cpx #4
+    bcc :+
+    lda #15                     ; two CMPs, short-circuit low mismatch
+:
     jsr cc_reserve
     ldx em_patch                ; 0: zp vs #imm; 1: zp vs zp
     lda em_index
+    cmp #4
+    bcs @ordered                ; equality never swaps operands
     cmp #2
     bcc @ordered
     ; Reverse resolved data only; opcode index 2 is #imm vs zp.
@@ -1281,15 +1288,43 @@ cc_signed_branch:
     jsr cc_write_byte_raw
     lda cc_byte_operand
     jsr cc_write_byte_raw
+    lda em_index
+    cmp #4
+    bcc @high
+    lda #$d0                    ; BNE straight to false JMP (EQ) or body (NE)
+    jsr cc_write_byte_raw
+    lda #6
+    ldy em_index
+    cpy #4
+    beq :+
+    lda #9
+:
+    jsr cc_write_byte_raw
+@high:
     lda signed_load,x           ; LDA high preserves the generated CMP carry
     jsr cc_write_byte_raw
     lda em_word+1
     jsr cc_write_byte_raw
     lda signed_cmp,x
-    ora #$20                    ; CMP immediate/zp -> SBC immediate/zp
+    ldy em_index
+    cpy #4
+    bcs :+
+    ora #$20                    ; order: CMP immediate/zp -> SBC immediate/zp
+:
     jsr cc_write_byte_raw
     lda cc_byte_operand+1
     jsr cc_write_byte_raw
+    lda em_index
+    cmp #4
+    bcc @sign
+    beq :+
+    lda #$d0                    ; high bytes unequal -> NE true
+    bne :++
+:
+    lda #$f0                    ; high bytes equal -> EQ true
+:
+    jmp branch_false_patch
+@sign:
     lda #$50                    ; BVC +2
     jsr cc_write_byte_raw
     lda #2

@@ -1,0 +1,2 @@
+signed_if [('JMP cc_jz_placeholder', 1), ('JMP cc_signed_branch', 1), ('JMP compile_stack_exhausted', 1), ('JSR cc_call', 1), ('JSR cc_load_reg', 1), ('JSR cc_push_const', 1), ('JSR cc_word_shift', 1), ('JSR flush_if_left', 2), ('JSR is_statement_separator', 1), ('JSR operand', 1), ('JSR operator', 1), ('JSR peek', 1), ('JSR statement_end', 1), ('JSR value', 1), ('TSX', 1)]
+cc_signed_branch [('JMP branch_false_patch', 2), ('JMP byte_bad', 4), ('JSR cc_reserve', 1), ('JSR cc_write_byte_raw', 14), ('JSR owner_require_active', 1)]

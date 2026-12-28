@@ -1,0 +1,721 @@
+{
+ "products": {
+  "play": {
+   "arena_bytes": 8431,
+   "source_bytes": 18408,
+   "procedures": 56,
+   "static_columns": 3,
+   "integer_names": 55,
+   "source_sha256": "667865762e7a5068a391ddb5535a59a2db549dd50cd1f69b16fb971c3473ba6b",
+   "rom_sha256": "0245f20706c4818be855c74af9237f9d12d5e9ce03b18d3e5ee1096aac2f9ea3",
+   "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+   "segments": {
+    "ZEROPAGE": [
+     0,
+     107,
+     108
+    ],
+    "TARGET_BSS": [
+     768,
+     1294,
+     527
+    ],
+    "HOST_ENTRY": [
+     2048,
+     2125,
+     78
+    ],
+    "HOST_CODE": [
+     2126,
+     11795,
+     9670
+    ],
+    "HOST_RODATA": [
+     11796,
+     11890,
+     95
+    ],
+    "HOST_BSS": [
+     11891,
+     16117,
+     4227
+    ],
+    "TARGET_CODE": [
+     32768,
+     34303,
+     1536
+    ],
+    "TARGET_RODATA": [
+     34304,
+     34313,
+     10
+    ],
+    "ARENA": [
+     40954,
+     65529,
+     24576
+    ]
+   }
+  },
+  "metadata": {
+   "arena_bytes": 8642,
+   "source_bytes": 18946,
+   "procedures": 59,
+   "static_columns": 3,
+   "integer_names": 55,
+   "source_sha256": "39da188eb675777424dba6c5a9cad95380848febc537337e2c94f3c5a947a055",
+   "rom_sha256": "67883ccacb5ea0fd66e6d3d491c83f8700f92930cac719daaa15f03a8a650abf",
+   "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+   "segments": {
+    "ZEROPAGE": [
+     0,
+     107,
+     108
+    ],
+    "TARGET_BSS": [
+     768,
+     1294,
+     527
+    ],
+    "HOST_ENTRY": [
+     2048,
+     2125,
+     78
+    ],
+    "HOST_CODE": [
+     2126,
+     11795,
+     9670
+    ],
+    "HOST_RODATA": [
+     11796,
+     11890,
+     95
+    ],
+    "HOST_BSS": [
+     11891,
+     16117,
+     4227
+    ],
+    "TARGET_CODE": [
+     32768,
+     34303,
+     1536
+    ],
+    "TARGET_RODATA": [
+     34304,
+     34313,
+     10
+    ],
+    "ARENA": [
+     40954,
+     65529,
+     24576
+    ]
+   }
+  },
+  "peak": {
+   "arena_bytes": 9163,
+   "source_bytes": 19196,
+   "procedures": 59,
+   "static_columns": 3,
+   "integer_names": 55,
+   "source_sha256": "e4d253241cbfd813005b6486b5dab6bb2fae892bc081f504b01020a999112e9c",
+   "rom_sha256": "309702b55c3ea261d7d3bdfafa14cfe40832f3975e0b49b4c39bc8e01585c37d",
+   "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+   "segments": {
+    "ZEROPAGE": [
+     0,
+     107,
+     108
+    ],
+    "TARGET_BSS": [
+     768,
+     1294,
+     527
+    ],
+    "HOST_ENTRY": [
+     2048,
+     2125,
+     78
+    ],
+    "HOST_CODE": [
+     2126,
+     11795,
+     9670
+    ],
+    "HOST_RODATA": [
+     11796,
+     11890,
+     95
+    ],
+    "HOST_BSS": [
+     11891,
+     16117,
+     4227
+    ],
+    "TARGET_CODE": [
+     32768,
+     34303,
+     1536
+    ],
+    "TARGET_RODATA": [
+     34304,
+     34313,
+     10
+    ],
+    "ARENA": [
+     40954,
+     65529,
+     24576
+    ]
+   }
+  },
+  "map-only": {
+   "arena_bytes": 13423,
+   "source_bytes": 27144,
+   "procedures": 56,
+   "static_columns": 3,
+   "integer_names": 55,
+   "source_sha256": "60be98cd8bffc46aaedaa57e0834230684de14de45431d503b21c741abbfe248",
+   "rom_sha256": "b46af06bc7a4fa2a84e2d51ac28764f4a55a08274173c2c2602e8361dc6b4c6f",
+   "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+   "segments": {
+    "ZEROPAGE": [
+     0,
+     107,
+     108
+    ],
+    "TARGET_BSS": [
+     768,
+     1294,
+     527
+    ],
+    "HOST_ENTRY": [
+     2048,
+     2125,
+     78
+    ],
+    "HOST_CODE": [
+     2126,
+     11795,
+     9670
+    ],
+    "HOST_RODATA": [
+     11796,
+     11890,
+     95
+    ],
+    "HOST_BSS": [
+     11891,
+     16117,
+     4227
+    ],
+    "TARGET_CODE": [
+     32768,
+     34303,
+     1536
+    ],
+    "TARGET_RODATA": [
+     34304,
+     34313,
+     10
+    ],
+    "ARENA": [
+     40954,
+     65529,
+     24576
+    ]
+   }
+  }
+ },
+ "routes": {
+  "peak": {
+   "publications": 3,
+   "frame_intervals": {
+    "1": 1,
+    "2": 1
+   },
+   "min_vblank": 503,
+   "max_game": 23980,
+   "state": "STATE maxActiveShotY=180 events=00=1 observedHUD=s0-r3-p0=1",
+   "resource": "RESOURCE minStack=01ea valueDepth=4 DMA513=1 DMA514=2 NMIcycles=98..98 RTIchecked=17",
+   "selected": {
+    "tick2": {
+     "game": 23980,
+     "wall": 60108,
+     "nmi": 2,
+     "wait": 17140,
+     "dma": 531,
+     "residual": 503,
+     "sites": {
+      "sight:404:%=P==A": {
+       "calls": 3,
+       "cycles": 36,
+       "false_jmp": 3,
+       "low_different": 3,
+       "low_page": 0,
+       "true": 0
+      },
+      "advance:279:%=X==767": {
+       "calls": 16,
+       "cycles": 176,
+       "false_jmp": 16,
+       "low_different": 16,
+       "low_page": 0,
+       "true": 0
+      }
+     },
+     "by_operator": {
+      "==": {
+       "calls": 19,
+       "cycles": 212,
+       "false_jmp": 19,
+       "low_different": 19,
+       "low_page": 0,
+       "true": 0
+      },
+      "!=": {
+       "calls": 0,
+       "cycles": 0
+      }
+     }
+    }
+   },
+   "stats": {
+    "net": {
+     "n": 1,
+     "mean": 42968.0,
+     "median": 42968,
+     "p90": 42968,
+     "maximum": 42968,
+     "above_29780": 1
+    },
+    "wall": {
+     "n": 1,
+     "mean": 60108.0,
+     "median": 60108,
+     "p90": 60108,
+     "maximum": 60108,
+     "above_29780": 1
+    },
+    "game": {
+     "n": 1,
+     "mean": 23980.0,
+     "median": 23980,
+     "p90": 23980,
+     "maximum": 23980,
+     "above_29780": 0
+    },
+    "draw": {
+     "n": 1,
+     "mean": 18152.0,
+     "median": 18152,
+     "p90": 18152,
+     "maximum": 18152,
+     "above_29780": 0
+    }
+   }
+  },
+  "journey": {
+   "publications": 540,
+   "frame_intervals": {
+    "1": 501,
+    "2": 38
+   },
+   "min_vblank": 498,
+   "max_game": 25175,
+   "state": "STATE maxActiveShotY=207 events=00=518,01=10,02=8,04=2,24=1 observedHUD=s0-r3-p0=194,s100-r2-p0=75,s200-r1-p0=269,s300-r0-p1=1",
+   "resource": "RESOURCE minStack=01e8 valueDepth=4 DMA513=272 DMA514=268 NMIcycles=98..98 RTIchecked=591",
+   "selected": {
+    "tick193": {
+     "game": 25175,
+     "wall": 59532,
+     "nmi": 2,
+     "wait": 22002,
+     "dma": 532,
+     "residual": 1054,
+     "sites": {
+      "sight:404:%=P==A": {
+       "calls": 3,
+       "cycles": 36,
+       "false_jmp": 3,
+       "low_different": 3,
+       "low_page": 0,
+       "true": 0
+      },
+      "advance:279:%=X==767": {
+       "calls": 8,
+       "cycles": 88,
+       "false_jmp": 8,
+       "low_different": 8,
+       "low_page": 0,
+       "true": 0
+      }
+     },
+     "by_operator": {
+      "==": {
+       "calls": 11,
+       "cycles": 124,
+       "false_jmp": 11,
+       "low_different": 11,
+       "low_page": 0,
+       "true": 0
+      },
+      "!=": {
+       "calls": 0,
+       "cycles": 0
+      }
+     }
+    },
+    "tick229": {
+     "game": 11165,
+     "wall": 29760,
+     "nmi": 1,
+     "wait": 7933,
+     "dma": 531,
+     "residual": 1051,
+     "sites": {
+      "advance:279:%=X==767": {
+       "calls": 8,
+       "cycles": 88,
+       "false_jmp": 8,
+       "low_different": 8,
+       "low_page": 0,
+       "true": 0
+      }
+     },
+     "by_operator": {
+      "==": {
+       "calls": 8,
+       "cycles": 88,
+       "false_jmp": 8,
+       "low_different": 8,
+       "low_page": 0,
+       "true": 0
+      },
+      "!=": {
+       "calls": 0,
+       "cycles": 0
+      }
+     }
+    },
+    "tick360": {
+     "game": 9656,
+     "wall": 30310,
+     "nmi": 1,
+     "wait": 3368,
+     "dma": 531,
+     "residual": 500,
+     "sites": {
+      "sight:404:%=P==A": {
+       "calls": 1,
+       "cycles": 12,
+       "false_jmp": 1,
+       "low_different": 1,
+       "low_page": 0,
+       "true": 0
+      },
+      "advance:279:%=X==767": {
+       "calls": 8,
+       "cycles": 94,
+       "false_jmp": 8,
+       "low_different": 7,
+       "low_page": 0,
+       "low_equal": 1,
+       "high_different": 1,
+       "high_page": 0,
+       "true": 0
+      }
+     },
+     "by_operator": {
+      "==": {
+       "calls": 9,
+       "cycles": 106,
+       "false_jmp": 9,
+       "low_different": 8,
+       "low_page": 0,
+       "true": 0,
+       "low_equal": 1,
+       "high_different": 1,
+       "high_page": 0
+      },
+      "!=": {
+       "calls": 0,
+       "cycles": 0
+      }
+     }
+    },
+    "tick32": {
+     "game": 9607,
+     "wall": 29748,
+     "nmi": 1,
+     "wait": 10463,
+     "dma": 531,
+     "residual": 1057,
+     "sites": {
+      "sight:404:%=P==A": {
+       "calls": 3,
+       "cycles": 36,
+       "false_jmp": 3,
+       "low_different": 3,
+       "low_page": 0,
+       "true": 0
+      },
+      "advance:279:%=X==767": {
+       "calls": 2,
+       "cycles": 22,
+       "false_jmp": 2,
+       "low_different": 2,
+       "low_page": 0,
+       "true": 0
+      }
+     },
+     "by_operator": {
+      "==": {
+       "calls": 5,
+       "cycles": 58,
+       "false_jmp": 5,
+       "low_different": 5,
+       "low_page": 0,
+       "true": 0
+      },
+      "!=": {
+       "calls": 0,
+       "cycles": 0
+      }
+     }
+    },
+    "tick195": {
+     "game": 16947,
+     "wall": 29764,
+     "nmi": 1,
+     "wait": 1036,
+     "dma": 532,
+     "residual": 1049,
+     "sites": {
+      "sight:404:%=P==A": {
+       "calls": 3,
+       "cycles": 36,
+       "false_jmp": 3,
+       "low_different": 3,
+       "low_page": 0,
+       "true": 0
+      },
+      "advance:279:%=X==767": {
+       "calls": 7,
+       "cycles": 77,
+       "false_jmp": 7,
+       "low_different": 7,
+       "low_page": 0,
+       "true": 0
+      }
+     },
+     "by_operator": {
+      "==": {
+       "calls": 10,
+       "cycles": 113,
+       "false_jmp": 10,
+       "low_different": 10,
+       "low_page": 0,
+       "true": 0
+      },
+      "!=": {
+       "calls": 0,
+       "cycles": 0
+      }
+     }
+    }
+   },
+   "stats": {
+    "net": {
+     "n": 539,
+     "mean": 22669.5,
+     "median": 21683,
+     "p90": 27094,
+     "maximum": 37530,
+     "above_29780": 38
+    },
+    "wall": {
+     "n": 539,
+     "mean": 31856.07,
+     "median": 29756,
+     "p90": 29768,
+     "maximum": 60090,
+     "above_29780": 51
+    },
+    "game": {
+     "n": 539,
+     "mean": 11672.86,
+     "median": 11183,
+     "p90": 14853,
+     "maximum": 25175,
+     "above_29780": 0
+    },
+    "draw": {
+     "n": 539,
+     "mean": 10271.32,
+     "median": 9892,
+     "p90": 11332,
+     "maximum": 17933,
+     "above_29780": 0
+    }
+   },
+   "updates_per_second_60": 56.05
+  },
+  "natural": {
+   "publications": 234,
+   "frame_intervals": {
+    "1": 230,
+    "2": 3
+   },
+   "min_vblank": 1041,
+   "max_game": 19380,
+   "state": "STATE maxActiveShotY=207 events=00=227,02=4,04=1,10=1 observedHUD=s0-r3-p0=211,s100-r2-p0=21,s100-r2-p2=1",
+   "resource": "RESOURCE minStack=01ec valueDepth=4 DMA513=123 DMA514=111 NMIcycles=98..98 RTIchecked=250",
+   "selected": {
+    "tick193": {
+     "game": 19380,
+     "wall": 59548,
+     "nmi": 2,
+     "wait": 29405,
+     "dma": 532,
+     "residual": 1047,
+     "sites": {
+      "sight:404:%=P==A": {
+       "calls": 2,
+       "cycles": 29,
+       "false_jmp": 1,
+       "low_different": 1,
+       "low_page": 0,
+       "low_equal": 1,
+       "high_equal": 1,
+       "high_page": 0,
+       "true": 1
+      }
+     },
+     "by_operator": {
+      "==": {
+       "calls": 2,
+       "cycles": 29,
+       "false_jmp": 1,
+       "low_different": 1,
+       "low_page": 0,
+       "low_equal": 1,
+       "high_equal": 1,
+       "high_page": 0,
+       "true": 1
+      },
+      "!=": {
+       "calls": 0,
+       "cycles": 0
+      }
+     }
+    }
+   },
+   "stats": {
+    "net": {
+     "n": 233,
+     "mean": 18338.07,
+     "median": 16264,
+     "p90": 23730,
+     "maximum": 30143,
+     "above_29780": 3
+    },
+    "wall": {
+     "n": 233,
+     "mean": 30139.96,
+     "median": 29756,
+     "p90": 29764,
+     "maximum": 59548,
+     "above_29780": 3
+    },
+    "game": {
+     "n": 233,
+     "mean": 8729.9,
+     "median": 6976,
+     "p90": 13072,
+     "maximum": 19380,
+     "above_29780": 0
+    },
+    "draw": {
+     "n": 233,
+     "mean": 8889.52,
+     "median": 8575,
+     "p90": 9948,
+     "maximum": 9948,
+     "above_29780": 0
+    }
+   },
+   "updates_per_second_60": 59.24
+  }
+ },
+ "templates": {
+  "move:90:%=X==0": {
+   "pc": 42116,
+   "code": "a54fc900d006a550c900f0034c96a4",
+   "false_pc": 42134
+  },
+  "advance:279:%=X==767": {
+   "pc": 43868,
+   "code": "a54fc9ffd006a550c902f0034c6eab",
+   "false_pc": 43886
+  },
+  "advance:279:%=X==0": {
+   "pc": 43902,
+   "code": "a54fc900d006a550c900f0034c90ab",
+   "false_pc": 43920
+  },
+  "sight:404:%=P==A": {
+   "pc": 45691,
+   "code": "a53fc521d006a540c522f0034caeb2",
+   "false_pc": 45742
+  }
+ },
+ "fire": {
+  "right-down": {
+   "updates": 22,
+   "samples": 23,
+   "trace_sha256": "f96368e861824f9794dc97d3de70d9f4eadf96be192ed7d30c83bc3ce0ad45dd",
+   "player_edges": 0,
+   "player_events": 0,
+   "ally_events": 0,
+   "horizontal_to_down": [
+    21
+   ]
+  },
+  "left-down": {
+   "updates": 20,
+   "samples": 21,
+   "trace_sha256": "1e7bf3cc79923caf557b34bfeac6ab7c5b4f7319a8ad179415265868b005abcc",
+   "player_edges": 0,
+   "player_events": 0,
+   "ally_events": 0,
+   "horizontal_to_down": [
+    19
+   ]
+  },
+  "fresh-held": {
+   "updates": 22,
+   "samples": 23,
+   "trace_sha256": "ea13e6d7f8ce1fc678262a7c377a2476dcdc42c447a5cacc6aa8d49859077b08",
+   "player_edges": 1,
+   "player_events": 1,
+   "ally_events": 0,
+   "horizontal_to_down": [
+    19
+   ]
+  },
+  "already-held": {
+   "updates": 21,
+   "samples": 22,
+   "trace_sha256": "6ffe2f1c9dc21cce409f60285c79df47a034a9c0eb470e9522af0c03454a4b3c",
+   "player_edges": 1,
+   "player_events": 1,
+   "ally_events": 0,
+   "horizontal_to_down": [
+    19
+   ]
+  }
+ }
+}

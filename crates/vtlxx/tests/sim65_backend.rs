@@ -639,7 +639,7 @@ fn signed_if_capacity_owner_and_6502_overflow_borrow_page_boundaries() {
         instruction::Nmos6502,
         memory::{Bus, Memory},
     };
-    for case in (220..=228).chain(265..=267) {
+    for case in (220..=228).chain(265..=277) {
         expect(case, b"K");
     }
     // Header bytes are from the real emitter, not a model of its instructions.
