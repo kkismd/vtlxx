@@ -91,11 +91,13 @@ static_short = static_capacity .and ((TEST_CASE-123) .mod 3 = 0)
 static_no_rts = static_capacity .and ((TEST_CASE-123) .mod 3 = 1)
 ; Signed IF cases use the same capacity/owner/patch validation as byte IF.
 reverse_caps = TEST_CASE >= 265 .and TEST_CASE <= 267
-signed_caps = (TEST_CASE >= 220 .and TEST_CASE <= 223) .or reverse_caps
-signed_bad = TEST_CASE >= 224 .and TEST_CASE <= 228
+equality_caps = TEST_CASE >= 268 .and TEST_CASE <= 273
+equality_bad = TEST_CASE >= 274 .and TEST_CASE <= 277
+signed_caps = equality_caps .or (TEST_CASE >= 220 .and TEST_CASE <= 223) .or reverse_caps
+signed_bad = equality_bad .or (TEST_CASE >= 224 .and TEST_CASE <= 228)
 branch_capacity = (TEST_CASE >= 148 .and TEST_CASE <= 153) .or signed_caps
-branch_short = TEST_CASE = 148 .or TEST_CASE = 151 .or TEST_CASE = 220 .or TEST_CASE = 221 .or TEST_CASE = 265
-branch_no_rts = TEST_CASE = 149 .or TEST_CASE = 152 .or TEST_CASE = 222 .or TEST_CASE = 266
+branch_short = TEST_CASE = 268 .or TEST_CASE = 271 .or TEST_CASE = 148 .or TEST_CASE = 151 .or TEST_CASE = 220 .or TEST_CASE = 221 .or TEST_CASE = 265
+branch_no_rts = TEST_CASE = 269 .or TEST_CASE = 272 .or TEST_CASE = 149 .or TEST_CASE = 152 .or TEST_CASE = 222 .or TEST_CASE = 266
 branch_bad = (TEST_CASE >= 154 .and TEST_CASE <= 158) .or signed_bad
 storage_cases = TEST_CASE >= 161 .and TEST_CASE <= 178
 transfer_caps = TEST_CASE >= 231 .and TEST_CASE <= 236
@@ -2615,13 +2617,19 @@ immediate_expected:
     cpy #(9+8*(TEST_CASE>=229))
     bne @send
 .elseif branch_capacity .or branch_bad .or TEST_CASE = 159
-.if signed_caps .or signed_bad
+.if equality_caps .or equality_bad
+    branch_size = 15
+.elseif signed_caps .or signed_bad
     branch_size = 17
 .else
     branch_size = 7 + 2*(TEST_CASE >= 151)
 .endif
 .if signed_caps
+ .if equality_caps
+    room = 14 + ((TEST_CASE-268) .mod 3)
+ .else
     room = 15 + TEST_CASE - 220 - 44*reverse_caps
+ .endif
     WORD cc_arena+$6000-room
     sta cc_cursor
     stx cc_cursor+1
@@ -2636,7 +2644,7 @@ immediate_expected:
     sta cc_cursor
     inc cc_cursor+1
 .endif
-.if TEST_CASE <> 154 .and TEST_CASE <> 224
+.if TEST_CASE <> 154 .and TEST_CASE <> 224 .and TEST_CASE <> 274
     jsr cc_begin_owner
     sta entry
     stx entry+1
@@ -2649,9 +2657,15 @@ immediate_expected:
     sta cc_byte_operand+1
     lda #$ff
     sta cc_byte_operand
+ .if equality_caps .or equality_bad
+    ldx #(25+(TEST_CASE=275))   ; failed lhs / rhs Cell / kind independently
+    ldy #((TEST_CASE=276)+2*(TEST_CASE=277))
+    lda #(4+(TEST_CASE>=271 .and TEST_CASE<=273))
+ .else
     ldx #(25+(TEST_CASE=225))
     ldy #((TEST_CASE=227)+2*(TEST_CASE=228))
-    lda #(1+3*(TEST_CASE=226)+2*reverse_caps)
+    lda #(1+5*(TEST_CASE=226)+2*reverse_caps)
+ .endif
     jsr cc_signed_branch
  .else
     lda #129
@@ -2731,7 +2745,11 @@ immediate_expected:
     .pushseg
     .segment "RODATA"
 branch_expected:
-.if reverse_caps
+.if equality_caps
+    neq = TEST_CASE >= 271
+    .byte $a5,<(rt_regs+50),$c9,$ff,$d0,6+3*neq
+    .byte $a5,<(rt_regs+51),$c9,$7f,$f0-$20*neq,3,$4c
+.elseif reverse_caps
     .byte $a9,$ff,$c5,<(rt_regs+50),$a9,$7f,$e5,<(rt_regs+51),$50,2,$49,$80,$10,3,$4c
 .elseif signed_caps .or signed_bad
     .byte $a5,<(rt_regs+50),$c9,$ff,$a5,<(rt_regs+51),$e9,$7f,$50,2,$49,$80,$10,3,$4c
