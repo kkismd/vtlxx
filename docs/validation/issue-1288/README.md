@@ -26,7 +26,7 @@
 
 - [routes.csv](routes.csv)：自然・限定の実測を別行にし、net／game／wall／waitの平均・中央値・p90・最大、実frame間隔の分布、予算超過tick、VBlank残を収録。
 - [stages.csv](stages.csv)：プランナー用の段階推移。中間5段は各正式PRでの実測の引用で、今回は採用前・採用後を再走した。個別テンプレートの削減量を単純加算した推計ではない。
-- [measurements.json](measurements.json)：3コンパイラ×3ソースの識別・資源、局所命令の実byteとCPU費用、経路のカウンタ・stack・画面・負対照。今回新しく収録する採用前×最終の[全777行](baseline-final.csv)以外の重複台帳は再掲載しない。初期の旧／新は[保存G3](https://github.com/kkismd/vtlxx/tree/ee778d7cccb27154140a8dc79bae83db88ec8b9a/experiments/maze-scroll-1156/integrated/evidence)／[全比較採用後](https://github.com/kkismd/vtlxx/blob/ee778d7cccb27154140a8dc79bae83db88ec8b9a/experiments/maze-scroll-perf-875/if-equality/evidence/candidate-publications.csv)、最終の新は[#1264台帳](https://github.com/kkismd/vtlxx/blob/ee778d7cccb27154140a8dc79bae83db88ec8b9a/experiments/maze-scroll-perf-875/hit-x-first/evidence/candidate.csv)に該当する。実測各行を比較し、CSVの単なるファイル名や見た目だけで同一とはしない。
+- [measurements.json](measurements.json)：3コンパイラ×3ソースの識別・資源、局所命令の実byteとCPU費用、経路のカウンタ・stack・画面・負対照。今回新しく収録する採用前×最終の[全777行](baseline-final.csv)以外の重複台帳は再掲載しない。初期の旧／新は[保存G3](https://github.com/kkismd/vtlxx/tree/ee778d7cccb27154140a8dc79bae83db88ec8b9a/experiments/maze-scroll-1156/integrated/evidence)／[全比較採用後](https://github.com/kkismd/vtlxx/blob/ee778d7cccb27154140a8dc79bae83db88ec8b9a/experiments/maze-scroll-perf-875/if-equality/evidence/candidate-publications.csv)、最終の新は[#1264台帳](https://github.com/kkismd/vtlxx/blob/ee778d7cccb27154140a8dc79bae83db88ec8b9a/experiments/maze-scroll-perf-875/hit-x-first/evidence/candidate.csv)に該当する。実測各行を比較し、CSVの単なるファイル名や見た目だけで同一とはしない。 `ledger_digests` はCSVファイル全体のSHA-256ではなく、各経路の派生列も含む28列の正規化SHA-256。列順・整列・改行・[4台帳の再計算手順](reproduce.md#画面公開台帳の正規化sha-256)を定義する。
 
 ## 何を同じにしたか
 

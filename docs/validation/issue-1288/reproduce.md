@@ -49,6 +49,10 @@ for v in ("old1288", "validation1288", "exp1288"):
             assert p["play"]["data"][end-10:end] == bytes.fromhex("ad1006aa2902f0f88a60")
             marked,tokens = c.marked(g.compose("play")); c.OPS[0x50]=(2,"BVC")
             sites = c.mapping(p["play"], g.build(out/"map-only",cli,marked), tokens)
+        for k in (*p, "map-only"):
+            reference = w/"output/old1288"/family/k
+            for name in ("integrated.vtl","maze.chr"):
+                assert (reference/name).read_bytes() == (out/k/name).read_bytes()
         if v == "exp1288":
             for k in (*p, "map-only"):
                 f=w/"output/validation1288"/family/k
@@ -76,6 +80,13 @@ for v in ("old1288", "validation1288", "exp1288"):
                     if line.startswith("ROW "):
                         a=line[4:].split(",")
                         rows.append(dict(zip(g.FIELDS,[a[0],*map(int,a[1:])],strict=True)))
+            if family=="initial":
+                prev=rows[0]["frame"]
+                for row in rows:
+                    row["mode"]=mode
+                    row["net"]=row["wall"]-row["wait"]
+                    row["interval"]=row["frame"]-prev
+                    prev=row["frame"]
             assert len(rows)=={"journey":540,"natural":234,"peak":3}[mode]
             assert all(sum(int(r[k]) for k in g.FIELDS[6:-1])==int(r["wall"]) for r in rows)
             with (dest/"checked.csv").open("w") as f:
@@ -83,6 +94,69 @@ for v in ("old1288", "validation1288", "exp1288"):
 ```
 
 勝利/敗北/限定に対し1600/800/150 PPUフレームの有限実行。実機フレームとホスト経過時間は別。上の初期版 `nativeLate` の変更は「遅い更新が存在すること」という旧版固有の頻度条件だけを除く。最終版の `record_hits.observe` は同じ調整と、限定でpre-renderの同窓にCPU read callbackを追加する既存の方法を使用。値・画素・入力・IRQ/DMA・ステージ順序を緩和しない。実際に通過した更新を上限超過の推測で置き換えない。
+
+## 画面公開台帳の正規化SHA-256
+
+[measurements.json](measurements.json) の `ledger_digests` は、ヘッダ・CSVの物理的な行順・余剰列を含むファイルSHA-256とは異なる。下記の規則で画面公開台帳の共通部分（各版・各ソースとも777行）を比較する。
+
+1. 経路内の元の公開順を維持し、初期G3の旧CSVに存在しない `mode` を経路名から補う。`net = wall - wait`、`interval = frame - 直前公開のframe` を経路ごとに導出する（初回は0）。既存列があれば導出値と一致することを確認する。経路を混ぜた差分にしない。
+2. 全行を `(mode, tag)` の文字列の昇順に並べる（例：tick10はtick2より前）。`mode` は整列キーだが、出力列には含まない。各経路のtagは一意。
+3. 出力するのは保存G3の `g.FIELDS` の順で26列、続けて `net,interval` の計28列。tagは文字列のまま、数値は10進の整数文字列（負値は先頭マイナス、空白・小数点なし）。各行をコンマで連結し、行間と最後の1文字はLF（U+000A）。ヘッダ・引用符・BOMなし。全体のUTF-8バイト列をSHA-256にする。`hit_calls/cycles/matches` はこのhashの対象外だが、別途同値検査済み。
+4. 保存資料から4digestを再計算する場合、次を3 checkoutの親から実行。最初の引数は今回PRの資料ディレクトリの絶対パス（mainの検証対象checkoutとは別でもよい）。比較対象のCSVは保存実験 `ee778d7c` と今回の採用前×保存最終台帳。
+
+```sh
+python3 - /path/to/docs/validation/issue-1288 <<'PY'
+from pathlib import Path
+from collections import Counter
+import csv, hashlib, json, sys
+
+doc=Path(sys.argv[1]).resolve()
+archive=Path("exp1288/experiments")
+g3=archive/"maze-scroll-1156/integrated/evidence"
+perf=archive/"maze-scroll-perf-875"
+modes=("journey","natural","peak")
+fields=("tag x L dirty frame wall game player actors sight shots contacts "
+        "effect camera prepare oam hud wait nmi dma transfer scroll commit "
+        "delay driver residual net interval").split()
+def read(path, mode=None):
+    with path.open(newline="",encoding="utf-8") as f:
+        rows=list(csv.DictReader(f))
+    if mode is not None:
+        for row in rows:
+            assert row.get("mode",mode)==mode
+            row["mode"]=mode
+    return rows
+def digest(rows):
+    assert Counter(r["mode"] for r in rows)==dict(zip(modes,(540,234,3)))
+    prev={}
+    for r in rows:  # Derive intervals BEFORE sorting.
+        mode,frame=r["mode"],int(r["frame"])
+        for k,v in (("net",int(r["wall"])-int(r["wait"])),
+                    ("interval",frame-prev.get(mode,frame))):
+            assert int(r.get(k,v))==v
+            r[k]=str(v)
+        prev[mode]=frame
+    assert len({(r["mode"],r["tag"]) for r in rows})==777
+    lines=[]
+    for r in sorted(rows,key=lambda r:(r["mode"],r["tag"])):
+        lines.append(",".join(r[k] if k=="tag" else str(int(r[k]))
+                              for k in fields))
+    return hashlib.sha256(("\n".join(lines)+"\n").encode("utf-8")).hexdigest()
+sources={
+    "before_initial": [r for m in modes for r in read(g3/(m+".csv"),m)],
+    "before_final": read(doc/"baseline-final.csv"),
+    "formal_initial": read(perf/"if-equality/evidence/candidate-publications.csv"),
+    "formal_final": read(perf/"hit-x-first/evidence/candidate.csv"),
+}
+expected=json.loads((doc/"measurements.json").read_text())["ledger_digests"]
+for key,rows in sources.items():
+    value=digest(rows)
+    assert value==expected[key],key
+    print(key,value)
+PY
+```
+
+新しく再走した4系列の場合は、上の `sources` を各系列・ソースの `output/<checkout>/<family>/run-<mode>/checked.csv` を経路順で連結したものに置き換える。今回の実測台帳と保存資料の4digestはいずれも一致した。新しい観測結果が違えば保存hashを比較結果で上書きせず、差分の原因を調べる。
 
 ## 固定版・資源・動作境界
 
