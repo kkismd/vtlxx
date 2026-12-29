@@ -6,10 +6,15 @@ cursor: .res 2
 entry_addr: .res 2
 ram_next: .res 2     ; target normal RAM, not compiler work
 request_at: .res 2  ; start of current statement/name
-allowed: .res 1     ; procedure clobber
+allowed: .res 1     ; declared O | C
 protected: .res 1   ; active using union
 needs_a: .res 1     ; first statement of a newly protected A
 reg_set: .res 1
+reg_first: .res 1    ; first bit in the list, for ordered inputs
+abi_input: .res 1    ; register mask; bit 7 marks Y first when both are present
+abi_out: .res 1
+abi_clobber: .res 1
+proc_depth: .res 1   ; max live internal JSR count, saturated at 128
 src_kind: .res 1
 dst_kind: .res 1
 src_value: .res 2
@@ -139,14 +144,55 @@ procedure:
     jsr token
     cmp #'('
     jne syntax
+    lda #0
+    sta abi_input
+    sta abi_out
+    sta abi_clobber
+    sta proc_depth
     jsr token
-    cmp #T_CLOBBER
-    bne :+
-    jsr registers
+    cmp #')'
+    beq header_done
+    cmp #T_IN
+    bne header_out
+    jsr io_registers
     ldx reg_set
-    stx allowed
+    stx abi_input
+    cpx #6
+    bne :+
+    ldx reg_first
+    cpx #4
+    bne :+
+    ldx #$86
+    stx abi_input
 :   cmp #')'
+    beq header_done
+    cmp #';'
     jne syntax
+    jsr token
+header_out:
+    cmp #T_OUT
+    bne header_clobber
+    jsr io_registers
+    ldx reg_set
+    stx abi_out
+    stx allowed
+    cmp #')'
+    beq header_done
+    cmp #';'
+    jne syntax
+    jsr token
+header_clobber:
+    cmp #T_CLOBBER
+    jne syntax
+    ldx abi_out             ; O and C must be disjoint
+    jsr parse_list
+    cmp #')'
+    jne syntax
+    lda reg_set
+    sta abi_clobber
+    ora abi_out
+    sta allowed
+header_done:
     jsr token
     cmp #'{'
     jne syntax
@@ -167,6 +213,8 @@ body_token:              ; if-without-else lookahead still has its spelling/offs
     jeq begin_test
     cmp #T_DO
     jeq begin_do
+    cmp #T_CALL
+    jeq direct_call
     cmp #T_RETURN
     jne transfer
     jsr save_request
@@ -183,6 +231,24 @@ end_block:
     bne @using
     lda #$60
     jsr emit_byte
+    ; Pending proc begins at global_end. Only now, after the last RTS
+    ; and all owner-local patches, expose its contract and name together.
+    ldy #0
+    lda (global_end),y
+    clc
+    adc #header
+    tay
+    lda abi_input
+    sta (global_end),y
+    iny
+    lda abi_out
+    sta (global_end),y
+    iny
+    lda abi_clobber
+    sta (global_end),y
+    iny
+    lda proc_depth
+    sta (global_end),y
     jsr finish_global
     jmp top
 @using:
@@ -216,7 +282,13 @@ using_block:
     sta protected
     jmp body
 ; Shared nonempty register list. A returns first non-comma token.
+io_registers:
+    ldx #1                  ; A cannot be an input or output
+    bne parse_list
 registers:
+    ldx #0                  ; using accepts all three registers
+parse_list:
+    stx dst_kind            ; forbidden bits during this list
     lda #0
     sta reg_set
 @more:
@@ -227,28 +299,91 @@ registers:
     jcs syntax
     tax
     lda reg_bits,x
+    bit dst_kind
+    jne operand_error
     bit reg_set
     jne operand_error
-    ora reg_set
+    ldx reg_set
+    bne :+
+    sta reg_first
+:   ora reg_set
     sta reg_set
     jsr token
     cmp #','
     beq @more
     rts
-entry_decl:
-    lda entry_addr+1
-    beq :+
-    jmp name_error
-:   jsr expect_name
+proc_lookup:
+    jsr expect_name
     jsr lookup
-    bcs :+
-    jmp name_error
-:   ldy #1
+    jcc name_error
+    ldy #1
     lda (ptr),y
     cmp #T_PROC
-    beq :+
-    jmp name_error
-:   iny
+    jne name_error
+    ldy #0
+    lda (ptr),y
+    clc
+    adc #header
+    tay                      ; first byte after spelling
+    rts
+direct_call:
+    jsr save_request         ; keep call token for effect/PRG diagnostics
+    jsr proc_lookup
+    iny                      ; I describes existing physical values (no transfer)
+    lda (ptr),y
+    sta src_kind             ; O
+    iny
+    lda (ptr),y              ; C
+    sta dst_kind
+    iny
+    lda (ptr),y
+    cmp #128
+    bcs :+
+    adc #1                   ; C clear
+:   cmp proc_depth
+    bcc :+
+    sta proc_depth
+:   ldy #2
+    lda (ptr),y
+    sta dst_addr
+    iny
+    lda (ptr),y
+    sta dst_addr+1
+    jsr expect_semi
+    jsr restore_request
+    lda protected
+    and dst_kind
+    jne operand_error
+    lda protected
+    eor #$ff
+    and src_kind
+    jne operand_error
+    lda allowed
+    eor #$ff
+    sta rhs_kind             ; registers caller did not declare
+    lda src_kind
+    ora dst_kind
+    and rhs_kind
+    jne operand_error
+    lda #$20
+    jsr store_abs
+    jmp body
+entry_decl:
+    lda entry_addr+1
+    jne name_error
+    jsr proc_lookup
+    lda (ptr),y
+    iny
+    ora (ptr),y
+    jne operand_error
+    iny
+    iny
+    lda (ptr),y
+    cmp #128                 ; plus startup: at most 128 live JSRs
+    bcc :+
+    lda #9
+    jmp diagnose
+:   ldy #2
     lda (ptr),y
     sta entry_addr
     iny

@@ -231,17 +231,14 @@ fn invalid_control_or_operands_do_not_publish() {
 #[test]
 fn shared_work_and_prg_fit_exactly() {
     let d = Temp::new();
-    // 4+3 and 4+1 name bytes = 12, leaving (15552-12)/3 = 5180 slots.
-    // 5178 saved 'using' masks and one two-record while use the last byte.
-    let head = format!(
-        "byte mem;proc p(){{{}while X<mem{{",
-        "using Y{".repeat(5178)
-    );
-    let tail = format!("{}entry p;", "}".repeat(5180));
+    // 4+2 and 8+1 name bytes = 15, leaving (15552-15)/3 = 5179 slots.
+    // 5177 saved 'using' masks and one two-record while use the last byte.
+    let head = format!("byte mm;proc p(){{{}while X<mm{{", "using Y{".repeat(5177));
+    let tail = format!("{}entry p;", "}".repeat(5179));
     prg(&d, &format!("{head}{tail}"));
     check_failure(&d, 5, &format!("{head}@using X{{}}{tail}"));
     // One extra spelling byte leaves only two bytes for the final frame.
-    let one_over = head.replace("mem", "memm").replace("while", "@while");
+    let one_over = head.replace("mm", "mmm").replace("while", "@while");
     check_failure(&d, 5, &format!("{one_over}{tail}"));
     // 2687 * 12B (LDA #0; 7*ASL; STA abs) + 5B store + final RTS.
     let head = format!("byte b;proc p(clobber A,X){{{}b=0;", "b=0<<7;".repeat(2687));

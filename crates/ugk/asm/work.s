@@ -21,7 +21,7 @@ work_init:
     sta local_end+1
     rts
 
-; A = positive requested size (maximum 67). Opposing cursors are exclusive.
+; A = positive requested size (maximum 71). Opposing cursors are exclusive.
 ; Do not compute speculative end = cursor + size until sufficient space is proved.
 require_space:
     sta want
@@ -52,7 +52,11 @@ reserve_name:
     bcs corrupt
     clc
     adc #header
-    jsr require_space
+    ldx record_kind
+    cpx #T_PROC
+    bne :+
+    adc #proc_extra-1        ; CPX set carry
+:   jsr require_space
     ldy #0
     lda name_len
     sta (name_top),y
@@ -183,6 +187,15 @@ search:
     lda (ptr),y
     clc
     adc #header
+    iny
+    tax
+    lda (ptr),y
+    cmp #T_PROC
+    bne :+
+    txa
+    adc #proc_extra-1
+    tax
+:   txa
     clc
     adc ptr
     sta ptr
