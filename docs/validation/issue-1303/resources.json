@@ -1,0 +1,44 @@
+{
+  "raw": {
+    "bytes": 11205,
+    "sha256": "74f9004f214dc0e553c53a2982a00ec24653a62d8e67646da84dbc16d4a5aa7d",
+    "segments": {
+      "ZEROPAGE": 108,
+      "ENTRY": 17,
+      "CODE": 11083,
+      "RODATA": 105,
+      "BSS": 29323
+    }
+  },
+  "sim6502": {
+    "bytes": 11735,
+    "sha256": "ecc796753a21d9fd95a9e3b102a24fb9437ded23c5948c3b72194ef48563e382",
+    "segments": {
+      "EXEHDR": 12,
+      "ZEROPAGE": 134,
+      "STARTUP": 29,
+      "ONCE": 12,
+      "CODE": 11504,
+      "RODATA": 107,
+      "DATA": 71,
+      "BSS": 29323
+    }
+  },
+  "nes_compile_cycles": 5708637,
+  "smallest_successful_limit": 5708638,
+  "nes_compile_min_s": 213,
+  "generated": {
+    "old": {
+      "tile_bytes": 103,
+      "prepare_bytes": 187,
+      "arena": 8562,
+      "sha256": "7668efbb195aafbf932cc8321782f7bd5b0b661370995d982536d0448bc7c333"
+    },
+    "new": {
+      "tile_bytes": 172,
+      "prepare_bytes": 282,
+      "arena": 8619,
+      "sha256": "267840c754c78e02b266a8bd7a9f886ad0e9c71bf601e831b1e40cb74a32bf2a"
+    }
+  }
+}
