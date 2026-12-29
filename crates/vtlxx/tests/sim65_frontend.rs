@@ -3035,6 +3035,12 @@ fn signed_if_preserves_reader_status_and_guard_entry() {
         ("A<$FF", 2, 1),
         ("A<-", 3, 3),
         ("A<.", 2, 2),
+        ("A<=-", 3, 3),
+        ("A>.", 2, 2),
+        ("A>.NN", 2, 1),
+        ("A<=$8000", 2, 1),
+        ("A>B+", 2, 1),
+        ("A<=B,", 2, 2),
         ("A<.N", 2, 2),
         ("A<.NN", 2, 1),
         ("A<B+", 2, 1),
@@ -3059,7 +3065,7 @@ fn signed_if_preserves_reader_status_and_guard_entry() {
     let src = format!(
         "{}{} ] [ ] {} ^=1 ?=42",
         "#=1 ".repeat(32),
-        "%=A<B [ ".repeat(16),
+        "%=A>B [ %=A<=B [ ".repeat(8),
         " ]".repeat(15)
     );
     let out = build_and_run(src.as_bytes(), b"");
@@ -3108,6 +3114,10 @@ fn signed_if_does_not_drop_suffix_or_reserve_unknown_template() {
         ("A<.QQ(0)", 2),
         ("A<<0", 4),
         ("A<%", 4),
+        ("A>-32769", 3),
+        ("A<=.QQ(0)", 2),
+        ("A>%", 4),
+        ("A<=B", 4),
         ("A<B", 4),
     ] {
         let src = format!(".QQ:=7 {fill}%={rhs} [ ]");
