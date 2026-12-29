@@ -480,3 +480,6 @@ fn zp_opcodes_on_actual_scalar_statements() {
 
 #[path = "element_cases.rs"]
 mod elements;
+
+#[path = "rom_cases.rs"]
+mod rom;

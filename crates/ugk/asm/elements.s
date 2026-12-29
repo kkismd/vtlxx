@@ -13,6 +13,8 @@ byte_name:                  ; also entered after RHS call disambiguation
     stx src_index
     ldy #1
     lda (ptr),y
+    cmp #K_ROM
+    beq @element
     cmp #K_OAM
     beq @element
     cmp #K_BYTES

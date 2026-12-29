@@ -132,6 +132,14 @@ object_decl:
     bcc @publish
     cmp #K_OAM+1
     bcs @publish
+    jsr set_object_length
+@publish:
+    lda alloc_local
+    jeq finish_global
+    jmp finish_local
+
+; Shared RAM/OAM/ROM record trailer on a still-unpublished object.
+set_object_length:
     ldy #0
     lda (alloc_rec),y
     clc
@@ -142,10 +150,8 @@ object_decl:
     iny
     lda alloc_n+1
     sta (alloc_rec),y
-@publish:
-    lda alloc_local
-    jeq finish_global
-    jmp finish_local
+    rts
+
 reserve_object:
     jsr restore_request
     lda name_top

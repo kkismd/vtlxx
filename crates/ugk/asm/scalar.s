@@ -58,6 +58,8 @@ transfer:
     jsr byte_source
     cmp #O_IMM
     beq operand_error
+    cmp #K_ROM              ; reject every ROM destination before emitting any write
+    beq operand_error
     sta dst_kind
     lda src_index
     sta dst_index

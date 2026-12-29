@@ -72,6 +72,8 @@ compiler_entry:
     sta cursor+1
 top:
     jsr token
+    cmp #T_ROM
+    jeq rom_decl
     cmp #T_PROC
     jeq procedure
     cmp #T_CONST
@@ -492,6 +494,7 @@ complete:
 .include "call_assignment.s"
 .include "control.s"
 .include "ram.s"
+.include "rom.s"
 .include "emit.s"
 .include "adapter.s"
 .include "lexer.s"
