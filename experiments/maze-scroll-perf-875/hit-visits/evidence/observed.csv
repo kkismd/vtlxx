@@ -1,0 +1,4 @@
+mode,tick,net,interval,calls,visits,low_x,full_x,y_in,both,x_cycles,y_cycles
+journey,177,32197,2,16,48,8,8,0,0,3248,328
+journey,193,32282,2,16,48,8,8,24,0,3320,328
+peak,2,37722,2,16,48,0,0,0,0,2688,0
