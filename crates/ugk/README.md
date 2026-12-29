@@ -6,7 +6,7 @@ UGK!（ウゴケ）は、NES / NMOS 6502 に特化した独立言語処理系の
 
 ## 開発状況
 
-UG02では独立した Cargo workspace、NMOS 6502 実行ホスト、ソース結合、完成PRGの検証・公開、6502の逐次lexerと共有作業表を実装しています。実製品CLIから6502で最小の通常手続きとentryをコンパイルし、完成した32 KiBのraw PRGを生成できます。開発段階・対象範囲・進捗は Tracker を確認してください。
+UG02では独立した Cargo workspace、NMOS 6502 実行ホスト、ソース結合、完成PRGの検証・公開、6502の逐次lexerと共有作業表を実装しています。実製品CLIから6502で通常手続き・entry・定数・通常RAM byte転送をコンパイルし、完成した32 KiBのraw PRGを生成できます。開発段階・対象範囲・進捗は Tracker を確認してください。
 
 | 項目 | 計画 |
 | --- | --- |
@@ -62,7 +62,7 @@ cat "$out/stop.map" "$out/stop.lbl"
 - 明示成功・既定の全通知byte・全ソース消費に続いて、32 KiB の長さ、user終端・entry/NMI範囲、未使用user域のゼロ、3本のvectorとentry/NMI呼出しoperandを組立metadataと照合します。hostは生成内容を修正しません。この検査は言語の意味や全生成命令の証明ではありません。
 - Linuxで、検証済みの単一PRGのみ同じディレクトリの排他的tempに全量を書き、closeの成功を確認してから rename で出力先を一括置換します。入力自身・入力のsymlink/hardlink別名は拒否。置換失敗時の先行削除や直接上書きはしません。電源断に対する永続化、他プロセスとの競合、複数成果物の同時置換やコンパイラ状態のrollbackは対象外です。Windowsネイティブは未検証で、安全公開に未対応のOSでは明示エラーです。
 
-### 実製品で最小手続きをコンパイルする（#1270）
+### 実製品で手続きをコンパイルする
 
 Linuxで上記ビルド後、`crates/ugk` から:
 
@@ -74,13 +74,47 @@ wc -c "$d/game.prg"                         # 32768
 od -An -tx1 -j 512 -N 4 "$d/game.prg"       # 60 60 00 00
 ```
 
-通常の `proc 名前() { … }` を定義順に生成します。本文は空または0個以上の `return;` のみ。各returnはRTS、通常末尾にもRTSを置きます。末尾の到達不能部分も解析し、不正な文を読み飛ばしません。公開済みの通常手続きひとつを `entry 名前;` で指定します。entry以後の定義も全入力を検査します。名前重複・予約名・前方参照・entry欠落/重複を拒否します。引数/clobber、宣言・演算・call、NMI entry等は未対応です。ホストはコンパイラの診断時にPRGを公開しません。
+通常の手続きを定義順に生成します。空の本文も合法です。各 `return;` と通常末尾にRTSを置きます。早期return後も残りの文を検査します。完成済みの通常手続きひとつを `entry 名前;` で指定します。entry以後もEOFまで検査します。名前重複・予約名・前方参照・entry欠落/重複を拒否し、診断時にPRGを公開しません。
+
+#### 定数・通常RAM・レジスタ間の転送
+
+```text
+const K = 7;
+byte result;
+proc main(clobber A,X) {
+    using A { A = K; result = A; }
+    X = result;
+    return;
+}
+entry main;
+```
+
+実行後は `result`（$0300）とXが7、Yは呼出し時の値です。上記compileコマンドでこのsourceを渡すと、user先頭は `A9 07 8D 00 03 AE 00 03 60 60`。通常RAMやレジスタを起動時にゼロ初期化する契約はありません。
+
+- `const NAME = V;` のVは0..65535の整数literal（十進または `$` hex）か完成済みconst。RAMもPRGのデータ領域も確保しません。byte転送には0..255だけを受け入れ、幅超過は切り捨てず拒否します。
+- `byte name;` はglobalの非添字scalarを宣言順に$0300..$07FFへ1 Bずつ配置します（1,280 B）。通常proc・const・byteはglobalの同じ名前空間を使い、綴りを完全一致で照合し、完成後のみ参照できます。
+- `dst = src;` の入力と宛先は次表のみ。Rは明示入力reg、Wは明示宛先reg、Cは暗黙変更可能reg。WとC以外のA/X/Yは保持し、フラグは文間で保存しません。GはA/X/Y、Mは通常RAM byte、Kはbyte幅の整数literal/constです。
+
+| 入力 → 宛先 | R | W | C | 生成例 |
+| --- | --- | --- | --- | --- |
+| K/M → G | なし | 宛先 | なし | LDA/LDX/LDY 即値または絶対 |
+| 同じG → G | 入力 | 宛先 | なし | 命令なし（検査は省略しない） |
+| A ↔ X/Y | 入力 | 宛先 | なし | TAX / TAY / TXA / TYA |
+| X ↔ Y | 入力 | 宛先 | A | TXA;TAY または TYA;TAX |
+| G → M | 入力 | なし | なし | STA/STX/STY 絶対 |
+| K/M → M | なし | なし | A | LDA 即値/絶対; STA 絶対 |
+
+- proc headerは空括弧か `(clobber A,X,Y)` の非空部分集合（順序任意、重複と末尾カンマは不可）。すべての文でWとCがこの宣言内に収まる必要があります。Rだけならclobberは不要。
+- `using A,X { ... }` は指定regの暗黙変更を禁止（Cとの重複を拒否）し、入れ子では外側の集合との和、終了で元の集合に戻ります。退避/復元命令は生成しません。明示Aは必ずA保護の内側で使用し、Aを新たに保護した先頭文は旧Aを読まない `A = K/M/X/Y;`。同じAを再指定した内側では再初期化不要。X/Yだけの保護には先頭条件なし。
+- 例えば `using A { A=A; }` は先頭条件違反、`using A { A=1; X=Y; }` はA作業を禁止した中での暗黙A変更、`proc p() { X=X; }` はWが宣言外です。M=Mでも規則上CはAです。隠れたspill・stack・自動保存はありません。
+- この段階ではword、配列、ZP/OAM/MMIO、local、一般call、in/out、演算、NMI entryを受理しません。compile時の入力/出力は前節と同じです。
 
 - build.rs が `asm/compiler.s`（parser/名前表/命令出力および `runtime.s`）を組立て、同一ld65 linkでcompiler image、label、mapを作ります。バイナリにはこのimageとlabelを組で埋め込み、実行時にアセンブラを起動しません。fixtureへの切替CLIはありません。
 - templateは実際のNES番地でリンクし、格納はcompiler image内です。6502 compilerが二つのtemplateをcopyし、登録したentryのJSR operand、NMI bodyの安全RTS stub、RESET/NMI/IRQの3 vectorを解決し、完備した成功metadataを通知します。hostの言語fixupはありません。NMI指定なしはRTI stub、IRQ/BRKは停止先です。
 - RESETページはPPUを早期disableし、SP・APU・予約ZPを初期化して2回のVBlank観測後にPPU設定を再確立、別ページへJMPします。通常startupはentryをJSR、return後はbusyを立てて表示/APUを停止し固定loopへ。NMI wrapperのbusy/RESET-page抑止、正常完了通知とfresh waitを含みますが、この最小言語からはNMI bodyやwaitは使えません。ゲームRAM/VRAM/OAMの一括初期化や自動描画開始はありません。
-- cc65指定版の実リンク: compiler CODE 1,570 B + RESET 52 B + runtime 89 B = 1,711 / 16,384 B。target RESETは `$8000..$8033`、runtimeは `$8100..$8158`（各予算256 B、残りzero）。user codeは `$8200..$FFF9` 最大32,250 B。上の例の排他終端は `$8202`。compiler ZP 43 B、名前/制御共有の残量15,552 B不変。target ZPはbusy/frame_readyの2 B、予約通常RAMは0 B。
-- compiler stackの最長経路は top → expect_name → token → is_word → is_letter（または数値のdigit_value → is_digit）の4 JSR = 8 B。begin_global → reserve_name → require_spaceはtopから3 JSR、emit/lookupはこれ以下。反復はJMP/分岐で、入力長や定義数で深くなりません。別CPUで最小source・複数proc・不正source・return 400個を実行して最小SP=$F7（設計予算64 B）。生成targetのstackとは別です。通常entryはstartupのJSRのみ2 B、NMIなし。この段階で実機・CPU単独RESETの全位相・PPUタイミング・Windows公開は検証していません。NES header/CHR包装はUG04です。
+- cc65指定版の実リンク: compiler CODE 2,232 B + RESET 52 B + runtime 89 B = 2,373 / 16,384 B。target RESETは `$8000..$8033`、runtimeは `$8100..$8158`（各予算256 B、残りzero）。user codeは `$8200..$FFF9` 最大32,250 B。最初のreturnだけの例の排他終端は `$8202`、転送例は `$820A`。compiler ZP 57 B、名前/制御共有の残量15,552 B不変。target ZPはbusy/frame_readyの2 B、予約通常RAMは0 B。
+- 名前の共有workは長さnごとに4+n B、usingの制御記録は3 B。実CLIで5字名×1,280とprocが共存し、$07FFが最後のscalar、次は07（target通常RAM不足）。63字名では232件で15,544 Bになり、233件目は先に05（work不足）。資源は共有せず、target RAM不足時にZPへ逃がしません。
+- compiler物理stackの最大は `new_name → expect_name → token → is_word → is_letter` （主ループからの最初のJSR含め10 B）。`registers/expect_semi → token → digit_value → is_digit` は8 B、`begin_global → reserve_name → require_space` は6 B、`emit_transfer → emit_byte` は4 B。PHA/PHPなし、usingの入れ子は共有workへ積み、HW stackは増えません。独立6502で上記転送例・500段のusing・不正な幅の各sourceで最小SP=$F5（10 B、compiler設計予算64 B）。生成targetのstackは別で、startupのJSRのみ2 B（NMIなし）。実機・全割込み位相・PPUタイミング・Windowsネイティブでの公開は未検証。NES header/CHR包装はUG04です。
 
 同一linkのmapとlabelを再現するには:
 
