@@ -36,7 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           cargo test --workspace --locked | tee "$RUNNER_TEMP/ugk-tests.log"
-          for required in terminal_store_cycle_boundaries_and_no_post_store input_length_bytes_and_independent_cursor_do_not_wrap link_and_host_check_exact_image_and_symbols front::front_tokens_are_streamed_at_raw_offsets front::front_numbers_strings_and_faults front::front_names_scope_frames_and_capacity front::front_stack_bound_independent_of_input_depth front::diagnostic_reaches_original_import_location product::real_compiler_cli_generated_entry_executes product::real_compiler_diagnostics_do_not_publish product::actual_emit_boundary_and_link_pages; do
+          for required in terminal_store_cycle_boundaries_and_no_post_store input_length_bytes_and_independent_cursor_do_not_wrap link_and_host_check_exact_image_and_symbols front::front_tokens_are_streamed_at_raw_offsets front::front_numbers_strings_and_faults front::front_names_scope_frames_and_capacity front::front_stack_bound_independent_of_input_depth front::diagnostic_reaches_original_import_location product::real_compiler_cli_generated_entry_executes product::real_compiler_diagnostics_do_not_publish product::actual_emit_boundary_and_link_pages product::scalar_transfers_on_target_cpu product::scalar_bindings_and_protection product::ram_allocation_and_work_diagnostics; do
             grep -Fx "test $required ... ok" "$RUNNER_TEMP/ugk-tests.log"
           done
           ! grep -Eq '[1-9][0-9]* ignored;' "$RUNNER_TEMP/ugk-tests.log"
