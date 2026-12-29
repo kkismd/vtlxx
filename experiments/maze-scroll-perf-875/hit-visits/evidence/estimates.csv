@@ -1,0 +1,13 @@
+mode,tick,candidate,x_first_save_lo,x_first_save_hi,nominal_margin_lo,nominal_margin_hi,y_first_extra_save_lo,y_first_extra_save_hi,y_first_save_lo,y_first_save_hi
+journey,177,current,0,0,-2417,-2417,1608,1608,1608,1608
+journey,177,A,976,992,-1441,-1425,616,632,1608,1608
+journey,177,B,2504,2504,87,87,1504,1504,4008,4008
+journey,177,A+B,3504,3520,1087,1103,488,504,4008,4008
+journey,193,current,0,0,-2502,-2502,96,96,96,96
+journey,193,A,1048,1064,-1454,-1438,-320,-304,744,744
+journey,193,B,2504,2504,2,2,304,304,2808,2808
+journey,193,A+B,3576,3592,1074,1090,-136,-120,3456,3456
+peak,2,current,0,0,-7942,-7942,720,720,720,720
+peak,2,A,720,720,-7222,-7222,0,0,720,720
+peak,2,B,2400,2400,-5542,-5542,720,720,3120,3120
+peak,2,A+B,3120,3120,-4822,-4822,0,0,3120,3120

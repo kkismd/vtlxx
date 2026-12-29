@@ -1,0 +1,45 @@
+{
+ "rom": {
+  "play": "a128f5913827af5b01d3218a1dd126713a0acba1ee530f9f80b6d3af15cfc103",
+  "peak": "9be244b8f0ebb46659e598a093308670c076ee02b0e7b0b4ab3d266ba655ae00"
+ },
+ "hit_pc": {
+  "start": "0xa941",
+  "x": "0xa95e",
+  "y": "0xa9a0",
+  "inc": "0xa9c7",
+  "found": "0xa9be",
+  "early": "0xa9c6",
+  "last": "0xa9e2"
+ },
+ "routes": {
+  "journey": {
+   "publications": 540,
+   "updates": 539,
+   "intervals": {
+    "1": 537,
+    "2": 2
+   },
+   "average_net": 18436.34,
+   "max_net": 32282
+  },
+  "natural": {
+   "publications": 234,
+   "updates": 233,
+   "intervals": {
+    "1": 233
+   },
+   "average_net": 15090.76,
+   "max_net": 25926
+  },
+  "peak": {
+   "publications": 3,
+   "updates": 1,
+   "intervals": {
+    "2": 1
+   },
+   "average_net": 37722.0,
+   "max_net": 37722
+  }
+ }
+}
