@@ -1,0 +1,18 @@
+; Test root only; all 64 shipping procedures are linked before this point.
+apuinit=() enable=() blank=() restart=()
+@=.PLAYER_X,124 project=() @=.DIRTY,0
+clearnts=() resident=() hideall=() oamprep=() hudprep=() TL=3 soundon=() :=$4003,0 first=()
+:=$0600,1
+^=1
+ P=@(.PLAYER_X)+1 @=.PLAYER_X,P stage=() K=@(.NEXT_CAMERA)
+ %=K==128 [ :=$0600,2 fresh=() fresh=() fresh=() fresh=() fresh=() fresh=() :=$0600,3 ]
+ publish=() :=$0600,4 P=@(.PLAYER_X) %=P<604 [ #=1 ]
+^=2
+ P=@(.PLAYER_X)-1 @=.PLAYER_X,P stage=() publish=() :=$0600,4 P=@(.PLAYER_X) %=P>124 [ #=2 ]
+@=32,120 @=40,257 @=56,223 stage=() publish=() :=$0600,5 fresh=() fresh=()
+@=33,128 @=41,257 @=57,223 stage=() publish=() :=$0600,6 fresh=() fresh=()
+; Thirteen lower-numbered sprites at a shared height: higher-numbered HUDs drop out.
+I=0 ^=3
+ YL=222 TL=3 AL=0 XL=IL+16 oamwrite=() IL=IL+4 %=IL<52 [ #=3 ]
+fresh=() dma=() :=$0600,7 fresh=() fresh=()
+:=$0600,8 *=1 [ fresh=() ]
