@@ -552,6 +552,8 @@ comma は operand を左から右へ評価し、値を stack に残します。t
 
 RHS を評価し、結果を register `A` へ格納します。
 
+6502 では、通常の代入が `D=L+R` または `D=L-R` の形で完結すると、値 stack を使わずに計算します（[採用 ADR #1281](https://github.com/kkismd/vtlxx/issues/1281)）。3文字はいずれも全幅 Cell で、同じ Cell でも構いません。例えば `A=A+B` は代入前の値で計算し、16 bit を超えた分は捨てます。値 stack が満杯でもこの代入は実行できます。即値を使う `A=B+1`、括弧や後続の演算・comma を含む式はこの直接生成の対象外です。
+
 ### Storage write
 
 ```vtl
