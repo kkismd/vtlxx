@@ -1,4 +1,10 @@
 //! Private UGK! compiler host. A guest stop is not a validated or published product PRG.
+pub mod host;
+#[cfg(test)]
+mod host_tests;
+mod output;
+pub mod product;
+pub mod source;
 use mos6502::{
     Variant,
     cpu::{CPU, WaitState},
