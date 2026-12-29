@@ -9,6 +9,7 @@
 .import cc_store_const, cc_copy_cell
 .import cc_storage_transfer
 .import cc_byte_branch, cc_signed_branch, cc_storage_word, cc_cell_arithmetic
+.import cc_cell_immediate
 .import cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .importzp rt_regs, rt_stack_lo, rt_stack_hi
 .import cc_jump_placeholder, cc_jz_placeholder, cc_patch_here, cc_jump_to
@@ -101,10 +102,12 @@ transfer_bad = TEST_CASE >= 237 .and TEST_CASE <= 240
 byte_storage_caps = TEST_CASE >= 161 .and TEST_CASE <= 172
 arithmetic_caps = TEST_CASE >= 241 .and TEST_CASE <= 246
 arithmetic_bad = TEST_CASE >= 247 .and TEST_CASE <= 251
-storage_caps = byte_storage_caps .or transfer_caps .or arithmetic_caps
-storage_short = (arithmetic_caps .and ((TEST_CASE-241) .mod 3 = 0)) .or (byte_storage_caps .and ((TEST_CASE-161) .mod 3 = 0)) .or (transfer_caps .and ((TEST_CASE-231) .mod 3 = 0))
-storage_no_rts = (arithmetic_caps .and ((TEST_CASE-241) .mod 3 = 1)) .or (byte_storage_caps .and ((TEST_CASE-161) .mod 3 = 1)) .or (transfer_caps .and ((TEST_CASE-231) .mod 3 = 1))
-storage_bad = (TEST_CASE >= 173 .and TEST_CASE <= 178) .or transfer_bad .or arithmetic_bad
+immediate_caps = TEST_CASE >= 252 .and TEST_CASE <= 257
+immediate_bad = TEST_CASE >= 258 .and TEST_CASE <= 261
+storage_caps = byte_storage_caps .or transfer_caps .or arithmetic_caps .or immediate_caps
+storage_short = (immediate_caps .and ((TEST_CASE-252) .mod 3 = 0)) .or (arithmetic_caps .and ((TEST_CASE-241) .mod 3 = 0)) .or (byte_storage_caps .and ((TEST_CASE-161) .mod 3 = 0)) .or (transfer_caps .and ((TEST_CASE-231) .mod 3 = 0))
+storage_no_rts = (immediate_caps .and ((TEST_CASE-252) .mod 3 = 1)) .or (arithmetic_caps .and ((TEST_CASE-241) .mod 3 = 1)) .or (byte_storage_caps .and ((TEST_CASE-161) .mod 3 = 1)) .or (transfer_caps .and ((TEST_CASE-231) .mod 3 = 1))
+storage_bad = (TEST_CASE >= 173 .and TEST_CASE <= 178) .or transfer_bad .or arithmetic_bad .or immediate_bad
 ; #1093: fixed, fixed OOB, dynamic empty, dynamic short and dynamic long.
 seed_caps = TEST_CASE >= 179 .and TEST_CASE <= 193
 seed_short = seed_caps .and ((TEST_CASE-179) .mod 3 = 0)
@@ -2438,6 +2441,80 @@ expected_assignment:
     NAME 'p'
     jsr cc_publish
     jsr cc_resolve
+.elseif immediate_caps .or immediate_bad .or TEST_CASE = 262
+.if immediate_caps
+    room = 12 + ((TEST_CASE-252) .mod 3)
+    WORD cc_arena+$6000-room
+    sta cc_cursor
+    stx cc_cursor+1
+.endif
+.if TEST_CASE <> 258
+    jsr cc_begin_owner
+    sta entry
+    stx entry+1
+.endif
+    WORD $80ff
+    sta cc_byte_operand
+    stx cc_byte_operand+1
+    lda #((TEST_CASE>=255 .and TEST_CASE<=257) + 2*(TEST_CASE=259))
+    ldx #(25+(TEST_CASE=260))
+    ldy #(0+26*(TEST_CASE=261))
+    jsr cc_cell_immediate
+    inc phase
+    jsr cc_complete_owner
+    NAME 'p'
+    jsr cc_publish
+    jsr cc_resolve
+    cmp entry
+    jne bad
+    cpx entry+1
+    jne bad
+.if TEST_CASE = 254 .or TEST_CASE = 257
+    ldy #13
+@immediate_bytes:
+    lda (entry),y
+    cmp immediate_expected,y
+    jne bad
+    dey
+    bpl @immediate_bytes
+.endif
+.if TEST_CASE = 254 .or TEST_CASE = 257 .or TEST_CASE = 262
+    lda #$ff
+    sta rt_regs+50
+    lda #$01
+    sta rt_regs+51
+    jsr invoke
+    lda rt_regs
+  .if TEST_CASE <> 257
+    cmp #$fe
+    jne bad
+    lda rt_regs+1
+    cmp #$82
+  .else
+    cmp #0
+    jne bad
+    lda rt_regs+1
+    cmp #$81
+  .endif
+    jne bad
+    lda rt_regs+50
+    cmp #$ff
+    jne bad
+    lda rt_regs+51
+    cmp #$01
+    jne bad
+    lda rt_depth
+    jne bad
+    .pushseg
+    .segment "RODATA"
+immediate_expected:
+  .if TEST_CASE = 254
+    .byte $18,$a5,<(rt_regs+50),$69,$ff,$85,<rt_regs,$a5,<(rt_regs+51),$69,$80,$85,<(rt_regs+1),$60
+  .else
+    .byte $38,$a5,<(rt_regs+50),$e9,$ff,$85,<rt_regs,$a5,<(rt_regs+51),$e9,$80,$85,<(rt_regs+1),$60
+  .endif
+    .popseg
+.endif
 .elseif transfer_caps .or transfer_bad
 .if transfer_caps
     room = 11 + ((TEST_CASE-231) .mod 3)

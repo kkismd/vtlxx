@@ -58,7 +58,11 @@ fn require_success(stage: &str, tool: &str, output: &Output) -> Result<(), Strin
     ))
 }
 
-fn build_and_run(case: u8) -> Result<Output, String> {
+fn build_and_run(case: u16) -> Result<Output, String> {
+    build_and_run_with_emitter(case, None)
+}
+
+fn build_and_run_with_emitter(case: u16, emitter: Option<&str>) -> Result<Output, String> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let sources = [
         root.join("tests/fixtures/sim65/backend_probe.s"),
@@ -77,7 +81,16 @@ fn build_and_run(case: u8) -> Result<Output, String> {
     let temp = TempDir::new()?;
     let mut objects = Vec::new();
     let case_define = format!("TEST_CASE={case}");
-    for (index, source) in sources.iter().enumerate() {
+    for (index, original) in sources.iter().enumerate() {
+        let mutated = temp.0.join("emitter.s");
+        let source = if let Some(asm) = emitter
+            && original.ends_with("compiler/emitter.s")
+        {
+            fs::write(&mutated, asm).map_err(|e| e.to_string())?;
+            &mutated
+        } else {
+            original
+        };
         let object = temp.0.join(format!("{index}.o"));
         let mut args = vec![
             OsStr::new("-t"),
@@ -121,7 +134,7 @@ fn build_and_run(case: u8) -> Result<Output, String> {
     )
 }
 
-fn expect(case: u8, stdout: &[u8]) {
+fn expect(case: u16, stdout: &[u8]) {
     let output = build_and_run(case).unwrap();
     assert_eq!(output.status.code(), Some(0), "case {case}: {output:?}");
     assert_eq!(output.stdout, stdout, "case {case}: {output:?}");
@@ -730,4 +743,40 @@ fn cell_arithmetic_checks_owner_operands_and_actual_thirteen_bytes() {
     for case in 241..=251 {
         expect(case, b"K");
     }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn cell_immediate_requires_owner_ids_operation_and_exact_capacity() {
+    // Both add and subtract: 12 bytes cannot emit, exactly 13 cannot
+    // complete (RTS), and 14 publishes and executes the literal bytes.
+    for case in 252..=261 {
+        expect(case, b"K");
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn cell_immediate_negative_lost_carry_changes_actual_cpu_result() {
+    // Keep both stores and both source loads, only insert CLC before the
+    // upper-byte ADC. The test observes data, not a changed encoding size.
+    expect(262, b"K");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let emitter = fs::read_to_string(root.join("6502/compiler/emitter.s")).unwrap();
+    let start = emitter.find("\nword_arithmetic:\n").unwrap();
+    let end = emitter.find("\nword_arithmetic_invalid:\n").unwrap();
+    let section = &emitter[start..end];
+    assert_eq!(section.matches("    lda #13\n").count(), 1);
+    assert_eq!(section.matches("@plane:\n").count(), 1);
+    let mutant = section.replace("    lda #13\n", "    lda #14\n").replace(
+        "@plane:\n",
+        "@plane:\n    cpx #1\n    bne :+\n    lda #$18\n    jsr cc_write_byte_raw\n:\n",
+    );
+    let mutant = format!("{}{}{}", &emitter[..start], mutant, &emitter[end..]).replace(
+        "bcs word_arithmetic_invalid",
+        "bcc :+\n    jmp word_arithmetic_invalid\n:",
+    );
+    let out = build_and_run_with_emitter(262, Some(&mutant)).unwrap();
+    assert_eq!(out.status.code(), Some(9), "{out:?}");
+    assert_eq!(out.stdout, b"F");
 }
