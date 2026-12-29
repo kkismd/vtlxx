@@ -14,7 +14,7 @@ here=Path(__file__).resolve().parent
 root=here.parents[2]
 archive,cli,out=(Path(s).resolve() for s in sys.argv[1:4])
 mode=sys.argv[4]
-assert mode in ("win","loss","peak","right")
+assert mode in ("win","loss","peak","right","hold")
 assert subprocess.check_output(["git","-C",archive,"rev-parse","HEAD"],text=True).strip()=="ee778d7cccb27154140a8dc79bae83db88ec8b9a"
 subprocess.run(["git","-C",archive,"diff","--quiet","HEAD","--","experiments","crates/vtlxx/tests/common","crates/vtlxx/examples/nes/maze"],check=True)
 out.mkdir(parents=True,exist_ok=False)
@@ -35,13 +35,18 @@ elif mutant=="half-clear":s=s.replace("*=JL<64 [ zeroline=()","*=JL<32 [ zerolin
 elif mutant=="stale-oam":s=s.replace("clearnts=() hideall=()","clearnts=()")
 elif mutant=="stale-scroll":s=s.replace(":=$2000,$80 :=$2005,0 :=$2005,0 :=$2001,$0A",":=$2000,$81 :=$2005,0 :=$2005,0 :=$2001,$0A")
 elif mutant:raise ValueError(mutant)
+# Separate artificial driver: use six fresh waits after staging before the
+# actual publish routine. No extra procedure or modified shipping code.
+if mode=="hold":
+    assert s.count("EL=@L(.EVENT)&52 %=EL [ hudprep=() ] publish=()")==1
+    s=s.replace("EL=@L(.EVENT)&52 %=EL [ hudprep=() ] publish=()","EL=@L(.EVENT)&52 %=EL [ hudprep=() ] Z=0 *=Z<6 [ fresh=() Z=Z+1 ] publish=()")
 prefix,driver=s.split("apuinit=() enable=()\n")
 assert driver.strip()=="*=1 [ text=0 play=() text=@(.PHASE) ]"
 def linked(tag,code):
     return build(out/tag,cli,code.replace(";@chr maze-scroll.chr",";@chr maze.chr"),root,archive,g)
 p=linked("product",s)
 binary=out/"production.nes"
-if mutant:binary.write_bytes(p["rom"].read_bytes())
+if mutant or mode=="hold":binary.write_bytes(p["rom"].read_bytes())
 else:
     subprocess.run([cli,src,"-o",binary],check=True)
     assert p["rom"].read_bytes()==binary.read_bytes()
@@ -57,6 +62,14 @@ calls=data[end:end+width]
 pc={n:int.from_bytes(calls[3*i+1:3*i+3],"little") for i,n in enumerate(names)}
 assert meta["data"][:end]==p["data"][:end] and len(set(pc.values()))==len(names)
 L=g.layout(p,pc)
+if mode=="hold":
+    normal=out/"untouched.nes"
+    subprocess.run([cli,src,"-o",normal],check=True)
+    raw=normal.read_bytes()[16+g.BASE-0x8000:16+32768-6]
+    # Everything before tick, including game/stage/publish, is the same.
+    cut=pc["tick"]-g.BASE
+    assert raw[:cut]==p["data"][:cut]
+    assert hashlib.sha256(normal.read_bytes()).hexdigest()=="1e6d4b61fe2e64c6893e7a3459660c6c4461897b4401c349acca9969b16da1a9"
 rows=[r[:16]+r[17:32]+r[33:] for r in model.WORLD]
 model.tile=lambda x,y:0<=x<736 and 0<=y<224 and rows[y//16][x//16]=='1'
 def spawn(pad):
@@ -72,9 +85,9 @@ def inputs(i):
     return ((16 if i<16 else ((128 if i<400 else 64)|int(i%31==0))) if win else 128) | (8 if i in (4,426 if win else 232) else 0)
 regular=steps(initial,inputs)
 assert len(regular)==(428 if win else 234) and regular[-1]["state"][23]==(1 if win else 2)
-if mode in ("peak","right"):
+if mode in ("peak","right","hold"):
     d=spawn(initial)
-    if mode=="peak":
+    if mode in ("peak","hold"):
         model.actor(d,0,251,180,1);d[25]=260;d[26]=1
         for i,x in enumerate((24,48,72,96,320,352,384,416)):model.shot(d,i,x,180,1)
     else:model.actor(d,0,660,84,1);model.actor(d,4,660,84,0)
@@ -113,7 +126,11 @@ with (out/"updates.csv").open("w",newline="") as f:
 print(mode,*(l for l in lines if l.startswith(("SCENE ","RESOURCES ","G4C_"))),sep="\n")
 metrics=[r for r in ledger if r[0]==1]
 print(len(metrics),"updates; peak/mean net",max(r[-2] for r in metrics),sum(r[-2] for r in metrics)/len(metrics),"minimum VBlank",min(r[-1] for r in metrics))
-info=dict(p["info"],source_bytes=src.stat().st_size,source_sha256=hashlib.sha256(src.read_bytes()).hexdigest())
+info=dict(p["info"])
+if mode=="hold" or mutant:
+    info.update(fixture=mode if not mutant else mutant)
+else:
+    info.update(source_bytes=src.stat().st_size,source_sha256=hashlib.sha256(src.read_bytes()).hexdigest())
 if os.environ.get("G4C_RESOURCES")=="1":
     old=out/"baseline";old.mkdir()
     oldsrc=old/"maze-scroll.vtl"

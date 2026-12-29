@@ -6,6 +6,18 @@
 
 通常手続の汎用byte書込は索引付きSTAのdummy readを伴う。初案の実ROMではPPUDATAの読取りでアドレスが進み、一文字ずつ間に空白が入った。固定8bitの `textbyte`・`textaddr`・`textshow` で絶対アドレス書込みを行い、PPUDATAの意図しない読取りを除いた。APU enableも固定書込み。既存playの$4003へのlength reloadは維持。既存文字tile、スコア変換、OAM hide、2面clearを局所共用し、新規RAMを使わない。
 
+## 実ROM画面
+
+タイトル・勝敗・再プレイは独立CHR/OAM画素照合済み。切り取りは同じ全画面の行8〜231。
+
+| 画面 | 全画面256×240 | 上下8px切り取り256×224 |
+|---|---|---|
+| タイトル | [全画面](title-full.png) | [切り取り](title-crop.png) |
+| プレイ | [全画面](play-full.png) | [切り取り](play-crop.png) |
+| 勝利 | [全画面](clear-full.png) | [切り取り](clear-crop.png) |
+| 敗北 | [全画面](over-full.png) | [切り取り](over-crop.png) |
+| 再プレイ | [全画面](replay-full.png) | [切り取り](replay-crop.png) |
+
 ## 代表計測
 
 | 経路 | 更新 | 1 frame | 平均 net cycles | 最大 net cycles | 最小VBlank残 |
@@ -15,9 +27,9 @@
 | 限定同時負荷 | 1 | 0 (2 frames) | 36,842 | 36,842 | 506 |
 | 右NTからの限定敗北 | 1 | 1 | 22,088 | 22,088 | 1,055 |
 
-netはcommit後観測時点間のCPU cyclesからfresh手続入り口〜戻りのwaitを除いた値。#1304の観測区間と細部が異なるので微小差は速度改善と解釈しない。両自然経路の再プレイ追加6更新もすべて1フレーム。画面準備は通常更新とは別。mask off〜表示済みの観測でタイトル・結果は約60,142〜60,154 cycles/2 frames、プレイは298,907〜298,908 cycles/10 frames。
+[勝利](win.csv)・[敗北](loss.csv)・[限定負荷](peak.csv)・[右NT](right.csv)の台帳。netはcommit後観測時点間のCPU cyclesからfresh手続入り口〜戻りのwaitを除いた値。#1304の観測区間と細部が異なるので微小差は速度改善と解釈しない。両自然経路の再プレイ追加6更新もすべて1フレーム。画面準備は通常更新とは別。mask off〜表示済みの観測でタイトル・結果は約60,142〜60,154 cycles/2 frames、プレイは298,907〜298,908 cycles/10 frames。
 
-基準ROM SHA-256 `2bbb1ccd3c86171e86068cc42774355fae1af6013e10358750d9f0f119d7e0ac`、新製品 ROM SHA-256 `1e6d4b61fe2e64c6893e7a3459660c6c4461897b4401c349acca9969b16da1a9`。完成arena 9,060/24,576 B（旧8,619）、手続64/64で余裕0、名前付き整数60＋静的列5/128、共有ZP108 B・target BSS527 Bは不変。compile cycles 6,276,593、明示最小成功上限6,276,594。観測値stack4/16、CPU stack 最大24 B（起動初期化を除く）。
+基準ROM SHA-256 `2bbb1ccd3c86171e86068cc42774355fae1af6013e10358750d9f0f119d7e0ac`、新製品 ROM SHA-256 `1e6d4b61fe2e64c6893e7a3459660c6c4461897b4401c349acca9969b16da1a9`。完成arena 9,060/24,576 B（旧8,619）、手続64/64で余裕0、名前付き整数60＋静的列5/128、共有ZP108 B・target BSS527 Bは不変。詳細は [resources.json](resources.json)。compile cycles 6,276,593、明示最小成功上限6,276,594。観測値stack4/16、CPU stack 最大24 B（起動初期化を除く）。
 
 ## 検証内容
 
@@ -27,7 +39,7 @@ netはcommit後観測時点間のCPU cyclesからfresh手続入り口〜戻り�
 - 同じソースの実行しない別ROMで全手続の呼出先を取得し、製品ROMとの全手続の機械列一致とNMI登録先を検査する。64/64なので観測専用手続は追加しない。実行するのは未変更製品ROMのみ（誤実装負対照を除く）。
 - 負対照5種類：汎用PPUDATA書込み、PREV保持欠如、片側NTしかclearしない、静止画OAM隠し漏れ、NT0戻り漏れ。別々の変異ROMをビルドし診断を確認する。
 
-従来の[#1303](../issue-1303/README.md)・[#1304](../issue-1304/README.md)の全カメラ往復・注入高さ・NMI待ち検証はその時点の記録として保持する。今回の自然ゲームと限定負荷・右NT fixtureは同じゲーム・循環スクロール、HUDのOAMを確認する。今回結果は全入力・全割込み位相、実機、Windowsネイティブ、聴感の保証ではない。ユーザー試遊と固定参照の保存は後続 #1307。
+従来の[#1303](../issue-1303/README.md)・[#1304](../issue-1304/README.md)の全カメラ往復・注入高さ・NMI待ち検証はその時点の記録として保持する。今回の自然ゲームと限定負荷・右NT fixtureは同じゲーム・循環スクロール、HUDのOAMを確認する。別の [旧画面保持fixture](hold.csv) はtickのstage後にfresh待機6回だけを追加し、tickより前の8,280 B全機械列が製品と一致することを確認した。8 NMIの間、旧両NT・実OAM・scroll・committed cameraが保持され、最後のfresh後に1回だけ新画面を公開した。人工待機のcyclesは通常性能に含めない。今回結果は全入力・全割込み位相、実機、Windowsネイティブ、聴感の保証ではない。ユーザー試遊と固定参照の保存は後続 #1307。
 
 ## 再現
 
@@ -38,7 +50,7 @@ git worktree add --detach .tmp/g4c-archive ee778d7cccb27154140a8dc79bae83db88ec8
 cargo build --release --locked --bin vtlxx6502
 export MESEN_AGENT=/absolute/path/to/mesen-agent
 G4C_RESOURCES=1 python3 -B docs/validation/issue-1305/verify.py .tmp/g4c-archive target/release/vtlxx6502 .tmp/g4c-win win
-for mode in loss peak right; do
+for mode in loss peak right hold; do
   python3 -B docs/validation/issue-1305/verify.py .tmp/g4c-archive target/release/vtlxx6502 ".tmp/g4c-$mode" "$mode"
 done
 for mutant in dummy-read no-edge half-clear stale-oam stale-scroll; do

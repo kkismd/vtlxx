@@ -17,6 +17,7 @@ local kind='reset';local terminal,frozen=nil,nil
 local done=false;local series=seq
 local nmi,clear=0,-10
 local active,dma,mask=false,0,0
+local oldState,oldCamera,oldNMI=nil,nil,0
 local wait,waitAt,last,lastF=0,nil,nil,nil
 local blankAt,blankF=nil,nil
 local stack,hw,shots,pulses,restarts,initializations=0,0,0,0,0,0
@@ -47,7 +48,7 @@ local function image(which,c)
  for i=0,2047 do eq(emu.read(i,M.nesNametableRam),img[i] or 0,'CIRAM '..i) end
  for i=0,31 do eq(emu.read(0x3f00+i,M.nesPpuMemory),({15,1,33,48})[1+i%4],'palette') end
 end
-local function oam(w,c)
+local function oam(w,c,onlyReal)
  for i=0,63 do
   local y,t,a,x=255,255,255,255
   if w and i<13 then
@@ -64,7 +65,7 @@ local function oam(w,c)
    else t=({29,32,34})[1+w[23]] end
   end
   for k,v in ipairs({y,t,a,x}) do
-   local n=4*i+k-1;eq(rd(512+n),v,'shadow OAM '..n)
+   local n=4*i+k-1;if not onlyReal then eq(rd(512+n),v,'shadow OAM '..n) end
    eq(emu.read(n,M.nesSpriteRam),v&(k==3 and 0xe3 or 255),'OAM '..n)
   end
  end
@@ -84,7 +85,13 @@ emu.addEventCallback(function()
  local v={};for i,k in ipairs(names) do v[k]=(pad&(1<<(i-1)))~=0 end
  emu.setInput(v,0)
 end,emu.eventType.inputPolled)
-at(E.notify,function() nmi=nmi+1 end)
+at(E.notify,function()
+ nmi=nmi+1
+ if mode=='hold' and game==1 and tick==1 and active and not done then
+  eq(stored(64),oldCamera,'old camera during delayed publish');scroll(oldCamera)
+  image('play',oldCamera);oam(oldState,oldCamera,true);oldNMI=oldNMI+1
+ end
+end)
 hook('write',0x610,0x610,function(_,v) if v==0 then clear=nmi end end)
 hook('write',0x2001,0x2001,function(_,v)
  if mask~=v and (mask~=0 or v~=0) then eq(nmi,clear+1,'stale NMI at PPUMASK');margin() end
@@ -223,10 +230,11 @@ for site,target in pairs(returnTo) do at(site,function()
   else
    local interval=frame()-lastF;local wall=cyc()-last
    emu.log(('ROW %d,%d,%d,%d,%d,%d,%d,%d,%d'):format(game,tick,c,l,interval,wall,wait,wall-wait,residual))
-   if mode~='peak' and mode~='right' then eq(interval,1,'natural one-frame gate') end
+   if mode=='hold' then assert(oldNMI>=7 and interval>=7,'missing six-NMI hold');emu.log('HOLD old display NMIs '..oldNMI)
+   elseif mode~='peak' and mode~='right' then eq(interval,1,'natural one-frame gate') end
   end
-  last=cyc();lastF=frame()
-  if (game==2 and tick==#series-1) or (mode=='peak' and tick==1) then
+  last=cyc();lastF=frame();oldState=w;oldCamera=c
+  if (game==2 and tick==#series-1) or ((mode=='peak' or mode=='hold') and tick==1) then
    done=true;emu.log(('RESOURCES value-depth=%d hardware-depth=%d triggers=%d'):format(stack,hw,shots));emu.log('G4C_COMPLETE')
   end
  end
@@ -239,7 +247,7 @@ end)
 at(E.tick,function()
  if done then return end
  tick=tick+1;assert(active)
- if game==1 and mode=='peak' and tick==1 then for i,v in pairs(series[2].before) do assigned(i,v) end end
+ if game==1 and (mode=='peak' or mode=='hold') and tick==1 then for i,v in pairs(series[2].before) do assigned(i,v) end end
 end)
 at(E.game,function()
  if done then return end
