@@ -46,7 +46,20 @@ fn link(source: &str) -> Result<Linked, String> {
     let p = Temp::new();
     fs::write(p.0.join("f.s"), source).unwrap();
     for (tool, args) in [
-        ("ca65", vec!["--cpu", "6502", "f.s", "-o", "f.o"]),
+        (
+            "ca65",
+            vec![
+                "--cpu",
+                "6502",
+                "-I",
+                concat!(env!("CARGO_MANIFEST_DIR"), "/asm"),
+                "-I",
+                concat!(env!("CARGO_MANIFEST_DIR"), "/tests/asm"),
+                "f.s",
+                "-o",
+                "f.o",
+            ],
+        ),
         (
             "ld65",
             vec![
@@ -403,3 +416,6 @@ fn cli_preflight_errors_are_not_guest_or_unimplemented_errors() {
     );
     assert_eq!(fs::read(out).unwrap(), b"unchanged");
 }
+
+#[path = "asm/front_cases.rs"]
+mod front;
