@@ -1,0 +1,59 @@
+{
+  "arena_bytes": 9060,
+  "source_bytes": 19772,
+  "procedures": 64,
+  "static_columns": 5,
+  "integer_names": 60,
+  "source_sha256": "18f0b4c8d66915ff04534432b3c5474ddf544df203831c631eadedab807fbbed",
+  "rom_sha256": "1e6d4b61fe2e64c6893e7a3459660c6c4461897b4401c349acca9969b16da1a9",
+  "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+  "segments": {
+    "ZEROPAGE": [
+      0,
+      107,
+      108
+    ],
+    "TARGET_BSS": [
+      768,
+      1294,
+      527
+    ],
+    "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+    ],
+    "HOST_CODE": [
+      2126,
+      11795,
+      9670
+    ],
+    "HOST_RODATA": [
+      11796,
+      11890,
+      95
+    ],
+    "HOST_BSS": [
+      11891,
+      16117,
+      4227
+    ],
+    "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+    ],
+    "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+    ],
+    "ARENA": [
+      40954,
+      65529,
+      24576
+    ]
+  },
+  "compile_cycles": 6276593,
+  "smallest_successful_limit": 6276594
+}
