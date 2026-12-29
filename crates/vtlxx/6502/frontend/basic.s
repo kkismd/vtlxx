@@ -98,6 +98,8 @@ operator_chars: .byte '+','-','*','/','%','<','>','&','|','^'
 operator_low:   .byte <rt_add,<rt_sub,<rt_mul,<rt_div,<rt_rem,<rt_lt,<rt_gt,<rt_and,<rt_or,<rt_xor
 operator_high:  .byte >rt_add,>rt_sub,>rt_mul,>rt_div,>rt_rem,>rt_lt,>rt_gt,>rt_and,>rt_or,>rt_xor
 operator_count = * - operator_high
+; Indices match cc_signed_branch: LT, GE, reversed LT, reversed GE.
+signed_helpers: .word rt_lt, rt_ge, rt_gt, rt_le
 
 .ifdef NES_CROSS
   .ifdef NES_CROSS_HOST
@@ -2190,16 +2192,21 @@ signed_if:
 @comparison:
     sta byte_address
     stx byte_address+1
-    cmp #<rt_lt
-    bne :+
-    cpx #>rt_lt
+    ldy #6
+@find:
+    lda byte_address
+    cmp signed_helpers,y
+    bne @previous
+    txa
+    cmp signed_helpers+1,y
     beq @candidate
-:
-    cmp #<rt_ge
-    bne @not_pure
-    cpx #>rt_ge
-    bne @not_pure
+@previous:
+    dey
+    dey
+    bpl @find
+    bmi @not_pure
 @candidate:
+    sty byte_operation          ; candidate identity, not the fallback helper
     jsr peek
     lda look_state
     cmp #1
@@ -2254,15 +2261,8 @@ signed_if:
 @direct:
     lda #0
     sta if_pending
-    ldx byte_address
-    cpx #<rt_lt
-    bne @ge
-    ldx byte_address+1
-    cpx #>rt_lt
-    beq @emit
-@ge:
-    lda #1
-@emit:
+    lda byte_operation          ; both source atoms and the end are now known
+    lsr a
     ldx byte_target
     ldy byte_target_index
     jmp cc_signed_branch

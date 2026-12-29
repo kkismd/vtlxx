@@ -90,11 +90,12 @@ static_capacity = TEST_CASE >= 123 .and TEST_CASE <= 131
 static_short = static_capacity .and ((TEST_CASE-123) .mod 3 = 0)
 static_no_rts = static_capacity .and ((TEST_CASE-123) .mod 3 = 1)
 ; Signed IF cases use the same capacity/owner/patch validation as byte IF.
-signed_caps = TEST_CASE >= 220 .and TEST_CASE <= 223
+reverse_caps = TEST_CASE >= 265 .and TEST_CASE <= 267
+signed_caps = (TEST_CASE >= 220 .and TEST_CASE <= 223) .or reverse_caps
 signed_bad = TEST_CASE >= 224 .and TEST_CASE <= 228
 branch_capacity = (TEST_CASE >= 148 .and TEST_CASE <= 153) .or signed_caps
-branch_short = TEST_CASE = 148 .or TEST_CASE = 151 .or TEST_CASE = 220 .or TEST_CASE = 221
-branch_no_rts = TEST_CASE = 149 .or TEST_CASE = 152 .or TEST_CASE = 222
+branch_short = TEST_CASE = 148 .or TEST_CASE = 151 .or TEST_CASE = 220 .or TEST_CASE = 221 .or TEST_CASE = 265
+branch_no_rts = TEST_CASE = 149 .or TEST_CASE = 152 .or TEST_CASE = 222 .or TEST_CASE = 266
 branch_bad = (TEST_CASE >= 154 .and TEST_CASE <= 158) .or signed_bad
 storage_cases = TEST_CASE >= 161 .and TEST_CASE <= 178
 transfer_caps = TEST_CASE >= 231 .and TEST_CASE <= 236
@@ -2581,14 +2582,14 @@ immediate_expected:
     jne bad
     cpx entry+1
     jne bad
-.elseif TEST_CASE = 160 .or TEST_CASE = 229 .or TEST_CASE = 230
+.elseif TEST_CASE = 160 .or TEST_CASE = 229 .or TEST_CASE = 230 .or TEST_CASE = 263 .or TEST_CASE = 264
     jsr cc_begin_owner
     sta entry
     stx entry+1
  .if TEST_CASE >= 229
     lda #1
     sta cc_byte_operand
-    lda #(TEST_CASE = 230)
+    lda #((TEST_CASE = 230) + 2*(TEST_CASE=263) + 3*(TEST_CASE=264))
     ldx #0
     ldy #1
     jsr cc_signed_branch
@@ -2620,7 +2621,7 @@ immediate_expected:
     branch_size = 7 + 2*(TEST_CASE >= 151)
 .endif
 .if signed_caps
-    room = 15 + TEST_CASE - 220
+    room = 15 + TEST_CASE - 220 - 44*reverse_caps
     WORD cc_arena+$6000-room
     sta cc_cursor
     stx cc_cursor+1
@@ -2650,7 +2651,7 @@ immediate_expected:
     sta cc_byte_operand
     ldx #(25+(TEST_CASE=225))
     ldy #((TEST_CASE=227)+2*(TEST_CASE=228))
-    lda #(1+(TEST_CASE=226))
+    lda #(1+3*(TEST_CASE=226)+2*reverse_caps)
     jsr cc_signed_branch
  .else
     lda #129
@@ -2730,7 +2731,9 @@ immediate_expected:
     .pushseg
     .segment "RODATA"
 branch_expected:
-.if signed_caps .or signed_bad
+.if reverse_caps
+    .byte $a9,$ff,$c5,<(rt_regs+50),$a9,$7f,$e5,<(rt_regs+51),$50,2,$49,$80,$10,3,$4c
+.elseif signed_caps .or signed_bad
     .byte $a5,<(rt_regs+50),$c9,$ff,$a5,<(rt_regs+51),$e9,$7f,$50,2,$49,$80,$10,3,$4c
 .elseif TEST_CASE >= 151
     .byte $a9,129,$c5,<(rt_regs+51),$90,3,$4c
