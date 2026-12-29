@@ -1,4 +1,4 @@
-//! CLI and publication gate. Product compiler linkage first arrives with #1270.
+//! CLI and publication gate. Only checked guest output is publishable.
 use crate::{
     Fault, Image, Stop, output,
     product::{Runtime, report_fault, validate},
@@ -65,7 +65,7 @@ fn options(mut a: impl Iterator<Item = OsString>) -> Result<Options, String> {
     })
 }
 
-/// The real CLI supplies None until the assembled compiler and matching runtime are available.
+/// None selects the embedded production link. An injected pair is used by host tests.
 /// There is no command line flag or direction in source that can select a fixture compiler.
 pub fn compile(
     args: impl Iterator<Item = OsString>,
@@ -75,7 +75,13 @@ pub fn compile(
     let flat = Flat::load(&o.input).map_err(|e| format!("host error: {e}"))?;
     let out = output::destination(&o.output, &flat)
         .map_err(|e| format!("host error: output {}: {e}", o.output.display()))?;
-    let (image, rt) = compiler.ok_or("host error: compiler not implemented; no output written")?;
+    let built;
+    let (image, rt) = if let Some(test_pair) = compiler {
+        test_pair
+    } else {
+        built = crate::product::compiler().map_err(report_fault)?;
+        (&built.0, built.1)
+    };
     let stopped = run(image, flat.bytes().iter().copied().map(Ok), o.max);
     finish(&flat, &out, rt, stopped)
 }
