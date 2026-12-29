@@ -1,6 +1,6 @@
 # NES サンプル
 
-ここには NTSC NROM-256 を対象とした、互いに独立する5つの VTLXX プログラムがあります。最初の4例は `static.chr` を共有し、5例目の迷路ゲームは専用の `maze/maze.chr` を使います。どの例も他のプログラムやテスト fixture に依存しません。
+ここには NTSC NROM-256 を対象とした、互いに独立する6つの VTLXX プログラムがあります。最初の4例は `static.chr` を共有し、2つの迷路ゲームはそれぞれ自身のディレクトリに専用CHRを持ちます。どの例も他のプログラムやテスト fixture に依存しません。
 
 最初の4例では使用する名前付き整数だけを宣言し、サンプルの独立性を保っています。レジスタ名は [NESdev の PPU レジスタ名](https://www.nesdev.org/wiki/PPU_registers) に従い、1P コントローラのポートは JOY1 としています（[標準コントローラ](https://www.nesdev.org/wiki/Standard_controller) を参照）。CPU のレジスタアドレスと PPU のメモリアドレスは、数値が同じ場合でも異なる名前を使用します。
 
@@ -58,6 +58,10 @@ agent は WAV のファイル名を示す `audio_saved` JSONL イベントを出
 
 タイトルで Start を押し、十字キーで移動し、Aで発射します。結果画面で Start を押すとタイトルに戻ります。味方と一緒に敵3体の撃破を目指します。ゲームのルール、Windows での手順、描画・音声の役割分担は[迷路サンプルの README](maze/README.md)を参照してください。
 
+## 横長迷路（通常プレイ版）: [`maze-scroll/`](maze-scroll/README.md)
+
+736×224ピクセルの迷路を横スクロールで移動します。46文字×14行の地形をソース内で直接編集でき、背景と衝突の両方に反映されます。プレイから始まり勝敗で停止します。
+
 ## ビルド
 
 Linux のリポジトリルートで、Rust/Cargo と `ca65` / `ld65` が利用できる状態で実行します（CHR の再生成には Python 3 が必要です。opt-in エミュレータテストには Python 3 と固定版 `mesen-agent` v0.1.0、および画像デコード用の `ffmpeg` も必要です）。
@@ -74,11 +78,13 @@ cargo run -p vtlxx --bin vtlxx6502 -- \
   crates/vtlxx/examples/nes/sound.vtl -o "$out_dir/sound.nes"
 cargo run -p vtlxx --bin vtlxx6502 -- \
   crates/vtlxx/examples/nes/maze/maze.vtl -o "$out_dir/maze.nes"
+cargo run -p vtlxx --bin vtlxx6502 -- \
+  crates/vtlxx/examples/nes/maze-scroll/maze-scroll.vtl -o "$out_dir/maze-scroll.nes"
 ```
 
-各 ROM は40976バイトで、16バイトの iNES ヘッダ、32 KiB の PRG-ROM、ソースと同じディレクトリに置いた8 KiB の CHR-ROM をそのまま収録しています。5例とも水平ミラーリングを使用します。ソース冒頭の設定が NES ターゲットと CHR の相対パスを指定します。CLI は既存ファイルへの上書きを拒否するため、新規出力先を使用してください。
+各 ROM は40976バイトで、16バイトの iNES ヘッダ、32 KiB の PRG-ROM、ソースと同じディレクトリに置いた8 KiB の CHR-ROM をそのまま収録しています。固定画面の5例は水平、横スクロールの例は垂直ミラーリングです。ソース冒頭の設定が NES ターゲットと CHR の相対パスを指定します。CLI は既存ファイルへの上書きを拒否するため、新規出力先を使用してください。
 
-生成した ROM を実行するには、出力ディレクトリにある `static.nes`、`animate.nes`、`controller.nes`、`sound.nes`、`maze.nes` のいずれかを、NTSC NROM-256 に対応する GUI エミュレータで開きます。コントローラ操作の ROM は1P の十字キーに反応します。音声取得や自動エミュレータテストには [fixture README の手順](../../tests/fixtures/nes/README.md) に従って固定版のヘッドレス Mesen agent を取得してください。生成した `.nes` と `.wav` はコミットしません。
+生成した ROM を実行するには、出力ディレクトリにある `static.nes`、`animate.nes`、`controller.nes`、`sound.nes`、`maze.nes`、`maze-scroll.nes` のいずれかを、NTSC NROM-256 に対応する GUI エミュレータで開きます。コントローラ操作の ROM は1P の十字キーに反応します。音声取得や自動エミュレータテストには [fixture README の手順](../../tests/fixtures/nes/README.md) に従って固定版のヘッドレス Mesen agent を取得してください。生成した `.nes` と `.wav` はコミットしません。
 
 独立した opt-in エミュレータテストでは、Cargo が選択した正式 CLI で各ソースをビルドし、iNES ヘッダと埋め込まれた CHR バイト列を検査します。さらに、先頭の表示3例は実際の画素、音声例は PCM 出力を検証します。
 
