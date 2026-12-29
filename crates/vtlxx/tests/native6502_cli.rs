@@ -2746,7 +2746,8 @@ fn signed_if_direct_and_ordinary_fallbacks() {
         assert_runtime_input_output(&temp, "signed-if", src.as_bytes(), input, want);
     };
     let bounds = [
-        -32768i16, -32767, -257, -256, -255, -1, 0, 1, 127, 128, 255, 256, 257, 32766, 32767,
+        -32768i16, -32767, -257, -256, -255, -1, 0, 1, 127, 128, 255, 256, 257, 511, 766, 767,
+        32766, 32767,
     ];
     for a in bounds {
         for chunk in bounds.chunks(7) {
@@ -2761,7 +2762,14 @@ fn signed_if_direct_and_ordinary_fallbacks() {
                     (".MIN".into(), i16::MIN),
                     ("$FFFF".into(), -1),
                 ] {
-                    for (op, r) in [("<", a < n), (">=", a >= n), (">", a > n), ("<=", a <= n)] {
+                    for (op, r) in [
+                        ("<", a < n),
+                        (">=", a >= n),
+                        (">", a > n),
+                        ("<=", a <= n),
+                        ("==", a == n),
+                        ("!=", a != n),
+                    ] {
                         src += &format!("%=A{op}{rhs} [ ?=\"t\" ] [ ?=\"f\" ] ");
                         expected.push(if r { b't' } else { b'f' });
                     }
@@ -2777,13 +2785,13 @@ fn signed_if_direct_and_ordinary_fallbacks() {
         let drain = "?=~ ?=\",\" ".repeat(depth);
         let long = "CL=CL+1 ".repeat(40);
         let src = format!(
-            "A=$8000 Z=32767 {prefix} &=p [ %=A>=Z [ {long} ] [ %=Z>A [ %=A<=-32768 [ D=17 ] ] ] ] p=() {drain} ?=A ?=\",\" ?=Z ?=\",\" ?=D"
+            "A=$8000 Z=32767 {prefix} &=p [ %=A>=Z [ {long} ] [ %=Z>A [ %=A<=-32768 [ D=17 ] ] ] ] &=q [ %=A==Z [ {long} ] [ %=Z!=A [ %=A==$8000 [ %=Z!=0 [ E=19 ] ] ] ] ] p=() q=() {drain} ?=E ?=A ?=\",\" ?=Z ?=\",\" ?=D"
         );
         let mut want = (0..depth)
             .rev()
             .map(|i| format!("{},", 100 + i))
             .collect::<String>();
-        want += "-32768,32767,17";
+        want += "19-32768,32767,17";
         check(&src, b"", want.as_bytes());
     }
     // With A=7, B=1, a dropped +1 incorrectly selects the false arm.
@@ -2813,6 +2821,12 @@ fn signed_if_direct_and_ordinary_fallbacks() {
         ("A<=.TB(1)", true),
         ("A>$", false),
         ("A<=@(2)", true),
+        ("A==B+1", true),
+        ("A!=B-1", false),
+        ("A==.TB(1)", false),
+        ("A!=@(2)", true),
+        ("A==(B)", false),
+        ("A!=BL", true),
         ("A==B", false),
         ("A!=B", true),
         ("A", true),
@@ -2824,8 +2838,17 @@ fn signed_if_direct_and_ordinary_fallbacks() {
     src += "?=$ ~=1 %=~ [ ?=\"z\" ] C=A<B ?=C A=0 *=A<B [ A=A+1 ] ?=A";
     want.extend_from_slice(b"67z01");
     check(&src, b"ABC", &want);
+    check("A=65 %=A==$ [ $='t' ] %=A!=$ [ $='u' ] $=$", b"ABC", b"tuC");
+    check(
+        "A=0 *=A!=2 [ A=A+1 ] Z=A==2 ?=A ?=Z %=AL==2 [ $='b' ]",
+        b"",
+        b"21b",
+    );
     let full = "~=1 ".repeat(16);
     for (src, status) in [
+        (format!("{full} %=A==B+1 [ ]"), 2),
+        (format!("{full} %=A!=B [ ] ~=0"), 2),
+        ("%=A==A [ ] ?=~".into(), 1),
         (format!("{full} %=A<B+1 [ ]"), 2),
         (format!("{full} %=A<B [ ] ~=0"), 2),
         (format!("{full} %=A>B+1 [ ]"), 2),
@@ -2836,6 +2859,10 @@ fn signed_if_direct_and_ordinary_fallbacks() {
         assert_eq!(out.status.code(), Some(status), "{out:?}");
     }
     for invalid in [
+        "A==B,",
+        "A!=.MISSING",
+        "A==B)",
+        "A!=",
         "A<B,",
         "A<=B,",
         "A>B)",

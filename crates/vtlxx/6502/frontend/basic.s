@@ -98,8 +98,9 @@ operator_chars: .byte '+','-','*','/','%','<','>','&','|','^'
 operator_low:   .byte <rt_add,<rt_sub,<rt_mul,<rt_div,<rt_rem,<rt_lt,<rt_gt,<rt_and,<rt_or,<rt_xor
 operator_high:  .byte >rt_add,>rt_sub,>rt_mul,>rt_div,>rt_rem,>rt_lt,>rt_gt,>rt_and,>rt_or,>rt_xor
 operator_count = * - operator_high
-; Indices match cc_signed_branch: LT, GE, reversed LT, reversed GE.
-signed_helpers: .word rt_lt, rt_ge, rt_gt, rt_le
+; Indices match cc_signed_branch: LT, GE, reversed LT, reversed GE, EQ, NE.
+signed_helpers: .word rt_lt, rt_ge, rt_gt, rt_le, rt_eq, rt_ne
+signed_helpers_size = * - signed_helpers
 
 .ifdef NES_CROSS
   .ifdef NES_CROSS_HOST
@@ -907,10 +908,14 @@ statement:
     bne @cell_normal
     lda look_byte
     cmp #'<'
-    beq @cell_angle
+    beq @cell_compare
     cmp #'>'
+    beq @cell_compare
+    cmp #'='
+    beq @cell_compare
+    cmp #'!'
     bne @cell_normal
-@cell_angle:
+@cell_compare:
     jsr signed_if
     jmp @condition_patch
 @cell_normal:
@@ -2192,7 +2197,7 @@ signed_if:
 @comparison:
     sta byte_address
     stx byte_address+1
-    ldy #6
+    ldy #signed_helpers_size-2
 @find:
     lda byte_address
     cmp signed_helpers,y
