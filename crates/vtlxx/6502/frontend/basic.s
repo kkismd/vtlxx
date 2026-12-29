@@ -24,7 +24,7 @@
 .import cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
 .import rt_init, rt_load_storage, rt_store_storage
 .import rt_load_storage_low, rt_load_storage_high
-.import cc_storage_transfer
+.import cc_storage_transfer, cc_storage_word
 .import rt_peek, rt_poke
 .import rt_add, rt_sub, rt_mul, rt_div, rt_rem
 .import rt_and, rt_or, rt_xor
@@ -740,6 +740,8 @@ statement:
     bne @operand
 @value:
     lda target_index
+    cmp #'@'
+    beq @storage_write
     cmp #'A'
     bcc :+
     cmp #'Z'+1
@@ -751,8 +753,61 @@ statement:
     jsr operand
     lda assignment
     cmp #2
-    bne @operands_ready
+    jne @operands_ready
     rts                         ; legitimate, unconsumed cached terminator
+@storage_write:
+    ; Only reached for non-~ ordinary @=. Never retain a candidate across
+    ; recursive value parsing. On disqualification emit exactly the consumed
+    ; atoms, then seed the old operand continuation with its existing top.
+    jsr cell_ahead
+    bcc @from_value
+    jsr cell_atom
+    bcc @from_whole
+    stx byte_address
+    jsr peek
+    cmp #1
+    bne @from_index
+    lda look_byte
+    cmp #','
+    bne @from_index
+    jsr take
+    jsr peek
+    jsr cell_ahead
+    bcc @other_rhs
+    jsr cell_atom
+    stx byte_address+1
+    bcs @byte_rhs
+    jsr cached_end
+    bcc @whole_rhs
+    ldy byte_address+1
+    ldx byte_address
+    lda #1
+    jmp cc_storage_word
+@whole_rhs:
+    ldx byte_address
+    jsr cc_load_reg_byte
+    ldx byte_address+1
+@from_whole:
+    jsr cc_load_reg
+    jmp @seeded
+@byte_rhs:
+    ldx byte_address
+    jsr cc_load_reg_byte
+    ldx byte_address+1
+    jmp @emit_byte
+@other_rhs:
+    ldx byte_address
+    jsr cc_load_reg_byte
+@from_value:
+    lda #0
+    jmp @operand
+@from_index:
+    ldx byte_address
+@emit_byte:
+    jsr cc_load_reg_byte
+@seeded:
+    lda #1
+    jsr operand
 @operands_ready:
 @comma:
     jsr peek
@@ -2510,38 +2565,15 @@ value:
     jcc @applied
     cmp #'Z'+1
     jcs @applied
-    sec
-    sbc #'A'
+    jsr cell_atom
+    bcc @whole_reg
+    txa
     pha
-    jsr take
-    jsr peek
-    lda look_state
-    cmp #3
-    jeq source_error
-    cmp #1
-    bne @whole_reg
-    lda look_byte
-    cmp #'H'
-    beq @high_reg
-    cmp #'L'
-    bne @whole_reg
     jsr flush_if_left
-    jsr take
     pla
-    asl a
-    tax
-    jmp cc_load_reg_byte
-@high_reg:
-    jsr flush_if_left
-    jsr take
-    pla
-    asl a
-    ora #1
     tax
     jmp cc_load_reg_byte
 @whole_reg:
-    pla
-    tax
     lda if_pending
     beq :+
     stx cc_byte_operand
@@ -2606,8 +2638,6 @@ value:
     cmp #':'
     jne syntax_error
 @applied_start:
-    lda #0
-    sta assignment
     ; This frame owns its selection until its operand list is complete.
     ; A nested static-data or applied read uses a different nesting slot.
     jsr enter_nesting
@@ -2653,7 +2683,58 @@ value:
     cmp #'('
     jne syntax_error
     jsr take
+    lda assignment
+    beq @normal_index
     lda #0
+    sta assignment              ; no nested operand may inherit this candidate
+    ldx nesting
+    dex
+    lda static_slots,x
+    cmp #'@'
+    bne @normal_index
+    jsr peek
+    jsr cell_ahead
+    bcc @normal_index
+    jsr cell_atom
+    bcc @full_index
+    stx byte_address
+    jsr peek
+    cmp #1
+    bne @other_index
+    lda look_byte
+    cmp #')'
+    bne @other_index
+    jsr close_group
+    dec nesting
+    jsr peek
+    jsr cached_end
+    bcc @storage_suffix
+    lda target_index
+    sec
+    sbc #'A'
+    tay
+    ldx byte_address
+    lda #0
+    jsr cc_storage_word
+    lda #2
+    sta assignment
+    rts
+@storage_suffix:
+    ldx byte_address
+    jsr cc_load_reg_byte
+    jmp @read_word
+@other_index:
+    ldx byte_address
+    jsr cc_load_reg_byte
+    jmp @seed_index
+@full_index:
+    jsr cc_load_reg
+@seed_index:
+    lda #1
+    bne @parse_index
+@normal_index:
+    lda #0
+@parse_index:
     jsr operand
 @applied_comma:
     jsr peek
@@ -2680,6 +2761,7 @@ value:
     beq @read_storage_low
     cmp #'H'
     beq @read_storage_high
+@read_word:
     lda #<rt_load_storage
     ldx #>rt_load_storage
     jmp cc_call
@@ -2738,13 +2820,61 @@ value:
 @done:
     rts
 
-; All reads and diagnostics belong to the ordinary parser. Select the direct
-; template only from a terminator it has already observed. X (source Cell)
-; is preserved; on success Y is the resolved destination.
-direct_destination:
-    lda assignment
+; C set iff a cached byte starts an ordinary Cell atom.
+cell_ahead:
+    lda look_state
     cmp #1
     bne @no
+    lda look_byte
+    cmp #'A'
+    bcc @no
+    cmp #'Z'+1
+    bcs @no
+    sec
+    rts
+@no:
+    clc
+    rts
+
+; Single ordinary Cell atom reader. Returns X = Cell (C clear) or byte
+; selector (C set). Whole-Cell lookahead is cached; H/L consumes exactly
+; the selector, leaving the following byte unread until its caller needs it.
+cell_atom:
+    lda look_byte
+    sec
+    sbc #'A'
+    pha
+    jsr take
+    jsr peek
+    cmp #3
+    jeq source_error
+    cmp #1
+    bne @whole
+    lda look_byte
+    cmp #'H'
+    beq @high
+    cmp #'L'
+    bne @whole
+    clc
+    bcc @byte
+@high:
+    sec
+@byte:
+    pla
+    rol a
+    tax
+    jsr take
+    sec
+    rts
+@whole:
+    pla
+    tax
+    clc
+    rts
+
+; Cached separator/true frame end only. Source error stays with the old
+; continuation. Does not consume the byte or touch X.
+cached_end:
     lda look_state
     cmp #2
     beq @yes
@@ -2753,6 +2883,22 @@ direct_destination:
     lda look_byte
     jsr is_statement_separator
     bne @no
+@yes:
+    sec
+    rts
+@no:
+    clc
+    rts
+
+; All reads and diagnostics belong to the ordinary parser. Select the direct
+; template only from a terminator it has already observed. X (source Cell)
+; is preserved; on success Y is the resolved destination.
+direct_destination:
+    lda assignment
+    cmp #1
+    bne @no
+    jsr cached_end
+    bcc @no
 @yes:
     lda target_index
     sec

@@ -2841,3 +2841,138 @@ fn signed_if_direct_and_ordinary_fallbacks() {
         );
     }
 }
+
+#[test]
+#[ignore = "requires ca65 and ld65; run with --ignored"]
+fn pure_word_storage_transfers_and_stack_fallbacks() {
+    let temp = TestDir::new();
+    let check = |src: &str, input: &[u8], want: &str| {
+        let mut machine = vtlxx::Machine::new();
+        machine.set_input(std::io::Cursor::new(input.to_vec()));
+        assert_eq!(
+            machine
+                .execute_source(src)
+                .unwrap_or_else(|e| panic!("{src}: {e:?}"))
+                .output(),
+            want.as_bytes(),
+            "{src}"
+        );
+        assert_runtime_input_output(
+            &temp,
+            "word-storage",
+            src.as_bytes(),
+            input,
+            want.as_bytes(),
+        );
+    };
+    let words = [0u16, 255, 256, 32768, 0xa17e, 65535];
+    let indices = [0u8, 1, 127, 128, 254, 255];
+    for high in [false, true] {
+        let mut src = String::new();
+        let mut want = String::new();
+        for n in 0u8..26 {
+            let i = indices[usize::from(n) % 6];
+            let w = words[usize::from(n) % 6] as i16;
+            let ix = if high {
+                u16::from_be_bytes([i, 0xc7])
+            } else {
+                u16::from_be_bytes([0xc7, i])
+            } as i16;
+            let s = char::from(b'A' + n);
+            let d = char::from(b'A' + (n + 9) % 26);
+            let sel = if high { 'H' } else { 'L' };
+            let left = i.wrapping_sub(1);
+            let right = i.wrapping_add(1);
+            src += &format!(
+                "@={left},10 @={right},20 {s}={ix} {d}={w} @={s}{sel},{d} {d}=333 {d}=@({s}{sel}) ?={d} ?=\",\" ?={s} ?=\",\" ?=@({left}) ?=\",\" ?=@({right}) ?=\",\" "
+            );
+            want += &format!("{w},{ix},10,20,");
+        }
+        check(&src, &[], &want);
+    }
+    for depth in [0, 15, 16] {
+        let prefix = (0..depth)
+            .map(|i| format!("~={} ", 100 + i))
+            .collect::<String>();
+        let drain = "?=~ ?=\",\" ".repeat(depth);
+        let mut want = (0..depth)
+            .rev()
+            .map(|i| format!("{},", 100 + i))
+            .collect::<String>();
+        want += "382,382,513,513";
+        // Distinguish a high-plane read that reloads the now changed AL.
+        let src = format!(
+            "@=2,382 @=126,610 {prefix} &=p [ A=$C702 A=@(AL) @=AL,A Z=$0262 @=ZH,Z Z=@(ZH) ] p=() {drain}?=A ?=\",\" ?=@(126) ?=\",\" A=$0201 @=AH,A A=@(AH) ?=A ?=\",\" ?=@(2)"
+        );
+        check(&src, &[], &want);
+    }
+    for (suffix, want, input) in [
+        ("D=@(WL)+1 ?=D", "18", &b""[..]),
+        ("D=@(WL,BL) ?=D ?=\",\" ?=~", "41,2", &b""[..]),
+        ("D=@(WL),X ?=D ?=\",\" ?=~", "3,17", &b""[..]),
+        ("D=(@(WL)) ?=D D=@(W) ?=D D=@(.KK) ?=D", "171717", &b""[..]),
+        ("D=@H(WL) ?=D D=@L(WL) ?=D", "017", &b""[..]),
+        (
+            "D=@(WL+1) ?=D D=@(@(WL)) ?=D D=@($) ?=D",
+            "413141",
+            &b"\x03"[..],
+        ),
+        ("D=@(:($F000)) ?=D D=@(WL<<1) ?=D", "4145", &b""[..]),
+        ("@=WL,X+1 ?=@(2)", "4", &b""[..]),
+        ("@=WL,X,Y ?=@(3) ?=\",\" ?=~", "89,2", &b""[..]),
+        ("~=7 @=WL ?=@(7)", "2", &b""[..]),
+        (
+            "@=WL,XL ?=@(2) @=W,X ?=@(2) @=.KK,Y ?=@(2)",
+            "3389",
+            &b""[..],
+        ),
+        ("@=WL,$ ?=@(2) ?=$", "6566", &b"AB"[..]),
+        ("~=3,9 @=~ ?=@(3)", "9", &b""[..]),
+    ] {
+        let src =
+            format!(".KK:=2 W=2 B=3 X=3 Y=89 @=2,17 @=3,41 @=4,45 @=17,31 :=$F000,3 {suffix}");
+        check(&src, input, want);
+    }
+    // Check all non-destination Cells together; the indexed source Cell and
+    // destination deliberately coincide on the final high-selector read.
+    let mut src = String::new();
+    for n in 0..26u8 {
+        src += &format!("{}={} ", char::from(b'A' + n), i16::from(n) + 400);
+    }
+    src += "Z=$02C7 @=2,$A17E Z=@(ZH) @=ZH,Z ";
+    let mut want = String::new();
+    for n in 0..26u8 {
+        src += &format!("?={} ?=\",\" ", char::from(b'A' + n));
+        want += &format!(
+            "{},",
+            if n == 25 {
+                0xa17eu16 as i16
+            } else {
+                i16::from(n) + 400
+            }
+        );
+    }
+    src += "?=@(161)";
+    want += &format!("{}", 0xa17eu16 as i16);
+    check(&src, &[], &want);
+
+    let full = "~=9 ".repeat(16);
+    for (src, status) in [
+        (format!("{full} D=@(WL)+1"), 2),
+        (format!("{full} @=WL,X+1"), 2),
+        ("@=~".into(), 1),
+    ] {
+        let out = run_program_with_input(&temp, "actual-stack", src.as_bytes(), &[]);
+        assert_eq!(out.status.code(), Some(status), "{out:?}");
+    }
+    let ring =
+        b"@=0,1 @=256,2 @=512,3 @=255,4 @=-1,5 W=512 D=@(W) ?=D ?=@(0) ?=@(256) ?=@(255) ?=@(-1)";
+    assert_runtime_input_output(&temp, "ring", ring, b"", b"33355");
+    assert_eq!(
+        vtlxx::Machine::new()
+            .execute_source(std::str::from_utf8(ring).unwrap())
+            .unwrap()
+            .output(),
+        b"31245"
+    );
+}

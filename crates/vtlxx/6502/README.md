@@ -10,6 +10,10 @@
 
 通常 Cell byte 代入の先頭での静的列読取りは、完成済みの payload を直接参照する。固定添字は `LDA abs`（3 B）、固定範囲外・空列は既存 bounds fatal への `JMP`（3 B）。動的添字は長さ1..255なら `LDY zp; CPY #len; BCC +3; JMP bounds; LDA abs,Y`（12 B）、256以上なら `LDY zp; LDA abs,Y`（5 B）。いずれも後続演算・最終storeを含まない。値 stack と追加RAMは使わず、16bit式の静的列参照は従来どおり。
 
+### 全幅 storage と Cell の単独転送
+
+[通常の全幅 storage 転送](../README.md#storage)で添字が Cell の byte の場合、読取り・書込みとも12 Bを一括予約する。生成コードはまず `LDY zp` で添字を固定し、storage の下位面、上位面（下位面の256 B後）の順に転送する。読取りは各面の `LDA abs,Y; STA zp`、書込みは各面の `LDA zp; STA abs,Y`。正式 NES の整列配置では、それぞれ17／19 cycles。非整列の raw・sim でページをまたぐ読取りは両面それぞれ +1 cycle、書込みは配置によらず19 cyclesとなる。値 stack と追加 RAM は使わず、非対象の一般式に必要な実 push/pop の検査は残る。割込みに対する全幅転送の原子性は保証しない。
+
 ### 定数回の論理シフト
 
 [言語側の回数と式の規則](../README.md#定数回の論理シフト)に従い、通常・固定 byte 式は CPU A の作業値に `ASL A` / `LSR A` を n 回生成する（n B、2n cycles）。通常16 bit 式は評価済みの stack top の有無を検査し、分離した上下 byte に左なら `ASL/ROL`、右なら `LSR/ROR` を n 回適用する。生成断片は左右とも 7+4n B、正常経路は 6+12n cycles（top があるときの分岐がページをまたぐ場合は +1）。例えば右4は 23 B・54〜55 cycles。どちらも左辺の評価、結果の格納や手続きの呼出しを含まない。回数を積む命令、新しい runtime helper、追加 RAM は不要。
