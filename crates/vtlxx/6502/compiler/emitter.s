@@ -8,7 +8,7 @@
 .export cc_load_reg_byte
 .export cc_storage_transfer
 .import rt_storage
-.export cc_byte_branch
+.export cc_byte_branch, cc_signed_branch
 .export cc_jump_placeholder, cc_jz_placeholder, cc_patch_here, cc_jump_to
 .export cc_literal_output_begin, cc_literal_output_byte, cc_literal_output_finish
 .export cc_static_reset, cc_static_begin, cc_static_byte, cc_static_finish, cc_static_read
@@ -1042,6 +1042,7 @@ cc_byte_branch:
     jsr cc_write_byte_raw
 @branch:
     lda condition_opcode,x
+branch_false_patch:
     jsr cc_write_byte_raw
     lda #3
     jsr cc_write_byte_raw
@@ -1055,6 +1056,89 @@ cc_byte_branch:
     lda #0
     jsr cc_write_byte_raw
     jmp track_em_patch
+
+; Ordinary signed IF: A=LT(0)/GE(1), X=logical full left Cell,
+; Y=immediate(0)/full Cell(1), cc_byte_operand=word/Cell index.
+; CMP supplies the low-byte no-borrow carry to SBC. BVC bypasses EOR
+; exactly when the high-byte sign is already the signed difference.
+cc_signed_branch:
+    sta em_index
+    stx em_word
+    sty em_patch
+    jsr owner_require_active
+    lda em_index
+    cmp #2
+    bcc :+
+    jmp byte_bad
+:
+    lda em_word
+    cmp #26
+    bcc :+
+    jmp byte_bad
+:
+    asl a
+    adc #<rt_regs               ; valid Cell means carry clear
+    sta em_word
+    lda em_patch
+    cmp #2
+    bcc :+
+    jmp byte_bad
+:
+    lda em_patch
+    beq @immediate
+    lda cc_byte_operand
+    cmp #26
+    bcc :+
+    jmp byte_bad
+:
+    asl a
+    adc #<rt_regs
+    sta cc_byte_operand
+    clc
+    adc #1
+    sta cc_byte_operand+1
+@immediate:
+    lda #17
+    jsr cc_reserve
+    lda #$a5                    ; LDA lhs low
+    jsr cc_write_byte_raw
+    lda em_word
+    jsr cc_write_byte_raw
+    lda #$c9                    ; CMP #lo or CMP zp
+    ldx em_patch
+    beq :+
+    lda #$c5
+:
+    jsr cc_write_byte_raw
+    lda cc_byte_operand
+    jsr cc_write_byte_raw
+    lda #$a5                    ; LDA lhs high (preserves carry)
+    jsr cc_write_byte_raw
+    inc em_word
+    lda em_word
+    jsr cc_write_byte_raw
+    lda #$e9                    ; SBC #hi or SBC zp
+    cpx #0
+    beq :+
+    lda #$e5
+:
+    jsr cc_write_byte_raw
+    lda cc_byte_operand+1
+    jsr cc_write_byte_raw
+    lda #$50                    ; BVC +2
+    jsr cc_write_byte_raw
+    lda #2
+    jsr cc_write_byte_raw
+    lda #$49                    ; EOR #$80
+    jsr cc_write_byte_raw
+    lda #$80
+    jsr cc_write_byte_raw
+    lda #$30                    ; BMI +3 / BPL +3
+    ldx em_index
+    beq :+
+    lda #$10
+:
+    jmp branch_false_patch
 
 cc_jz_placeholder:
     lda cc_cursor

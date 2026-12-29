@@ -8,7 +8,7 @@
 .import cc_load_reg, cc_store_reg, cc_load_reg_byte
 .import cc_store_const, cc_copy_cell
 .import cc_storage_transfer
-.import cc_byte_branch
+.import cc_byte_branch, cc_signed_branch
 .import cc_byte_op, cc_byte_operand, cc_byte_indexed, cc_byte_wait
 .importzp rt_regs, rt_stack_lo, rt_stack_hi
 .import cc_jump_placeholder, cc_jz_placeholder, cc_patch_here, cc_jump_to
@@ -88,10 +88,13 @@ assign_fits = TEST_CASE = 121 .or TEST_CASE = 122
 static_capacity = TEST_CASE >= 123 .and TEST_CASE <= 131
 static_short = static_capacity .and ((TEST_CASE-123) .mod 3 = 0)
 static_no_rts = static_capacity .and ((TEST_CASE-123) .mod 3 = 1)
-branch_capacity = TEST_CASE >= 148 .and TEST_CASE <= 153
-branch_short = TEST_CASE = 148 .or TEST_CASE = 151
-branch_no_rts = TEST_CASE = 149 .or TEST_CASE = 152
-branch_bad = TEST_CASE >= 154 .and TEST_CASE <= 158
+; Signed IF cases use the same capacity/owner/patch validation as byte IF.
+signed_caps = TEST_CASE >= 220 .and TEST_CASE <= 223
+signed_bad = TEST_CASE >= 224 .and TEST_CASE <= 228
+branch_capacity = (TEST_CASE >= 148 .and TEST_CASE <= 153) .or signed_caps
+branch_short = TEST_CASE = 148 .or TEST_CASE = 151 .or TEST_CASE = 220 .or TEST_CASE = 221
+branch_no_rts = TEST_CASE = 149 .or TEST_CASE = 152 .or TEST_CASE = 222
+branch_bad = (TEST_CASE >= 154 .and TEST_CASE <= 158) .or signed_bad
 storage_cases = TEST_CASE >= 161 .and TEST_CASE <= 178
 storage_caps = TEST_CASE >= 161 .and TEST_CASE <= 172
 storage_short = storage_caps .and ((TEST_CASE-161) .mod 3 = 0)
@@ -2456,16 +2459,25 @@ expected_assignment:
     jne bad
     cpx entry+1
     jne bad
-.elseif TEST_CASE = 160
+.elseif TEST_CASE = 160 .or TEST_CASE = 229 .or TEST_CASE = 230
     jsr cc_begin_owner
     sta entry
     stx entry+1
+ .if TEST_CASE >= 229
+    lda #1
+    sta cc_byte_operand
+    lda #(TEST_CASE = 230)
+    ldx #0
+    ldy #1
+    jsr cc_signed_branch
+ .else
     lda #128
     sta cc_byte_operand
     lda #5                      ; ZH > 128, pure operand reversal
     ldx #51
     ldy #0
     jsr cc_byte_branch
+ .endif
     jsr cc_patch_here
     jsr cc_complete_owner
     ldy #0
@@ -2477,11 +2489,20 @@ expected_assignment:
     pla
     tay
     iny
-    cpy #9
+    cpy #(9+8*(TEST_CASE>=229))
     bne @send
 .elseif branch_capacity .or branch_bad .or TEST_CASE = 159
+.if signed_caps .or signed_bad
+    branch_size = 17
+.else
     branch_size = 7 + 2*(TEST_CASE >= 151)
-.if branch_capacity
+.endif
+.if signed_caps
+    room = 15 + TEST_CASE - 220
+    WORD cc_arena+$6000-room
+    sta cc_cursor
+    stx cc_cursor+1
+.elseif branch_capacity
     room = branch_size + 1 - branch_no_rts - 2*branch_short
     WORD cc_arena+$6000-room
     sta cc_cursor
@@ -2492,7 +2513,7 @@ expected_assignment:
     sta cc_cursor
     inc cc_cursor+1
 .endif
-.if TEST_CASE <> 154
+.if TEST_CASE <> 154 .and TEST_CASE <> 224
     jsr cc_begin_owner
     sta entry
     stx entry+1
@@ -2500,6 +2521,16 @@ expected_assignment:
     NAME 'p'
     jsr cc_is_bound
     jcs bad
+ .if signed_caps .or signed_bad
+    lda #$7f
+    sta cc_byte_operand+1
+    lda #$ff
+    sta cc_byte_operand
+    ldx #(25+(TEST_CASE=225))
+    ldy #((TEST_CASE=227)+2*(TEST_CASE=228))
+    lda #(1+(TEST_CASE=226))
+    jsr cc_signed_branch
+ .else
     lda #129
 .if TEST_CASE = 157
     lda #52
@@ -2523,6 +2554,7 @@ expected_assignment:
     lda #7
 .endif
     jsr cc_byte_branch
+ .endif
     sta patch
     stx patch+1
     lda entry
@@ -2576,7 +2608,9 @@ expected_assignment:
     .pushseg
     .segment "RODATA"
 branch_expected:
-.if TEST_CASE >= 151
+.if signed_caps .or signed_bad
+    .byte $a5,<(rt_regs+50),$c9,$ff,$a5,<(rt_regs+51),$e9,$7f,$50,2,$49,$80,$10,3,$4c
+.elseif TEST_CASE >= 151
     .byte $a9,129,$c5,<(rt_regs+51),$90,3,$4c
 .else
     .byte $a5,<(rt_regs+51),$d0,3,$4c
