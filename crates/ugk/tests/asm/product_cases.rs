@@ -96,11 +96,11 @@ fn real_compiler_diagnostics_do_not_publish() {
         (3, "proc p() {} entry p; @entry p;"),
         (3, "proc p() {} entry @if;"),
         (2, "proc @"),
-        (2, "proc p(@in A) {}"),
+        (4, "proc p(in @A) {}"),
         (2, "proc p() {@clobber"),
         (2, "proc p() { return @1; }"),
         (2, "proc p() { return @}"),
-        (2, "proc p() {return; @call x();}"),
+        (2, "proc x(){} proc p() {return; call x@();}"),
         (2, "proc p() {@"),
         (2, "proc p() { @entry p; }"),
         (2, "proc p() { @; }"),
@@ -387,3 +387,6 @@ fn ram_allocation_and_work_diagnostics() {
 
 #[path = "control_cases.rs"]
 mod structured;
+
+#[path = "call_cases.rs"]
+mod calls;
