@@ -629,13 +629,17 @@ KL=KL+1 %=KL<.SHOT_X_END [ #=1 ]
  :=$0248,223 :=$0249,NL :=$024A,0 :=$024B,80
  :=$024C,223 :=$024D,FL :=$024E,0 :=$024F,104
 ]
-&=hudprep [
+; Decimal digits in AL..EL; only R and the five digits are scratch.
+&=digits [
  R=@(.SCORE)
  AL=16 *=R>=10000 [ R=R-10000 AL=AL+1 ]
  BL=16 *=R>=1000 [ R=R-1000 BL=BL+1 ]
  CL=16 *=R>=100 [ R=R-100 CL=CL+1 ]
  DL=16 *=R>=10 [ R=R-10 DL=DL+1 ]
  EL=RL+16
+]
+&=hudprep [
+ digits=()
  NL=16 TL=@H(.ENEMY1_STATE) %=TL [ NL=NL+1 ]
  TL=@H(.ENEMY2_STATE) %=TL [ NL=NL+1 ] TL=@H(.ENEMY3_STATE) %=TL [ NL=NL+1 ]
  PL=@L(.PHASE)
@@ -662,12 +666,14 @@ KL=KL+1 %=KL<.SHOT_X_END [ #=1 ]
  ntaddr=() J=0 *=JL<64 [ zeroline=() JL=JL+1 ]
  palstart=() J=0 *=JL<8 [ palgroup=() JL=JL+1 ]
 ]
-&=resident [
- stripes=() CL=@L(.NEXT_WINDOW) J=0
- *=J<32 [ prepare=() transfer=() CL=CL+1 JL=JL+1 ]
+&=hideall [
  I=0 YL=255 TL=255 AL=255 XL=255
 ^=1
  oamwrite=() IL=IL+4 %=IL [ #=1 ]
+]
+&=resident [
+ stripes=() CL=@L(.NEXT_WINDOW) J=0
+ *=J<32 [ prepare=() transfer=() CL=CL+1 JL=JL+1 ]
 ]
 
 &=commit [ @=.CAMERA,K N=@(.NEXT_WINDOW) @=.WINDOW,N ]
@@ -684,14 +690,63 @@ KL=KL+1 %=KL<.SHOT_X_END [ #=1 ]
 &=first [
  K=@(.NEXT_CAMERA) fresh=() dma=() scroll=() maskon=() commit=()
 ]
-&=scene [
- sample=() @L=.PAD,PL @L=.PREV,PL
- blank=() restart=() project=() @=.DIRTY,0
- ; Use the new player position, not the preceding scene's committed window.
- clearnts=() resident=() oamprep=() hudprep=() :=$4015,3 :=$4003,0 first=()
-]
 &=tick [ sample=() game=P effect=() stage=() EL=@L(.EVENT)&52 %=EL [ hudprep=() ] publish=() ]
-&=idle,8 [ *=$0610,2,1 ]
-apuinit=() enable=() scene=()
+
+; One static screen is built while blank. WORDS contains CHR tile numbers:
+; MAZE WARS / GAME OVER / GAME CLEAR / SCORE / PRESS START, terminated by 255.
+.WORDS := [
+ 36 35 37 28 0 32 35 29 26 255
+ 40 35 36 28 0 41 42 28 29 255
+ 40 35 36 28 0 43 44 28 35 29 255
+ 26 43 41 29 28 0 255
+ 38 29 28 26 26 0 26 39 35 29 39 255
+]
+.TITLE_TEXT := 0
+.DEAD_TEXT := 10
+.WIN_TEXT := 20
+.SCORE_TEXT := 31
+.START_TEXT := 38
+; Fixed MMIO writes avoid the indexed-store dummy read on PPUDATA.
+&=textbyte,8 [ :=$2007,TL ]
+&=textaddr,8 [ ~=:($2002) :=$2006,XH :=$2006,XL ]
+&=textshow,8 [ ~=:($2002) :=$2000,$80 :=$2005,0 :=$2005,0 :=$2001,$0A ]
+&=soundon,8 [ :=$4015,TL ]
+; word (offset --): advances PPUDATA from the address set by its caller.
+&=word [
+ I=~
 ^=1
-tick=() WL=@L(.PHASE) %=WL==0 [ #=1 ] idle=()
+ TL=.WORDS(IL) %=TL==255 [ #=() ] textbyte=() IL=IL+1 #=1
+]
+; Read only on displayed static screens. Return the whole new pad in P.
+&=getstart [
+^=1
+ fresh=() sample=() WL=PL&8 %=WL [ #=1 ]
+^=2
+ fresh=() sample=() WL=PL&8 %=WL==0 [ #=2 ]
+]
+; text (screen --): 0 title; 1 clear; 2 game over. Screen is temporary;
+; the final game PHASE and SCORE remain intact until restart.
+&=text [
+ S=~ blank=() %=SL [ TL=2 ] [ TL=0 ] soundon=()
+ clearnts=() hideall=()
+ X=$214B textaddr=()
+ %=SL==0 [ word=.TITLE_TEXT ] [
+  %=SL==2 [ word=.DEAD_TEXT ] [ word=.WIN_TEXT ]
+  X=$21CA textaddr=() word=.SCORE_TEXT digits=()
+  TL=AL textbyte=() TL=BL textbyte=() TL=CL textbyte=() TL=DL textbyte=() TL=EL textbyte=()
+ ]
+ X=$224A textaddr=() word=.START_TEXT
+ fresh=() dma=() textshow=()
+ getstart=()
+]
+&=play [
+ ; Keep the release/press transition's full pad so held A is not a shot edge.
+ @L=.PAD,PL @L=.PREV,PL
+ blank=() restart=() project=() @=.DIRTY,0
+ clearnts=() resident=() hideall=() oamprep=() hudprep=()
+ TL=3 soundon=() :=$4003,0 first=()
+^=1
+ tick=() WL=@L(.PHASE) %=WL==0 [ #=1 ]
+]
+apuinit=() enable=()
+*=1 [ text=0 play=() text=@(.PHASE) ]
