@@ -397,7 +397,7 @@ fn ram_allocation_and_work_diagnostics() {
         (2, "byte a[2@+2];"),
         (4, "byte a[1];proc p(clobber X){X=@a;}"),
         (4, "word a;proc p(){@a=X;}"),
-        (4, "oam a;proc p(){@a[1]=X;}"),
+        (4, "oam a;proc p(){@a=X;}"),
         (3, "proc f(){}proc p(){byte f;call @f;}"),
         (3, "proc f(){byte n;}proc p(){@n=X;}"),
     ] {
@@ -477,3 +477,6 @@ fn zp_opcodes_on_actual_scalar_statements() {
         }
     }
 }
+
+#[path = "element_cases.rs"]
+mod elements;

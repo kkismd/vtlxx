@@ -42,7 +42,13 @@ parse_condition:
     stx operation
     jsr right_byte
     sta rhs_kind
-    cmp #O_IMM
+    ldx src_index
+    beq :+
+    ldx src_kind
+    beq :+
+    cpx #O_RAM           ; CPX/CPY cannot compare with a dynamic element
+    jcc operand_error
+:   cmp #O_IMM
     bne :+
     ldx src_kind
     cpx #O_IMM
