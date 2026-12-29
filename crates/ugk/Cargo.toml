@@ -1,0 +1,15 @@
+[workspace]
+resolver = "3"
+
+[package]
+name = "ugk"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "ugk6502"
+path = "src/main.rs"
+
+[dependencies]
+mos6502 = "=0.10.1"
