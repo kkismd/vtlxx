@@ -1,4 +1,4 @@
-; Operand tags 0/1/2 = A/X/Y, 3 = absolute RAM, 4 = integer.
+; Operand tags 0/1/2 = A/X/Y; K_BYTES/K_OAM retain the object kind even for a fixed element.
 O_RAM = 3
 O_IMM = 4
 reg_bits: .byte 1,2,4
@@ -55,10 +55,12 @@ transfer:
     cmp #T_Y+1
     jcs syntax
 :   jsr save_request
-    jsr resolve_source
+    jsr byte_source
     cmp #O_IMM
     beq operand_error
     sta dst_kind
+    lda src_index
+    sta dst_index
     lda src_value
     sta dst_addr
     lda src_value+1
@@ -79,7 +81,7 @@ transfer:
     lda (ptr),y
     cmp #T_PROC
     jeq call_assignment
-    jsr resolved_name
+    jsr byte_name
     jsr check_byte_operand
     jmp @resolved
 @operand:
@@ -96,15 +98,19 @@ transfer:
     jsr emit_transfer
     jmp body
 
-; W = bit of explicit register destination. C=A for RAM<-K/RAM or
-; X<->Y only. R=source register was checked at its own token above.
+; Determine effects before selecting opcodes. Explicit X/Y index reads need no
+; write permission. Direct indexed transfers preserve A unless the table uses it.
 check_transfer:
     ldy dst_kind
     cpy #O_RAM
-    bne @reg
+    bcc @reg
     ldx src_kind
     cpx #O_RAM
     bcs implicit_a
+    cpx #0
+    beq @done
+    lda dst_index
+    bne implicit_a
     rts                    ; RAM<-reg, no register written
 @reg:
     lda reg_bits,y
@@ -117,6 +123,8 @@ check_transfer:
     jeq operand_error
     rts
 @xy:
+    cpy src_index           ; loading into the index itself needs A
+    beq implicit_a
     ldx src_kind
     cpx #1
     bcc @done
@@ -140,7 +148,7 @@ emit_transfer:
     cpx #O_RAM
     bcs @load
     cpy #O_RAM
-    beq @store
+    bcs @store
     cpx dst_kind
     beq @identity
     cpx #0
@@ -154,10 +162,21 @@ emit_transfer:
     jmp emit_byte
 @load:
     cpy #O_RAM
-    bne :+
+    bcc :+
     ldy #0                 ; load into A before a RAM store
 :   cpx #O_IMM
     beq @imm
+    cpy #0
+    beq @direct
+    cpy src_index
+    bne @direct
+    lda #$ad                ; load using old index, then replace that register
+    ldx #src_value
+    jsr emit_memory
+    ldy dst_kind
+    lda from_a,y
+    jmp emit_byte
+@direct:
     lda abs_load,y
     ldx #src_value
     jsr emit_memory
@@ -170,10 +189,17 @@ emit_transfer:
 @loaded:
     ldy dst_kind
     cpy #O_RAM
-    bne @identity
+    bcc @identity
     ldx #0
 @store:
-    lda abs_store,x
+    cpx #0
+    beq :+
+    ldy dst_index
+    beq :+
+    lda to_a,x              ; preserve both physical indexes for indexed STA
+    jsr emit_byte
+    ldx #0
+:   lda abs_store,x
     jmp store_memory
 @identity:
     rts
@@ -185,7 +211,7 @@ abs_store: .byte $8d,$8e,$8c
 
 ; Resolve one byte operand and enforce the explicit-old-A rule at its token.
 byte_operand:
-    jsr resolve_source
+    jsr byte_source
 check_byte_operand:
     cmp #O_IMM
     bne :+
@@ -211,7 +237,7 @@ incdec:
     ldx dst_kind
     jeq operand_error
     cpx #O_RAM
-    beq @memory
+    bcs @memory
     lda reg_bits,x
     and allowed
     jeq operand_error
@@ -224,6 +250,8 @@ incdec:
     jsr emit_byte
     jmp body
 @memory:
+    lda dst_index
+    jne operand_error
     ldx operation
     lda mem_steps,x
     jsr store_memory
@@ -234,6 +262,8 @@ mem_steps: .byte $ee,$ce
 ; src_kind is the left operand's kind; keep it and its payload while
 ; resolving the right operand. byte_operand leaves src_value for the right.
 save_left:
+    lda src_index
+    sta left_index
     lda src_value
     sta left_value
     lda src_value+1
@@ -274,7 +304,7 @@ binary:
     ldx dst_kind
     beq @explicit
     cpx #O_RAM
-    jne operand_error
+    jcc operand_error
     ldx src_kind
     jeq operand_error
     jsr implicit_a
@@ -364,6 +394,19 @@ store_memory:
 ; A = legal absolute opcode; X = compiler ZP address of target address.
 ; For all non-indexed scalar operations used here the ZP opcode is abs - 8.
 emit_memory:
+    ldy $02,x               ; index tag follows address in all three descriptors
+    beq @fixed
+    cpy #1
+    beq @index_x
+    cmp #$ae                ; LDX abs,Y / zp,Y (not LDA/STA/ALU/CMP zp,Y)
+    beq @index_x            ; same +$10 adjustment as LDY abs,X / zp,X
+    clc
+    adc #$0c
+    jmp @absolute
+@index_x:
+    clc
+    adc #$10
+@fixed:
     ldy $01,x
     bne @absolute
     sec

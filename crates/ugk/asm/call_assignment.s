@@ -18,6 +18,8 @@ call_assignment:
     jsr byte_operand
     cmp #0                   ; even in using A, A is not an actual argument
     jeq operand_error
+    cmp #O_IMM+1             ; array elements are not scalar call arguments
+    jcs operand_error
     ldx arg_count
     sta arg_tag,x
     lda src_value
@@ -115,6 +117,8 @@ call_assignment:
     jmp body
 
 prepare_transfer:
+    lda #0
+    sta src_index            ; all accepted arguments are non-indexed
     lda arg_tag,x
     sta src_kind
     lda arg_lo,x

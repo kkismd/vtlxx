@@ -25,9 +25,15 @@ proc_depth: .res 1   ; max live internal JSR count, saturated at 128
 src_kind: .res 1
 dst_kind: .res 1
 src_value: .res 2
+src_index: .res 1       ; 0=fixed, 1=X, 2=Y; immediately follows address
 dst_addr: .res 2
+dst_index: .res 1       ; 0=fixed, 1=X, 2=Y; immediately follows address
 rhs_kind: .res 1
 left_value: .res 2
+left_index: .res 1       ; 0=fixed, 1=X, 2=Y; immediately follows address
+element_kind: .res 1     ; original byte array or OAM object tag
+element_len: .res 2
+element_at: .res 2       ; name location for a bare array diagnostic
 operation: .res 1       ; normalized ALU or comparison index
 control_kind: .res 1    ; current condition (if, while, do)
 saved_pc: .res 2        ; local emission scratch, never live across a body
@@ -481,6 +487,7 @@ complete:
     sta $3f0b
     lda #1
     sta $3f03
+.include "elements.s"
 .include "scalar.s"
 .include "call_assignment.s"
 .include "control.s"
