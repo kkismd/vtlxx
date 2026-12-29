@@ -1,0 +1,53 @@
+{
+ "formal_product": "5e445526ffc1332d001b037b4516676b8f2ff154",
+ "fmt": "passed",
+ "cargo_build_workspace_locked": "passed",
+ "cargo_clippy_workspace_locked_all_targets_Dwarnings": "passed",
+ "cargo_test_workspace_locked": {
+  "distinct": 424,
+  "reported_including_child_repeat": 425,
+  "failures": 0
+ },
+ "additional_nonrecording": {
+  "distinct_after_finite_host_retry": 289,
+  "suite_distinct_counts": {
+   "vtlxx6502": 29,
+   "long_write_conformance": 1,
+   "mandelbrot_fixedmul": 1,
+   "mos6502_cli": 18,
+   "mos6502_tty": 6,
+   "native6502_cli": 55,
+   "nes_emulator": 9,
+   "nes_python_launch": 1,
+   "patch_high_water": 1,
+   "sim65_6502": 15,
+   "sim65_backend": 30,
+   "sim65_examples": 1,
+   "sim65_frontend": 85,
+   "sim65_long_write_names": 4,
+   "sim65_micro_trek_e2e": 8,
+   "sim65_negative": 3,
+   "sim65_runtime": 22
+  },
+  "not_selected": [
+   "nes_emulator_sound_example"
+  ],
+  "nes_standard_pass": 8,
+  "nes_standard_failures": {
+   "nes_emulator_fixtures": "external host deadline after 20 seconds; case runtime0 (9 guest frames)"
+  },
+  "nes_retry": {
+   "completed": true,
+   "reran_entire_fixture_suite": true,
+   "max_external_host_seconds": 150,
+   "same_runtime0_sha256": {
+    "nes": "a85dac038e57667f6f0a73d899d6a6d52402c3a65c91bef3644ff16b861f7b54",
+    "lua": "d90d15d4d67a4b999c84af4ac595400e3320ac941af1c1e519cbafbb5d0d0ec5"
+   },
+   "unchanged_guest_rules": "ROM bytes, observation Lua, 9-frame bound for runtime0, assertions/expected failure classes; no guest cycle-limit change"
+  }
+ },
+ "separate_benchmarks": {
+  "host_watchdog_only": "Some natural-path instrumented replays used a finite 25s Lua watchdog instead of 2s, external 600s; same game bytes/guest frames/observations. Standalone archived/formal fixed endings rechecks used 240s external, 25s Lua. Standard formal fixed ending also passed its original 60s bound."
+ }
+}
