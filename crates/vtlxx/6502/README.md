@@ -4,9 +4,9 @@
 
 ## 通常の全幅 Cell 代入と一時資源（#1022 / #1056）
 
-6502 frontend は通常の A–Z 宛で RHS が単独の符号付き十進整数、raw hex、解決済みの名前付き整数、または全幅 Cell の場合、8 B の命令列を生成する。自己コピーを含め、値 stack を使わないので、満杯でも実行できる。文字 literal、byte selector、括弧・演算・comma、実際の push/pop はこの対象ではない。例えば満杯で `A=B+1` は overflow、空で `A=~` は underflow のままである。通常時の値・stack effect は Rust と共通だが、一時資源不足の発生条件は profile が実際に使う資源による。割込みに対する Cell 更新の原子性は保証しない。
+6502 frontend は通常の A–Z 宛で RHS が単独の符号付き十進整数、raw hex、解決済みの名前付き整数、または全幅 Cell の場合、8 B の命令列を生成する。自己コピーを含め、値 stack を使わないので、満杯でも実行できる。文字 literal、byte selector、括弧・演算・comma、実際の push/pop はこの対象ではない。例えば満杯で `A=B+$01` は overflow、空で `A=~` は underflow のままである。通常時の値・stack effect は Rust と共通だが、一時資源不足の発生条件は profile が実際に使う資源による。割込みに対する Cell 更新の原子性は保証しない。
 
-通常の全幅 Cell 同士の単独加減算（[ADR #1281](https://github.com/kkismd/vtlxx/issues/1281)）は、13 B を一括予約して `CLC`（加算）または `SEC`（減算）を置き、下位・上位の順に `LDA zp; ADC/SBC zp; STA zp` を生成する。低位からの carry / borrow は上位の演算まで保持する。生成部分は20 cycles、追加 RAM・値 stack 不要。宛先と入力が同じでも上位 byte は上位の読取り前に変更されない。これは割込みに対する16 bit 書込みの原子性を保証するものではない。
+通常の全幅 Cell 同士、または全幅 Cell と符号付き十進即値との単独加減算（[ADR #1281](https://github.com/kkismd/vtlxx/issues/1281)）は、13 B を一括予約して `CLC`（加算）または `SEC`（減算）を置き、下位・上位の順に `LDA zp; ADC/SBC zp; STA zp` を生成する。低位からの carry / borrow は上位の演算まで保持する。Cell 同士は20 cycles。右項が十進即値なら下位・上位の演算をそれぞれ `ADC/SBC #lo`、`ADC/SBC #hi` とし、13 B / 18 cycles で生成する。いずれも追加 RAM・値 stack 不要。宛先と入力が同じでも上位 byte は上位の読取り前に変更されない。これは割込みに対する16 bit 書込みの原子性を保証するものではない。
 
 通常 driver・通常手続き・block の Cell byte 代入は [限定8 bit 式](../README.md#cell-の-byte-読み書き) を使う。RHS を CPU A で計算してから `STA zp`（2 B / 3 cycles）で選択 byte だけを更新し、文末で作業値を破棄する。値 stack の空きは不要。例えば `AL=1` は4 B / 5 cycles、`AL=BL` は4 B / 6 cycles、`AL=AL+1` は7 B / 10 cycles（生成断片のみ、JSR/RTSなし）。通常式における byte の読取りと storage の `@H` / `@L` は別の経路である。
 

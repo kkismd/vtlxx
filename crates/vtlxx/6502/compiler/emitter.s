@@ -6,7 +6,7 @@
 .export cc_store_const, cc_copy_cell
 .export cc_load_reg, cc_store_reg
 .export cc_load_reg_byte
-.export cc_storage_transfer, cc_storage_word, cc_cell_arithmetic
+.export cc_storage_transfer, cc_storage_word, cc_cell_arithmetic, cc_cell_immediate
 .import rt_storage
 .export cc_byte_branch, cc_signed_branch
 .export cc_jump_placeholder, cc_jz_placeholder, cc_patch_here, cc_jump_to
@@ -876,43 +876,64 @@ cc_jump_placeholder:
 cc_cell_arithmetic:
     sta em_index
     stx em_word
-    sty em_word+1
-    jsr owner_require_active
-    lda em_index
-    cmp #2
-    bcs @invalid
+    sty em_patch
     lda cc_byte_operand
+    sta em_word+1
+    jsr owner_require_active
+    lda em_patch
     cmp #26
-    bcs @invalid
+    bcs word_arithmetic_invalid
     asl a
     adc #<rt_regs
     sta em_patch
+    clc
+    adc #1
+    sta em_patch+1
+    lda #$65                    ; ADC zp
+    bne word_arithmetic
+
+; A=operation, X=left Cell, Y=destination, cc_byte_operand=raw16 literal.
+; Only the RHS operand bytes and addressing opcode differ between forms.
+cc_cell_immediate:
+    sta em_index
+    stx em_word
+    sty em_word+1
+    lda cc_byte_operand
+    sta em_patch
+    lda cc_byte_operand+1
+    sta em_patch+1
+    jsr owner_require_active
+    lda #$69                    ; ADC immediate
+
+word_arithmetic:
+    ldx em_index
+    cpx #2
+    bcs word_arithmetic_invalid
+    cpx #0
+    beq :+
+    ora #$80                    ; corresponding SBC
+:
+    sta em_index
     ldx #1
-@source:
-    lda em_word,x
+@resolve:
+    lda em_word,x               ; destination then left; RHS already resolved
     cmp #26
-    bcs @invalid
+    bcs word_arithmetic_invalid
     asl a
     adc #<rt_regs
     sta em_word,x
     dex
-    bpl @source
+    bpl @resolve
     lda #13
     jsr cc_reserve
-    ldx em_index
-    lda #$18                    ; CLC for ADC; SEC for SBC
-    cpx #0
-    beq :+
-    lda #$38
+    lda em_index
+    asl a                       ; original opcode bit 7 distinguishes SBC
+    lda #$18                    ; CLC
+    bcc :+
+    lda #$38                    ; SEC
 :
     jsr cc_write_byte_raw
-    lda #$65                    ; ADC zp / SBC zp
-    cpx #0
-    beq :+
-    lda #$e5
-:
-    sta em_index
-    ldx #2
+    ldx #0
 @plane:
     lda #$a5
     jsr cc_write_byte_raw
@@ -920,19 +941,19 @@ cc_cell_arithmetic:
     jsr cc_write_byte_raw
     lda em_index
     jsr cc_write_byte_raw
-    lda em_word+1
+    lda em_patch,x
     jsr cc_write_byte_raw
     lda #$85
     jsr cc_write_byte_raw
-    lda em_patch
+    lda em_word+1
     jsr cc_write_byte_raw
     inc em_word
     inc em_word+1
-    inc em_patch
-    dex
+    inx
+    cpx #2
     bne @plane
     rts
-@invalid:
+word_arithmetic_invalid:
     jmp byte_bad
 
 ; A=read/write (0/1), X=logical index selector, Y=full Cell. Both

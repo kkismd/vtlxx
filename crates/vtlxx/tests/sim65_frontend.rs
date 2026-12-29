@@ -1456,7 +1456,7 @@ fn direct_assignment_fallbacks_emit_real_stack_operations() {
          {ONE}$20,<rt_load_storage,>rt_load_storage,{A_STORE}$60"
     );
     assert_procedure_bytes(
-        b"&=p [ A=BL A='c' A=(B) A=B+1 A=1,2 A=~ A=$ A=@(1) ]",
+        b"&=p [ A=BL A='c' A=(B) A=B+(1) A=1,2 A=~ A=$ A=@(1) ]",
         &expected,
     );
     // A completed nested operand must never be mistaken for the outer RHS.
@@ -1497,7 +1497,7 @@ fn direct_assignment_preserves_prefix_and_other_cells_without_a_push() {
         expected.push('Z');
         expect(&source, 0, expected.as_bytes());
     }
-    for tail in ["A=B+1", "A=1,2", "A=BL", "A=(B)", "A='c'"] {
+    for tail in ["A=B+(1)", "A=1,2", "A=BL", "A=(B)", "A='c'"] {
         let source = format!("?=42 {}{tail}", "~=3 ".repeat(16));
         expect(&source, 2, b"42");
     }
@@ -3247,5 +3247,87 @@ fn cell_arithmetic_cannot_swallow_comma() {
         );
         assert_eq!(o.status.code(), Some(0), "{o:?}");
         assert_eq!(o.stdout, want.as_bytes());
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn cell_immediate_exact_templates_and_diagnostics() {
+    // The two immediate bytes really are the little-endian signed literal,
+    // not addresses or low-byte-only arithmetic. A/Z exercise both ends.
+    assert_procedure_bytes(
+        b"&=p [ Z=A+255 A=Z--32768 Z=Z+0 ]",
+        "$18,$a5,<rt_regs,$69,$ff,$85,<(rt_regs+50),$a5,<(rt_regs+1),$69,0,$85,<(rt_regs+51),         $38,$a5,<(rt_regs+50),$e9,0,$85,<rt_regs,$a5,<(rt_regs+51),$e9,$80,$85,<(rt_regs+1),         $18,$a5,<(rt_regs+50),$69,0,$85,<(rt_regs+50),$a5,<(rt_regs+51),$69,0,$85,<(rt_regs+51),$60",
+    );
+    for (tail, eof, short) in [
+        ("D=L+0", 0, 1),
+        ("D=L--32768", 0, 1),
+        ("D=L+-", 3, 3), // old ordinary word literal classification
+        ("D=L--", 3, 3),
+        ("D=L+", 2, 1),
+        ("D=L+32768", 3, 3),
+        ("D=L+-32769", 3, 3),
+        ("D=L+1+", 2, 1),
+        ("D=L+1!", 2, 2),
+        ("D=L-1,", 2, 1),
+    ] {
+        let src = format!("?=42 {tail}");
+        let mut frame = ((src.len() + 1) as u16).to_le_bytes().to_vec();
+        frame.extend(src.bytes());
+        for (out, code) in [
+            (build_and_run(src.as_bytes(), b""), eof),
+            (build_and_run_input(&frame), short),
+        ] {
+            assert_eq!(out.status.code(), Some(code), "{tail}: {out:?}");
+            assert_eq!(out.stdout, if code == 0 { b"42".as_slice() } else { b"" });
+        }
+    }
+    let fill = "A=0 ".repeat(3072);
+    // A complete valid literal has no physical reserve until classification.
+    // A fatal reader error can therefore precede the template reservation.
+    let src = format!("{fill}D=L+32767");
+    expect(&src, 4, b"");
+    let mut frame = ((src.len() + 1) as u16).to_le_bytes().to_vec();
+    frame.extend(src.bytes());
+    let out = build_and_run_input(&frame);
+    assert_eq!(out.status.code(), Some(1), "{out:?}");
+    assert!(out.stdout.is_empty());
+    expect(&format!("{fill}D=L+1+R"), 4, b"");
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn cell_immediate_negative_swallowing_suffix_changes_observable_prefix() {
+    let src = "L=8 S=42 ~=91 D=L-1,S ?=D ?=\",\" ?=~";
+    let basic = stack_probe_basic();
+    let anchor = "    bcc @decimal_prefix";
+    assert_eq!(basic.matches(anchor).count(), 1);
+    let mutant = basic.replace(anchor, &format!("    bcs :+\n    lda look_byte\n    cmp #','\n    bne :++\n    jsr take\n    jsr peek\n    jsr take\n    jsr peek\n    ldy #3\n    sec\n:\n:\n{anchor}"));
+    for (asm, want) in [(&basic, "42,7"), (&mutant, "7,91")] {
+        let mut frame = (src.len() as u16).to_le_bytes().to_vec();
+        frame.extend(src.bytes());
+        let out = build_and_run_custom(
+            &frame,
+            "tests/fixtures/sim65/frontend_basic.s",
+            Some(asm),
+            None,
+        );
+        assert_eq!(out.status.code(), Some(0), "{out:?}");
+        assert_eq!(out.stdout, want.as_bytes());
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn cell_immediate_existing_guard_boundary() {
+    let source = "A=255 Z=A+1 Z=Z--32768 ?=Z";
+    let basic = stack_probe_basic();
+    let marker = "value:\n    compile_stack_guard\n";
+    assert_eq!(basic.matches(marker).count(), 1);
+    for (s, status, output) in [(24, 132, b"".as_slice()), (25, 0, b"-32512".as_slice())] {
+        let probe = basic.replace(marker, &format!("value:\n    ldx #{s}\n    cpx #25\n    bcs :+\n    jmp compile_stack_exhausted\n:\n    compile_stack_guard\n"));
+        let out = run_stack_probe(source, &probe);
+        assert_eq!(out.status.code(), Some(status), "{out:?}");
+        assert_eq!(out.stdout, output);
     }
 }
