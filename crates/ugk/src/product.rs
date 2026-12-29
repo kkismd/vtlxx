@@ -178,6 +178,46 @@ mod tests {
         rts_stub: 0x8162,
         irq_stop: 0x8170,
     };
+    // Measure the real guest without exposing guest metrics as a new public API.
+    #[test]
+    fn ug02_example_terminal_cycle_and_transport() {
+        let (image, _) = compiler().unwrap();
+        let src = include_bytes!("../examples/ug02.ugk");
+        let run = |limit| {
+            crate::run(
+                &image,
+                src.iter().copied().map(Ok),
+                std::num::NonZeroU64::new(limit),
+            )
+        };
+        let stop = run(0).unwrap();
+        assert_eq!(
+            stop.terminal,
+            Terminal::Generated {
+                user_end: 0x8238,
+                entry: 0x8200,
+                nmi: 0
+            }
+        );
+        assert_eq!(
+            run(stop.cycles).unwrap().prg_snapshot(),
+            stop.prg_snapshot()
+        );
+        assert!(matches!(run(stop.cycles - 1), Err(Fault::Timeout)));
+        println!("real compiler example: {} cycles", stop.cycles);
+        let cut = src.iter().copied().enumerate().map(|(i, b)| {
+            if i == src.len() - 1 {
+                Err(std::io::Error::other("transport"))
+            } else {
+                Ok(b)
+            }
+        });
+        assert!(matches!(
+            crate::run(&image, cut, None),
+            Err(Fault::Transport)
+        ));
+    }
+
     #[test]
     fn complete_link_and_copied_template_match() {
         let labels = include_str!(concat!(env!("OUT_DIR"), "/compiler.lbl"));

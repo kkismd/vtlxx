@@ -14,6 +14,12 @@ src_kind: .res 1
 dst_kind: .res 1
 src_value: .res 2
 dst_addr: .res 2
+rhs_kind: .res 1
+left_value: .res 2
+operation: .res 1       ; normalized ALU or comparison index
+control_kind: .res 1    ; current condition (if, while, do)
+saved_pc: .res 2        ; local emission scratch, never live across a body
+patch_ptr: .res 2
 .segment "CODE"
 .export compiler_entry
 .import __RESET_LOAD__, __RESET_SIZE__, __RUNTIME_LOAD__, __RUNTIME_SIZE__
@@ -146,14 +152,21 @@ procedure:
     jne syntax
 body:
     jsr token
+body_token:              ; if-without-else lookahead still has its spelling/offset
     ldx needs_a
     beq :+
     cmp #T_A
     jne operand_error
 :   cmp #'}'
-    beq end_block
+    jeq end_block
     cmp #T_USING
-    beq using_block
+    jeq using_block
+    cmp #T_IF
+    jeq begin_test
+    cmp #T_WHILE
+    jeq begin_test
+    cmp #T_DO
+    jeq begin_do
     cmp #T_RETURN
     jne transfer
     jsr save_request
@@ -174,6 +187,9 @@ end_block:
     jmp top
 @using:
     jsr pop_control
+    lda record_kind
+    cmp #T_USING
+    jne close_control
     lda record_value
     sta protected
     jmp body
@@ -294,6 +310,7 @@ complete:
     lda #1
     sta $3f03
 .include "scalar.s"
+.include "control.s"
 .include "ram.s"
 .include "emit.s"
 .include "adapter.s"
