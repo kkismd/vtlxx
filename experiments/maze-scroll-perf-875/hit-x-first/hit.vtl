@@ -1,0 +1,25 @@
+  &=hit [
+    ; Actor Y is 0..216, so a negative Y difference wraps to at least 40.
+    WH=@H(.ENEMY1_STATE) %=WH [
+      PL=@L(.ENEMY1_X) RL=XL-PL %=RL<8 [
+        PH=@H(.ENEMY1_X) R=X-P %=RH==0 [
+          QL=@L(.ENEMY1_Y) RL=YL-QL %=RL<8 [ G=.ENEMY1 #=() ]
+        ]
+      ]
+    ]
+    WH=@H(.ENEMY2_STATE) %=WH [
+      PL=@L(.ENEMY2_X) RL=XL-PL %=RL<8 [
+        PH=@H(.ENEMY2_X) R=X-P %=RH==0 [
+          QL=@L(.ENEMY2_Y) RL=YL-QL %=RL<8 [ G=.ENEMY2 #=() ]
+        ]
+      ]
+    ]
+    WH=@H(.ENEMY3_STATE) %=WH [
+      PL=@L(.ENEMY3_X) RL=XL-PL %=RL<8 [
+        PH=@H(.ENEMY3_X) R=X-P %=RH==0 [
+          QL=@L(.ENEMY3_Y) RL=YL-QL %=RL<8 [ G=.ENEMY3 #=() ]
+        ]
+      ]
+    ]
+    G=7
+  ]
