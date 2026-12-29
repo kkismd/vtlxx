@@ -24,23 +24,22 @@ const PRG: u16 = 0x8000;
 pub struct Image<'a> {
     bytes: &'a [u8],
 }
+fn symbol(labels: &str, name: &str) -> Option<usize> {
+    let mut matches = labels
+        .lines()
+        .map(str::split_ascii_whitespace)
+        .filter_map(|mut row| {
+            if row.next()? != "al" {
+                return None;
+            }
+            let address = row.next()?;
+            (row.next()? == name).then_some(address)
+        });
+    let value = usize::from_str_radix(matches.next()?, 16).ok()?;
+    matches.next().is_none().then_some(value)
+}
 impl<'a> Image<'a> {
     pub fn from_link(bytes: &'a [u8], labels: &str) -> Result<Self, Fault> {
-        fn symbol(labels: &str, name: &str) -> Option<usize> {
-            let mut matches =
-                labels
-                    .lines()
-                    .map(str::split_ascii_whitespace)
-                    .filter_map(|mut row| {
-                        if row.next()? != "al" {
-                            return None;
-                        }
-                        let address = row.next()?;
-                        (row.next()? == name).then_some(address)
-                    });
-            let value = usize::from_str_radix(matches.next()?, 16).ok()?;
-            matches.next().is_none().then_some(value)
-        }
         if bytes.is_empty()
             || bytes.len() > usize::from(PRG - START)
             || symbol(labels, ".__CODE_LOAD__") != Some(usize::from(START))
@@ -206,7 +205,7 @@ impl<S: ExactSizeIterator<Item = io::Result<u8>>> Bus for Session<S> {
     }
 }
 
-/// Fixture and future compiler entry. Input is already flattened; no host language parsing.
+/// Assembled guest entry. Input is already flattened; no host language parsing.
 /// The iterator's exact initial length is the declared transport size; early failure is not EOF.
 pub fn run(
     image: &Image<'_>,

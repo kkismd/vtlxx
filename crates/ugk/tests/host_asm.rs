@@ -43,6 +43,10 @@ impl Linked {
 const HEADER: &str =
     ".setcpu \"6502\"\n.segment \"CODE\"\n.export compiler_entry\ncompiler_entry:\n";
 fn link(source: &str) -> Result<Linked, String> {
+    link_cfg(source, "compiler.cfg")
+}
+fn link_cfg(source: &str, cfg: &str) -> Result<Linked, String> {
+    let config = format!("{}/asm/{cfg}", env!("CARGO_MANIFEST_DIR"));
     let p = Temp::new();
     fs::write(p.0.join("f.s"), source).unwrap();
     for (tool, args) in [
@@ -63,15 +67,7 @@ fn link(source: &str) -> Result<Linked, String> {
         (
             "ld65",
             vec![
-                "-C",
-                concat!(env!("CARGO_MANIFEST_DIR"), "/asm/compiler.cfg"),
-                "f.o",
-                "-o",
-                "f.bin",
-                "-Ln",
-                "f.lbl",
-                "-m",
-                "f.map",
+                "-C", &config, "f.o", "-o", "f.bin", "-Ln", "f.lbl", "-m", "f.map",
             ],
         ),
     ] {
@@ -351,7 +347,7 @@ fn real_cli_never_publishes_fixture() {
             .output()
             .unwrap();
         assert!(!c.status.success());
-        assert!(String::from_utf8_lossy(&c.stderr).contains("compiler not implemented"));
+        assert!(String::from_utf8_lossy(&c.stderr).contains("compiler error 03 (name)"));
         if existing {
             assert_eq!(fs::read(out).unwrap(), b"previous")
         } else {
@@ -389,7 +385,7 @@ fn cli_preflight_errors_are_not_guest_or_unimplemented_errors() {
         ("compile absent --format prg -o out", "absent"),
         (
             "compile s --format prg -o out --max-cycles 1",
-            "compiler not implemented",
+            "host error: Timeout",
         ),
     ] {
         let r = Command::new(env!("CARGO_BIN_EXE_ugk6502"))
@@ -419,3 +415,6 @@ fn cli_preflight_errors_are_not_guest_or_unimplemented_errors() {
 
 #[path = "asm/front_cases.rs"]
 mod front;
+
+#[path = "asm/product_cases.rs"]
+mod product;
