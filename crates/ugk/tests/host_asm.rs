@@ -346,3 +346,60 @@ fn real_cli_never_publishes_fixture() {
         }
     }
 }
+
+#[test]
+fn cli_preflight_errors_are_not_guest_or_unimplemented_errors() {
+    let d = Temp::new();
+    fs::write(d.0.join("s"), b"").unwrap();
+    let out = d.0.join("out");
+    fs::write(&out, b"unchanged").unwrap();
+    for (command, message) in [
+        ("compile s -o out", "explicit --format"),
+        ("compile s --format nes -o out", "only --format prg"),
+        (
+            "compile s --format prg -o out --chr-bin foo",
+            "unsupported option",
+        ),
+        (
+            "compile s --format prg -o out --mirroring vertical",
+            "unsupported option",
+        ),
+        (
+            "compile s --format prg -o out --max-cycles 0",
+            "positive integer",
+        ),
+        (
+            "compile s --format prg -o out --max-cycles -2",
+            "positive integer",
+        ),
+        ("compile s --format prg -o s", "also an input"),
+        ("compile absent --format prg -o out", "absent"),
+        (
+            "compile s --format prg -o out --max-cycles 1",
+            "compiler not implemented",
+        ),
+    ] {
+        let r = Command::new(env!("CARGO_BIN_EXE_ugk6502"))
+            .current_dir(&d.0)
+            .args(command.split_ascii_whitespace())
+            .output()
+            .unwrap();
+        assert!(!r.status.success());
+        let e = String::from_utf8(r.stderr).unwrap();
+        assert!(e.contains(message), "{e}");
+        assert_eq!(fs::read(&out).unwrap(), b"unchanged");
+    }
+    fs::write(d.0.join("s"), b"x\n#@import \"other\"").unwrap();
+    let r = Command::new(env!("CARGO_BIN_EXE_ugk6502"))
+        .current_dir(&d.0)
+        .args(["compile", "s", "--format", "prg", "-o", "out"])
+        .output()
+        .unwrap();
+    assert!(!r.status.success());
+    assert!(
+        String::from_utf8(r.stderr)
+            .unwrap()
+            .contains("host directive")
+    );
+    assert_eq!(fs::read(out).unwrap(), b"unchanged");
+}

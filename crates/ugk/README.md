@@ -6,7 +6,7 @@ UGK!（ウゴケ）は、NES / NMOS 6502 に特化した独立言語処理系の
 
 ## 開発状況
 
-UG02の最初の実装は、独立した Cargo workspace と NMOS 6502 コンパイラ用ホストです。CLI は起動しますが、製品コンパイラはまだ存在しません。開発段階・対象範囲・進捗は Tracker を確認してください。
+UG02では独立した Cargo workspace、NMOS 6502 実行ホスト、ソース結合と完成PRGの検証・公開を実装しています。CLI は起動しますが、製品コンパイラはまだ存在しません。開発段階・対象範囲・進捗は Tracker を確認してください。
 
 | 項目 | 計画 |
 | --- | --- |
@@ -53,8 +53,27 @@ cat "$out/stop.map" "$out/stop.lbl"
 - 各実行で新しい 64 KiB を用意し、ZP $0000..$00FF、物理stack $0100..$01FF、作業RAM $0200..$3EFF、mailbox $3F00..$3FFF、読取専用コンパイラ $4000..$7FFF、仮PRG $8000..$FFFF に分離します。link の CODE load/run・サイズおよび entry と image 長を照合してロードし、PC を $4000 に直接設定します。reset vector は使わず、IRQ/NMI は発生させません。仮PRG は32 KiB 全ゼロから始まり、ここで実行しません。
 - [#1265](https://github.com/kkismd/vtlxx/issues/1265) の12 Bだけが有効です。長さはLE、入力portの読取りごとに1 byteを消費します。出力の書込み済みbyteは値と別に記録します。範囲外・方向違反・過剰読取り・輸送異常は最初の異常を保持し、以降の副作用を抑え、同じ命令の終了時に破棄します。mos6502のBusは全ハードウェアdummy cycleを報告するとは限らず、正規のASM adapterは絶対番地LDA/STAを使い、portでのRMW/indexedアクセスには依存しません。
 - terminal 書込み命令の完了（上限と同値も可）で停止します。明示上限を超えたら terminal より timeout 優先です。未指定では固定上限なし。一般の無限ループ検出はしません。BRK、JAM、非公式opcode、実image外への実行は正常停止にしません。
-- `cargo run --locked --bin ugk6502 -- compile example.ugk --format prg -o out.prg` は現段階では **非0終了** し、出力を作成・上書きしません。ホストが成功通知のfieldを受け取ることと、完成したPRGの検証・公開は別です。fixtureは CLI に接続していません。
-- ソース結合・位置対応・完成物の一括置換、言語の解析・コード生成・runtime、NES包装は未実装です。実コンパイラの64 B物理stack予算、Windowsネイティブ・実機の動作は未検証です。
+### ソースから単一ファイルを公開するまで
+
+`ugk6502 compile SOURCE --format prg -o OUT [--max-cycles N]`。入力と出力の検査はコンパイラ起動前に行います。format は明示し、cycle 上限は省略するか正の整数を指定してください。現段階で NES/CHR option は受理しません。
+
+- ファイル先頭の空行・行頭コメントの間で `#@import "relative/path.ugk"` を使用できます。区切りは半角空白またはタブ。依存先を記載順に先行し、同一 canonical path は一回、循環はエラーです。各通常ファイルを一回読み、ヘッダー以外を字句解析しません。各ファイル冒頭の BOM を拒否。import 行の LF / CRLF を残し、ファイル間に必要な LF のみ補います（末尾の単独 CR を合成 LF で合法な CRLF に変えてしまう場合だけ、結合エラー）。
+- 結合結果は最大65,535 byte。それ以降は入力を開き直しません。コンパイラ診断は分類と flat byte offset から元ファイルの1始まりの行・byte列を示します。合成 LF は前ファイルの EOF、全体 EOF は root の EOF に対応します。読み進めた位置ではなく、コンパイラが返した原因位置を使います。
+- 明示成功・既定の全通知byte・全ソース消費に続いて、32 KiB の長さ、user終端・entry/NMI範囲、未使用user域のゼロ、3本のvectorとentry/NMI呼出しoperandを組立metadataと照合します。hostは生成内容を修正しません。この検査は言語の意味や全生成命令の証明ではありません。
+- Linuxで、検証済みの単一PRGのみ同じディレクトリの排他的tempに全量を書き、closeの成功を確認してから rename で出力先を一括置換します。入力自身・入力のsymlink/hardlink別名は拒否。置換失敗時の先行削除や直接上書きはしません。電源断に対する永続化、他プロセスとの競合、複数成果物の同時置換やコンパイラ状態のrollbackは対象外です。Windowsネイティブは未検証で、安全公開に未対応のOSでは明示エラーです。
+
+Linuxでの実CLI確認（上の `crates/ugk` から）:
+
+```sh
+d=$(mktemp -d)
+printf 'const V=1;' > "$d/dep.ugk"
+printf '#@import "dep.ugk"\r\nbyte @;\r\n' > "$d/root.ugk"
+cargo run --locked --bin ugk6502 -- compile "$d/root.ugk" --format prg -o "$d/game.prg"
+# この段階では host error: compiler not implemented / 非0終了
+test ! -e "$d/game.prg"
+```
+
+言語コンパイラと製品runtimeは未実装です。現在の検証ではテスト専用の guest と独立した数値fixtureで成功・異常の経路を識別します。実CLIはfixtureを選択できず、有効な入力でも完成物を作りません。同一runtime組立由来のlabelとの製品結合・最初の実PRGは #1270、NES包装はUG04で扱います。製品compilerのstack予算や実機動作は未検証です。
 
 ## 読み始める場所
 

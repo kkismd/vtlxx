@@ -1,9 +1,9 @@
-// The real compiler and output publisher do not exist in this milestone.
 fn main() -> std::process::ExitCode {
-    if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("compile")) {
-        eprintln!("ugk6502: host error: compiler not implemented; no output written");
-    } else {
-        eprintln!("usage: ugk6502 compile SOURCE --format prg -o OUT [--max-cycles N]");
+    match ugk::host::compile(std::env::args_os().skip(1), None) {
+        Ok(()) => std::process::ExitCode::SUCCESS,
+        Err(e) => {
+            eprintln!("ugk6502: {e}");
+            std::process::ExitCode::FAILURE
+        }
     }
-    std::process::ExitCode::FAILURE
 }
