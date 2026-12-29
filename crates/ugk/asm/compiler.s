@@ -5,6 +5,13 @@
 cursor: .res 2
 entry_addr: .res 2
 ram_next: .res 2     ; target normal RAM, not compiler work
+zp_next: .res 2
+oam_used: .res 1
+alloc_zp: .res 1
+alloc_local: .res 1
+alloc_n: .res 2
+alloc_size: .res 2
+alloc_rec: .res 2
 request_at: .res 2  ; start of current statement/name
 allowed: .res 1     ; declared O | C
 protected: .res 1   ; active using union
@@ -49,6 +56,10 @@ compiler_entry:
     sta entry_addr+1
     sta cursor
     sta ram_next
+    sta zp_next+1
+    sta oam_used
+    lda #2
+    sta zp_next
     lda #$03
     sta ram_next+1
     lda #$82
@@ -60,7 +71,10 @@ top:
     cmp #T_CONST
     jeq const_decl
     cmp #T_BYTE
-    jeq byte_decl
+    bcc :+
+    cmp #T_OAM+1
+    jcc object_global
+:
     cmp #T_ENTRY
     bne :+
     jmp entry_decl
@@ -123,19 +137,9 @@ const_decl:
     jsr expect_semi
     jsr finish_global
     jmp top
-byte_decl:
-    jsr new_name
-    lda #T_BYTE
-    sta record_kind
-    lda ram_next
-    sta record_value
-    lda ram_next+1
-    sta record_value+1
-    jsr begin_global
-    jsr expect_semi
-    jsr restore_request
-    jsr alloc_ram_byte
-    jsr finish_global
+object_global:
+    ldx #0
+    jsr object_decl
     jmp top
 procedure:
     jsr new_name
@@ -205,6 +209,15 @@ header_done:
     jsr token
     cmp #'{'
     jne syntax
+local_section:
+    jsr token
+    cmp #T_BYTE
+    bcc body_token
+    cmp #T_OAM
+    bcs body_token
+    ldx #1
+    jsr object_decl
+    jmp local_section
 body:
     jsr token
 body_token:              ; if-without-else lookahead still has its spelling/offset

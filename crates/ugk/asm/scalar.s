@@ -159,11 +159,8 @@ emit_transfer:
 :   cpx #O_IMM
     beq @imm
     lda abs_load,y
-    jsr emit_byte
-    lda src_value
-    jsr emit_byte
-    lda src_value+1
-    jsr emit_byte
+    ldx #src_value
+    jsr emit_memory
     jmp @loaded
 @imm:
     lda imm_load,y
@@ -177,11 +174,7 @@ emit_transfer:
     ldx #0
 @store:
     lda abs_store,x
-    jsr emit_byte
-    lda dst_addr
-    jsr emit_byte
-    lda dst_addr+1
-    jmp emit_byte
+    jmp store_memory
 @identity:
     rts
 from_a:    .byte 0,$aa,$a8
@@ -233,7 +226,7 @@ incdec:
 @memory:
     ldx operation
     lda mem_steps,x
-    jsr store_abs
+    jsr store_memory
     jmp body
 index_steps: .byte $e8,$ca,$c8,$88
 mem_steps: .byte $ee,$ce
@@ -318,7 +311,7 @@ binary:
     lda dst_kind
     beq @done
     lda #$8d
-    jsr store_abs
+    jsr store_memory
 @done:
     jmp body
 alu_tokens: .byte '+','-','&','|','^',T_SHL,T_SHR
@@ -335,26 +328,26 @@ load_left:
     lda to_a,x
     jmp emit_byte
 @memory:
+    cpx #O_IMM
+    bne :+
     lda #$a9
-    cpx #O_IMM
-    beq :+
-    lda #$ad
-:   jsr emit_byte
-    lda left_value
     jsr emit_byte
-    cpx #O_IMM
-    beq @done
-    lda left_value+1
+    lda left_value
     jmp emit_byte
+:   lda #$ad
+    ldx #left_value
+    jmp emit_memory
 @done: rts
 
-; Immediate ADC/SBC/AND/ORA/EOR and CMP/CPX/CPY all use their
-; absolute opcode at immediate +4 (CPX/CPY: +12 instead).
+; Immediate ALU/CMP to absolute: +4 (CPX/CPY +12).
 rhs_opcode:
     ldx rhs_kind
     cpx #O_IMM
-    beq @op
-    cmp #$e0
+    bne :+
+    jsr emit_byte
+    lda src_value
+    jmp emit_byte
+:   cmp #$e0
     beq @index
     cmp #$c0
     bne :+
@@ -363,19 +356,24 @@ rhs_opcode:
     adc #8
 :   clc
     adc #4
-@op:
-    jsr emit_byte
-    lda src_value
-    jsr emit_byte
-    cpx #O_IMM
-    beq @done
-    lda src_value+1
-    jmp emit_byte
-@done: rts
+    ldx #src_value
+    jmp emit_memory
 
-store_abs:
+store_memory:
+    ldx #dst_addr
+; A = legal absolute opcode; X = compiler ZP address of target address.
+; For all non-indexed scalar operations used here the ZP opcode is abs - 8.
+emit_memory:
+    ldy $01,x
+    bne @absolute
+    sec
+    sbc #8
     jsr emit_byte
-    lda dst_addr
+    lda $00,x
+    jmp emit_byte
+@absolute:
     jsr emit_byte
-    lda dst_addr+1
+    lda $00,x
+    jsr emit_byte
+    lda $01,x
     jmp emit_byte

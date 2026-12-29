@@ -1,4 +1,5 @@
 ; Nonrecursive scanner. A=kind; name_buf/name_len or number are valid until next token.
+; Punctuation never writes name_buf/name_len; declaration lookahead uses this for [ and ;.
 ; Initial quote is returned without buffering a string. The caller must drain string_byte.
 token:
     jsr mark
