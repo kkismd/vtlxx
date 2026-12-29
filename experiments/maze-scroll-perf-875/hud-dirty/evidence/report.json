@@ -1,0 +1,2102 @@
+{
+ "baseline": {
+  "products": {
+   "play": {
+    "arena_bytes": 8431,
+    "source_bytes": 18412,
+    "procedures": 56,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "7976025d2c4afd137b5887f595a205b1a2cdaecfdc3929645eeefc9c94e68e15",
+    "rom_sha256": "adc361e56b400944662625d769fbad15c35699dcf412944961c3c0960476ae57",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      11795,
+      9670
+     ],
+     "HOST_RODATA": [
+      11796,
+      11890,
+      95
+     ],
+     "HOST_BSS": [
+      11891,
+      16117,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   },
+   "metadata": {
+    "arena_bytes": 8642,
+    "source_bytes": 18950,
+    "procedures": 59,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "e3634ccaa68ceddf375ea587c0987f023389006d14af980d5ff8c456c3da9692",
+    "rom_sha256": "68957cdfed043394154ffcea7ab0bfe88cdc5c8b07e0ad03b67b77d7fe334de4",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      11795,
+      9670
+     ],
+     "HOST_RODATA": [
+      11796,
+      11890,
+      95
+     ],
+     "HOST_BSS": [
+      11891,
+      16117,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   },
+   "peak": {
+    "arena_bytes": 9163,
+    "source_bytes": 19200,
+    "procedures": 59,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "fbec7242e81e0283fb26a5ca1365aaf7a5cb43dd673692ddf017e8c8eb52c635",
+    "rom_sha256": "1063e6b5a6922f5a7789069a1099fcb2273cea7b0c701b45ac5fab2dfc863fef",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      11795,
+      9670
+     ],
+     "HOST_RODATA": [
+      11796,
+      11890,
+      95
+     ],
+     "HOST_BSS": [
+      11891,
+      16117,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   },
+   "fixture": {
+    "arena_bytes": 9467,
+    "source_bytes": 19428,
+    "procedures": 59,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "865d83f669338223421f11879aee1d144733f531fb8046e53ffc37f3e73c427d",
+    "rom_sha256": "2db03d591655fda8adeca7647b62850791ff00d33c190301af1786375b7ae22c",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      11795,
+      9670
+     ],
+     "HOST_RODATA": [
+      11796,
+      11890,
+      95
+     ],
+     "HOST_BSS": [
+      11891,
+      16117,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   },
+   "collision": {
+    "arena_bytes": 8877,
+    "source_bytes": 19053,
+    "procedures": 59,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "f69f7e395f64317343943b70008c6644953a7a70b3665c0a96abe4abcef10da6",
+    "rom_sha256": "403596055ee490431181b2a53eb3514d3ee3fb1ab5051237ef521cd195699d69",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      11795,
+      9670
+     ],
+     "HOST_RODATA": [
+      11796,
+      11890,
+      95
+     ],
+     "HOST_BSS": [
+      11891,
+      16117,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   },
+   "map-only": {
+    "arena_bytes": 13427,
+    "source_bytes": 27155,
+    "procedures": 56,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "a26bfd05989e25a28751d7fa46dc0236d21c714a00992f5fe4f000fd376b0581",
+    "rom_sha256": "d7f03ba9077f5707401ee1f2a28388164a99f433b43e3ae4044644acf398061d",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      11795,
+      9670
+     ],
+     "HOST_RODATA": [
+      11796,
+      11890,
+      95
+     ],
+     "HOST_BSS": [
+      11891,
+      16117,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   }
+  },
+  "routes": {
+   "peak": {
+    "publications": 3,
+    "observations": [
+     "STATE maxActiveShotY=180 events=00=1 observedHUD=s0-r3-p0=1",
+     "G3 hudInkSamples=256 maxVisibleShotY=180 injectedInk=0 completeTickWraps=0",
+     "RESOURCE minStack=01ea valueDepth=4 DMA513=0 DMA514=3 NMIcycles=98..98 RTIchecked=17",
+     "RESULT peak scenes=1 updates=2 publications=3 clean=1 exchanges=1 equal=0 unequal=1 static=1537 pictures=7 pixels=609 criticalPixels=0 lateNMI=0 lateImages=0 naturalLate=0 naturalBeforeClear=0 multiFrame=1 frozenFrames=4"
+    ],
+    "calls": 3,
+    "hud_writes": 84,
+    "separate_scene_writes": 28,
+    "vblank_min": 499,
+    "net": {
+     "n": 1,
+     "mean": 39303.0,
+     "median": 39303,
+     "p90": 39303,
+     "maximum": 39303,
+     "above_29780": 1
+    },
+    "intervals": {
+     "2": 1
+    },
+    "hz": 30.0,
+    "over": [
+     "tick2"
+    ],
+    "components": {
+     "game": {
+      "mean": 184.0,
+      "maximum": 184
+     },
+     "player": {
+      "mean": 1576.0,
+      "maximum": 1576
+     },
+     "actors": {
+      "mean": 7991.0,
+      "maximum": 7991
+     },
+     "sight": {
+      "mean": 607.0,
+      "maximum": 607
+     },
+     "shots": {
+      "mean": 11200.0,
+      "maximum": 11200
+     },
+     "contacts": {
+      "mean": 2422.0,
+      "maximum": 2422
+     },
+     "effect": {
+      "mean": 109.0,
+      "maximum": 109
+     },
+     "camera": {
+      "mean": 1437.0,
+      "maximum": 1437
+     },
+     "prepare": {
+      "mean": 6135.0,
+      "maximum": 6135
+     },
+     "oam": {
+      "mean": 3718.0,
+      "maximum": 3718
+     },
+     "hud": {
+      "mean": 1592.0,
+      "maximum": 1592
+     },
+     "wait": {
+      "mean": 20803.0,
+      "maximum": 20803
+     },
+     "nmi": {
+      "mean": 196.0,
+      "maximum": 196
+     },
+     "dma": {
+      "mean": 532.0,
+      "maximum": 532
+     },
+     "transfer": {
+      "mean": 538.0,
+      "maximum": 538
+     },
+     "scroll": {
+      "mean": 30.0,
+      "maximum": 30
+     },
+     "commit": {
+      "mean": 505.0,
+      "maximum": 505
+     },
+     "delay": {
+      "mean": 0.0,
+      "maximum": 0
+     },
+     "driver": {
+      "mean": 531.0,
+      "maximum": 531
+     }
+    },
+    "calls_on_ticks": 1,
+    "writes_on_ticks": 28,
+    "events": {
+     "0": 1
+    }
+   },
+   "natural": {
+    "publications": 234,
+    "observations": [
+     "STATE maxActiveShotY=207 events=00=227,02=4,04=1,10=1 observedHUD=s0-r3-p0=211,s100-r2-p0=21,s100-r2-p2=1",
+     "G3 hudInkSamples=364 maxVisibleShotY=-1 injectedInk=0 completeTickWraps=0",
+     "RESOURCE minStack=01ec valueDepth=4 DMA513=143 DMA514=91 NMIcycles=98..98 RTIchecked=247",
+     "RESULT natural scenes=1 updates=233 publications=234 clean=233 exchanges=0 equal=0 unequal=0 static=1537 pictures=237 pixels=20619 criticalPixels=0 lateNMI=0 lateImages=0 naturalLate=0 naturalBeforeClear=0 multiFrame=0 frozenFrames=4"
+    ],
+    "calls": 234,
+    "hud_writes": 6552,
+    "separate_scene_writes": 28,
+    "vblank_min": 1043,
+    "net": {
+     "n": 233,
+     "mean": 16683.45,
+     "median": 14854,
+     "p90": 21192,
+     "maximum": 27506,
+     "above_29780": 0
+    },
+    "intervals": {
+     "1": 233
+    },
+    "hz": 60.0,
+    "over": [],
+    "components": {
+     "game": {
+      "mean": 184.0,
+      "maximum": 184
+     },
+     "player": {
+      "mean": 1253.54,
+      "maximum": 1608
+     },
+     "actors": {
+      "mean": 2242.97,
+      "maximum": 8262
+     },
+     "sight": {
+      "mean": 574.61,
+      "maximum": 607
+     },
+     "shots": {
+      "mean": 2107.27,
+      "maximum": 7882
+     },
+     "contacts": {
+      "mean": 2367.51,
+      "maximum": 2452
+     },
+     "effect": {
+      "mean": 109.39,
+      "maximum": 143
+     },
+     "camera": {
+      "mean": 1457.0,
+      "maximum": 1457
+     },
+     "prepare": {
+      "mean": 0.0,
+      "maximum": 0
+     },
+     "oam": {
+      "mean": 3092.67,
+      "maximum": 3294
+     },
+     "hud": {
+      "mean": 1620.1,
+      "maximum": 1890
+     },
+     "wait": {
+      "mean": 13073.07,
+      "maximum": 16007
+     },
+     "nmi": {
+      "mean": 98.0,
+      "maximum": 98
+     },
+     "dma": {
+      "mean": 531.39,
+      "maximum": 532
+     },
+     "transfer": {
+      "mean": 0.0,
+      "maximum": 0
+     },
+     "scroll": {
+      "mean": 30.0,
+      "maximum": 30
+     },
+     "commit": {
+      "mean": 505.0,
+      "maximum": 505
+     },
+     "delay": {
+      "mean": 0.0,
+      "maximum": 0
+     },
+     "driver": {
+      "mean": 510.0,
+      "maximum": 510
+     }
+    },
+    "calls_on_ticks": 233,
+    "writes_on_ticks": 6524,
+    "events": {
+     "0": 227,
+     "2": 4,
+     "4": 1,
+     "16": 1
+    }
+   },
+   "journey": {
+    "publications": 540,
+    "observations": [
+     "STATE maxActiveShotY=207 events=00=518,01=10,02=8,04=2,24=1 observedHUD=s0-r3-p0=194,s100-r2-p0=75,s200-r1-p0=269,s300-r0-p1=1",
+     "G3 hudInkSamples=846 maxVisibleShotY=207 injectedInk=0 completeTickWraps=2",
+     "RESOURCE minStack=01ec valueDepth=4 DMA513=256 DMA514=284 NMIcycles=98..98 RTIchecked=556",
+     "RESULT journey scenes=1 updates=539 publications=540 clean=523 exchanges=16 equal=14 unequal=2 static=1537 pictures=546 pixels=47494 criticalPixels=0 lateNMI=0 lateImages=0 naturalLate=3 naturalBeforeClear=3 multiFrame=3 frozenFrames=4"
+    ],
+    "calls": 540,
+    "hud_writes": 15120,
+    "separate_scene_writes": 28,
+    "vblank_min": 501,
+    "net": {
+     "n": 539,
+     "mean": 20345.95,
+     "median": 19427,
+     "p90": 24968,
+     "maximum": 33863,
+     "above_29780": 3
+    },
+    "intervals": {
+     "1": 536,
+     "2": 3
+    },
+    "hz": 59.67,
+    "over": [
+     "tick161",
+     "tick177",
+     "tick193"
+    ],
+    "components": {
+     "game": {
+      "mean": 184.0,
+      "maximum": 184
+     },
+     "player": {
+      "mean": 1569.17,
+      "maximum": 2115
+     },
+     "actors": {
+      "mean": 1684.65,
+      "maximum": 8221
+     },
+     "sight": {
+      "mean": 503.74,
+      "maximum": 607
+     },
+     "shots": {
+      "mean": 6078.16,
+      "maximum": 13314
+     },
+     "contacts": {
+      "mean": 1653.13,
+      "maximum": 2453
+     },
+     "effect": {
+      "mean": 109.79,
+      "maximum": 143
+     },
+     "camera": {
+      "mean": 1446.61,
+      "maximum": 1457
+     },
+     "prepare": {
+      "mean": 182.12,
+      "maximum": 6136
+     },
+     "oam": {
+      "mean": 3310.35,
+      "maximum": 3778
+     },
+     "hud": {
+      "mean": 1932.56,
+      "maximum": 2482
+     },
+     "wait": {
+      "mean": 9576.33,
+      "maximum": 29449
+     },
+     "nmi": {
+      "mean": 98.55,
+      "maximum": 196
+     },
+     "dma": {
+      "mean": 531.53,
+      "maximum": 532
+     },
+     "transfer": {
+      "mean": 15.97,
+      "maximum": 538
+     },
+     "scroll": {
+      "mean": 30.0,
+      "maximum": 30
+     },
+     "commit": {
+      "mean": 505.0,
+      "maximum": 505
+     },
+     "delay": {
+      "mean": 0.0,
+      "maximum": 0
+     },
+     "driver": {
+      "mean": 510.62,
+      "maximum": 531
+     }
+    },
+    "calls_on_ticks": 539,
+    "writes_on_ticks": 15092,
+    "events": {
+     "0": 518,
+     "1": 10,
+     "2": 8,
+     "4": 2,
+     "36": 1
+    }
+   },
+   "fixture": {
+    "publications": 1030,
+    "observations": [
+     "STATE maxActiveShotY=-1 events= observedHUD=",
+     "G3 hudInkSamples=640 maxVisibleShotY=205 injectedInk=0 completeTickWraps=4",
+     "RESOURCE minStack=01ea valueDepth=2 DMA513=445 DMA514=585 NMIcycles=98..98 RTIchecked=1059",
+     "RESULT fixture scenes=2 updates=1028 publications=1030 clean=996 exchanges=32 equal=28 unequal=4 static=1537 pictures=1039 pixels=90244 criticalPixels=24 lateNMI=6 lateImages=6 naturalLate=0 naturalBeforeClear=0 multiFrame=1 frozenFrames=4"
+    ],
+    "calls": 1030,
+    "hud_writes": 28840,
+    "separate_scene_writes": 56,
+    "vblank_min": 500
+   },
+   "collision": {
+    "publications": 3,
+    "observations": [
+     "STATE maxActiveShotY=-1 events=1d=1 observedHUD=s12445-r2-p2=1",
+     "G3 hudInkSamples=332 maxVisibleShotY=-1 injectedInk=0 completeTickWraps=0",
+     "RESOURCE minStack=01ea valueDepth=4 DMA513=0 DMA514=3 NMIcycles=98..98 RTIchecked=22",
+     "RESULT collision scenes=1 updates=2 publications=3 clean=2 exchanges=0 equal=0 unequal=0 static=1537 pictures=12 pixels=1044 criticalPixels=0 lateNMI=6 lateImages=6 naturalLate=0 naturalBeforeClear=0 multiFrame=1 frozenFrames=4"
+    ],
+    "calls": 3,
+    "hud_writes": 84,
+    "separate_scene_writes": 28,
+    "vblank_min": 1039,
+    "net": {
+     "n": 1,
+     "mean": 195909.0,
+     "median": 195909,
+     "p90": 195909,
+     "maximum": 195909,
+     "above_29780": 1
+    },
+    "intervals": {
+     "7": 1
+    },
+    "hz": 8.57,
+    "over": [
+     "tick2"
+    ],
+    "components": {
+     "game": {
+      "mean": 184.0,
+      "maximum": 184
+     },
+     "player": {
+      "mean": 1608.0,
+      "maximum": 1608
+     },
+     "actors": {
+      "mean": 3171.0,
+      "maximum": 3171
+     },
+     "sight": {
+      "mean": 663.0,
+      "maximum": 663
+     },
+     "shots": {
+      "mean": 1970.0,
+      "maximum": 1970
+     },
+     "contacts": {
+      "mean": 1541.0,
+      "maximum": 1541
+     },
+     "effect": {
+      "mean": 63.0,
+      "maximum": 63
+     },
+     "camera": {
+      "mean": 1457.0,
+      "maximum": 1457
+     },
+     "prepare": {
+      "mean": 0.0,
+      "maximum": 0
+     },
+     "oam": {
+      "mean": 2732.0,
+      "maximum": 2732
+     },
+     "hud": {
+      "mean": 4916.0,
+      "maximum": 4916
+     },
+     "wait": {
+      "mean": 12553.0,
+      "maximum": 12553
+     },
+     "nmi": {
+      "mean": 686.0,
+      "maximum": 686
+     },
+     "dma": {
+      "mean": 532.0,
+      "maximum": 532
+     },
+     "transfer": {
+      "mean": 0.0,
+      "maximum": 0
+     },
+     "scroll": {
+      "mean": 30.0,
+      "maximum": 30
+     },
+     "commit": {
+      "mean": 505.0,
+      "maximum": 505
+     },
+     "delay": {
+      "mean": 175335.0,
+      "maximum": 175335
+     },
+     "driver": {
+      "mean": 516.0,
+      "maximum": 516
+     }
+    },
+    "calls_on_ticks": 1,
+    "writes_on_ticks": 28,
+    "events": {
+     "29": 1
+    }
+   }
+  },
+  "ally_only": {
+   "publications": 4,
+   "observations": [
+    "STATE maxActiveShotY=-1 events=00=1,08=1 observedHUD=s0-r3-p0=2",
+    "G3 hudInkSamples=128 maxVisibleShotY=-1 injectedInk=0 completeTickWraps=0",
+    "RESOURCE minStack=01ea valueDepth=4 DMA513=1 DMA514=3 NMIcycles=98..98 RTIchecked=17",
+    "RESULT peak scenes=1 updates=3 publications=4 clean=3 exchanges=0 equal=0 unequal=0 static=1537 pictures=7 pixels=609 criticalPixels=0 lateNMI=0 lateImages=0 naturalLate=0 naturalBeforeClear=0 multiFrame=0 frozenFrames=4"
+   ],
+   "calls": 4,
+   "hud_writes": 112,
+   "separate_scene_writes": 28,
+   "vblank_min": 1039,
+   "net": {
+    "n": 2,
+    "mean": 15102.0,
+    "median": 13179,
+    "p90": 13179,
+    "maximum": 17025,
+    "above_29780": 0
+   },
+   "intervals": {
+    "1": 2
+   },
+   "hz": 60.0,
+   "over": [],
+   "components": {
+    "game": {
+     "mean": 184.0,
+     "maximum": 184
+    },
+    "player": {
+     "mean": 1583.0,
+     "maximum": 1608
+    },
+    "actors": {
+     "mean": 2943.5,
+     "maximum": 4398
+    },
+    "sight": {
+     "mean": 333.0,
+     "maximum": 607
+    },
+    "shots": {
+     "mean": 624.0,
+     "maximum": 624
+    },
+    "contacts": {
+     "mean": 1684.5,
+     "maximum": 1861
+    },
+    "effect": {
+     "mean": 102.0,
+     "maximum": 109
+    },
+    "camera": {
+     "mean": 1457.0,
+     "maximum": 1457
+    },
+    "prepare": {
+     "mean": 0.0,
+     "maximum": 0
+    },
+    "oam": {
+     "mean": 2924.0,
+     "maximum": 2924
+    },
+    "hud": {
+     "mean": 1592.0,
+     "maximum": 1592
+    },
+    "wait": {
+     "mean": 14676.0,
+     "maximum": 16601
+    },
+    "nmi": {
+     "mean": 98.0,
+     "maximum": 98
+    },
+    "dma": {
+     "mean": 532.0,
+     "maximum": 532
+    },
+    "transfer": {
+     "mean": 0.0,
+     "maximum": 0
+    },
+    "scroll": {
+     "mean": 30.0,
+     "maximum": 30
+    },
+    "commit": {
+     "mean": 505.0,
+     "maximum": 505
+    },
+    "delay": {
+     "mean": 0.0,
+     "maximum": 0
+    },
+    "driver": {
+     "mean": 510.0,
+     "maximum": 510
+    }
+   },
+   "calls_on_ticks": 2,
+   "writes_on_ticks": 56,
+   "events": {
+    "8": 1,
+    "0": 1
+   },
+   "hud": [
+    {
+     "tag": "init1",
+     "event": -1,
+     "hudcalls": 1,
+     "hudwrites": 28,
+     "display": "0/3/0"
+    },
+    {
+     "tag": "probe1",
+     "event": -1,
+     "hudcalls": 1,
+     "hudwrites": 28,
+     "display": "0/3/0"
+    },
+    {
+     "tag": "tick2",
+     "event": 8,
+     "hudcalls": 1,
+     "hudwrites": 28,
+     "display": "0/3/0"
+    },
+    {
+     "tag": "tick3",
+     "event": 0,
+     "hudcalls": 1,
+     "hudwrites": 28,
+     "display": "0/3/0"
+    }
+   ],
+   "rom_sha256": "d4dc97d3ba52315d91bc83cd732638980ceede96d0567f834d2b88881a40c8b9"
+  },
+  "fire": {
+   "right-down": {
+    "updates": 22,
+    "samples": 23,
+    "trace_sha256": "f96368e861824f9794dc97d3de70d9f4eadf96be192ed7d30c83bc3ce0ad45dd",
+    "player_edges": 0,
+    "player_events": 0,
+    "ally_events": 0,
+    "horizontal_to_down": [
+     21
+    ]
+   },
+   "left-down": {
+    "updates": 20,
+    "samples": 21,
+    "trace_sha256": "1e7bf3cc79923caf557b34bfeac6ab7c5b4f7319a8ad179415265868b005abcc",
+    "player_edges": 0,
+    "player_events": 0,
+    "ally_events": 0,
+    "horizontal_to_down": [
+     19
+    ]
+   },
+   "fresh-held": {
+    "updates": 22,
+    "samples": 23,
+    "trace_sha256": "ea13e6d7f8ce1fc678262a7c377a2476dcdc42c447a5cacc6aa8d49859077b08",
+    "player_edges": 1,
+    "player_events": 1,
+    "ally_events": 0,
+    "horizontal_to_down": [
+     19
+    ]
+   },
+   "already-held": {
+    "updates": 21,
+    "samples": 22,
+    "trace_sha256": "6ffe2f1c9dc21cce409f60285c79df47a034a9c0eb470e9522af0c03454a4b3c",
+    "player_edges": 1,
+    "player_events": 1,
+    "ally_events": 0,
+    "horizontal_to_down": [
+     19
+    ]
+   }
+  },
+  "resources": {
+   "raw": {
+    "bytes": 11205,
+    "sha256": "74f9004f214dc0e553c53a2982a00ec24653a62d8e67646da84dbc16d4a5aa7d",
+    "segments": {
+     "ZEROPAGE": 108,
+     "ENTRY": 17,
+     "CODE": 11083,
+     "RODATA": 105,
+     "BSS": 29323
+    }
+   },
+   "sim6502": {
+    "bytes": 11735,
+    "sha256": "ecc796753a21d9fd95a9e3b102a24fb9437ded23c5948c3b72194ef48563e382",
+    "segments": {
+     "EXEHDR": 12,
+     "ZEROPAGE": 134,
+     "STARTUP": 29,
+     "ONCE": 12,
+     "CODE": 11504,
+     "RODATA": 107,
+     "DATA": 71,
+     "BSS": 29323
+    }
+   },
+   "nes_compile_cycles": 5847644,
+   "smallest_successful_limit": 5847645,
+   "nes_compile_min_s": 213
+  }
+ },
+ "candidate": {
+  "products": {
+   "play": {
+    "arena_bytes": 8445,
+    "source_bytes": 18438,
+    "procedures": 56,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "76391b70c9c03642d497f06ec94fcfb65ad9179890ebc9bea6f4b551c8d3ea8b",
+    "rom_sha256": "a128f5913827af5b01d3218a1dd126713a0acba1ee530f9f80b6d3af15cfc103",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      11795,
+      9670
+     ],
+     "HOST_RODATA": [
+      11796,
+      11890,
+      95
+     ],
+     "HOST_BSS": [
+      11891,
+      16117,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   },
+   "metadata": {
+    "arena_bytes": 8659,
+    "source_bytes": 18987,
+    "procedures": 59,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "7ae5b7839b068313b1346b1798a0c838097ffcb3be47a860364be5ba2a6c3eef",
+    "rom_sha256": "267f398a7b3a3a344cde714121926101f881e0092768606511986565e59eedd0",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      11795,
+      9670
+     ],
+     "HOST_RODATA": [
+      11796,
+      11890,
+      95
+     ],
+     "HOST_BSS": [
+      11891,
+      16117,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   },
+   "peak": {
+    "arena_bytes": 9180,
+    "source_bytes": 19237,
+    "procedures": 59,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "1f5006a321bc7d74a480a1866d6c9510fa4c15779a157146c140c0276346b58d",
+    "rom_sha256": "9be244b8f0ebb46659e598a093308670c076ee02b0e7b0b4ab3d266ba655ae00",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      11795,
+      9670
+     ],
+     "HOST_RODATA": [
+      11796,
+      11890,
+      95
+     ],
+     "HOST_BSS": [
+      11891,
+      16117,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   },
+   "fixture": {
+    "arena_bytes": 9484,
+    "source_bytes": 19465,
+    "procedures": 59,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "3f376a6f5870f3c28fd018557dce6125231ae0c8b890acfcce17ae8c8bec8fb6",
+    "rom_sha256": "df7d53de0bc4608d941a7e4700d813183ecba96cf4e4ccf3c644fdfa7e6ca2f5",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      11795,
+      9670
+     ],
+     "HOST_RODATA": [
+      11796,
+      11890,
+      95
+     ],
+     "HOST_BSS": [
+      11891,
+      16117,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   },
+   "collision": {
+    "arena_bytes": 8894,
+    "source_bytes": 19090,
+    "procedures": 59,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "0f43bdc0bd784a300c46420b55813e68af24a1bd22209f804f05acc1ff645a06",
+    "rom_sha256": "93704e9d6f374b6ffe569c227542911f447c6f455d2fc7e3f1e89436358bd9a8",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      11795,
+      9670
+     ],
+     "HOST_RODATA": [
+      11796,
+      11890,
+      95
+     ],
+     "HOST_BSS": [
+      11891,
+      16117,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   },
+   "map-only": {
+    "arena_bytes": 13453,
+    "source_bytes": 27202,
+    "procedures": 56,
+    "static_columns": 3,
+    "integer_names": 55,
+    "source_sha256": "54168423b243ef61b836cf3eac81f854009c5c5eef78b4a60a98967704934277",
+    "rom_sha256": "9ac11ee363bd2a912bfe596382e0ca3041178166ba42295c3100697a2053e202",
+    "chr_sha256": "7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5",
+    "segments": {
+     "ZEROPAGE": [
+      0,
+      107,
+      108
+     ],
+     "TARGET_BSS": [
+      768,
+      1294,
+      527
+     ],
+     "HOST_ENTRY": [
+      2048,
+      2125,
+      78
+     ],
+     "HOST_CODE": [
+      2126,
+      11795,
+      9670
+     ],
+     "HOST_RODATA": [
+      11796,
+      11890,
+      95
+     ],
+     "HOST_BSS": [
+      11891,
+      16117,
+      4227
+     ],
+     "TARGET_CODE": [
+      32768,
+      34303,
+      1536
+     ],
+     "TARGET_RODATA": [
+      34304,
+      34313,
+      10
+     ],
+     "ARENA": [
+      40954,
+      65529,
+      24576
+     ]
+    }
+   }
+  },
+  "routes": {
+   "peak": {
+    "publications": 3,
+    "observations": [
+     "STATE maxActiveShotY=180 events=00=1 observedHUD=s0-r3-p0=1",
+     "G3 hudInkSamples=256 maxVisibleShotY=180 injectedInk=0 completeTickWraps=0",
+     "RESOURCE minStack=01ea valueDepth=4 DMA513=0 DMA514=3 NMIcycles=98..98 RTIchecked=17",
+     "RESULT peak scenes=1 updates=2 publications=3 clean=1 exchanges=1 equal=0 unequal=1 static=1537 pictures=7 pixels=609 criticalPixels=0 lateNMI=0 lateImages=0 naturalLate=0 naturalBeforeClear=0 multiFrame=1 frozenFrames=4"
+    ],
+    "calls": 2,
+    "hud_writes": 56,
+    "separate_scene_writes": 28,
+    "vblank_min": 507,
+    "net": {
+     "n": 1,
+     "mean": 37722.0,
+     "median": 37722,
+     "p90": 37722,
+     "maximum": 37722,
+     "above_29780": 1
+    },
+    "intervals": {
+     "2": 1
+    },
+    "hz": 30.0,
+    "over": [
+     "tick2"
+    ],
+    "components": {
+     "game": {
+      "mean": 184.0,
+      "maximum": 184
+     },
+     "player": {
+      "mean": 1576.0,
+      "maximum": 1576
+     },
+     "actors": {
+      "mean": 7991.0,
+      "maximum": 7991
+     },
+     "sight": {
+      "mean": 607.0,
+      "maximum": 607
+     },
+     "shots": {
+      "mean": 11200.0,
+      "maximum": 11200
+     },
+     "contacts": {
+      "mean": 2422.0,
+      "maximum": 2422
+     },
+     "effect": {
+      "mean": 109.0,
+      "maximum": 109
+     },
+     "camera": {
+      "mean": 1437.0,
+      "maximum": 1437
+     },
+     "prepare": {
+      "mean": 6135.0,
+      "maximum": 6135
+     },
+     "oam": {
+      "mean": 3718.0,
+      "maximum": 3718
+     },
+     "hud": {
+      "mean": 0.0,
+      "maximum": 0
+     },
+     "wait": {
+      "mean": 22376.0,
+      "maximum": 22376
+     },
+     "nmi": {
+      "mean": 196.0,
+      "maximum": 196
+     },
+     "dma": {
+      "mean": 532.0,
+      "maximum": 532
+     },
+     "transfer": {
+      "mean": 538.0,
+      "maximum": 538
+     },
+     "scroll": {
+      "mean": 30.0,
+      "maximum": 30
+     },
+     "commit": {
+      "mean": 505.0,
+      "maximum": 505
+     },
+     "delay": {
+      "mean": 0.0,
+      "maximum": 0
+     },
+     "driver": {
+      "mean": 542.0,
+      "maximum": 542
+     }
+    },
+    "calls_on_ticks": 0,
+    "writes_on_ticks": 0,
+    "events": {
+     "0": 1
+    }
+   },
+   "natural": {
+    "publications": 234,
+    "observations": [
+     "STATE maxActiveShotY=207 events=00=227,02=4,04=1,10=1 observedHUD=s0-r3-p0=211,s100-r2-p0=21,s100-r2-p2=1",
+     "G3 hudInkSamples=364 maxVisibleShotY=-1 injectedInk=0 completeTickWraps=0",
+     "RESOURCE minStack=01ec valueDepth=4 DMA513=100 DMA514=134 NMIcycles=98..98 RTIchecked=247",
+     "RESULT natural scenes=1 updates=233 publications=234 clean=233 exchanges=0 equal=0 unequal=0 static=1537 pictures=237 pixels=20619 criticalPixels=0 lateNMI=0 lateImages=0 naturalLate=0 naturalBeforeClear=0 multiFrame=0 frozenFrames=4"
+    ],
+    "calls": 3,
+    "hud_writes": 84,
+    "separate_scene_writes": 28,
+    "vblank_min": 1043,
+    "net": {
+     "n": 233,
+     "mean": 15090.76,
+     "median": 13274,
+     "p90": 19611,
+     "maximum": 25926,
+     "above_29780": 0
+    },
+    "intervals": {
+     "1": 233
+    },
+    "hz": 60.0,
+    "over": [],
+    "components": {
+     "game": {
+      "mean": 184.0,
+      "maximum": 184
+     },
+     "player": {
+      "mean": 1253.54,
+      "maximum": 1608
+     },
+     "actors": {
+      "mean": 2242.97,
+      "maximum": 8262
+     },
+     "sight": {
+      "mean": 574.61,
+      "maximum": 607
+     },
+     "shots": {
+      "mean": 2107.27,
+      "maximum": 7882
+     },
+     "contacts": {
+      "mean": 2367.51,
+      "maximum": 2452
+     },
+     "effect": {
+      "mean": 109.39,
+      "maximum": 143
+     },
+     "camera": {
+      "mean": 1457.0,
+      "maximum": 1457
+     },
+     "prepare": {
+      "mean": 0.0,
+      "maximum": 0
+     },
+     "oam": {
+      "mean": 3092.67,
+      "maximum": 3294
+     },
+     "hud": {
+      "mean": 16.18,
+      "maximum": 1890
+     },
+     "wait": {
+      "mean": 14665.76,
+      "maximum": 17734
+     },
+     "nmi": {
+      "mean": 98.0,
+      "maximum": 98
+     },
+     "dma": {
+      "mean": 531.58,
+      "maximum": 532
+     },
+     "transfer": {
+      "mean": 0.0,
+      "maximum": 0
+     },
+     "scroll": {
+      "mean": 30.0,
+      "maximum": 30
+     },
+     "commit": {
+      "mean": 505.0,
+      "maximum": 505
+     },
+     "delay": {
+      "mean": 0.0,
+      "maximum": 0
+     },
+     "driver": {
+      "mean": 521.03,
+      "maximum": 525
+     }
+    },
+    "calls_on_ticks": 2,
+    "writes_on_ticks": 56,
+    "events": {
+     "0": 227,
+     "2": 4,
+     "4": 1,
+     "16": 1
+    }
+   },
+   "journey": {
+    "publications": 540,
+    "observations": [
+     "STATE maxActiveShotY=207 events=00=518,01=10,02=8,04=2,24=1 observedHUD=s0-r3-p0=194,s100-r2-p0=75,s200-r1-p0=269,s300-r0-p1=1",
+     "G3 hudInkSamples=846 maxVisibleShotY=207 injectedInk=0 completeTickWraps=2",
+     "RESOURCE minStack=01ec valueDepth=4 DMA513=288 DMA514=252 NMIcycles=98..98 RTIchecked=555",
+     "RESULT journey scenes=1 updates=539 publications=540 clean=523 exchanges=16 equal=14 unequal=2 static=1537 pictures=545 pixels=47407 criticalPixels=0 lateNMI=0 lateImages=0 naturalLate=2 naturalBeforeClear=2 multiFrame=2 frozenFrames=4"
+    ],
+    "calls": 4,
+    "hud_writes": 112,
+    "separate_scene_writes": 28,
+    "vblank_min": 498,
+    "net": {
+     "n": 539,
+     "mean": 18436.34,
+     "median": 17720,
+     "p90": 22793,
+     "maximum": 32282,
+     "above_29780": 2
+    },
+    "intervals": {
+     "1": 537,
+     "2": 2
+    },
+    "hz": 59.78,
+    "over": [
+     "tick177",
+     "tick193"
+    ],
+    "components": {
+     "game": {
+      "mean": 184.0,
+      "maximum": 184
+     },
+     "player": {
+      "mean": 1569.17,
+      "maximum": 2115
+     },
+     "actors": {
+      "mean": 1684.65,
+      "maximum": 8221
+     },
+     "sight": {
+      "mean": 503.74,
+      "maximum": 607
+     },
+     "shots": {
+      "mean": 6078.16,
+      "maximum": 13314
+     },
+     "contacts": {
+      "mean": 1653.13,
+      "maximum": 2453
+     },
+     "effect": {
+      "mean": 109.79,
+      "maximum": 143
+     },
+     "camera": {
+      "mean": 1446.61,
+      "maximum": 1457
+     },
+     "prepare": {
+      "mean": 182.12,
+      "maximum": 6136
+     },
+     "oam": {
+      "mean": 3310.35,
+      "maximum": 3778
+     },
+     "hud": {
+      "mean": 12.17,
+      "maximum": 2482
+     },
+     "wait": {
+      "mean": 11430.67,
+      "maximum": 27337
+     },
+     "nmi": {
+      "mean": 98.36,
+      "maximum": 196
+     },
+     "dma": {
+      "mean": 531.47,
+      "maximum": 532
+     },
+     "transfer": {
+      "mean": 15.97,
+      "maximum": 538
+     },
+     "scroll": {
+      "mean": 30.0,
+      "maximum": 30
+     },
+     "commit": {
+      "mean": 505.0,
+      "maximum": 505
+     },
+     "delay": {
+      "mean": 0.0,
+      "maximum": 0
+     },
+     "driver": {
+      "mean": 521.65,
+      "maximum": 542
+     }
+    },
+    "calls_on_ticks": 3,
+    "writes_on_ticks": 84,
+    "events": {
+     "0": 518,
+     "1": 10,
+     "2": 8,
+     "4": 2,
+     "36": 1
+    }
+   },
+   "fixture": {
+    "publications": 1030,
+    "observations": [
+     "STATE maxActiveShotY=-1 events= observedHUD=",
+     "G3 hudInkSamples=640 maxVisibleShotY=205 injectedInk=0 completeTickWraps=4",
+     "RESOURCE minStack=01ea valueDepth=2 DMA513=445 DMA514=585 NMIcycles=98..98 RTIchecked=1059",
+     "RESULT fixture scenes=2 updates=1028 publications=1030 clean=996 exchanges=32 equal=28 unequal=4 static=1537 pictures=1039 pixels=90244 criticalPixels=24 lateNMI=6 lateImages=6 naturalLate=0 naturalBeforeClear=0 multiFrame=1 frozenFrames=4"
+    ],
+    "calls": 1030,
+    "hud_writes": 28840,
+    "separate_scene_writes": 56,
+    "vblank_min": 500
+   },
+   "collision": {
+    "publications": 3,
+    "observations": [
+     "STATE maxActiveShotY=-1 events=1d=1 observedHUD=s12445-r2-p2=1",
+     "G3 hudInkSamples=332 maxVisibleShotY=-1 injectedInk=0 completeTickWraps=0",
+     "RESOURCE minStack=01ea valueDepth=4 DMA513=1 DMA514=2 NMIcycles=98..98 RTIchecked=22",
+     "RESULT collision scenes=1 updates=2 publications=3 clean=2 exchanges=0 equal=0 unequal=0 static=1537 pictures=12 pixels=1044 criticalPixels=0 lateNMI=6 lateImages=6 naturalLate=0 naturalBeforeClear=0 multiFrame=1 frozenFrames=4"
+    ],
+    "calls": 3,
+    "hud_writes": 84,
+    "separate_scene_writes": 28,
+    "vblank_min": 1039,
+    "net": {
+     "n": 1,
+     "mean": 195923.0,
+     "median": 195923,
+     "p90": 195923,
+     "maximum": 195923,
+     "above_29780": 1
+    },
+    "intervals": {
+     "7": 1
+    },
+    "hz": 8.57,
+    "over": [
+     "tick2"
+    ],
+    "components": {
+     "game": {
+      "mean": 184.0,
+      "maximum": 184
+     },
+     "player": {
+      "mean": 1608.0,
+      "maximum": 1608
+     },
+     "actors": {
+      "mean": 3171.0,
+      "maximum": 3171
+     },
+     "sight": {
+      "mean": 663.0,
+      "maximum": 663
+     },
+     "shots": {
+      "mean": 1970.0,
+      "maximum": 1970
+     },
+     "contacts": {
+      "mean": 1541.0,
+      "maximum": 1541
+     },
+     "effect": {
+      "mean": 63.0,
+      "maximum": 63
+     },
+     "camera": {
+      "mean": 1457.0,
+      "maximum": 1457
+     },
+     "prepare": {
+      "mean": 0.0,
+      "maximum": 0
+     },
+     "oam": {
+      "mean": 2732.0,
+      "maximum": 2732
+     },
+     "hud": {
+      "mean": 4916.0,
+      "maximum": 4916
+     },
+     "wait": {
+      "mean": 12531.0,
+      "maximum": 12531
+     },
+     "nmi": {
+      "mean": 686.0,
+      "maximum": 686
+     },
+     "dma": {
+      "mean": 531.0,
+      "maximum": 531
+     },
+     "transfer": {
+      "mean": 0.0,
+      "maximum": 0
+     },
+     "scroll": {
+      "mean": 30.0,
+      "maximum": 30
+     },
+     "commit": {
+      "mean": 505.0,
+      "maximum": 505
+     },
+     "delay": {
+      "mean": 175335.0,
+      "maximum": 175335
+     },
+     "driver": {
+      "mean": 531.0,
+      "maximum": 531
+     }
+    },
+    "calls_on_ticks": 1,
+    "writes_on_ticks": 28,
+    "events": {
+     "29": 1
+    }
+   }
+  },
+  "ally_only": {
+   "publications": 4,
+   "observations": [
+    "STATE maxActiveShotY=-1 events=00=1,08=1 observedHUD=s0-r3-p0=2",
+    "G3 hudInkSamples=128 maxVisibleShotY=-1 injectedInk=0 completeTickWraps=0",
+    "RESOURCE minStack=01ea valueDepth=4 DMA513=2 DMA514=2 NMIcycles=98..98 RTIchecked=17",
+    "RESULT peak scenes=1 updates=3 publications=4 clean=3 exchanges=0 equal=0 unequal=0 static=1537 pictures=7 pixels=609 criticalPixels=0 lateNMI=0 lateImages=0 naturalLate=0 naturalBeforeClear=0 multiFrame=0 frozenFrames=4"
+   ],
+   "calls": 2,
+   "hud_writes": 56,
+   "separate_scene_writes": 28,
+   "vblank_min": 1039,
+   "net": {
+    "n": 2,
+    "mean": 13520.5,
+    "median": 11598,
+    "p90": 11598,
+    "maximum": 15443,
+    "above_29780": 0
+   },
+   "intervals": {
+    "1": 2
+   },
+   "hz": 60.0,
+   "over": [],
+   "components": {
+    "game": {
+     "mean": 184.0,
+     "maximum": 184
+    },
+    "player": {
+     "mean": 1583.0,
+     "maximum": 1608
+    },
+    "actors": {
+     "mean": 2943.5,
+     "maximum": 4398
+    },
+    "sight": {
+     "mean": 333.0,
+     "maximum": 607
+    },
+    "shots": {
+     "mean": 624.0,
+     "maximum": 624
+    },
+    "contacts": {
+     "mean": 1684.5,
+     "maximum": 1861
+    },
+    "effect": {
+     "mean": 102.0,
+     "maximum": 109
+    },
+    "camera": {
+     "mean": 1457.0,
+     "maximum": 1457
+    },
+    "prepare": {
+     "mean": 0.0,
+     "maximum": 0
+    },
+    "oam": {
+     "mean": 2924.0,
+     "maximum": 2924
+    },
+    "hud": {
+     "mean": 0.0,
+     "maximum": 0
+    },
+    "wait": {
+     "mean": 16254.5,
+     "maximum": 18174
+    },
+    "nmi": {
+     "mean": 98.0,
+     "maximum": 98
+    },
+    "dma": {
+     "mean": 531.5,
+     "maximum": 532
+    },
+    "transfer": {
+     "mean": 0.0,
+     "maximum": 0
+    },
+    "scroll": {
+     "mean": 30.0,
+     "maximum": 30
+    },
+    "commit": {
+     "mean": 505.0,
+     "maximum": 505
+    },
+    "delay": {
+     "mean": 0.0,
+     "maximum": 0
+    },
+    "driver": {
+     "mean": 521.0,
+     "maximum": 521
+    }
+   },
+   "calls_on_ticks": 0,
+   "writes_on_ticks": 0,
+   "events": {
+    "8": 1,
+    "0": 1
+   },
+   "hud": [
+    {
+     "tag": "init1",
+     "event": -1,
+     "hudcalls": 1,
+     "hudwrites": 28,
+     "display": "0/3/0"
+    },
+    {
+     "tag": "probe1",
+     "event": -1,
+     "hudcalls": 1,
+     "hudwrites": 28,
+     "display": "0/3/0"
+    },
+    {
+     "tag": "tick2",
+     "event": 8,
+     "hudcalls": 0,
+     "hudwrites": 0,
+     "display": "0/3/0"
+    },
+    {
+     "tag": "tick3",
+     "event": 0,
+     "hudcalls": 0,
+     "hudwrites": 0,
+     "display": "0/3/0"
+    }
+   ],
+   "rom_sha256": "9758d9a44ab9a08050128803410ad6d8865c7ede7f258cfea09fa2aa59079d67"
+  },
+  "fire": {
+   "right-down": {
+    "updates": 22,
+    "samples": 23,
+    "trace_sha256": "f96368e861824f9794dc97d3de70d9f4eadf96be192ed7d30c83bc3ce0ad45dd",
+    "player_edges": 0,
+    "player_events": 0,
+    "ally_events": 0,
+    "horizontal_to_down": [
+     21
+    ]
+   },
+   "left-down": {
+    "updates": 20,
+    "samples": 21,
+    "trace_sha256": "1e7bf3cc79923caf557b34bfeac6ab7c5b4f7319a8ad179415265868b005abcc",
+    "player_edges": 0,
+    "player_events": 0,
+    "ally_events": 0,
+    "horizontal_to_down": [
+     19
+    ]
+   },
+   "fresh-held": {
+    "updates": 22,
+    "samples": 23,
+    "trace_sha256": "ea13e6d7f8ce1fc678262a7c377a2476dcdc42c447a5cacc6aa8d49859077b08",
+    "player_edges": 1,
+    "player_events": 1,
+    "ally_events": 0,
+    "horizontal_to_down": [
+     19
+    ]
+   },
+   "already-held": {
+    "updates": 21,
+    "samples": 22,
+    "trace_sha256": "6ffe2f1c9dc21cce409f60285c79df47a034a9c0eb470e9522af0c03454a4b3c",
+    "player_edges": 1,
+    "player_events": 1,
+    "ally_events": 0,
+    "horizontal_to_down": [
+     19
+    ]
+   }
+  },
+  "resources": {
+   "raw": {
+    "bytes": 11205,
+    "sha256": "74f9004f214dc0e553c53a2982a00ec24653a62d8e67646da84dbc16d4a5aa7d",
+    "segments": {
+     "ZEROPAGE": 108,
+     "ENTRY": 17,
+     "CODE": 11083,
+     "RODATA": 105,
+     "BSS": 29323
+    }
+   },
+   "sim6502": {
+    "bytes": 11735,
+    "sha256": "ecc796753a21d9fd95a9e3b102a24fb9437ded23c5948c3b72194ef48563e382",
+    "segments": {
+     "EXEHDR": 12,
+     "ZEROPAGE": 134,
+     "STARTUP": 29,
+     "ONCE": 12,
+     "CODE": 11504,
+     "RODATA": 107,
+     "DATA": 71,
+     "BSS": 29323
+    }
+   },
+   "nes_compile_cycles": 5859749,
+   "smallest_successful_limit": 5859750,
+   "nes_compile_min_s": 213
+  }
+ },
+ "code_check": {
+  "play": {
+   "relocated_existing_jumps": 14,
+   "arena_delta": 14,
+   "removed_stage_call": 48972,
+   "gate": 49162,
+   "moved_probe": null
+  },
+  "metadata": {
+   "relocated_existing_jumps": 30,
+   "arena_delta": 17,
+   "removed_stage_call": 48972,
+   "gate": 49162,
+   "moved_probe": 49249
+  },
+  "peak": {
+   "relocated_existing_jumps": 29,
+   "arena_delta": 17,
+   "removed_stage_call": 48972,
+   "gate": 49162,
+   "moved_probe": 49249
+  },
+  "fixture": {
+   "relocated_existing_jumps": 35,
+   "arena_delta": 17,
+   "removed_stage_call": 48972,
+   "gate": 49162,
+   "moved_probe": 49249
+  },
+  "collision": {
+   "relocated_existing_jumps": 30,
+   "arena_delta": 17,
+   "removed_stage_call": 48972,
+   "gate": 49213,
+   "moved_probe": 49252
+  }
+ },
+ "negative": {
+  "rejected": "HUD calls init1: got 0 expected 1",
+  "kind": "verification"
+ }
+}
