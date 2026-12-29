@@ -19,9 +19,10 @@ resolve_source:
     rts
 @named:
     cmp #T_NAME
-    bne @reg
+    bne source_register
     jsr lookup
     jcc name_error
+resolved_name:
     ldy #2
     lda (ptr),y
     sta src_value
@@ -38,7 +39,7 @@ resolve_source:
     bne operand_error
     lda #O_RAM
     rts
-@reg:
+source_register:
     sec
     sbc #T_A
     cmp #3
@@ -70,7 +71,20 @@ transfer:
     cmp #'='
     jne syntax
     jsr token
+    cmp #T_NAME
+    bne @operand
+    jsr lookup
+    jcc name_error
+    ldy #1
+    lda (ptr),y
+    cmp #T_PROC
+    jeq call_assignment
+    jsr resolved_name
+    jsr check_byte_operand
+    jmp @resolved
+@operand:
     jsr byte_operand
+@resolved:
     sta src_kind
     jsr token
     cmp #';'
@@ -179,6 +193,7 @@ abs_store: .byte $8d,$8e,$8c
 ; Resolve one byte operand and enforce the explicit-old-A rule at its token.
 byte_operand:
     jsr resolve_source
+check_byte_operand:
     cmp #O_IMM
     bne :+
     ldx src_value+1

@@ -25,6 +25,15 @@ operation: .res 1       ; normalized ALU or comparison index
 control_kind: .res 1    ; current condition (if, while, do)
 saved_pc: .res 2        ; local emission scratch, never live across a body
 patch_ptr: .res 2
+; Only live while parsing/emitting one call. Record pointer survives argument lookup.
+call_rec: .res 2
+call_abi: .res 1
+arg_tag: .res 2
+arg_lo: .res 2
+arg_hi: .res 2
+arg_reg: .res 2
+arg_count: .res 1
+arg_index: .res 1
 .segment "CODE"
 .export compiler_entry
 .import __RESET_LOAD__, __RESET_SIZE__, __RUNTIME_LOAD__, __RUNTIME_SIZE__
@@ -320,6 +329,7 @@ proc_lookup:
     lda (ptr),y
     cmp #T_PROC
     jne name_error
+proc_abi_index:
     ldy #0
     lda (ptr),y
     clc
@@ -329,45 +339,59 @@ proc_lookup:
 direct_call:
     jsr save_request         ; keep call token for effect/PRG diagnostics
     jsr proc_lookup
-    iny                      ; I describes existing physical values (no transfer)
-    lda (ptr),y
-    sta src_kind             ; O
+    jsr remember_call
+    jsr expect_semi
+    jsr restore_request
+    jsr check_call
+    jsr emit_call
+    jmp body
+remember_call:
+    sty call_abi
+    lda ptr
+    sta call_rec
+    lda ptr+1
+    sta call_rec+1
+    rts
+; Common contract for the JSR itself (I has no preparation in explicit calls).
+check_call:
+    ldy call_abi
     iny
-    lda (ptr),y              ; C
-    sta dst_kind
+    lda protected
+    eor #$ff
+    and (call_rec),y         ; O must be protected
+    jne operand_error
+    lda (call_rec),y
     iny
-    lda (ptr),y
+    ora (call_rec),y
+    sta rhs_kind             ; O | C
+    lda allowed
+    eor #$ff
+    and rhs_kind
+    jne operand_error
+    lda protected
+    and (call_rec),y         ; no protected clobber
+    jne operand_error
+    rts
+emit_call:
+    ldy call_abi
+    iny
+    iny
+    iny
+    lda (call_rec),y
     cmp #128
     bcs :+
     adc #1                   ; C clear
 :   cmp proc_depth
     bcc :+
     sta proc_depth
-:   ldy #2
-    lda (ptr),y
-    sta dst_addr
-    iny
-    lda (ptr),y
-    sta dst_addr+1
-    jsr expect_semi
-    jsr restore_request
-    lda protected
-    and dst_kind
-    jne operand_error
-    lda protected
-    eor #$ff
-    and src_kind
-    jne operand_error
-    lda allowed
-    eor #$ff
-    sta rhs_kind             ; registers caller did not declare
-    lda src_kind
-    ora dst_kind
-    and rhs_kind
-    jne operand_error
-    lda #$20
-    jsr store_abs
-    jmp body
+:   lda #$20
+    jsr emit_byte
+    ldy #2
+    lda (call_rec),y
+    jsr emit_byte
+    ldy #3
+    lda (call_rec),y
+    jmp emit_byte
 entry_decl:
     lda entry_addr+1
     jne name_error
@@ -445,6 +469,7 @@ complete:
     lda #1
     sta $3f03
 .include "scalar.s"
+.include "call_assignment.s"
 .include "control.s"
 .include "ram.s"
 .include "emit.s"
