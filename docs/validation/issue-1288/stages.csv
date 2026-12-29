@@ -1,0 +1,8 @@
+stage,origin,formal_pr,experiment_task,compiler_resident_delta_B,initial_G3_win_1f_of_539,final_source_win_1f_of_539,final_source_mean_net_cycles,final_source_max_net_cycles
+0,#1290 baseline; endpoints independently replayed in #1288,,,0,0,49,38798.24,72004
+1,merged PR measurement,1290,1190,422,57,228,33544.91,60920
+2,merged PR measurement,1292,1196,788,111,347,28506.68,52114
+3,merged PR measurement,1294,1200,1034,272,425,25376.75,44831
+4,merged PR measurement,1295,1210,1135,364,525,22335.01,37776
+5,merged PR measurement,1297,1218,1177,437,537,19274.57,31587
+6,#1299; endpoints independently replayed in #1288,1299,1232,1248,501,539,16918.14,28608

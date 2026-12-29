@@ -1,0 +1,235 @@
+{
+ "tag": "caad3d7d8d4c28bfa2215e613f5587b0f17682f8",
+ "formal": "5e445526ffc1332d001b037b4516676b8f2ff154",
+ "experimental": "ee778d7cccb27154140a8dc79bae83db88ec8b9a",
+ "formal_experiment_vtlxx_diff": [
+  "crates/vtlxx/6502/README.md",
+  "crates/vtlxx/README.md"
+ ],
+ "unchanged_fixed_blobs": {
+  "maze.vtl": "ec7806b93f5a70a668eb084f4d593c3a9b32a413",
+  "maze.chr": "18a19c76b5930690852746372795850bb03a5609"
+ },
+ "merges": [
+  {
+   "pr": 1290,
+   "base": "0d81643ca0918ad254a7d77dc24beb301c791a8e",
+   "head": "4e65612b210b32f5ba614a00d9985aec1e88949b",
+   "merge": "c5195182671fac78a703d5cd874de36a04d18602",
+   "ci": {
+    "workflow": "Rust",
+    "run": 798,
+    "conclusion": "success"
+   },
+   "review": "https://github.com/kkismd/vtlxx/pull/1290#pullrequestreview-6539272987",
+   "merge_parent": "0d81643ca0918ad254a7d77dc24beb301c791a8e",
+   "head_tree": "6cb8e85c6ea85f44303a5a65e7d265134f0288c3",
+   "merged_tree": "6cb8e85c6ea85f44303a5a65e7d265134f0288c3",
+   "reviewed_vtlxx_subtree": "9e90b1b4267f7900ba8bebfb62b1d3ae9256dae7",
+   "merged_vtlxx_subtree": "9e90b1b4267f7900ba8bebfb62b1d3ae9256dae7",
+   "changed_files": [
+    "crates/vtlxx/6502/README.md",
+    "crates/vtlxx/6502/compiler/emitter.s",
+    "crates/vtlxx/6502/frontend/basic.s",
+    "crates/vtlxx/README.md",
+    "crates/vtlxx/tests/fixtures/sim65/backend_probe.s",
+    "crates/vtlxx/tests/native6502_cli.rs",
+    "crates/vtlxx/tests/sim65_backend.rs",
+    "crates/vtlxx/tests/sim65_frontend.rs"
+   ],
+   "parallel_files": []
+  },
+  {
+   "pr": 1292,
+   "base": "c5195182671fac78a703d5cd874de36a04d18602",
+   "head": "826fcb57995a722609c05b2f170cfd99689ad772",
+   "merge": "75d31084737fb651cf63ab4084882a0a5d3f7443",
+   "ci": {
+    "workflow": "Rust",
+    "run": 801,
+    "conclusion": "success"
+   },
+   "review": "https://github.com/kkismd/vtlxx/pull/1292#pullrequestreview-6539384146",
+   "merge_parent": "6b559af55a25bb76189329c057604dc5e6f9ff60",
+   "head_tree": "6604c1d1adfe36c5865e8b33b7fd1f37ed170bbb",
+   "merged_tree": "efd76239c902fb8483283b0036227fa150dfb0b2",
+   "reviewed_vtlxx_subtree": "82fc93bcac59fbf247051507415127d777a2aa42",
+   "merged_vtlxx_subtree": "82fc93bcac59fbf247051507415127d777a2aa42",
+   "changed_files": [
+    "crates/vtlxx/6502/README.md",
+    "crates/vtlxx/6502/compiler/emitter.s",
+    "crates/vtlxx/6502/frontend/basic.s",
+    "crates/vtlxx/README.md",
+    "crates/vtlxx/tests/fixtures/sim65/backend_probe.s",
+    "crates/vtlxx/tests/native6502_cli.rs",
+    "crates/vtlxx/tests/sim65_backend.rs",
+    "crates/vtlxx/tests/sim65_frontend.rs"
+   ],
+   "parallel_files": [
+    "AGENTS.md",
+    "crates/ugk/README.md",
+    "crates/ugk/src/host.rs",
+    "crates/ugk/src/host_tests.rs",
+    "crates/ugk/src/lib.rs",
+    "crates/ugk/src/main.rs",
+    "crates/ugk/src/output.rs",
+    "crates/ugk/src/product.rs",
+    "crates/ugk/src/source.rs",
+    "crates/ugk/tests/host_asm.rs",
+    "docs/project-instructions.md"
+   ]
+  },
+  {
+   "pr": 1294,
+   "base": "75d31084737fb651cf63ab4084882a0a5d3f7443",
+   "head": "952e02aeaef9d2b01ada23b28802751814a832c1",
+   "merge": "a05a23d7d45e46b90fbbebe385e13d93563c59b8",
+   "ci": {
+    "workflow": "Rust",
+    "run": 806,
+    "conclusion": "success"
+   },
+   "review": "https://github.com/kkismd/vtlxx/pull/1294#pullrequestreview-6539497515",
+   "merge_parent": "4145071f282b220261fc075070f81460adc68226",
+   "head_tree": "90ed5a3bbd5c90d72d74f5f6a2982241940bd3ac",
+   "merged_tree": "81ad5ea74f77004214bb5088ce2fb066f8b2912c",
+   "reviewed_vtlxx_subtree": "43e7b516aa5a69f8409e128cf95e381bc9b5bf9c",
+   "merged_vtlxx_subtree": "43e7b516aa5a69f8409e128cf95e381bc9b5bf9c",
+   "changed_files": [
+    "crates/vtlxx/6502/README.md",
+    "crates/vtlxx/6502/compiler/emitter.s",
+    "crates/vtlxx/6502/frontend/basic.s",
+    "crates/vtlxx/README.md",
+    "crates/vtlxx/tests/fixtures/sim65/backend_probe.s",
+    "crates/vtlxx/tests/native6502_cli.rs",
+    "crates/vtlxx/tests/sim65_backend.rs",
+    "crates/vtlxx/tests/sim65_frontend.rs"
+   ],
+   "parallel_files": [
+    ".github/workflows/ugk.yml",
+    "crates/ugk/README.md",
+    "crates/ugk/asm/adapter.s",
+    "crates/ugk/asm/compiler.cfg",
+    "crates/ugk/asm/front.inc",
+    "crates/ugk/asm/lexer.s",
+    "crates/ugk/asm/work.s",
+    "crates/ugk/tests/asm/front.s",
+    "crates/ugk/tests/asm/front_cases.rs",
+    "crates/ugk/tests/host_asm.rs"
+   ]
+  },
+  {
+   "pr": 1295,
+   "base": "a05a23d7d45e46b90fbbebe385e13d93563c59b8",
+   "head": "375e03d327b2aa984246cd6d9bc028d3b70ce542",
+   "merge": "d9dc9a69041a175bacf0694831ebe8aace28c1e8",
+   "ci": {
+    "workflow": "Rust",
+    "run": 809,
+    "conclusion": "success"
+   },
+   "review": "https://github.com/kkismd/vtlxx/pull/1295#pullrequestreview-6539826669",
+   "merge_parent": "5e659b31a526e9c5f0c7ee309da7b078fb186a21",
+   "head_tree": "d0cb90e08d6aaf99446830de6dc6c51d55a33916",
+   "merged_tree": "6ffae1a5b13202d2678e7503ed11de1944401616",
+   "reviewed_vtlxx_subtree": "75bfba7420828170139bb869201b0b5ae05cd48d",
+   "merged_vtlxx_subtree": "75bfba7420828170139bb869201b0b5ae05cd48d",
+   "changed_files": [
+    "crates/vtlxx/6502/README.md",
+    "crates/vtlxx/6502/compiler/emitter.s",
+    "crates/vtlxx/6502/frontend/basic.s",
+    "crates/vtlxx/README.md",
+    "crates/vtlxx/tests/fixtures/sim65/backend_probe.s",
+    "crates/vtlxx/tests/native6502_cli.rs",
+    "crates/vtlxx/tests/sim65_backend.rs",
+    "crates/vtlxx/tests/sim65_frontend.rs"
+   ],
+   "parallel_files": [
+    ".github/workflows/ugk.yml",
+    "crates/ugk/README.md",
+    "crates/ugk/asm/compiler.s",
+    "crates/ugk/asm/emit.s",
+    "crates/ugk/asm/product.cfg",
+    "crates/ugk/asm/runtime.s",
+    "crates/ugk/build.rs",
+    "crates/ugk/src/host.rs",
+    "crates/ugk/src/lib.rs",
+    "crates/ugk/src/product.rs",
+    "crates/ugk/tests/asm/product_cases.rs",
+    "crates/ugk/tests/host_asm.rs"
+   ]
+  },
+  {
+   "pr": 1297,
+   "base": "d9dc9a69041a175bacf0694831ebe8aace28c1e8",
+   "head": "3f8d85bca675fea167b6b55b46dca785926edb33",
+   "merge": "d7a499528fd2d3ec07dd21ae855ef5ee51af38df",
+   "ci": {
+    "workflow": "Rust",
+    "run": 813,
+    "conclusion": "success"
+   },
+   "review": "https://github.com/kkismd/vtlxx/pull/1297#pullrequestreview-6539966258",
+   "merge_parent": "54f719e15ba85ffac76bcd94a508c7c594f164c0",
+   "head_tree": "864c6425ff40e2c37a065d7a8dcc36d11b6bf9df",
+   "merged_tree": "6cee48263dcdd374680e4d5d266a4970f6c8c865",
+   "reviewed_vtlxx_subtree": "729aa53700f68be4637ac4bc43b5cf0653bc8b20",
+   "merged_vtlxx_subtree": "729aa53700f68be4637ac4bc43b5cf0653bc8b20",
+   "changed_files": [
+    "crates/vtlxx/6502/README.md",
+    "crates/vtlxx/6502/compiler/emitter.s",
+    "crates/vtlxx/6502/frontend/basic.s",
+    "crates/vtlxx/README.md",
+    "crates/vtlxx/tests/fixtures/sim65/backend_probe.s",
+    "crates/vtlxx/tests/native6502_cli.rs",
+    "crates/vtlxx/tests/sim65_backend.rs",
+    "crates/vtlxx/tests/sim65_frontend.rs"
+   ],
+   "parallel_files": [
+    ".github/workflows/ugk.yml",
+    "crates/ugk/README.md",
+    "crates/ugk/asm/compiler.s",
+    "crates/ugk/asm/ram.s",
+    "crates/ugk/asm/scalar.s",
+    "crates/ugk/tests/asm/product_cases.rs"
+   ]
+  },
+  {
+   "pr": 1299,
+   "base": "d7a499528fd2d3ec07dd21ae855ef5ee51af38df",
+   "head": "6f9e4a9d2671df15ade149745f1200d5f266fedf",
+   "merge": "5e445526ffc1332d001b037b4516676b8f2ff154",
+   "ci": {
+    "workflow": "Rust",
+    "run": 817,
+    "conclusion": "success"
+   },
+   "review": "https://github.com/kkismd/vtlxx/pull/1299#pullrequestreview-6540114408",
+   "merge_parent": "1bb32402d709dd9d0510550f45abf3833e933198",
+   "head_tree": "f901ee6bc94e0619d942aae632dc798ac1b10911",
+   "merged_tree": "a4d518b8fc0efc40f8599f0c4097ce9735bbb1ca",
+   "reviewed_vtlxx_subtree": "0cab45eb384a06367ae7a23d0c0bcf21881861f1",
+   "merged_vtlxx_subtree": "0cab45eb384a06367ae7a23d0c0bcf21881861f1",
+   "changed_files": [
+    "crates/vtlxx/6502/README.md",
+    "crates/vtlxx/6502/compiler/emitter.s",
+    "crates/vtlxx/6502/frontend/basic.s",
+    "crates/vtlxx/README.md",
+    "crates/vtlxx/tests/fixtures/sim65/backend_probe.s",
+    "crates/vtlxx/tests/native6502_cli.rs",
+    "crates/vtlxx/tests/sim65_backend.rs",
+    "crates/vtlxx/tests/sim65_frontend.rs"
+   ],
+   "parallel_files": [
+    "crates/ugk/README.md",
+    "crates/ugk/asm/compiler.s",
+    "crates/ugk/asm/control.s",
+    "crates/ugk/asm/scalar.s",
+    "crates/ugk/examples/ug02.ugk",
+    "crates/ugk/src/product.rs",
+    "crates/ugk/tests/asm/control_cases.rs",
+    "crates/ugk/tests/asm/product_cases.rs"
+   ]
+  }
+ ]
+}
