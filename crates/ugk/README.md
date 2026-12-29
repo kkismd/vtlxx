@@ -6,7 +6,7 @@ UGK!（ウゴケ）は、NES / NMOS 6502 に特化した独立言語処理系の
 
 ## 開発状況
 
-UG02では独立した Cargo workspace、NMOS 6502 実行ホスト、ソース結合と完成PRGの検証・公開を実装しています。CLI は起動しますが、製品コンパイラはまだ存在しません。開発段階・対象範囲・進捗は Tracker を確認してください。
+UG02では独立した Cargo workspace、NMOS 6502 実行ホスト、ソース結合、完成PRGの検証・公開、6502の逐次lexerと共有作業表を実装しています。CLI は起動しますが、製品コンパイラはまだ存在しません。開発段階・対象範囲・進捗は Tracker を確認してください。
 
 | 項目 | 計画 |
 | --- | --- |
@@ -73,7 +73,44 @@ cargo run --locked --bin ugk6502 -- compile "$d/root.ugk" --format prg -o "$d/ga
 test ! -e "$d/game.prg"
 ```
 
-言語コンパイラと製品runtimeは未実装です。現在の検証ではテスト専用の guest と独立した数値fixtureで成功・異常の経路を識別します。実CLIはfixtureを選択できず、有効な入力でも完成物を作りません。同一runtime組立由来のlabelとの製品結合・最初の実PRGは #1270、NES包装はUG04で扱います。製品compilerのstack予算や実機動作は未検証です。
+製品parserとruntimeは未実装です。現在の検証ではテスト専用の guest と独立した数値fixtureで成功・異常の経路を識別します。実CLIはfixtureを選択できず、有効な入力でも完成物を作りません。同一runtime組立由来のlabelとの製品結合・最初の実PRGは #1270、NES包装はUG04で扱います。製品compilerのstack予算や実機動作は未検証です。
+
+### 6502 字句・名前表の実装（#1269）
+
+`asm/adapter.s` が残量（固定長と供給位置）を確認した場合だけ絶対番地 LDA で1 byte読む。2 byte の局所先読み、次の未消費位置、token 開始位置は別。EOF は長さ自身（最大65535）。言語/資源エラーは開始位置の両byteを通知して停止する。コメント中の不正な単独CR/NUL、文字列内の不正byte/閉じ引用符のないEOFは、そのbyte/EOF自身を指す。輸送異常は字句エラーではない。
+
+`asm/lexer.s` の `token` は単字記号ならASCII、名前/正確な16bit整数/予約語/複合演算子なら専用の種別を返す（`front.inc` および `keyword_entry`）。`"` は開始だけを表し、後続の宣言parserが `string_byte` を閉じ引用符まで呼ぶ。文字列の長さ制限はここで宣言成功として検査しない。演算子は途中の空白を飛ばさない。例: `<+>` は1 token、`<+ >` は3 token、`<<=` は2 tokenであり代入演算の追加ではない。名前は全綴りを保持し、63 byteまで。sourceやtoken列を全部保持する経路はない。
+
+`asm/work.s`: 名前は低位から「長さ1、種別1、値2、綴りn」の4+n B、構造記録は高位から「種別1、値2」の3 B。値は呼出側が与える。各予約前に16bitの残りを引き算で確かめる。公開済みglobal、予約中globalの後ろの完成localだけを探索し、localが優先。local名解放は名前表のカーソル変更でありターゲットRAM allocatorは呼ばない。重複・予約名・宣言検査とターゲット割付は後続parserの仕事。構造記録はアドレス等を保持するだけでpatchを発行しない。容量超過05、長すぎる名前0B、不正字句02、内部不変条件異常0Aは別。異常後の表のrollback・実行再開はない。
+
+| 実配置（テスト専用資源を除く） | 用途 |
+|---|---|
+| ZP `$00..$26`（39 B） | 入力・整数・名前ポインタ等。所要分だけ初期化 |
+| work `$0200..$023E`、`$023F` | 現在名63 B、スコープ状態1 B |
+| work `$0240..$3EFF`（15,552 B） | 名前/制御の共有残量。制御だけなら5,184記録。固定の言語件数上限ではない |
+| image（上限16,384 B） | adapter 115 B、字句処理＋予約語/演算子表715 B、名前・制御385 B、計1,215 B。テストドライバを含む実リンクはmode 0/1/2で1,390/1,329/1,478 B |
+
+`SEI; CLD; LDX #$FF; TXS` 後、IRQ/NMIなし。下表は最上位からの最初のJSRも含む最大同時使用量。JMPによる末尾呼出し、ループ、分岐は加算せず、全経路でPHA/PHPは0。
+
+| 呼出し経路（同じ深さの経路はまとめる） | HW stack |
+|---|---:|
+| driver → source_init/work_init、finish_local/global、pop_control | 2 B |
+| driver → token → peek/drop/mark/文字判定、string_byte → peek/drop、lookup → search、push_control → require_space | 4 B |
+| driver → token → is_word → is_letter、token → digit_value → is_digit、begin_global/local → reserve_name → require_space | 6 B |
+
+`token` から識別子/数値/演算子/コメントへは分岐かJMP。`bad_here` から mark を呼んでも上界内。エラー通知で積み戻す必要はない。二色のstack塗りつぶしから、短い入力と大量token/5,000制御記録の最深使用6 B（最低SP=$F9）を実CPUモデルで確認。64 Bのcompiler内部設計予算、256 Bの物理stackとも別に照合した値で、生成ゲームのstack上限ではない。#1270以降の呼出し追加時には再評価する。
+
+上記のtoolchainで `crates/ugk` から再現:
+
+```sh
+cargo test --locked --test host_asm front::
+out=$(mktemp -d)
+ca65 --cpu 6502 -I asm -D mode=2 -D paint=0 tests/asm/front.s -o "$out/f.o"
+ld65 -C asm/compiler.cfg "$out/f.o" -o "$out/f.bin" -m "$out/f.map" -Ln "$out/f.lbl"
+cat "$out/f.map"
+```
+
+これらのテストは本物のASMモジュールを呼ぶ専用driver。観測データは仮PRGにだけ残し、テスト終端は独自マーカーと0Aで識別する（製品成功01ではない）。CLIの完成PRG、宣言・式全体、NES/実機、Windowsはこの段階では未検証。
 
 ## 読み始める場所
 
