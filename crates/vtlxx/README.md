@@ -263,6 +263,8 @@ address は Cell の raw 16-bit pattern の**下位アドレス幅ぶん**を使
 
 この例の `-1` は Rust reference では address `65535`、現行 6502/sim65 では `255` を指します。同様に `256` は Rust では `256`、6502 では `0` を指します。複数のターゲットで同じ結果を必要とするプログラムでは、利用する storage のアドレスを共通範囲に収めてください。
 
+6502 では、通常文が `D=@(SL)` や `@=SH,V` の形で完結するとき、値 stack を使わずに16 bit の Cell を転送します（[採用 ADR #1280](https://github.com/kkismd/vtlxx/issues/1280)）。添字には任意の Cell の上位・下位 byte、転送先・転送元には裸の全幅 Cell を指定します。`A=@(AL)` のように同じ Cell を使っても、読取りには代入前の添字を使います。`D=@(SL)+1` のような複合式や `@=S,V` のような全幅添字も従来どおり有効ですが、この直接転送の対象ではありません。
+
 ### Storage の上位・下位 byte
 
 通常式の `@L(operand-list)` / `@H(operand-list)` は、既存の storage Cell の
