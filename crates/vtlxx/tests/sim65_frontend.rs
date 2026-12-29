@@ -3020,3 +3020,99 @@ fn shifts_distinguish_truncation_from_syntax_and_range() {
         }
     }
 }
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn signed_if_preserves_reader_status_and_guard_entry() {
+    // Ordinary (not byte-mode) minus/name diagnostics are intentionally
+    // distinct: preserve their actual baseline status on truncated frames.
+    for (tail, eof, short) in [
+        ("A<", 2, 1),
+        ("A>", 2, 1),
+        ("A>=", 2, 1),
+        ("A<B", 2, 1),
+        ("A<$", 2, 1),
+        ("A<$FF", 2, 1),
+        ("A<-", 3, 3),
+        ("A<.", 2, 2),
+        ("A<.N", 2, 2),
+        ("A<.NN", 2, 1),
+        ("A<B+", 2, 1),
+        ("A<32768", 3, 3),
+        ("A<B)", 2, 2),
+        ("A<B,", 2, 2),
+        ("A<<", 2, 1),
+    ] {
+        let src = format!(".NN:=2 ?=42 %={tail}");
+        let mut truncated = ((src.len() + 1) as u16).to_le_bytes().to_vec();
+        truncated.extend_from_slice(src.as_bytes());
+        for (out, code) in [
+            (build_and_run(src.as_bytes(), b""), eof),
+            (build_and_run_input(&truncated), short),
+        ] {
+            assert_eq!(out.status.code(), Some(code), "{tail}: {out:?}");
+            assert!(out.stdout.is_empty());
+        }
+    }
+    // 32 unresolved numeric jumps + 16 nested IFs + the temporary ELSE
+    // end patch = the existing 49-entry maximum, no extra slot required.
+    let src = format!(
+        "{}{} ] [ ] {} ^=1 ?=42",
+        "#=1 ".repeat(32),
+        "%=A<B [ ".repeat(16),
+        " ]".repeat(15)
+    );
+    let out = build_and_run(src.as_bytes(), b"");
+    assert_eq!(out.status.code(), Some(0), "{out:?}");
+    assert_eq!(out.stdout, b"42");
+    let basic = stack_probe_basic();
+    let marker = "signed_if:\n    compile_stack_guard\n";
+    assert_eq!(basic.matches(marker).count(), 1);
+    for (s, want) in [(24, 132), (25, 0)] {
+        let probe=basic.replace(marker,&format!("signed_if:\n    ldx #{s}\n    cpx #25\n    bcs :+\n    jmp compile_stack_exhausted\n:\n    compile_stack_guard\n"));
+        let out = run_stack_probe("?=42 %=A<B [ ]", &probe);
+        assert_eq!(out.status.code(), Some(want), "{out:?}");
+        assert_eq!(out.stdout, if want == 0 { b"42".as_slice() } else { b"" });
+    }
+}
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn signed_if_does_not_drop_suffix_or_reserve_unknown_template() {
+    let source = "A=7 B=1 %=A<B+1 [ ?=\"t\" ] [ ?=\"f\" ]";
+    let frame = |s: &str| {
+        let mut f = (s.len() as u16).to_le_bytes().to_vec();
+        f.extend(s.bytes());
+        f
+    };
+    let basic = stack_probe_basic();
+    let old = "    jsr is_statement_separator\n    beq @direct\n";
+    assert_eq!(basic.matches(old).count(), 1);
+    let fault=basic.replace(old,"    cmp #'+'\n    bne :+\n    jsr take\n    jsr peek\n    jsr take\n    jsr peek\n    jmp @direct\n:\n    lda look_byte\n    jsr is_statement_separator\n    beq @direct\n");
+    for (asm, answer) in [(&basic, b"t"), (&fault, b"f")] {
+        let out = build_and_run_custom(
+            &frame(source),
+            "tests/fixtures/sim65/frontend_basic.s",
+            Some(asm),
+            None,
+        );
+        assert_eq!(out.status.code(), Some(0), "{out:?}");
+        assert_eq!(out.stdout, answer);
+    }
+    // 3072 * 8 B fills the arena exactly. A pending pure comparison has
+    // no known template size; an already disqualified shift or impure RHS
+    // must flush left (and fail immediately), not read to a later syntax error.
+    let fill = "A=0 ".repeat(3072);
+    for (rhs, code) in [
+        ("A<-32769", 3),
+        ("A<.QQ(0)", 2),
+        ("A<<0", 4),
+        ("A<%", 4),
+        ("A<B", 4),
+    ] {
+        let src = format!(".QQ:=7 {fill}%={rhs} [ ]");
+        let out = build_and_run(&src.into_bytes(), &[]);
+        assert_eq!(out.status.code(), Some(code), "{rhs}: {out:?}");
+        assert!(out.stdout.is_empty());
+    }
+}

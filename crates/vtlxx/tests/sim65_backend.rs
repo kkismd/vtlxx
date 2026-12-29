@@ -617,3 +617,101 @@ fn word_shift_checks_capacity_owner_and_executes_the_linked_guard() {
         }
     }
 }
+
+#[test]
+#[ignore = "requires ca65, ld65, and sim65; run with --ignored"]
+fn signed_if_capacity_owner_and_6502_overflow_borrow_page_boundaries() {
+    use mos6502::{
+        cpu::CPU,
+        instruction::Nmos6502,
+        memory::{Bus, Memory},
+    };
+    for case in 220..=228 {
+        expect(case, b"K");
+    }
+    // Header bytes are from the real emitter, not a model of its instructions.
+    for (case, ge) in [(229, false), (230, true)] {
+        let out = build_and_run(case).unwrap();
+        assert_eq!(out.status.code(), Some(0));
+        assert_eq!(out.stdout.len(), 18);
+        let bytes = &out.stdout[..17];
+        assert_eq!(
+            &bytes[8..15],
+            &[0x50, 2, 0x49, 128, if ge { 0x10 } else { 0x30 }, 3, 0x4c]
+        );
+        // Exercised branch offsets: BVC crosses at F5, BMI/BPL at F0.
+        for start in [0x400u16, 0x4f5, 0x4f0] {
+            for (a, b) in [
+                (i16::MIN, 1),
+                (i16::MAX, -1),
+                (-1, 0),
+                (256, 255),
+                (255, 256),
+                (0, 1),
+                (0, 0),
+                (1, 0),
+            ] {
+                for mutation in 0..3 {
+                    let mut code = bytes.to_vec();
+                    if mutation == 1 {
+                        code[11] = 0;
+                    } // EOR #0: lose V
+                    if mutation == 2 {
+                        code[2] = 0x24;
+                    } // BIT zp retains initial C=1: lose low borrow
+                    code[15..].copy_from_slice(&0x700u16.to_le_bytes());
+                    let mut m = Memory::new();
+                    m.set_bytes(start, &code);
+                    m.set_bytes(bytes[1].into(), &a.to_le_bytes());
+                    m.set_bytes(bytes[3].into(), &i16::to_le_bytes(b));
+                    let mut cpu = CPU::new(m, Nmos6502);
+                    // A real SEC before the measurement to poison carry for mutation 2.
+                    cpu.memory.set_byte(start - 1, 0x38);
+                    cpu.registers.program_counter = start - 1;
+                    cpu.single_step();
+                    let begin = cpu.cycles;
+                    let mut trace = Vec::new();
+                    for _ in 0..8 {
+                        let pc = cpu.registers.program_counter;
+                        if pc == start + 17 || pc == 0x700 {
+                            break;
+                        }
+                        trace.push(pc - start);
+                        cpu.single_step();
+                    }
+                    let truth = (a >= b) == ge;
+                    let actual = cpu.registers.program_counter;
+                    let expect = if truth { start + 17 } else { 0x700 };
+                    if mutation == 0 {
+                        assert_eq!(actual, expect, "{a} {b} {ge}");
+                        let corrected = trace.contains(&10);
+                        let bcvc = !corrected && (start + 10) / 256 != (start + 12) / 256;
+                        let bct = truth && (start + 14) / 256 != (start + 17) / 256;
+                        let n = 12 + if corrected { 4 } else { 3 } + if truth { 3 } else { 5 };
+                        assert_eq!(cpu.cycles - begin, n + u64::from(bcvc) + u64::from(bct));
+                    } else if (mutation == 1 && a == i16::MIN && b == 1)
+                        || (mutation == 2 && a == 0 && b == 1)
+                    {
+                        assert_ne!(actual, expect, "mutation {mutation} escaped");
+                    }
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn signed_high_subtraction_with_low_borrow_matches_i16() {
+    for a in 0u16..256 {
+        for b in 0u16..256 {
+            for borrow in [0u16, 1] {
+                let diff = a.wrapping_sub(b).wrapping_sub(borrow);
+                let v = (a ^ b) & (a ^ diff) & 128;
+                assert_eq!(
+                    (diff ^ v) & 128 != 0,
+                    ((a << 8) as i16) < (((b << 8) | borrow) as i16)
+                );
+            }
+        }
+    }
+}
