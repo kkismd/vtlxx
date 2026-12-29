@@ -91,7 +91,7 @@ record_size:
     rts
 :   cpx #K_BYTES
     bcc @done
-    cpx #K_OAM+1
+    cpx #K_ROM+1
     bcs @done
     adc #2                  ; C clear
 @done:

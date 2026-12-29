@@ -29,7 +29,7 @@ name_buf = $0200
 work_end = $3f00
 ; Name record: byte length, kind, payload low/high, spelling.
 header = 4
-; Only a proc has a trailer after its spelling: ordered I, O, C, call depth.
+; The proc trailer holds ordered I, O, C, call depth; arrays have a length.
 proc_extra = 4
 frame_bytes = 3      ; kind + owner-local address/value
 T_EOF = 0
@@ -51,3 +51,4 @@ T_KEY = $a0
 K_BYTES = $70
 K_WORDS = $71
 K_OAM = $72
+K_ROM = $73

@@ -6,7 +6,7 @@ UGK!（ウゴケ）は、NES / NMOS 6502 に特化した独立言語処理系の
 
 ## 開発状況
 
-UG02では独立した Cargo workspace、NMOS 6502 実行ホスト、ソース結合、完成PRGの検証・公開、6502の逐次lexerと共有作業表を実装しています。実製品CLIから6502で通常手続き・entry・定数・通常RAM byteの転送・演算と構造制御をコンパイルし、完成した32 KiBのraw PRGを生成できます。UG03では通常手続きのABI、明示call・限定呼出し代入、entryのスタック上界、静的local・明示ZP・配列領域の割付け、byte配列とOAMの要素操作を追加しました。開発段階・対象範囲・進捗は Tracker を確認してください。
+UG02では独立した Cargo workspace、NMOS 6502 実行ホスト、ソース結合、完成PRGの検証・公開、6502の逐次lexerと共有作業表を実装しています。実製品CLIから6502で通常手続き・entry・定数・通常RAM byteの転送・演算と構造制御をコンパイルし、完成した32 KiBのraw PRGを生成できます。UG03では通常手続きのABI、明示call・限定呼出し代入、entryのスタック上界、静的local・明示ZP・配列領域の割付け、byte配列とOAMの要素操作、PRG内の読取り専用byte列を追加しました。開発段階・対象範囲・進捗は Tracker を確認してください。
 
 | 項目 | 計画 |
 | --- | --- |
@@ -126,6 +126,8 @@ entry main;
 実行後は `result`（$0300）とXが7、Yは呼出し時の値です。上記compileコマンドでこのsourceを渡すと、user先頭は `A9 07 8D 00 03 AE 00 03 60 60`。通常RAMやレジスタを起動時にゼロ初期化する契約はありません。
 
 - `const NAME = V;` のVは0..65535の整数literal（十進または `$` hex）か完成済みconst。RAMもPRGのデータ領域も確保しません。byte転送には0..255だけを受け入れ、幅超過は切り捨てず拒否します。
+- global の `rom table={0,$FF,MASK};` は0..255の整数または先に定義を完了したconstを、宣言順にPRGへ格納します（1..256要素、末尾カンマ不可）。たとえば `rom title="MAZE WARS";` は同じ読取り専用byte配列のASCII表記です。1物理行の印字可能ASCII $20..$7E（二重引用符は除外）のみ。空白・`#`・`;`・`{}`・バックスラッシュはそのまま各1 byteで、escape・暗黙NUL・長さbyte・タイル変換はありません。
+- ROMは手続きと同じuser PRG領域を宣言順に使用し、間に埋め草を入れません。RAMへのコピーや初期化は不要です。固定／X・Y動的添字で読め、動的な範囲保証は呼出側の責任です。下の転送・演算表のM/Iを**入力**として使う場合のみROM要素も含みます。ROMへの代入・増減、配列要素の限定呼出し代入の引数・宛先は使えません。
 - globalまたはproc先頭の宣言部では `byte n;`、`word n;`、`byte n[N];`、`word n[N];` を使用できます。Nは整数またはその時点で解決できるconst（1..256）。通常RAMは$0300..$07FF、明示 `zp` prefixは$02..$FF。独立に宣言順で詰め、alignment、領域間の逃避、暗黙初期化はありません。word scalarは下位→上位、word配列は下位N B→上位N B（合計2N B）。`oam name;` はglobalで1個のみ、$0200のmutable byte[256]。OAMを宣言しなくてもこのページとstackページは予約されたままです。
 - localはproc内でglobalより優先。各procのコンパイル終了で名前だけを破棄し、物理領域は再利用しません。呼出しが戻っても値は保持されます（初期値は不保証）。実行文の後や内側のblockに宣言は置けません。byte scalar・byte配列/OAMの要素を操作できます。wordは配置のみです。
 - `dst = src;` の入力と宛先は次表のみ。Rは明示入力reg、Wは明示宛先reg、Cは暗黙変更可能reg。WとC以外のA/X/Yは保持し、フラグは文間で保存しません。GはA/X/Y、Mは通常RAM/ZPのbyte scalarまたは固定添字のbyte要素、IはX/Yを添字とするbyte要素、Kはbyte幅の整数literal/constです。
@@ -177,7 +179,7 @@ entry fill;
 - G=A/X/Y、K=0..255、M=byte scalarまたは固定byte要素、I=動的byte要素。動的要素の独立増減、X/Y左と動的右の比較は不可。演算の右物理reg、X/Yへの算術代入、前置/式内増減、括弧式や連鎖、比較値・複合条件は対象外です。一般の `m=m+1;` は明示 `m++;` に置換しません。前者はAを使い、後者は使いません。
 - `using A { A=X+3; A=A>>1; if A<9 { m++; } }` は合法（procはclobber A）。`using A { A=A+3; }` は旧Aに依存して初期化不能。`using A { A=1; if m<9 {} }` は比較の暗黙A変更を拒否します。分岐・最適化や実際の値に関係なく、未到達文も同じ規則で検査します。
 - `if 条件 { ... } [else { ... }]`、`while 条件 { ... }`、`do { ... } while 条件;` を入れ子にできます。`return;` は最内blockだけでなくprocを終了します。whileは前判定、doは後判定。if/whileでは真が直後の本体、偽は絶対JMP、doでは逆条件で元の真が本体へ戻ります。比較はCMP/CPX/CPYのZ/Cを見るので、符号bitや比較前のCに依存しません。加減算はCLC/SECを発行し、RESETのCLD後に動作します。
-- UG03へ残すもの: word scalar/word配列の操作、ROM・MMIO等。UG04へ残すもの: NMI/wait_frameの言語利用とNES header/CHR等。本段階はraw PRGまででゲーム/実機適合を意味しません。
+- UG03へ残すもの: word scalar/word配列の操作、MMIO等。UG04へ残すもの: NMI/wait_frameの言語利用とNES header/CHR等。本段階はraw PRGまででゲーム/実機適合を意味しません。
 
 ```sh
 # crates/ugk から。同一のファイルをコンパイルし独立target CPUで確認する。
@@ -186,16 +188,18 @@ cargo test --workspace --locked ug02 -- --nocapture
 cargo test --workspace --locked structured
 ```
 
-上記例（184 source bytes）は実リンクしたcompiler開始→terminal通知 **86,489 cycles**（py65）、user code **56 B**、32,768 Bの完成PRG、末尾排他$8238。同じPRGを別のNMOS 6502で実行したstartup JSRから対応するRTS完了まで **125 cycles**（RESET・PPU待ち・ホスト処理を含めない）。
+上記例（184 source bytes）は実リンクしたcompiler開始→terminal通知 **86,177 cycles**（py65）、user code **56 B**、32,768 Bの完成PRG、末尾排他$8238。同じPRGを別のNMOS 6502で実行したstartup JSRから対応するRTS完了まで **125 cycles**（RESET・PPU待ち・ホスト処理を含めない）。
 
 #### コンパイラと生成物の配置
 
 - build.rs が `asm/compiler.s`（parser/名前表/命令出力および `runtime.s`）を組立て、同一ld65 linkでcompiler image、label、mapを作ります。バイナリにはこのimageとlabelを組で埋め込み、実行時にアセンブラを起動しません。fixtureへの切替CLIはありません。
 - templateは実際のNES番地でリンクし、格納はcompiler image内です。6502 compilerが二つのtemplateをcopyし、登録したentryのJSR operand、NMI bodyの安全RTS stub、RESET/NMI/IRQの3 vectorを解決し、完備した成功metadataを通知します。hostの言語fixupはありません。NMI指定なしはRTI stub、IRQ/BRKは停止先です。
 - RESETページはPPUを早期disableし、SP・APU・予約ZPを初期化して2回のVBlank観測後にPPU設定を再確立、別ページへJMPします。通常startupはentryをJSR、return後はbusyを立てて表示/APUを停止し固定loopへ。NMI wrapperのbusy/RESET-page抑止、正常完了通知とfresh waitを含みますが、この最小言語からはNMI bodyやwaitは使えません。ゲームRAM/VRAM/OAMの一括初期化や自動描画開始はありません。
-- cc65指定版の実リンク: compiler CODE 4,294 B + RESET 52 B + runtime 89 B = 4,435 / 16,384 B。target RESETは `$8000..$8033`、runtimeは `$8100..$8158`（各予算256 B、残りzero）。user codeは `$8200..$FFF9` 最大32,250 B。最初のreturnだけの例の排他終端は `$8202`、転送例は `$820A`。compiler ZP 103 B、名前/制御共有の残量15,552 B不変。target ZPはbusy/frame_readyの2 B、予約通常RAMは0 B。
-- 名前の共有workは長さnごとに4+n B、配列/OAMは長さの2 B、procはABIと内部最大呼出段数の4 Bを追加、using/if/else/doの制御記録は3 B、whileは条件先頭と偽JMP operandの計6 B。実CLIで5字名×1,280とprocが共存し、$07FFが最後のscalar、次は07（target通常RAM不足）。63字名では232件で15,544 Bになり、233件目は先に05（work不足）。通常RAMとcompiler workは別資源で、target RAM不足時にZPへ逃がしません。6 Bと9 Bの名前記録、using 5,177段、while 1段で共有残量15,552 Bに丁度収まり、同じ名前を1字長くすると05。PRGは最終RTSまで32,250 Bなら成功し、あと1 B必要なら08、既存完成ファイルは不変です。
+- cc65指定版の実リンク: compiler CODE 4,466 B + RESET 52 B + runtime 89 B = 4,607 / 16,384 B。target RESETは `$8000..$8033`、runtimeは `$8100..$8158`（各予算256 B、残りzero）。user codeとROMデータは `$8200..$FFF9` 最大32,250 B。最初のreturnだけの例の排他終端は `$8202`、転送例は `$820A`。compiler ZP 103 B、名前/制御共有の残量15,552 B不変。target ZPはbusy/frame_readyの2 B、予約通常RAMは0 B。
+- 名前の共有workは長さnごとに4+n B、配列/OAM/ROMは長さの2 B、procはABIと内部最大呼出段数の4 Bを追加、using/if/else/doの制御記録は3 B、whileは条件先頭と偽JMP operandの計6 B。実CLIで5字名×1,280とprocが共存し、$07FFが最後のscalar、次は07（target通常RAM不足）。63字名では232件で15,544 Bになり、233件目は先に05（work不足）。通常RAMとcompiler workは別資源で、target RAM不足時にZPへ逃がしません。6 Bと9 Bの名前記録、using 5,177段、while 1段で共有残量15,552 Bに丁度収まり、同じ名前を1字長くすると05。PRGは最終RTSまで32,250 Bなら成功し、あと1 B必要なら08、既存完成ファイルは不変です。
 - compilerの物理stackとtargetのJSR stackは別です。py65で実コンパイラの命令ごとにSPを観測し、右operandの配列と名前付き固定添字を先行recordから探索する経路では最低$F3（12 B、予算64 B）。入れ子の制御状態は共有workに置きます。二重呼出しの静的local試験ではtargetのstartup→main→outer→innerが最低$F9（6 B、割込みなし）。実機、全割込み位相、Windowsネイティブは未検証です。
+
+ROMの計測例: 255 BのASCII列に続く256 Bの数値列を、固定・X/Y添字で読み、ZP・通常RAM・OAMへ転送。ペイロード511 B、手続き32 B（RTS込み）、compiler 528,724 cycles・最低SP=$F5（10 B）。startupのJSRからRTSまで旧X/Y=0/0は55 cycles、1/255は4回の読出しで各1ページを跨ぎ59 cycles。ROM宣言に伴うtarget RAM・stack・runtimeの増分は0です。
 
 同一linkのmapとlabelを再現するには:
 
@@ -211,6 +215,7 @@ cargo build --release --locked --target-dir "$out/target"
 python3 tests/probe_calls.py "$out/compiler.bin" "$out/target/release/ugk6502"
 python3 tests/probe_storage.py "$out/compiler.bin" "$out/target/release/ugk6502"
 python3 tests/probe_elements.py "$out/compiler.bin" "$out/target/release/ugk6502"
+python3 tests/probe_rom.py "$out/compiler.bin" "$out/target/release/ugk6502"
 ```
 
 ### 6502 字句・名前表の実装（#1269）
