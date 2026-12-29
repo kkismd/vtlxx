@@ -63,23 +63,18 @@ transfer:
     lda src_value+1
     sta dst_addr+1
     jsr token
+    cmp #T_INC
+    jeq incdec
+    cmp #T_DEC
+    jeq incdec
     cmp #'='
     jne syntax
     jsr token
-    jsr resolve_source
+    jsr byte_operand
     sta src_kind
-    cmp #O_IMM
-    bne :+
-    ldx src_value+1
-    jne operand_error
-:   lda src_kind
-    bne :+
-    lda protected          ; explicit read A; point at its spelling
-    and #1
-    jeq operand_error
-    lda needs_a
-    jne operand_error
-:   jsr expect_semi
+    jsr token
+    cmp #';'
+    jne binary
     jsr restore_request    ; protection, clobber and capacity belong to statement
     jsr check_transfer
     lda #0
@@ -95,7 +90,7 @@ check_transfer:
     bne @reg
     ldx src_kind
     cpx #O_RAM
-    bcs @a_work
+    bcs implicit_a
     rts                    ; RAM<-reg, no register written
 @reg:
     lda reg_bits,y
@@ -114,15 +109,15 @@ check_transfer:
     cpx #3
     bcs @done
     cpx dst_kind
-    beq @done
-@a_work:
+    bne implicit_a
+@done: rts
+implicit_a:
     lda protected
     and #1
     jne operand_error
     lda allowed
     and #1
     jeq operand_error
-@done:
     rts
 
 emit_transfer:
@@ -180,3 +175,192 @@ to_a:      .byte 0,$8a,$98
 abs_load:  .byte $ad,$ae,$ac
 imm_load:  .byte $a9,$a2,$a0
 abs_store: .byte $8d,$8e,$8c
+
+; Resolve one byte operand and enforce the explicit-old-A rule at its token.
+byte_operand:
+    jsr resolve_source
+    cmp #O_IMM
+    bne :+
+    ldx src_value+1
+    jne operand_error
+:   cmp #0
+    bne :+
+    ldx needs_a
+    jne operand_error
+    lda protected
+    and #1
+    jeq operand_error
+    lda #0
+:   rts
+
+; Only X, Y and ordinary byte RAM have a postfix form.
+incdec:
+    sec
+    sbc #T_INC
+    sta operation
+    jsr expect_semi
+    jsr restore_request
+    ldx dst_kind
+    jeq operand_error
+    cpx #O_RAM
+    beq @memory
+    lda reg_bits,x
+    and allowed
+    jeq operand_error
+    dex
+    txa
+    asl
+    ora operation
+    tax
+    lda index_steps,x
+    jsr emit_byte
+    jmp body
+@memory:
+    ldx operation
+    lda mem_steps,x
+    jsr store_abs
+    jmp body
+index_steps: .byte $e8,$ca,$c8,$88
+mem_steps: .byte $ee,$ce
+
+; src_kind is the left operand's kind; keep it and its payload while
+; resolving the right operand. byte_operand leaves src_value for the right.
+save_left:
+    lda src_value
+    sta left_value
+    lda src_value+1
+    sta left_value+1
+    rts
+right_byte:
+    jsr save_left
+    jsr token
+    jsr byte_operand
+    cmp #O_RAM
+    jcc operand_error
+    rts
+
+binary:
+    ldx #6
+@find:
+    cmp alu_tokens,x
+    beq @found
+    dex
+    bpl @find
+    jmp syntax
+@found:
+    stx operation
+    jsr right_byte
+    sta rhs_kind
+    ldx operation
+    cpx #5
+    bcc @width_ok
+    cmp #O_IMM
+    jne operand_error
+    ldx src_value
+    jeq operand_error
+    cpx #8
+    jcs operand_error
+@width_ok:
+    jsr expect_semi
+    jsr restore_request
+    ldx dst_kind
+    beq @explicit
+    cpx #O_RAM
+    jne operand_error
+    ldx src_kind
+    jeq operand_error
+    jsr implicit_a
+    jmp @emit
+@explicit:
+    lda allowed
+    and protected
+    and #1
+    jeq operand_error
+@emit:
+    lda #0
+    sta needs_a
+    jsr load_left
+    ldx operation
+    cpx #5
+    bcs @shift
+    cpx #2
+    bcs @alu
+    lda carry_ops,x
+    jsr emit_byte
+@alu:
+    lda alu_imm,x
+    jsr rhs_opcode
+    jmp @finish
+@shift:
+    ldx src_value
+@repeat:
+    ldy operation
+    lda shifts-5,y
+    jsr emit_byte
+    dex
+    bne @repeat
+@finish:
+    lda dst_kind
+    beq @done
+    lda #$8d
+    jsr store_abs
+@done:
+    jmp body
+alu_tokens: .byte '+','-','&','|','^',T_SHL,T_SHR
+alu_imm: .byte $69,$e9,$29,$09,$49
+carry_ops: .byte $18,$38
+shifts: .byte $0a,$4a
+
+; Require left already resolved. A/X/Y only require transfer or nothing.
+load_left:
+    ldx src_kind
+    beq @done
+    cpx #O_RAM
+    bcs @memory
+    lda to_a,x
+    jmp emit_byte
+@memory:
+    lda #$a9
+    cpx #O_IMM
+    beq :+
+    lda #$ad
+:   jsr emit_byte
+    lda left_value
+    jsr emit_byte
+    cpx #O_IMM
+    beq @done
+    lda left_value+1
+    jmp emit_byte
+@done: rts
+
+; Immediate ADC/SBC/AND/ORA/EOR and CMP/CPX/CPY all use their
+; absolute opcode at immediate +4 (CPX/CPY: +12 instead).
+rhs_opcode:
+    ldx rhs_kind
+    cpx #O_IMM
+    beq @op
+    cmp #$e0
+    beq @index
+    cmp #$c0
+    bne :+
+@index:
+    clc
+    adc #8
+:   clc
+    adc #4
+@op:
+    jsr emit_byte
+    lda src_value
+    jsr emit_byte
+    cpx #O_IMM
+    beq @done
+    lda src_value+1
+    jmp emit_byte
+@done: rts
+
+store_abs:
+    jsr emit_byte
+    lda dst_addr
+    jsr emit_byte
+    lda dst_addr+1
+    jmp emit_byte

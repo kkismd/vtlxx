@@ -182,19 +182,25 @@ fn target(d: &Temp, source: &str) -> ([u8; 3], Vec<u8>) {
         String::from_utf8_lossy(&out.stderr)
     );
     let p = fs::read(d.0.join("out.prg")).unwrap();
+    execute(&p, [0x18, 0x43, 0x95], [0x71, 0xb2, 0x39], 0).0
+}
+
+type Observation = ([u8; 3], Vec<u8>);
+fn execute(p: &[u8], regs: [u8; 3], ram: [u8; 3], flags: u8) -> (Observation, u64) {
     let mut mem = Memory::new();
-    mem.set_bytes(0x8000, &p);
+    mem.set_bytes(0x8000, p);
     for a in 0..=0x7ff {
         mem.set_byte(a, 0xc7);
     }
-    mem.set_bytes(0x300, &[0x71, 0xb2, 0x39]);
+    mem.set_bytes(0x300, &ram);
     let mut cpu = CPU::new(mem, Nmos6502);
     cpu.registers.program_counter = 0x8100;
     cpu.registers.stack_pointer.0 = 0xff;
-    cpu.registers.accumulator = 0x18;
-    cpu.registers.index_x = 0x43;
-    cpu.registers.index_y = 0x95;
-    for _ in 0..64 {
+    cpu.registers.accumulator = regs[0];
+    cpu.registers.index_x = regs[1];
+    cpu.registers.index_y = regs[2];
+    cpu.registers.status = mos6502::registers::Status::from_bits_truncate(flags);
+    for _ in 0..4096 {
         assert!(cpu.single_step());
         if cpu.registers.program_counter == 0x8103 {
             break;
@@ -207,11 +213,14 @@ fn target(d: &Temp, source: &str) -> ([u8; 3], Vec<u8>) {
         assert_eq!(cpu.memory.get_byte(a), 0xc7, "unexpected write at {a:04x}");
     }
     (
-        [r.accumulator, r.index_x, r.index_y],
-        [0x300, 0x301, 0x302, 0x7ff]
-            .into_iter()
-            .map(|a| cpu.memory.get_byte(a))
-            .collect(),
+        (
+            [r.accumulator, r.index_x, r.index_y],
+            [0x300, 0x301, 0x302, 0x7ff]
+                .into_iter()
+                .map(|a| cpu.memory.get_byte(a))
+                .collect(),
+        ),
+        cpu.cycles,
     )
 }
 
@@ -329,7 +338,7 @@ fn scalar_bindings_and_protection() {
         (2, "proc p(){ using X,@{ } }"),
         (2, "const k=1@+2;"),
         (2, "byte b@[1];"),
-        (2, "byte b; proc p(clobber X){return;\r\n X=b@+1;}"),
+        (4, "byte b; proc p(clobber X){return;\r\n @X=b+1;}"),
         (2, "byte b; proc p(){ @byte x; }"),
     ] {
         check_failure(&d, code, marked);
@@ -375,3 +384,6 @@ fn ram_allocation_and_work_diagnostics() {
         );
     }
 }
+
+#[path = "control_cases.rs"]
+mod structured;

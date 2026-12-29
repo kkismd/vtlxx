@@ -6,7 +6,7 @@ UGK!（ウゴケ）は、NES / NMOS 6502 に特化した独立言語処理系の
 
 ## 開発状況
 
-UG02では独立した Cargo workspace、NMOS 6502 実行ホスト、ソース結合、完成PRGの検証・公開、6502の逐次lexerと共有作業表を実装しています。実製品CLIから6502で通常手続き・entry・定数・通常RAM byte転送をコンパイルし、完成した32 KiBのraw PRGを生成できます。開発段階・対象範囲・進捗は Tracker を確認してください。
+UG02では独立した Cargo workspace、NMOS 6502 実行ホスト、ソース結合、完成PRGの検証・公開、6502の逐次lexerと共有作業表を実装しています。実製品CLIから6502で通常手続き・entry・定数・通常RAM byteの転送・演算と構造制御をコンパイルし、完成した32 KiBのraw PRGを生成できます。開発段階・対象範囲・進捗は Tracker を確認してください。
 
 | 項目 | 計画 |
 | --- | --- |
@@ -105,16 +105,43 @@ entry main;
 | K/M → M | なし | なし | A | LDA 即値/絶対; STA 絶対 |
 
 - proc headerは空括弧か `(clobber A,X,Y)` の非空部分集合（順序任意、重複と末尾カンマは不可）。すべての文でWとCがこの宣言内に収まる必要があります。Rだけならclobberは不要。
-- `using A,X { ... }` は指定regの暗黙変更を禁止（Cとの重複を拒否）し、入れ子では外側の集合との和、終了で元の集合に戻ります。退避/復元命令は生成しません。明示Aは必ずA保護の内側で使用し、Aを新たに保護した先頭文は旧Aを読まない `A = K/M/X/Y;`。同じAを再指定した内側では再初期化不要。X/Yだけの保護には先頭条件なし。
+- `using A,X { ... }` は指定regの暗黙変更を禁止（Cとの重複を拒否）し、入れ子では外側の集合との和、終了で元の集合に戻ります。退避/復元命令は生成しません。明示Aは必ずA保護の内側で使用し、Aを新たに保護した先頭文は旧Aを読まない通常のA代入（単純転送、または下記の演算・shift）。同じAを再指定した内側では再初期化不要。X/Yだけの保護には先頭条件なし。
 - 例えば `using A { A=A; }` は先頭条件違反、`using A { A=1; X=Y; }` はA作業を禁止した中での暗黙A変更、`proc p() { X=X; }` はWが宣言外です。M=Mでも規則上CはAです。隠れたspill・stack・自動保存はありません。
-- この段階ではword、配列、ZP/OAM/MMIO、local、一般call、in/out、演算、NMI entryを受理しません。compile時の入力/出力は前節と同じです。
+
+#### 一文一演算と構造制御（UG02）
+
+[実行できる例](examples/ug02.ugk) は n=3、acc=0、X=0 から始め、`while X<n { acc=acc+5; X++; }` と `if acc==15 { acc++; } else { acc=0; }` で acc を16にします。終了時は n=$0300=3、acc=$0301=16、X=3、Y保持です。
+
+| 操作 | 合法な入力 → 宛先 | R | W | C |
+| --- | --- | --- | --- | --- |
+| `+ - & \| ^`（結果は下位8bit） | 左K/M/G・右K/M → AまたはM。左Aなら宛先Aのみ | 左がGならそのG | A宛先ならA | M宛先ならA |
+| 論理 `<< >>` | 左と宛先は同上。右は1..7の整数literalまたは完成const | 同上 | 同上 | 同上 |
+| 独立文 `X++;` 等（++/--） | X/Y/M → 同じ対象 | X/Yならそのreg | X/Yならそのreg | なし |
+| 条件 `== != < <= > >=` | 左G・右K/M。結果値は作らない | 左のG | なし | なし |
+| 同じ条件 | 左K/M・右K/M。ただし両Kは幅不明で不可 | なし | なし | A |
+
+- G=A/X/Y、K=0..255、M=global通常RAM byte scalar。演算の右物理reg、X/Yへの算術代入、前置/式内増減、括弧式や連鎖、比較値・複合条件は対象外です。一般の `m=m+1;` は明示 `m++;` に置換しません。前者はAを使い、後者は使いません。
+- `using A { A=X+3; A=A>>1; if A<9 { m++; } }` は合法（procはclobber A）。`using A { A=A+3; }` は旧Aに依存して初期化不能。`using A { A=1; if m<9 {} }` は比較の暗黙A変更を拒否します。分岐・最適化や実際の値に関係なく、未到達文も同じ規則で検査します。
+- `if 条件 { ... } [else { ... }]`、`while 条件 { ... }`、`do { ... } while 条件;` を入れ子にできます。`return;` は最内blockだけでなくprocを終了します。whileは前判定、doは後判定。if/whileでは真が直後の本体、偽は絶対JMP、doでは逆条件で元の真が本体へ戻ります。比較はCMP/CPX/CPYのZ/Cを見るので、符号bitや比較前のCに依存しません。加減算はCLC/SECを発行し、RESETのCLD後に動作します。
+- UG03へ残すもの: word・配列/ROM・local・ZP/OAM/MMIO・callとin/out等。UG04へ残すもの: NMI/wait_frameの言語利用とNES header/CHR等。本段階はraw PRGまででゲーム/実機適合を意味しません。
+
+```sh
+# crates/ugk から。同一のファイルをコンパイルし独立target CPUで確認する。
+cargo run --locked --bin ugk6502 -- compile examples/ug02.ugk --format prg -o /tmp/ug02.prg
+cargo test --workspace --locked ug02 -- --nocapture
+cargo test --workspace --locked structured
+```
+
+上記例（184 source bytes）は正式ホストでcompiler開始→terminal完了 **84,650 cycles**、user code **56 B**、32,768 Bの完成PRG、末尾排他$8238。同じPRGを別のNMOS 6502で実行したstartup JSRから対応するRTS完了まで **125 cycles**（RESET・PPU待ち・ホスト処理を含めない）。
+
+#### コンパイラと生成物の配置
 
 - build.rs が `asm/compiler.s`（parser/名前表/命令出力および `runtime.s`）を組立て、同一ld65 linkでcompiler image、label、mapを作ります。バイナリにはこのimageとlabelを組で埋め込み、実行時にアセンブラを起動しません。fixtureへの切替CLIはありません。
 - templateは実際のNES番地でリンクし、格納はcompiler image内です。6502 compilerが二つのtemplateをcopyし、登録したentryのJSR operand、NMI bodyの安全RTS stub、RESET/NMI/IRQの3 vectorを解決し、完備した成功metadataを通知します。hostの言語fixupはありません。NMI指定なしはRTI stub、IRQ/BRKは停止先です。
 - RESETページはPPUを早期disableし、SP・APU・予約ZPを初期化して2回のVBlank観測後にPPU設定を再確立、別ページへJMPします。通常startupはentryをJSR、return後はbusyを立てて表示/APUを停止し固定loopへ。NMI wrapperのbusy/RESET-page抑止、正常完了通知とfresh waitを含みますが、この最小言語からはNMI bodyやwaitは使えません。ゲームRAM/VRAM/OAMの一括初期化や自動描画開始はありません。
-- cc65指定版の実リンク: compiler CODE 2,232 B + RESET 52 B + runtime 89 B = 2,373 / 16,384 B。target RESETは `$8000..$8033`、runtimeは `$8100..$8158`（各予算256 B、残りzero）。user codeは `$8200..$FFF9` 最大32,250 B。最初のreturnだけの例の排他終端は `$8202`、転送例は `$820A`。compiler ZP 57 B、名前/制御共有の残量15,552 B不変。target ZPはbusy/frame_readyの2 B、予約通常RAMは0 B。
-- 名前の共有workは長さnごとに4+n B、usingの制御記録は3 B。実CLIで5字名×1,280とprocが共存し、$07FFが最後のscalar、次は07（target通常RAM不足）。63字名では232件で15,544 Bになり、233件目は先に05（work不足）。資源は共有せず、target RAM不足時にZPへ逃がしません。
-- compiler物理stackの最大は `new_name → expect_name → token → is_word → is_letter` （主ループからの最初のJSR含め10 B）。`registers/expect_semi → token → digit_value → is_digit` は8 B、`begin_global → reserve_name → require_space` は6 B、`emit_transfer → emit_byte` は4 B。PHA/PHPなし、usingの入れ子は共有workへ積み、HW stackは増えません。独立6502で上記転送例・500段のusing・不正な幅の各sourceで最小SP=$F5（10 B、compiler設計予算64 B）。生成targetのstackは別で、startupのJSRのみ2 B（NMIなし）。実機・全割込み位相・PPUタイミング・Windowsネイティブでの公開は未検証。NES header/CHR包装はUG04です。
+- cc65指定版の実リンク: compiler CODE 3,030 B + RESET 52 B + runtime 89 B = 3,171 / 16,384 B。target RESETは `$8000..$8033`、runtimeは `$8100..$8158`（各予算256 B、残りzero）。user codeは `$8200..$FFF9` 最大32,250 B。最初のreturnだけの例の排他終端は `$8202`、転送例は `$820A`。compiler ZP 66 B、名前/制御共有の残量15,552 B不変。target ZPはbusy/frame_readyの2 B、予約通常RAMは0 B。
+- 名前の共有workは長さnごとに4+n B、using/if/else/doの制御記録は3 B、whileは条件先頭と偽JMP operandの計6 B。実CLIで5字名×1,280とprocが共存し、$07FFが最後のscalar、次は07（target通常RAM不足）。63字名では232件で15,544 Bになり、233件目は先に05（work不足）。通常RAMとcompiler workは別資源で、target RAM不足時にZPへ逃がしません。7 Bと5 Bの名前記録、using 5,178段、while 1段で共有残量15,552 Bに丁度収まり、同じ名前を1字長くすると05。PRGは最終RTSまで32,250 Bなら成功し、あと1 B必要なら08、既存完成ファイルは不変です。
+- compiler内部で最深の呼出しは `new_name → expect_name → token → is_word → is_letter` と `right_byte → byte_operand → resolve_source → lookup → search`（各JSR 2 B、主ループからのJSRも含め計10 B）。tokenの数値変換やpeek、emit_byte、push_controlのrequire_spaceはこの範囲内。PHA/PHPなし、構造の入れ子はworkに置きCPU stackに積み増しません。独立py65 1.2.0で実compiler imageの各命令後にSPを観測し、上記例・5,178段のusing＋while・比較右定数の幅異常のいずれも最低$F5（10 B、設計予算64 B）。生成targetのstackは別で、この例はstartupのJSRだけ2 B（割込みなし）。実機、全割込み位相、PPUタイミング、Windowsネイティブでの公開は未検証です。
 
 同一linkのmapとlabelを再現するには:
 
