@@ -46,3 +46,8 @@ T_SHR = $87
 T_WADD = $88
 T_KEY = $a0
 ; Single-character tokens (including opening quote) return their ASCII code.
+
+; Private array record tags; spelling is followed by the 16-bit element count.
+K_BYTES = $70
+K_WORDS = $71
+K_OAM = $72

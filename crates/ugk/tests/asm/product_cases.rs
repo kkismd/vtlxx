@@ -104,7 +104,7 @@ fn real_compiler_diagnostics_do_not_publish() {
         (2, "proc p() {@"),
         (2, "proc p() { @entry p; }"),
         (2, "proc p() { @; }"),
-        (2, "@word n;"),
+        (2, "word n@=1;"),
         (2, "proc p() {} entry p; @;"),
         (2, "proc p() {} entry p; @%"),
     ] {
@@ -337,9 +337,9 @@ fn scalar_bindings_and_protection() {
         (4, "proc p(){ using Y,@Y {} }"),
         (2, "proc p(){ using X,@{ } }"),
         (2, "const k=1@+2;"),
-        (2, "byte b@[1];"),
+        (2, "byte b[1]@=1;"),
         (4, "byte b; proc p(clobber X){return;\r\n @X=b+1;}"),
-        (2, "byte b; proc p(){ @byte x; }"),
+        (2, "byte b; proc p(){ return; @byte x; }"),
     ] {
         check_failure(&d, code, marked);
         assert_eq!(fs::read(d.0.join("out.prg")).unwrap(), b"previous");
@@ -367,21 +367,42 @@ fn ram_allocation_and_work_diagnostics() {
         .map(|n| format!("byte b{n:0>62};"))
         .collect::<String>();
     check_failure(&d, 5, &format!("{long}byte @b{:0>62};", 232));
-    for extra in [false, true] {
-        let more = if extra { "jsr alloc_ram_byte" } else { "" };
-        let g = guest(&format!(
-            "jmp test\n.segment \"ZEROPAGE\": zeropage\nram_next: .res 2\n.segment \"CODE\"\ntest: lda #$ff\nsta ram_next\nlda #$07\nsta ram_next+1\njsr alloc_ram_byte\nlda ram_next\nsta $8000\nlda ram_next+1\nsta $8001\n{more}\nlda #10\ndiagnose: ldx #0\nstx $3f04\nstx $3f05\nsta $3f03\n.include \"ram.s\""
-        ));
-        let s = g.run(&[], None).unwrap();
-        assert_eq!(&s.prg_snapshot()[..2], &[0, 8]);
-        assert_eq!(
-            s.terminal,
-            if extra {
-                Terminal::Diagnostic { code: 7, offset: 0 }
-            } else {
-                Terminal::Internal
-            }
-        );
+    let full = "word w[256];word v[256];byte a[256];";
+    check_failure(&d, 7, &format!("{full}byte @extra;"));
+    let source = format!("{full}zp word q[127];oam sprites;proc p(){{}}entry p;");
+    let ok = compile(&d, source.as_bytes());
+    assert!(
+        ok.status.success(),
+        "{}",
+        String::from_utf8_lossy(&ok.stderr)
+    );
+    let complete = fs::read(d.0.join("out.prg")).unwrap();
+    for (code, marked) in [
+        (6, "zp word @bad[128];"),
+        (6, "zp byte a[253];zp word @b;"),
+        (6, "zp word a[127];zp byte @b;"),
+        (3, "oam a;oam @b;"),
+        (3, "oam a;word @a;"),
+        (3, "byte a;oam @a;"),
+        (4, "byte b[@0];"),
+        (4, "byte b[@257];"),
+        (3, "byte b[@k];const k=1;"),
+        (4, "const k=3;proc p(){byte k;byte b[@k];}"),
+        (3, "byte a;proc p(){word a;zp byte @a;}"),
+        (3, "proc p(){byte @if;}"),
+        (2, "proc p(){@oam a;}"),
+        (2, "proc p(){using X{@byte a;}}"),
+        (2, "proc p(){@const n=3;}"),
+        (2, "word a@,b;"),
+        (2, "byte a[2@+2];"),
+        (4, "byte a[1];proc p(clobber X){X=@a;}"),
+        (4, "word a;proc p(){@a=X;}"),
+        (4, "oam a;proc p(){@a[1]=X;}"),
+        (3, "proc f(){}proc p(){byte f;call @f;}"),
+        (3, "proc f(){byte n;}proc p(){@n=X;}"),
+    ] {
+        check_failure(&d, code, marked);
+        assert_eq!(fs::read(d.0.join("out.prg")).unwrap(), complete);
     }
 }
 
@@ -390,3 +411,69 @@ mod structured;
 
 #[path = "call_cases.rs"]
 mod calls;
+
+#[test]
+fn static_layout_and_local_resolution() {
+    let d = Temp::new();
+    let decls = "const n=256; oam sprites; zp byte first; byte aa[255];word odd;word words[n];byte bytes[n];word pad[127];byte endbyte;zp byte zpad[252];zp byte last;";
+    let stmt = "proc p(){first=X;last=Y;endbyte=X;}entry p;";
+    let o = compile(&d, format!("{decls}{stmt}").as_bytes());
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let p = fs::read(d.0.join("out.prg")).unwrap();
+    assert_eq!(&p[0x200..0x208], &[0x86, 2, 0x84, 255, 0x8e, 255, 7, 0x60]);
+    for s in [
+        "proc f(){}entry f;",
+        "zp byte z;word w[256];oam o;proc f(){word q;byte a[256];}entry f;",
+    ] {
+        assert!(compile(&d, s.as_bytes()).status.success());
+        let output = fs::read(d.0.join("out.prg")).unwrap();
+        assert_eq!(output[0x200], 0x60);
+        assert!(output[0x201..0x7ffa].iter().all(|v| *v == 0));
+    }
+    let s = "const n=3;proc f(out X){word n[n];zp byte a; a++;X=a;}proc g(clobber X){zp byte a;using X{a=f();}}entry g;";
+    let o = compile(&d, s.as_bytes());
+    assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+    let p = fs::read(d.0.join("out.prg")).unwrap();
+    assert_eq!(
+        &p[0x200..0x20b],
+        &[0xe6, 2, 0xa6, 2, 0x60, 0x20, 0, 0x82, 0x86, 3, 0x60]
+    );
+}
+
+#[test]
+fn zp_opcodes_on_actual_scalar_statements() {
+    let d = Temp::new();
+    for (stmt, expected) in [
+        ("v=v+r;", vec![0xa5, 2, 0x18, 0x65, 3, 0x85, 2]),
+        ("v=v-r;", vec![0xa5, 2, 0x38, 0xe5, 3, 0x85, 2]),
+        ("v=v&r;", vec![0xa5, 2, 0x25, 3, 0x85, 2]),
+        ("v=v|r;", vec![0xa5, 2, 0x05, 3, 0x85, 2]),
+        ("v=v^r;", vec![0xa5, 2, 0x45, 3, 0x85, 2]),
+        (
+            "v=v<<2;v=v>>1;",
+            vec![0xa5, 2, 0x0a, 0x0a, 0x85, 2, 0xa5, 2, 0x4a, 0x85, 2],
+        ),
+        ("v++;r--;", vec![0xe6, 2, 0xc6, 3]),
+        ("X=v;r=Y;Y=r;v=X;", vec![0xa6, 2, 0x84, 3, 0xa4, 3, 0x86, 2]),
+    ] {
+        let src = format!("zp byte v;zp byte r;proc p(clobber A,X,Y){{{stmt}}}entry p;");
+        let o = compile(&d, src.as_bytes());
+        assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+        let rom = fs::read(d.0.join("out.prg")).unwrap();
+        assert_eq!(rom[0x200..0x200 + expected.len()], expected);
+    }
+    for op in ["==", "!=", "<", ">", ">=", "<="] {
+        for (left, expected) in [
+            ("v", vec![0xa5, 2, 0xc5, 3]),
+            ("X", vec![0xe4, 3]),
+            ("Y", vec![0xc4, 3]),
+        ] {
+            let src =
+                format!("zp byte v;zp byte r;proc p(clobber A){{if {left}{op}r{{}}}}entry p;");
+            let o = compile(&d, src.as_bytes());
+            assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
+            let rom = fs::read(d.0.join("out.prg")).unwrap();
+            assert_eq!(rom[0x200..0x200 + expected.len()], expected);
+        }
+    }
+}

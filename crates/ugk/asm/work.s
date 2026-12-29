@@ -53,10 +53,8 @@ reserve_name:
     clc
     adc #header
     ldx record_kind
-    cpx #T_PROC
-    bne :+
-    adc #proc_extra-1        ; CPX set carry
-:   jsr require_space
+    jsr record_size
+    jsr require_space
     ldy #0
     lda name_len
     sta (name_top),y
@@ -85,6 +83,20 @@ reserve_name:
     inc name_top+1
 :   rts
 
+; A=header+spelling, X=kind. Only variable-sized metadata has a trailer.
+record_size:
+    cpx #T_PROC
+    bne :+
+    adc #proc_extra-1
+    rts
+:   cpx #K_BYTES
+    bcc @done
+    cpx #K_OAM+1
+    bcs @done
+    adc #2                  ; C clear
+@done:
+    rts
+
 begin_global:
     lda scope
     bne corrupt
@@ -107,7 +119,9 @@ begin_local:
 finish_local:
     lda scope
     cmp #2
-    bne corrupt
+    beq :+
+    jmp corrupt
+:
     lda name_top
     sta local_end
     lda name_top+1
@@ -135,6 +149,10 @@ finish_global:
 ; C set and ptr -> header when found. Newest procedure's locals first, then
 ; only published globals. Name record offsets cannot wrap inside checked work.
 lookup:
+    jsr lookup_local
+    bcc lookup_global
+    rts
+lookup_local:
     lda local_base
     sta ptr
     lda local_base+1
@@ -143,10 +161,8 @@ lookup:
     sta limit
     lda local_end+1
     sta limit+1
-    jsr search
-    bcc :+
-    rts
-:
+    jmp search
+lookup_global:
     lda #<records
     sta ptr
     lda #>records
@@ -183,19 +199,14 @@ search:
     clc
     rts
 @skip:
-    ldy #0
+    ldy #1
+    lda (ptr),y
+    tax
+    dey
     lda (ptr),y
     clc
     adc #header
-    iny
-    tax
-    lda (ptr),y
-    cmp #T_PROC
-    bne :+
-    txa
-    adc #proc_extra-1
-    tax
-:   txa
+    jsr record_size
     clc
     adc ptr
     sta ptr
