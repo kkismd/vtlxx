@@ -486,3 +486,6 @@ mod rom;
 
 #[path = "word_cases.rs"]
 mod words;
+
+#[path = "mmio_cases.rs"]
+mod mmio;
