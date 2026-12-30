@@ -1,4 +1,5 @@
 //! Private UGK! compiler host. A guest stop is not a validated or published product PRG.
+mod chr;
 pub mod host;
 #[cfg(test)]
 mod host_tests;
