@@ -28,8 +28,13 @@ end_do:
     sta control_kind
 parse_condition:
     jsr token
-    jsr byte_operand
+    jsr value_source
+    jsr check_explicit_a
     sta src_kind
+    lda token_at
+    sta left_at
+    lda token_at+1
+    sta left_at+1
     jsr token
     ldx #5
 @lookup:
@@ -40,20 +45,55 @@ parse_condition:
     jmp syntax
 @found:
     stx operation
-    jsr right_byte
-    sta rhs_kind
-    ldx src_index
-    beq :+
-    ldx src_kind
-    beq :+
-    cpx #O_RAM           ; CPX/CPY cannot compare with a dynamic element
+    jsr save_left
+    jsr token
+    jsr value_source
+    jsr check_explicit_a
+    cmp #O_RAM
     jcc operand_error
-:   cmp #O_IMM
-    bne :+
-    ldx src_kind
-    cpx #O_IMM
+    sta rhs_kind
+    lda src_kind
+    jsr is_word_memory
+    bne @other_left
+    lda rhs_kind
+    cmp #O_IMM
+    beq @width_ok
+    jsr is_word_memory
+    jne operand_error
+    jmp @width_ok
+@other_left:
+    lda rhs_kind
+    jsr is_word_memory
+    bne @byte
+    lda src_kind
+    cmp #O_IMM
+    jne operand_error
+    jmp @width_ok
+@byte:
+    lda src_kind
+    cmp #O_IMM
+    bne @right
+    lda left_value+1
+    beq :+
+    lda left_at
+    sta token_at
+    lda left_at+1
+    sta token_at+1
+    jmp operand_error
+:   lda rhs_kind
+    cmp #O_IMM
     jeq operand_error           ; neither operand supplies the comparison width
-:   lda control_kind
+@right:
+    lda rhs_kind
+    jsr check_byte_operand
+    ldx src_index
+    beq @width_ok
+    ldx src_kind
+    beq @width_ok
+    cpx #O_RAM                 ; CPX/CPY cannot compare with a dynamic element
+    jcc operand_error
+@width_ok:
+    lda control_kind
     cmp #T_DO
     bne @block
     jsr expect_semi
@@ -69,11 +109,44 @@ parse_condition:
     cpx #O_RAM
     bcc @reg
     jsr implicit_a
+    lda src_kind
+    jsr is_word_memory
+    beq @word
+    lda rhs_kind
+    jsr is_word_memory
+    bne @low
+@word:
+    ; High mismatch already supplies final C/Z. Patch BNE over the emitted
+    ; low load/CMP pair (2 or 3 bytes each); no physical index is modified.
+    dec high_plane
+    jsr load_left
+    lda #$c9
+    jsr rhs_opcode
+    inc high_plane
+    lda #$d0
+    jsr emit_byte
+    lda cursor
+    sta patch_ptr
+    lda cursor+1
+    sta patch_ptr+1
+    lda #0
+    jsr emit_byte
+    jsr load_left
+    lda #$c9
+    jsr rhs_opcode
+    lda cursor
+    clc                       ; cursor - operand_pc - 1 (low byte suffices)
+    sbc patch_ptr
+    ldy #0
+    sta (patch_ptr),y
+    jmp @decide
+@low:
     jsr load_left
     ldx #0
 @reg:
     lda cmp_imm,x
     jsr rhs_opcode
+@decide:
     ldx operation
     cpx #4
     bcc @single

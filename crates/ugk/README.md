@@ -129,8 +129,8 @@ entry main;
 - global の `rom table={0,$FF,MASK};` は0..255の整数または先に定義を完了したconstを、宣言順にPRGへ格納します（1..256要素、末尾カンマ不可）。たとえば `rom title="MAZE WARS";` は同じ読取り専用byte配列のASCII表記です。1物理行の印字可能ASCII $20..$7E（二重引用符は除外）のみ。空白・`#`・`;`・`{}`・バックスラッシュはそのまま各1 byteで、escape・暗黙NUL・長さbyte・タイル変換はありません。
 - ROMは手続きと同じuser PRG領域を宣言順に使用し、間に埋め草を入れません。RAMへのコピーや初期化は不要です。固定／X・Y動的添字で読め、動的な範囲保証は呼出側の責任です。下の転送・演算表のM/Iを**入力**として使う場合のみROM要素も含みます。ROMへの代入・増減、配列要素の限定呼出し代入の引数・宛先は使えません。
 - globalまたはproc先頭の宣言部では `byte n;`、`word n;`、`byte n[N];`、`word n[N];` を使用できます。Nは整数またはその時点で解決できるconst（1..256）。通常RAMは$0300..$07FF、明示 `zp` prefixは$02..$FF。独立に宣言順で詰め、alignment、領域間の逃避、暗黙初期化はありません。word scalarは下位→上位、word配列は下位N B→上位N B（合計2N B）。`oam name;` はglobalで1個のみ、$0200のmutable byte[256]。OAMを宣言しなくてもこのページとstackページは予約されたままです。
-- localはproc内でglobalより優先。各procのコンパイル終了で名前だけを破棄し、物理領域は再利用しません。呼出しが戻っても値は保持されます（初期値は不保証）。実行文の後や内側のblockに宣言は置けません。byte scalar・byte配列/OAMの要素を操作できます。wordは配置のみです。
-- `dst = src;` の入力と宛先は次表のみ。Rは明示入力reg、Wは明示宛先reg、Cは暗黙変更可能reg。WとC以外のA/X/Yは保持し、フラグは文間で保存しません。GはA/X/Y、Mは通常RAM/ZPのbyte scalarまたは固定添字のbyte要素、IはX/Yを添字とするbyte要素、Kはbyte幅の整数literal/constです。
+- localはproc内でglobalより優先。各procのコンパイル終了で名前だけを破棄し、物理領域は再利用しません。呼出しが戻っても値は保持されます（初期値は不保証）。実行文の後や内側のblockに宣言は置けません。byte scalar・byte配列/OAMの要素および下記のRAM wordを操作できます。
+- byte転送 `dst = src;` の入力と宛先は次表のみ。Rは明示入力reg、Wは明示宛先reg、Cは暗黙変更可能reg。WとC以外のA/X/Yは保持し、フラグは文間で保存しません。GはA/X/Y、Mは通常RAM/ZPのbyte scalarまたは固定添字のbyte要素、IはX/Yを添字とするbyte要素、Kはbyte幅の整数literal/constです。
 
 | 入力 → 宛先 | R | W | C | 生成例 |
 | --- | --- | --- | --- | --- |
@@ -179,7 +179,7 @@ entry fill;
 - G=A/X/Y、K=0..255、M=byte scalarまたは固定byte要素、I=動的byte要素。動的要素の独立増減、X/Y左と動的右の比較は不可。演算の右物理reg、X/Yへの算術代入、前置/式内増減、括弧式や連鎖、比較値・複合条件は対象外です。一般の `m=m+1;` は明示 `m++;` に置換しません。前者はAを使い、後者は使いません。
 - `using A { A=X+3; A=A>>1; if A<9 { m++; } }` は合法（procはclobber A）。`using A { A=A+3; }` は旧Aに依存して初期化不能。`using A { A=1; if m<9 {} }` は比較の暗黙A変更を拒否します。分岐・最適化や実際の値に関係なく、未到達文も同じ規則で検査します。
 - `if 条件 { ... } [else { ... }]`、`while 条件 { ... }`、`do { ... } while 条件;` を入れ子にできます。`return;` は最内blockだけでなくprocを終了します。whileは前判定、doは後判定。if/whileでは真が直後の本体、偽は絶対JMP、doでは逆条件で元の真が本体へ戻ります。比較はCMP/CPX/CPYのZ/Cを見るので、符号bitや比較前のCに依存しません。加減算はCLC/SECを発行し、RESETのCLD後に動作します。
-- UG03へ残すもの: word scalar/word配列の操作、MMIO等。UG04へ残すもの: NMI/wait_frameの言語利用とNES header/CHR等。本段階はraw PRGまででゲーム/実機適合を意味しません。
+- UG03へ残すもの: byte/word混合幅・明示変換・wordシフト、MMIO等。UG04へ残すもの: NMI/wait_frameの言語利用とNES header/CHR等。本段階はraw PRGまででゲーム/実機適合を意味しません。
 
 ```sh
 # crates/ugk から。同一のファイルをコンパイルし独立target CPUで確認する。
@@ -188,18 +188,43 @@ cargo test --workspace --locked ug02 -- --nocapture
 cargo test --workspace --locked structured
 ```
 
-上記例（184 source bytes）は実リンクしたcompiler開始→terminal通知 **86,177 cycles**（py65）、user code **56 B**、32,768 Bの完成PRG、末尾排他$8238。同じPRGを別のNMOS 6502で実行したstartup JSRから対応するRTS完了まで **125 cycles**（RESET・PPU待ち・ホスト処理を含めない）。
+上記例（184 source bytes）は実リンクしたcompiler開始→terminal通知 **87,694 cycles**（py65）、user code **56 B**、32,768 Bの完成PRG、末尾排他$8238。同じPRGを別のNMOS 6502で実行したstartup JSRから対応するRTS完了まで **125 cycles**（RESET・PPU待ち・ホスト処理を含めない）。
+
+#### 同じ幅のword操作（#1315）
+
+`word` の転送、加減算、ビット演算、条件比較は、通常RAM・明示ZPのscalarと配列要素で使えます。たとえば次の処理はX/Yの旧値で要素を選び、下位から上位へ桁を渡して加算します。
+
+```text
+word position[256];
+zp word delta[4];
+proc step(in X,Y;clobber A) {
+    position[X]=position[X]+delta[Y];
+    if position[X]>=256 { position[X]=0; }
+}
+```
+
+この手続きの呼出側はYを0..3に収めます。添字は整数literal、先に定義した整数const、物理X/Yのいずれかです。全長が1でも配列名だけでは使えません。長さNの配列は、添字iに対し下位byteが `base+i`、上位byteが `base+N+i`。scalarは `base` と `base+1` で、偶数番地への切上げはありません。固定添字はコンパイル時に範囲を検査し、動的添字の保証は利用者の責任です。上限は通常RAMで256要素、ZPだけを使う場合は予約済み2 Bを除いて最大127要素です。
+
+| 文 | オペランドと実行順序 |
+| --- | --- |
+| 転送 `d=s;` | 宛先はword、入力はwordか0..65535の整数literal/完成const。下位を読み書きし、次に上位を読み書きします。 |
+| `d=l+r;`、`-`、`&`、`\|`、`^` | 左右ともwordまたは整数literal/完成const。結果は下位16bit。加減算は下位の前だけCLC/SECを実行し、上位へcarry/borrowを渡します。宛先は左・右・両方と同じ要素でも構いません。 |
+| `if` / `while` / `do … while` の6比較 | 左右は同じword幅。少なくとも片側はwordオブジェクトで、整数同士は不可。上位を比較し、同値時だけ下位を比較します。最後のCMPのZ/Cによる符号なし条件で、比較結果を値にはしません。 |
+
+いずれも暗黙にAを使うため、手続きにはAの変更許可が必要で、`using A` の内側では使えません。明示的なレジスタ書換えはなく、X/Yは保持します。転送・演算は2 byte一括の原子的更新ではありません。値stack、添字の倍化、一時的なtarget RAM、暗黙の幅変換はありません。byte/ROM/OAM/物理レジスタとの混在、wordの `++`/`--`・シフト・部分書込み・呼出し引数/結果はこの機能の対象外です。
 
 #### コンパイラと生成物の配置
 
 - build.rs が `asm/compiler.s`（parser/名前表/命令出力および `runtime.s`）を組立て、同一ld65 linkでcompiler image、label、mapを作ります。バイナリにはこのimageとlabelを組で埋め込み、実行時にアセンブラを起動しません。fixtureへの切替CLIはありません。
 - templateは実際のNES番地でリンクし、格納はcompiler image内です。6502 compilerが二つのtemplateをcopyし、登録したentryのJSR operand、NMI bodyの安全RTS stub、RESET/NMI/IRQの3 vectorを解決し、完備した成功metadataを通知します。hostの言語fixupはありません。NMI指定なしはRTI stub、IRQ/BRKは停止先です。
 - RESETページはPPUを早期disableし、SP・APU・予約ZPを初期化して2回のVBlank観測後にPPU設定を再確立、別ページへJMPします。通常startupはentryをJSR、return後はbusyを立てて表示/APUを停止し固定loopへ。NMI wrapperのbusy/RESET-page抑止、正常完了通知とfresh waitを含みますが、この最小言語からはNMI bodyやwaitは使えません。ゲームRAM/VRAM/OAMの一括初期化や自動描画開始はありません。
-- cc65指定版の実リンク: compiler CODE 4,466 B + RESET 52 B + runtime 89 B = 4,607 / 16,384 B。target RESETは `$8000..$8033`、runtimeは `$8100..$8158`（各予算256 B、残りzero）。user codeとROMデータは `$8200..$FFF9` 最大32,250 B。最初のreturnだけの例の排他終端は `$8202`、転送例は `$820A`。compiler ZP 103 B、名前/制御共有の残量15,552 B不変。target ZPはbusy/frame_readyの2 B、予約通常RAMは0 B。
+- cc65指定版の実リンク: compiler CODE 4,815 B + RESET 52 B + runtime 89 B = 4,956 / 16,384 B。target RESETは `$8000..$8033`、runtimeは `$8100..$8158`（各予算256 B、残りzero）。user codeとROMデータは `$8200..$FFF9` 最大32,250 B。最初のreturnだけの例の排他終端は `$8202`、転送例は `$820A`。compiler ZP 112 B、名前/制御共有の残量15,552 B不変。target ZPはbusy/frame_readyの2 B、予約通常RAMは0 B。
 - 名前の共有workは長さnごとに4+n B、配列/OAM/ROMは長さの2 B、procはABIと内部最大呼出段数の4 Bを追加、using/if/else/doの制御記録は3 B、whileは条件先頭と偽JMP operandの計6 B。実CLIで5字名×1,280とprocが共存し、$07FFが最後のscalar、次は07（target通常RAM不足）。63字名では232件で15,544 Bになり、233件目は先に05（work不足）。通常RAMとcompiler workは別資源で、target RAM不足時にZPへ逃がしません。6 Bと9 Bの名前記録、using 5,177段、while 1段で共有残量15,552 Bに丁度収まり、同じ名前を1字長くすると05。PRGは最終RTSまで32,250 Bなら成功し、あと1 B必要なら08、既存完成ファイルは不変です。
-- compilerの物理stackとtargetのJSR stackは別です。py65で実コンパイラの命令ごとにSPを観測し、右operandの配列と名前付き固定添字を先行recordから探索する経路では最低$F3（12 B、予算64 B）。入れ子の制御状態は共有workに置きます。二重呼出しの静的local試験ではtargetのstartup→main→outer→innerが最低$F9（6 B、割込みなし）。実機、全割込み位相、Windowsネイティブは未検証です。
+- compilerの物理stackとtargetのJSR stackは別です。py65で実コンパイラの命令ごとにSPを観測し、右operandの配列と名前付き固定添字を先行recordから探索する経路では最低$F5（10 B、予算64 B）。入れ子の制御状態は共有workに置きます。二重呼出しの静的local試験ではtargetのstartup→main→outer→innerが最低$F9（6 B、割込みなし）。実機、全割込み位相、Windowsネイティブは未検証です。
 
-ROMの計測例: 255 BのASCII列に続く256 Bの数値列を、固定・X/Y添字で読み、ZP・通常RAM・OAMへ転送。ペイロード511 B、手続き32 B（RTS込み）、compiler 528,724 cycles・最低SP=$F5（10 B）。startupのJSRからRTSまで旧X/Y=0/0は55 cycles、1/255は4回の読出しで各1ページを跨ぎ59 cycles。ROM宣言に伴うtarget RAM・stack・runtimeの増分は0です。
+ROMの計測例: 255 BのASCII列に続く256 Bの数値列を、固定・X/Y添字で読み、ZP・通常RAM・OAMへ転送。ペイロード511 B、手続き32 B（RTS込み）、compiler 532,712 cycles・最低SP=$F5（10 B）。startupのJSRからRTSまで旧X/Y=0/0は55 cycles、1/255は4回の読出しで各1ページを跨ぎ59 cycles。ROM宣言に伴うtarget RAM・stack・runtimeの増分は0です。
+
+wordの計測例: `tests/probe_words.py` のZP 127要素・通常RAM 256要素・奇数番地scalar・静的localの転送/演算は、正式32 KiB PRG中の手続き71 B（RTS込み）。入力168 Bのコンパイルは105,843 cycles・最低SP=$F5（10 B）。targetではstartupのJSRから最終RTSまで、初期X/Y=0/0で114、1/126で120、126/0で116 cycles（実効番地のページ跨ぎ込み）。宣言した配列等の領域に加えたtarget RAMや値stackは0 Bです。
 
 同一linkのmapとlabelを再現するには:
 
@@ -216,6 +241,7 @@ python3 tests/probe_calls.py "$out/compiler.bin" "$out/target/release/ugk6502"
 python3 tests/probe_storage.py "$out/compiler.bin" "$out/target/release/ugk6502"
 python3 tests/probe_elements.py "$out/compiler.bin" "$out/target/release/ugk6502"
 python3 tests/probe_rom.py "$out/compiler.bin" "$out/target/release/ugk6502"
+python3 tests/probe_words.py "$out/compiler.bin" "$out/target/release/ugk6502"
 ```
 
 ### 6502 字句・名前表の実装（#1269）

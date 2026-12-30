@@ -55,12 +55,16 @@ transfer:
     cmp #T_Y+1
     jcs syntax
 :   jsr save_request
-    jsr byte_source
+    jsr value_source
     cmp #O_IMM
     beq operand_error
     cmp #K_ROM              ; reject every ROM destination before emitting any write
     beq operand_error
     sta dst_kind
+    lda src_upper
+    sta dst_upper
+    lda src_upper+1
+    sta dst_upper+1
     lda src_index
     sta dst_index
     lda src_value
@@ -83,12 +87,12 @@ transfer:
     lda (ptr),y
     cmp #T_PROC
     jeq call_assignment
-    jsr byte_name
-    jsr check_byte_operand
-    jmp @resolved
+    jsr value_name
+    jmp @checked
 @operand:
-    jsr byte_operand
-@resolved:
+    jsr value_source
+@checked:
+    jsr assignment_operand
     sta src_kind
     jsr token
     cmp #';'
@@ -98,7 +102,13 @@ transfer:
     lda #0
     sta needs_a
     jsr emit_transfer
-    jmp body
+    lda dst_kind
+    jsr is_word_memory
+    bne :+
+    dec high_plane
+    jsr emit_transfer
+    inc high_plane
+:   jmp body
 
 ; Determine effects before selecting opcodes. Explicit X/Y index reads need no
 ; write permission. Direct indexed transfers preserve A unless the table uses it.
@@ -186,7 +196,7 @@ emit_transfer:
 @imm:
     lda imm_load,y
     jsr emit_byte
-    lda src_value
+    jsr immediate_rhs
     jsr emit_byte
 @loaded:
     ldy dst_kind
@@ -211,15 +221,39 @@ abs_load:  .byte $ad,$ae,$ac
 imm_load:  .byte $a9,$a2,$a0
 abs_store: .byte $8d,$8e,$8c
 
-; Resolve one byte operand and enforce the explicit-old-A rule at its token.
+; The two word tags remain distinct (#1204/#1227). Z reports word memory.
+is_word_memory:
+    cmp #T_WORD
+    beq :+
+    cmp #K_WORDS
+:   rts
+assignment_operand:
+    ldx dst_kind
+    cpx #T_WORD
+    beq word_operand
+    cpx #K_WORDS
+    bne check_byte_operand
+word_operand:
+    cmp #O_IMM
+    beq :+
+    jsr is_word_memory
+    beq :+
+    jsr restore_request       ; no implicit promotion into a word destination
+    jmp operand_error
+:   rts
+; Byte-only operations (including call preparation) retain their original limits.
 byte_operand:
-    jsr byte_source
+    jsr value_source
 check_byte_operand:
+    jsr is_word_memory
+    jeq operand_error
     cmp #O_IMM
     bne :+
     ldx src_value+1
     jne operand_error
-:   cmp #0
+:
+check_explicit_a:
+    cmp #0
     bne :+
     ldx needs_a
     jne operand_error
@@ -252,6 +286,9 @@ incdec:
     jsr emit_byte
     jmp body
 @memory:
+    txa
+    jsr is_word_memory
+    jeq operand_error
     lda dst_index
     jne operand_error
     ldx operation
@@ -262,21 +299,18 @@ index_steps: .byte $e8,$ca,$c8,$88
 mem_steps: .byte $ee,$ce
 
 ; src_kind is the left operand's kind; keep it and its payload while
-; resolving the right operand. byte_operand leaves src_value for the right.
+; resolving the right operand into src_value/src_upper.
 save_left:
+    lda src_upper
+    sta left_upper
+    lda src_upper+1
+    sta left_upper+1
     lda src_index
     sta left_index
     lda src_value
     sta left_value
     lda src_value+1
     sta left_value+1
-    rts
-right_byte:
-    jsr save_left
-    jsr token
-    jsr byte_operand
-    cmp #O_RAM
-    jcc operand_error
     rts
 
 binary:
@@ -289,11 +323,20 @@ binary:
     jmp syntax
 @found:
     stx operation
-    jsr right_byte
+    jsr save_left
+    jsr token
+    jsr value_source
+    jsr assignment_operand
+    cmp #O_RAM
+    jcc operand_error
     sta rhs_kind
     ldx operation
     cpx #5
     bcc @width_ok
+    lda dst_kind
+    jsr is_word_memory
+    jeq operand_error
+    lda rhs_kind
     cmp #O_IMM
     jne operand_error
     ldx src_value
@@ -344,6 +387,18 @@ binary:
     beq @done
     lda #$8d
     jsr store_memory
+    lda dst_kind
+    jsr is_word_memory
+    bne @done
+    ; Target LDA/STA do not modify C. Never reinitialize carry on high.
+    dec high_plane
+    jsr load_left
+    ldx operation
+    lda alu_imm,x
+    jsr rhs_opcode
+    lda #$8d
+    jsr store_memory
+    inc high_plane
 @done:
     jmp body
 alu_tokens: .byte '+','-','&','|','^',T_SHL,T_SHR
@@ -364,7 +419,8 @@ load_left:
     bne :+
     lda #$a9
     jsr emit_byte
-    lda left_value
+    ldx #left_value
+    jsr immediate_plane
     jmp emit_byte
 :   lda #$ad
     ldx #left_value
@@ -377,7 +433,7 @@ rhs_opcode:
     cpx #O_IMM
     bne :+
     jsr emit_byte
-    lda src_value
+    jsr immediate_rhs
     jmp emit_byte
 :   cmp #$e0
     beq @index
@@ -391,12 +447,27 @@ rhs_opcode:
     ldx #src_value
     jmp emit_memory
 
+immediate_rhs:
+    ldx #src_value
+immediate_plane:
+    bit high_plane
+    bpl :+
+    inx
+:   lda $00,x
+    rts
+
 store_memory:
     ldx #dst_addr
 ; A = legal absolute opcode; X = compiler ZP address of target address.
 ; For all non-indexed scalar operations used here the ZP opcode is abs - 8.
 emit_memory:
-    ldy $02,x               ; index tag follows address in all three descriptors
+    ldy $02,x               ; descriptor = low address, index, high address
+    bit high_plane
+    bpl :+
+    inx
+    inx
+    inx
+:   cpy #0
     beq @fixed
     cpy #1
     beq @index_x
