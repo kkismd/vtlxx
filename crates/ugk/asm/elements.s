@@ -1,6 +1,6 @@
-; Ordinary byte operands. Declaration lengths and const definitions use
+; Ordinary value operands. Declaration lengths and const definitions use
 ; resolve_source (scalar/constant/register only), never recursively parse an index.
-byte_source:
+value_source:
     cmp #T_NAME
     beq :+
     ldx #0
@@ -8,11 +8,29 @@ byte_source:
     jmp resolve_source
 :   jsr lookup
     jcc name_error
-byte_name:                  ; also entered after RHS call disambiguation
+value_name:                  ; also entered after RHS call disambiguation
     ldx #0
     stx src_index
     ldy #1
     lda (ptr),y
+    cmp #T_WORD
+    bne :+
+    ; Adjacent bytes for a scalar, even at an odd address/page boundary.
+    iny
+    lda (ptr),y
+    sta src_value
+    clc
+    adc #1
+    sta src_upper
+    iny
+    lda (ptr),y
+    sta src_value+1
+    adc #0
+    sta src_upper+1
+    lda #T_WORD
+    rts
+:   cmp #K_WORDS
+    beq @element
     cmp #K_ROM
     beq @element
     cmp #K_OAM
@@ -94,7 +112,19 @@ byte_name:                  ; also entered after RHS call disambiguation
     jne syntax
     jsr element_location    ; later operand checks report its start, not ']'
     lda element_kind
-    rts
+    cmp #K_WORDS
+    bne :+
+    ; src_value already includes any fixed index. Both planes use the same
+    ; unmodified physical register for a dynamic index, including N=256.
+    clc
+    lda src_value
+    adc element_len
+    sta src_upper
+    lda src_value+1
+    adc element_len+1
+    sta src_upper+1
+    lda #K_WORDS
+:   rts
 element_location:
     lda element_at
     sta token_at

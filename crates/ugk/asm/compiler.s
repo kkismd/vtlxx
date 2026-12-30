@@ -26,12 +26,17 @@ src_kind: .res 1
 dst_kind: .res 1
 src_value: .res 2
 src_index: .res 1       ; 0=fixed, 1=X, 2=Y; immediately follows address
+src_upper: .res 2      ; high-byte address of a word memory operand
 dst_addr: .res 2
 dst_index: .res 1       ; 0=fixed, 1=X, 2=Y; immediately follows address
+dst_upper: .res 2      ; high-byte address of a word memory operand
 rhs_kind: .res 1
 left_value: .res 2
 left_index: .res 1       ; 0=fixed, 1=X, 2=Y; immediately follows address
-element_kind: .res 1     ; original byte array or OAM object tag
+left_upper: .res 2      ; high-byte address of a word memory operand
+high_plane: .res 1      ; negative only during high-byte code emission
+left_at: .res 2         ; offset of a literal whose comparison width is not known yet
+element_kind: .res 1     ; original indexed object tag
 element_len: .res 2
 element_at: .res 2       ; name location for a bare array diagnostic
 operation: .res 1       ; normalized ALU or comparison index
@@ -58,6 +63,7 @@ compiler_entry:
     jsr source_init
     jsr work_init
     lda #0
+    sta high_plane
     sta entry_addr
     sta entry_addr+1
     sta cursor

@@ -483,3 +483,6 @@ mod elements;
 
 #[path = "rom_cases.rs"]
 mod rom;
+
+#[path = "word_cases.rs"]
+mod words;
