@@ -15,8 +15,8 @@ class Ports(list):
         return super().__getitem__(addr)
 
 
-def compile_image(image, source, status):
-    mem = Ports(image, source)
+def compile_image(image, source, status, memory_type=Ports):
+    mem = memory_type(image, source)
     cpu = MPU(memory=mem, pc=0x4000)
     low = 255
     while not mem[0x3F03]:

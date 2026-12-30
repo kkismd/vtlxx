@@ -489,3 +489,62 @@ mod words;
 
 #[path = "mmio_cases.rs"]
 mod mmio;
+
+#[test]
+fn ug03_sample_executes_and_late_error_preserves_the_completed_prg() {
+    let d = Temp::new();
+    let sample = include_str!("../../examples/ug03.ugk");
+    let good = compile(&d, sample.as_bytes());
+    assert!(
+        good.status.success(),
+        "{}",
+        String::from_utf8_lossy(&good.stderr)
+    );
+    let path = d.0.join("out.prg");
+    let prg = fs::read(&path).unwrap();
+    assert_eq!(prg.len(), 32768);
+    assert_eq!(&prg[0x200..0x209], &[148, 100, 148, 0, 1, 2, 84, 84, 84]);
+
+    // Always exercise the sample in CI, without a Python dependency. The
+    // separate py65 probe supplies asymmetric ports and observes every access.
+    let mut mem = Memory::new();
+    mem.set_bytes(0x8000, &prg);
+    mem.set_bytes(0x300, &[0xaa; 28]);
+    let mut cpu = CPU::new(mem, Nmos6502);
+    cpu.registers.program_counter = 0x8100;
+    cpu.registers.stack_pointer.0 = 0xff;
+    for _ in 0..2000 {
+        assert!(cpu.single_step());
+        if cpu.registers.program_counter == 0x8103 {
+            break;
+        }
+    }
+    assert_eq!(
+        (cpu.registers.program_counter, cpu.registers.stack_pointer.0),
+        (0x8103, 0xff)
+    );
+    for (i, distance) in [192_u16, 240, 544].into_iter().enumerate() {
+        let index = i as u16;
+        assert_eq!(
+            [
+                cpu.memory.get_byte(0x309 + index),
+                cpu.memory.get_byte(0x30c + index)
+            ],
+            distance.to_le_bytes()
+        );
+    }
+    assert_eq!(cpu.memory.get_byte(0x312), 2);
+
+    // A direct word-to-MMIO transfer after both loops must not publish a prefix.
+    let invalid = sample.replace("data=chosen;", "data=best;");
+    let at = invalid.find("data=best;").unwrap() + "data=".len();
+    let bad = compile(&d, invalid.as_bytes());
+    let diagnostic = String::from_utf8(bad.stderr).unwrap();
+    assert!(!bad.status.success());
+    assert!(
+        diagnostic.contains("compiler error 04")
+            && diagnostic.contains(&format!("flat byte {at})")),
+        "{diagnostic}"
+    );
+    assert_eq!(fs::read(path).unwrap(), prg);
+}

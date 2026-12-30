@@ -6,7 +6,7 @@ UGK!（ウゴケ）は、NES / NMOS 6502 に特化した独立言語処理系の
 
 ## 開発状況
 
-UG02では独立した Cargo workspace、NMOS 6502 実行ホスト、ソース結合、完成PRGの検証・公開、6502の逐次lexerと共有作業表を実装しています。実製品CLIから6502で通常手続き・entry・定数・通常RAM byteの転送・演算と構造制御をコンパイルし、完成した32 KiBのraw PRGを生成できます。UG03では通常手続きのABI、明示call・限定呼出し代入、entryのスタック上界、静的local・明示ZP・配列領域の割付け、byte配列とOAMの要素操作、PRG内の読取り専用byte列、wordの転送・演算と明示幅変換、方向付きのbyte MMIOを追加しました。開発段階・対象範囲・進捗は Tracker を確認してください。
+UG02では独立した Cargo workspace、NMOS 6502 実行ホスト、ソース結合、完成PRGの検証・公開、6502の逐次lexerと共有作業表を実装しています。実製品CLIから6502で通常手続き・entry・定数・通常RAM byteの転送・演算と構造制御をコンパイルし、完成した32 KiBのraw PRGを生成できます。UG03では通常手続きのABI、明示call・限定呼出し代入、entryのスタック上界、静的local・明示ZP・配列領域の割付け、byte配列とOAMの要素操作、PRG内の読取り専用byte列、wordの転送・演算と明示幅変換、方向付きのbyte MMIOを追加しました。[UG03の実行例と資源表](#ug03の横断実行例)で、これらを組み合わせた正式CLIの生成物を確認できます。開発段階・対象範囲・進捗は Tracker を確認してください。
 
 | 項目 | 計画 |
 | --- | --- |
@@ -267,6 +267,53 @@ proc update(clobber A) {
 動的添字は普通の配列・ROM側だけで、範囲内に保つのは利用者の責任です。合法な添字なら、ページを跨ぐindexed命令でも途中のバスアドレスは元のRAMまたはPRGのページ内です。上記の1回は言語から生成した命令のアクセス数であり、DMC/OAM DMA・IRQ/NMIなど独立したハードウェアイベントを数えた保証ではありません。PPUのラッチ順・描画時刻、DMA設定、音源・controller各bitの扱いも利用者側の契約です。
 
 `tests/probe_mmio.py` は正式CLIの32 KiB PRGを別のNMOS 6502で実行し、JOYへのstrobe、8回のread、PPUADDR上下、PPUDATA連続write、$4017の非対称read/writeを含む全25件を値・順序付きで照合します。上書き・削除や余分なアクセスを見分けるため、read値は実機のbit列ではなく毎回識別できる試験値です。手続き111 B（末尾RTS込み）、startup JSR〜RTSは161〜163 cycles。730 Bのソースのコンパイルは321,656 cycles・最低SP=$F5（10 B）。MMIO追加によるtarget RAM増分は0 B。py65のバス観測は命令上のデータアクセスであり、全dummy cycleや実機タイミングの再現ではありません。
+
+#### UG03の横断実行例
+
+[examples/ug03.ugk](examples/ug03.ugk) は、味方から最も近い相手を3体の中から選びます。[横長MAZE WARSの保存ソース](https://github.com/kkismd/vtlxx/blob/e00b63d4ad04a750013e53315db75dbe249e1e5f/crates/vtlxx/examples/nes/maze-scroll/maze-scroll.vtl#L164-L189) から初期座標だけを借りた例で、ゲームの移植ではありません。X座標をROMの上下byteから組み立ててword配列に格納し、各要素をscalarに読み出して符号なしの距離を求めます。同名のprivate静的localは手続きごとに別で、通常callから限定callを呼ぶ間も配列添字のXを保持します。
+
+味方は (228,196)、相手のYはすべて84です。以下は実装とは別に求めた期待値です。
+
+| actor | X | X差の絶対値 | マンハッタン距離 |
+| --- | ---: | ---: | ---: |
+| 2 | 148 | 80 | 192 ($00C0) |
+| 3 | 356 | 128 | 240 ($00F0) |
+| 4 | 660 | 432 | 544 ($0220) |
+
+正解はactor 2です。距離の下位byteしか比較しないとactor 4を選びます。逆に上位へのcarryを落としても勝者は変わらないため、距離3個も検査します。最後に名前付きMMIOへ結果を転送します。独立CPU試験の合成ポートでは、$4016へ1→0の順に書き、同番地を2回読み（$A1、$B2）、$2007へスロット番号・最短距離の下位・上位（2、$C0、0）を順に書きます。これはCPUから見えるアクセス順で、PPUの表示や実コントローラの値ではありません。
+
+```sh
+# crates/ugk で、上記の固定ca65/ld65をPATHに設定した状態から
+out=$(mktemp -d)
+cargo build --release --locked --target-dir "$out/target"
+cli="$out/target/release/ugk6502"
+"$cli" compile examples/ug03.ugk --format prg -o "$out/ug03.prg"
+cargo test --locked --test host_asm ug03_sample_executes
+# 独立CPU計測用。py65==1.2.0をインストールしたPythonを使用する。
+ca65 -I asm asm/compiler.s -o "$out/compiler.o"
+ld65 -C asm/product.cfg "$out/compiler.o" -o "$out/compiler.bin" -m "$out/compiler.map"
+python3 tests/probe_ug03.py "$out/compiler.bin" "$cli"
+```
+
+**コンパイラ側**（指定cc65でリンク。CPU計測はpy65、1,216 Bの例1個に対する観測）:
+
+| 資源 | 配置・予算 | この例で確認した値 |
+| --- | --- | --- |
+| image / ZP | image 16,384 B / ZP 256 B | image 5,858 B（CODE 5,717 + RESET 52 + runtime 89）、ZP配置112 B。前段から増分なし |
+| work | 固定64 B + 名前/制御共有15,552 B | 共有部で書かれた異なる番地は213 B（生存量の合計や全入力の上限ではない） |
+| コンパイラ物理stack / 時間 | 内部設計予算64 B | 最低SP=$F5、10 B。コンパイラ入口→正常terminal 552,200 cycles |
+
+**ターゲット側**（同じ32,768 B raw PRG、IRQ/NMIなし。初期RAMを非zeroの2色で別々に実行）:
+
+| 資源 | 利用可能範囲・予算 | この例で確認した値 |
+| --- | --- | --- |
+| user PRG | $8200..$FFF9、32,250 B | ROMデータ9 B + 手続き367 B = 376 B、排他終端$8378 |
+| 通常RAM / ZP / OAM | 通常1,280 B / 利用者ZP 254 B / OAM専用256 B | 通常28 B（global 19 + static local 9）、ZP 2 B、OAM使用0 B。未使用のOAMを通常RAMには回さない |
+| CPU stack / 時間 | 物理256 B | startup→main→measure→slot の最大同時JSR 3段 = 6 B、最低SP=$F9。startup JSRからentryのRTS復帰まで両色とも1,244 cycles |
+
+独立CPUでは各JSR/RTSの宛先・復帰PCとSP、保持した配列とlocal、MMIOの順序まで観測します。低位のみの比較・carry欠落・上書きされるreadの省略を後からPRGのコピーへ個別に注入すると、いずれも本来のoracleから外れます。通常のCargoテストでも正式CLIの生成物を実行し、不正なword→MMIO文を末尾近くに入れたときの診断位置と直前の完成PRGの保持を確認します。
+
+[UG03 Tracker #1306](https://github.com/kkismd/vtlxx/issues/1306) の実証範囲は通常の6502コードとraw PRGです。NES header/CHRの包装、NMI・fresh frame待機・PPU/OAMへの表示引渡しはUG04以降の別作業です。この例ではRESETのPPU待ち、実機、すべての割込み位相、Windowsネイティブ、ゲーム全体のフレーム性能は検証していません。
 
 #### コンパイラと生成物の配置
 
