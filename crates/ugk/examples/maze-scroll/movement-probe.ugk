@@ -1,0 +1,6 @@
+#@import "movement.ugk"
+proc main(clobber A,X,Y) {
+  call restart_motion;
+  call movement_tick;
+}
+entry main;

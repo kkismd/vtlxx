@@ -1,6 +1,9 @@
-# UG05：横長 MAZE WARS の地形
+# UG05：横長 MAZE WARS の地形と移動
 
-[Tracker #1356](https://github.com/kkismd/vtlxx/issues/1356) の最初の移植単位 [#1358](https://github.com/kkismd/vtlxx/issues/1358)。ここで動くのは**地形参照**だけで、まだ遊べる NES ROM ではない。
+[Tracker #1356](https://github.com/kkismd/vtlxx/issues/1356) の [地形 #1358](https://github.com/kkismd/vtlxx/issues/1358) と [移動 #1359](https://github.com/kkismd/vtlxx/issues/1359)。正式CLIで生成するPRGで地形・入力予約・自機と4体のNPC・カメラを試せる。まだ遊べるNES ROMではない。
+
+- [移動の書き方、呼出し順と実測](movement.md)
+- 以下は独立した地形モジュールの使い方と検証。
 
 ## マップを編集・参照する
 

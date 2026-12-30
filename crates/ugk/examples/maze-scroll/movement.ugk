@@ -1,0 +1,289 @@
+#@import "terrain.ugk"
+# Foreground state in stable actor order: player, ally, then three enemies.
+word pos_x[5];
+byte pos_y[5];
+byte facing[5];
+byte active[5];
+byte remaining[5];
+byte pad;
+byte queued;
+byte previous_choice;
+byte moving;
+word camera_x;
+
+const UP = 0;
+const RIGHT = 1;
+const DOWN = 2;
+const LEFT = 3;
+const NONE = 4;
+
+proc restart_motion(clobber A,X) {
+  pos_x[0] = 20;
+  pos_x[1] = 228;
+  pos_x[2] = 148;
+  pos_x[3] = 356;
+  pos_x[4] = 660;
+  pos_y[0] = 196;
+  pos_y[1] = 196;
+  pos_y[2] = 84;
+  pos_y[3] = 84;
+  pos_y[4] = 84;
+  facing[0] = RIGHT;
+  facing[1] = RIGHT;
+  facing[2] = LEFT;
+  facing[3] = LEFT;
+  facing[4] = UP;
+  X = 0;
+  while X < 5 {
+    active[X] = 1;
+    remaining[X] = 0;
+    X++;
+  }
+  pad = 0;
+  queued = NONE;
+  previous_choice = NONE;
+  moving = 0;
+  camera_x = 0;
+}
+
+# Snapshot and direction used by the adjacent-cell/player probes.
+word origin_x;
+byte origin_y;
+byte direction;
+
+proc neighbor(out X; clobber A,Y) {
+  world_x = origin_x;
+  world_y = widen(origin_y);
+  # An unsigned subtraction past zero becomes out-of-world (wall) in tile.
+  if direction == UP { world_y = world_y - 16; }
+  if direction == RIGHT { world_x = world_x + 16; }
+  if direction == DOWN { world_y = world_y + 16; }
+  if direction == LEFT { world_x = world_x - 16; }
+  using X { call tile; }
+}
+
+# Commit only after both leading corners pass. The opposite edge was already floor.
+proc move_player(out X; clobber A,Y) {
+  word next_x;
+  byte next_y;
+  next_x = origin_x;
+  next_y = origin_y;
+  if direction == UP {
+    if origin_y == 0 { X = 0; return; }
+    next_y--;
+  }
+  if direction == RIGHT {
+    if origin_x >= 728 { X = 0; return; }
+    next_x = next_x + 1;
+  }
+  if direction == DOWN {
+    if origin_y >= 216 { X = 0; return; }
+    next_y++;
+  }
+  if direction == LEFT {
+    if origin_x == 0 { X = 0; return; }
+    next_x = next_x - 1;
+  }
+  world_x = next_x;
+  world_y = widen(next_y);
+  if direction == RIGHT { world_x = world_x + 7; }
+  if direction == DOWN { world_y = world_y + 7; }
+  using X { call tile; }
+  if X == 0 { return; }
+  if direction == UP { world_x = world_x + 7; }
+  if direction == DOWN { world_x = world_x + 7; }
+  if direction == RIGHT { world_y = world_y + 7; }
+  if direction == LEFT { world_y = world_y + 7; }
+  using X { call tile; }
+  if X == 0 { return; }
+  pos_x[0] = next_x;
+  pos_y[0] = next_y;
+  facing[0] = direction;
+}
+
+proc reserve_direction(clobber A,X) {
+  byte vertical;
+  byte horizontal;
+  byte choice;
+  vertical = NONE;
+  horizontal = NONE;
+  using A { A = pad & 48; X = A; }
+  if X == 16 { vertical = UP; }
+  if X == 32 { vertical = DOWN; }
+  using A { A = pad & 192; X = A; }
+  if X == 64 { horizontal = LEFT; }
+  if X == 128 { horizontal = RIGHT; }
+  choice = vertical;
+  if vertical != facing[0] {
+    if horizontal != NONE { choice = horizontal; }
+  }
+  if choice == previous_choice { return; }
+  previous_choice = choice;
+  if choice == NONE { return; }
+  queued = choice;
+  if choice == facing[0] {
+    if moving != 0 { queued = NONE; }
+  }
+}
+
+proc turn_allowed(out X; clobber A,Y) {
+  byte perpendicular;
+  perpendicular = direction ^ facing[0];
+  perpendicular = perpendicular & 1;
+  if perpendicular == 0 { X = 1; return; }
+  using A {
+    A = lo(origin_x);
+    A = A & 15;
+    if A != 4 { X = 0; return; }
+    A = origin_y & 15;
+    if A != 4 { X = 0; return; }
+  }
+  using X { call neighbor; }
+}
+
+proc player_motion(clobber A,X,Y) {
+  origin_x = pos_x[0];
+  origin_y = pos_y[0];
+  call reserve_direction;
+  if queued != NONE {
+    direction = queued;
+    using X { call turn_allowed; }
+    if X != 0 {
+      using X { call move_player; }
+      if X != 0 {
+        moving = 1;
+        queued = NONE;
+        return;
+      }
+      if direction == facing[0] { return; }
+    }
+  }
+  if moving != 0 {
+    direction = facing[0];
+    using X { call move_player; }
+  }
+}
+
+# Choose in ascending enemy ID. The nearest active enemy need not fit in 8 bits.
+byte actor_id;
+word target_x;
+byte target_y;
+proc target_for_npc(out X; clobber A,Y) {
+  word best;
+  word distance;
+  byte dy;
+  if actor_id != 1 {
+    target_x = pos_x[0];
+    target_y = pos_y[0];
+    X = 1;
+    return;
+  }
+  best = 65535;
+  Y = 2;
+  while Y < 5 {
+    if active[Y] != 0 {
+      if pos_x[Y] >= origin_x { distance = pos_x[Y] - origin_x; }
+      else { distance = origin_x - pos_x[Y]; }
+      if pos_y[Y] >= origin_y { dy = pos_y[Y] - origin_y; }
+      else { dy = origin_y - pos_y[Y]; }
+      distance = distance <+> dy;
+      if distance < best {
+        best = distance;
+        target_x = pos_x[Y];
+        target_y = pos_y[Y];
+      }
+    }
+    Y++;
+  }
+  X = 0;
+  if best != 65535 { X = 1; }
+}
+
+proc choose_npc(out X; clobber A,Y) {
+  byte reverse;
+  byte score;
+  byte best_score;
+  byte best_dir;
+  word middle_x;
+  word middle_y;
+  word goal_y;
+  X = actor_id;
+  reverse = facing[X] ^ 2;
+  goal_y = widen(target_y);
+  best_dir = NONE;
+  best_score = 0;
+  direction = UP;
+  while direction < NONE {
+    using X { call neighbor; }
+    if X != 0 {
+      score = 1;
+      if direction != reverse {
+        score = 2;
+        # A 16-pixel step gets closer only beyond its 8-pixel midpoint.
+        if direction == UP {
+          middle_y = world_y + 8;
+          if goal_y < middle_y { score = 3; }
+        }
+        if direction == RIGHT {
+          middle_x = world_x - 8;
+          if target_x > middle_x { score = 3; }
+        }
+        if direction == DOWN {
+          middle_y = world_y - 8;
+          if goal_y > middle_y { score = 3; }
+        }
+        if direction == LEFT {
+          middle_x = world_x + 8;
+          if target_x < middle_x { score = 3; }
+        }
+      }
+      if score > best_score { best_score = score; best_dir = direction; }
+    }
+    direction++;
+  }
+  X = best_dir;
+}
+
+proc npc_motion(clobber A,X,Y) {
+  X = actor_id;
+  if active[X] == 0 { return; }
+  origin_x = pos_x[X];
+  origin_y = pos_y[X];
+  if remaining[X] == 0 {
+    using X { call target_for_npc; }
+    if X == 0 { return; }
+    using X { call choose_npc; }
+    if X == NONE { return; }
+    direction = X;
+    X = actor_id;
+    facing[X] = direction;
+    remaining[X] = 15;
+  } else {
+    direction = facing[X];
+    remaining[X] = remaining[X] - 1;
+  }
+  if direction == UP { pos_y[X] = origin_y - 1; }
+  if direction == RIGHT { pos_x[X] = origin_x + 1; }
+  if direction == DOWN { pos_y[X] = origin_y + 1; }
+  if direction == LEFT { pos_x[X] = origin_x - 1; }
+}
+
+proc actors_motion(clobber A,X,Y) {
+  actor_id = 1;
+  while actor_id < 5 {
+    call npc_motion;
+    actor_id++;
+  }
+}
+
+proc project_camera(clobber A) {
+  if pos_x[0] <= 124 { camera_x = 0; return; }
+  if pos_x[0] >= 604 { camera_x = 480; return; }
+  camera_x = pos_x[0] - 124;
+}
+
+proc movement_tick(clobber A,X,Y) {
+  call player_motion;
+  call actors_motion;
+  call project_camera;
+}
