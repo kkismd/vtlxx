@@ -536,8 +536,8 @@ fn ug03_sample_executes_and_late_error_preserves_the_completed_prg() {
     assert_eq!(cpu.memory.get_byte(0x312), 2);
 
     // A direct word-to-MMIO transfer after both loops must not publish a prefix.
-    let invalid = sample.replace("data=chosen;", "data=best;");
-    let at = invalid.find("data=best;").unwrap() + "data=".len();
+    let invalid = sample.replace("data = chosen;", "data = best;");
+    let at = invalid.find("data = best;").unwrap() + "data = ".len();
     let bad = compile(&d, invalid.as_bytes());
     let diagnostic = String::from_utf8(bad.stderr).unwrap();
     assert!(!bad.status.success());

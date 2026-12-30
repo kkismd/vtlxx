@@ -1,10 +1,10 @@
-const LIMIT=3;
+const LIMIT = 3;
 byte n;
 byte acc;
-proc main(clobber A,X){
-    n=LIMIT; acc=0; X=0;
-    while X<n { acc=acc+5; X++; }
-    if acc==15 { acc++; } else { acc=0; }
-    return;
+proc main(clobber A,X) {
+  n = LIMIT; acc = 0; X = 0;
+  while X < n { acc = acc + 5; X++; }
+  if acc == 15 { acc++; } else { acc = 0; }
+  return;
 }
 entry main;

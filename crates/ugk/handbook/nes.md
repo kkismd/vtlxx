@@ -62,18 +62,18 @@ PY
 
 1. [ランタイム](../asm/runtime.s)がRESETページでPPUCTRL/PPUMASKをまず0にし、SEI/CLD、SP=$FF、APUフレームIRQ・DMCの停止と予約ZP 2 Bの初期化を行います。古いPPUSTATUSを読み捨て、それとは別のVBlankを2回待って、もう一度描画・NMIを止めてからstartupへ移ります。RESETページで受理済みのNMIが来てもユーザー本体を呼ばないための処理があります。
 2. startupから通常entryにJSRします。`entry boot;` の `boot` は入出力レジスタなしです。**RAMの宣言は初期化ではありません。** この例では状態変数、パレットRAMに書く32バイト（ミラー番地と同じ色の指定を含み、独立32色ではない）、1ネームテーブルの1,024 B（属性込み）、OAM影ページ全256 Bをソースで準備します。未使用スプライトのYは `$FF`。スプライト0を設定し、描画停止中に最初のDMAを実行します。
-3. `addr=$20; addr=0;` はPPUADDRに上位→下位の2書込み、`scroll=0; scroll=0;` は横→縦です。最後にVBlankを待ち、MASKを設定、STATUSを読んで古いフラグと書込みラッチをクリアした直後にCTRL=$80でNMIを有効にします。通常動作中に有効・無効を交互に切り替えません。
+3. `addr = $20; addr = 0;` はPPUADDRに上位→下位の2書込み、`scroll = 0; scroll = 0;` は横→縦です。最後にVBlankを待ち、MASKを設定、STATUSを読んで古いフラグと書込みラッチをクリアした直後にCTRL=$80でNMIを有効にします。通常動作中に有効・無効を交互に切り替えません。
 4. 通常entryがRTSで戻るとランタイムはまずbusyを立てて以後の本体呼出しを抑止し、PPUとAPUを停止、固定ループに留まります。そこからもう一度始めるにはRESETが必要です。
 
 ## 1回の更新を追う：入力 → 準備 → 公開
 
-CPU側のOAM影ページ (`sprites`) は下書きで、PPUが描画に使う実OAMとは別物です。**`ready=0` の間は通常側が下書きを変更し、`ready=1` の間はNMI側がそれを読むだけ**と決めます。例の `ready` は利用者のRAMであり、ランタイムの通知フラグではありません。
+CPU側のOAM影ページ (`sprites`) は下書きで、PPUが描画に使う実OAMとは別物です。**`ready = 0` の間は通常側が下書きを変更し、`ready = 1` の間はNMI側がそれを読むだけ**と決めます。例の `ready` は利用者のRAMであり、ランタイムの通知フラグではありません。
 
 | 時点 | 通常側 `boot` | NMI側 `show` と画面 |
 | --- | --- | --- |
 | 初期表示 | 起動時に背景タイル1,2、スプライトのY=111、X=96を設定済み。 | NMIでは入力を読む。実画面は従来どおり。 |
-| phase 0 → 1 | 新しいNMIを待って `card=$0102; sprites[0]=119;`。Xはまだ古くてもよい。`ready` は0のまま。 | 次のNMIは背景も実OAMも転送しない。**下書きは変わり、画面は変わらない。** |
-| phase 1 → 2 | 新しい入力でX=120/144を決め、必要なら確認音を設定する。全データが揃ってから最後に `ready=1;`。 | 次のNMIだけが2タイル転送、全OAM DMA、スクロール復元を行い、最後に `ready=0;`。 |
+| phase 0 → 1 | 新しいNMIを待って `card = $0102; sprites[0] = 119;`。Xはまだ古くてもよい。`ready` は0のまま。 | 次のNMIは背景も実OAMも転送しない。**下書きは変わり、画面は変わらない。** |
+| phase 1 → 2 | 新しい入力でX=120/144を決め、必要なら確認音を設定する。全データが揃ってから最後に `ready = 1;`。 | 次のNMIだけが2タイル転送、全OAM DMA、スクロール復元を行い、最後に `ready = 0;`。 |
 | phase 2 → 0 | 次の待機復帰で音を止め、消費済みなら次の準備に進む。 | スプライトY値119は画面の上端y=120。受渡し以降に初めて新しい絵になる。 |
 
 **コントローラ。** `show` が `$4016` に1→0を書いた後、同じ番地から8回直列に読みます。読み書きはそれぞれ `mmio read serial` / `mmio write latch` として宣言されています。MMIOの値は通常byteへ一度転送してからbit 0だけを取り出します。読み順は A, B, Select, Start, 上, 下, 左, 右。各回に既読値を左シフトして足し込む（ORする）ので、この例の `buttons` では順に `$80,$40,$20,$10,$08,$04,$02,$01`。例ではA＋右は129です。これは例が決めた並びで、レジスタからいきなり129が返るわけではありません。
@@ -81,15 +81,15 @@ CPU側のOAM影ページ (`sprites`) は下書きで、PPUが描画に使う実O
 **背景とスプライト。** 以下は `show` の**抜粋**です。宣言は[完全例](../examples/ug04.ugk)を参照してください。描画中はNMIだけがこれらのPPUレジスタとDMAを使います。
 
 ```text
-if ready==1 {
-    addr=$21;
-    addr=$8c;
-    using A { A=lo(card); data=A; A=hi(card); data=A; }
-    oaddr=0;
-    dma=2;
-    scroll=0;
-    scroll=0;
-    ready=0;
+if ready == 1 {
+  addr = $21;
+  addr = $8c;
+  using A { A = lo(card); data = A; A = hi(card); data = A; }
+  oaddr = 0;
+  dma = 2;
+  scroll = 0;
+  scroll = 0;
+  ready = 0;
 }
 ```
 
@@ -122,7 +122,7 @@ python3 tests/probe_ug04.py "$cli" "$neswork/release/mesen-agent" "$neswork/obse
 | ROMはできたが絵が全く出ない | CHRを省略していないか。背景とスプライトのパターンテーブル選択は合っているか。MASKで描画を有効にしたか。 |
 | 絵が左右逆、色だけ違う | 左端はbit 7。絵の上下位面は8 B離れる。パレット内インデックスと実際のパレット設定を別々に見る。 |
 | 更新しない | 通常側でNMIを有効にする前にwaitしていないか。ユーザーの `ready` と予約ZPの通知を取り違えていないか。 |
-| レジスタ/ポートに関する意味エラー | 暗黙のA変更が必要な文なら手続きのclobber宣言を確認する。Aを保持するブロックでは [usingと明示転送](language.md#regs) を確認する。例：`sample=serial&1;`（MMIO直接演算）は意味エラー `04 (semantic)`。`sample=serial; sample=sample&1;` に分ける。 |
+| レジスタ/ポートに関する意味エラー | 暗黙のA変更が必要な文なら手続きのclobber宣言を確認する。Aを保持するブロックでは [usingと明示転送](language.md#regs) を確認する。例：`sample = serial & 1;`（MMIO直接演算）は意味エラー `04 (semantic)`。`sample = serial; sample = sample & 1;` に分ける。 |
 | スプライトだけ一瞬ずれる | 書込みの最後にreadyを立てること、readyが0ならNMIからDMAしないこと、消費完了時だけreadyを降ろすことを追う。 |
 
 ## 自分で変えてみる：右入力の行き先を16画素遠くする
@@ -130,7 +130,7 @@ python3 tests/probe_ug04.py "$cli" "$neswork/release/mesen-agent" "$neswork/obse
 完全例をコピーし、**公開前にXを決める一文だけ**を変えます。NMI側やタイルデータはそのままです。前節の試験は元の仕様 x=144 を検査するので、ここでは別ROM・別の画面出力にします。
 
 ```sh
-sed 's/sprites\[3\]=144;/sprites[3]=160;/' examples/ug04.ugk > "$neswork/far.ugk"
+sed 's/sprites\[3\] = 144;/sprites[3] = 160;/' examples/ug04.ugk > "$neswork/far.ugk"
 "$cli" compile "$neswork/far.ugk" --format nes --chr-text examples/ug04.chrtxt -o "$neswork/far.nes"
 mkdir "$neswork/far-home"
 "$neswork/release/mesen-agent" "$neswork/far.nes" --home "$neswork/far-home" \
@@ -149,7 +149,7 @@ mkdir "$neswork/far-home"
 | OAM影ページ / CPU物理スタック | 各256 B、通常RAMとは別 | 影256 B / スタック実測12 B、静的上界16 B |
 | ユーザーPRG / CHR | 32,250 B / 8,192 B固定 | コード・定数558 B / タイル3枚定義、残りゼロ |
 
-固定NTSC ROMをMesenで測ると、NMIベクタが指す先頭命令からRTI終了まで未公開519、公開1,088〜1,089 CPU cycles。公開時の最後の期限付きPPU操作までは1,041〜1,042 cycles（DMA待ちを含む）で、観測したVBlank残りは最小1,221 cyclesです。通常側でwaitから戻ってから次のwaitに入るまでの75〜154 cyclesや、**6502コンパイラ自身**の実行1,017,714 cyclesは別の測定です。約29,780 cycles/frame、約2,273 cycles/VBlankはNTSCの目安で、この例の実測や全入力の最悪時間ではありません。
+固定NTSC ROMをMesenで測ると、NMIベクタが指す先頭命令からRTI終了まで未公開519、公開1,088〜1,089 CPU cycles。公開時の最後の期限付きPPU操作までは1,041〜1,042 cycles（DMA待ちを含む）で、観測したVBlank残りは最小1,221 cyclesです。通常側でwaitから戻ってから次のwaitに入るまでの75〜154 cyclesや、**6502コンパイラ自身**の実行時間は別の測定です。後者はこの基準版のソース（2,847 B）で1,017,714 cycles、現在の表記（2,679 B）で994,908 cyclesです。ROMの全バイトは同じです。約29,780 cycles/frame、約2,273 cycles/VBlankはNTSCの目安で、この例の実測や全入力の最悪時間ではありません。
 
 | 検証の場 | 確かめたこと | 混同しないこと |
 | --- | --- | --- |

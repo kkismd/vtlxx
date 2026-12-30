@@ -97,9 +97,9 @@ def main():
         assert all(x in section for x in ["BOOT ","STOP ","HALT "]) and notifies(section)==[(1,0),(2,16)]
     source = SAMPLE.read_text()
     for name,old,new,diag in [
-        ("early","phase=1;","phase=1; ready=1;","early publication"),
-        ("dma","if ready==1 {","if ready==0 { dma=2; } if ready==1 {","DMA on unpublished payload"),
-        ("serial","X=8;","X=7;","eight pad reads"),
+        ("early","phase = 1;","phase = 1; ready = 1;","early publication"),
+        ("dma","if ready == 1 {","if ready == 0 { dma = 2; } if ready == 1 {","DMA on unpublished payload"),
+        ("serial","X = 8;","X = 7;","eight pad reads"),
     ]:
         assert source.count(old)==1
         src = out / (name+".ugk")
