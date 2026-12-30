@@ -17,6 +17,28 @@ UG02では独立した Cargo workspace、NMOS 6502 実行ホスト、ソース�
 
 
 
+## UG04の小サンプル
+
+[表示・入力のソース](examples/ug04.ugk)と[3枚のタイル](examples/ug04.chrtxt)を、正式CLIでカートリッジにします。以下は `crates/ugk` から実行します。
+
+```sh
+cargo build --release --locked
+target/release/ugk6502 compile examples/ug04.ugk --format nes --chr-text examples/ug04.chrtxt -o ug04.nes
+```
+
+起動すると中央付近に非対称な背景タイル2枚とスプライト1個が見えます。背景の左右を入れ替え、スプライトを右下へ移す3更新のサイクルを繰り返します。右を押していると公開位置は通常の x=120 から144へ変わります。入力は1P。Aは公開準備時にパルス波の短い単音を鳴らし、次の更新で止めます。Startで終了し、RESETで初期画面に戻ります。
+
+- 通常処理が `wait_frame` で新しいNMIを待ち、背景用の2バイトとOAMのYを先に準備します。次のNMIは入力だけを取得し、表示は旧画面のままです。
+- 通常処理がOAMのXを決め、最後に `ready=1` を書きます。次のNMIだけが背景2バイトの転送、OAM DMA、スクロール復元を実行し、最後に `ready=0` を返します。通常処理は公開中のデータを書き換えません。各バイトの同時更新を仮定しないための例です。
+
+Linuxでの任意の実ROM試験（Mesen Agent v0.1.0、Python 3、PNG画素の読み出しにFFmpegを使用）。`out` はまだ存在しないディレクトリを指定してください。
+
+```sh
+python3 tests/probe_ug04.py target/release/ugk6502 /path/to/mesen-agent out
+```
+
+試験は同じソースのraw PRGとROM内のPRGを全域照合し、別に用意したCHR期待値を確認します。初期・準備途中・公開後の画素、パッド4経路、停止・エミュレータRESET、意図的な誤実装3件を検証します。初期画面と保持画面のPNGは一致し、公開時にはじめて画面が変わります。音はAPUレジスタ列の確認であり聴感評価ではありません。実機RESET、任意の割込み位相、ゲーム全体の性能はこの例の対象外です。
+
 ## CHRタイルの入力形式（ホスト部品）
 
 PCホストに NES のタイル画像を 8,192 B の CHR-ROM データにする部品があります（[#1251](https://github.com/kkismd/vtlxx/issues/1251)）。正式CLIの `--format nes` で使用します。既成のバイナリはちょうど 8,192 B であれば変換せず読みます。テキスト入力（`.chrtxt`）は、たとえば次のように一つのタイルを指定します。
@@ -377,7 +399,7 @@ python3 tests/probe_ug03.py "$out/compiler.bin" "$cli"
 
 独立CPUでは各JSR/RTSの宛先・復帰PCとSP、保持した配列とlocal、MMIOの順序まで観測します。低位のみの比較・carry欠落・上書きされるreadの省略を後からPRGのコピーへ個別に注入すると、いずれも本来のoracleから外れます。通常のCargoテストでも正式CLIの生成物を実行し、不正なword→MMIO文を末尾近くに入れたときの診断位置と直前の完成PRGの保持を確認します。
 
-[UG03 Tracker #1306](https://github.com/kkismd/vtlxx/issues/1306) の実証範囲は通常の6502コードとraw PRGです。UG04でNES header/CHRの包装を追加しました（独立した固定header、同じsourceのraw PRG全域、CHRを `cargo test --test nes_cli --locked` で照合）。このUG03例はNMIを使用しません。NMIとfresh待機は #1336 の独立CPU試験、PPU/OAMへの表示引渡しは別作業です。この例ではRESETのPPU待ち、実機、すべての割込み位相、Windowsネイティブ、ゲーム全体のフレーム性能は検証していません。
+[UG03 Tracker #1306](https://github.com/kkismd/vtlxx/issues/1306) の実証範囲は通常の6502コードとraw PRGです。UG04でNES header/CHRの包装を追加しました（独立した固定header、同じsourceのraw PRG全域、CHRを `cargo test --test nes_cli --locked` で照合）。このUG03例はNMIを使用しません。NMIとfresh待機は #1336 の独立CPU試験、PPU/OAMへの表示引渡しは[UG04の小サンプル](#ug04の小サンプル)で確認します。この例ではRESETのPPU待ち、実機、すべての割込み位相、Windowsネイティブ、ゲーム全体のフレーム性能は検証していません。
 
 #1336の現行compilerで同一のUG02/03例を再コンパイルしても、前版のPRG（各32 KiB）と完全一致します。コンパイラの処理時間はUG02 87,754→87,953、UG03 552,200→552,276 cycles、両例のcompiler stack実測はともに10 Bでした。
 
