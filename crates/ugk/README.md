@@ -144,6 +144,25 @@ entry main;
 
 入力と出力の全レジスタを `using` に含め、各準備・呼出し・格納には通常の変更許可が必要です。X/Y間の転送はAを変更するため、Aの暗黙変更が許されるときだけ使えます。前の転送で後の引数の入口値を変更し得るなら拒否します。例えば `in X,Y` へ `f(X,Y)` は可能ですが、`f(Y,X)` と `f(X,X)` は不可。恒等転送が命令にならなくても、この規則は変わりません。引数・宛先に添字や一般式は書けず、呼出しの連鎖や単独の `step(n);` も不可。準備順を自分で選ぶ場合は通常の転送と明示callを使います。
 
+#### NMI手続きとフレーム待機（#1336）
+
+```text
+byte tick;
+nmi proc update() { tick++; }
+nmi entry vblank() { call update; }
+proc step(clobber A) { call wait_frame; }
+proc main(clobber A) { call step; }
+entry main;
+```
+
+通常の `proc` と `nmi proc` は、それぞれ**同じ実行側で先に定義し終えた手続き**だけを呼べます。明示call・限定呼出し代入のどちらにも同じABI・保護規則が適用されます。`nmi entry` は0〜1個の名前付き定義で、入力・出力は空、clobberは宣言可。通常の `entry main;` とは登録順を問いません。NMI entry自体は呼べず、通常entryとしても指定できません。全手続きのlocalは名前が同じでも別々の静的領域で、自動初期化しません。globalやOAMの複数命令更新は原子的ではなく、公開順は利用者が管理します。
+
+`call wait_frame;` は通常側専用で、入力・出力なし、clobberはAのみです。`using X,Y` の中でも使えますが、`using A` の中、式や代入の右辺では使えません。前回の通知をクリアし、次の正常なNMI本体が終了して通知を立てるまで現在の呼出し階層のまま待ちます。上の例はコンパイルできますが、実行を進めるには利用者がPPUのNMIを有効にする必要があります。NMI entryなしでもコンパイル可能ですが、その場合も復帰を保証しません。
+
+通常entry自身とNMI entry自身の内部の最大同時JSR段数をそれぞれ `F` と `N` とします。waitへのJSRは1段です。NMI entryなしは `2 + 2F ≤ 256`、登録時は `14 + 2(F+N) ≤ 256` が必要です。14 Bの内訳はstartupのJSR 2 B、割込みとレジスタ退避6 B、NMI本体へのJSR 2 B、busy中の再入4 Bです。同時に生存しない順次callは加算しません。上限超過は診断09で、完成PRG・NES ROMは公開しません。NMI entry本体はRTSで戻り、wrapperが割込み前のA/X/Yを戻してRTIします。コンパイラ自身のstack予算とは別です。
+
+正式CLIの出力を `tests/probe_nmi.py` で独立実行します。代表例（493 source B）ではcompilerが189,976 cycles・物理stack 10 B、生成したuserコードは47 Bです。通常側からのwaitは3 BのJSRで、12回の空poll・1回の正常NMIを含めてJSRから復帰まで229 cycles（時間は到着位相に依存）。別の試験では `F=60, N=61` の最深部でbusy再入を起こし、ちょうどstack全256 Bを使って両文脈が復帰するのを確認しました。全割込み位相、NES/Famicom実機、PPU描画、Windowsネイティブの実証ではありません。
+
 #### 定数・通常RAM・レジスタ間の転送
 
 ```text
@@ -213,7 +232,7 @@ entry fill;
 - G=A/X/Y、K=0..255、M=byte scalarまたは固定byte要素、I=動的byte要素。動的要素の独立増減、X/Y左と動的右の比較は不可。演算の右物理reg、X/Yへの算術代入、前置/式内増減、括弧式や連鎖、比較値・複合条件は対象外です。一般の `m=m+1;` は明示 `m++;` に置換しません。前者はAを使い、後者は使いません。
 - `using A { A=X+3; A=A>>1; if A<9 { m++; } }` は合法（procはclobber A）。`using A { A=A+3; }` は旧Aに依存して初期化不能。`using A { A=1; if m<9 {} }` は比較の暗黙A変更を拒否します。分岐・最適化や実際の値に関係なく、未到達文も同じ規則で検査します。
 - `if 条件 { ... } [else { ... }]`、`while 条件 { ... }`、`do { ... } while 条件;` を入れ子にできます。`return;` は最内blockだけでなくprocを終了します。whileは前判定、doは後判定。if/whileでは真が直後の本体、偽は絶対JMP、doでは逆条件で元の真が本体へ戻ります。比較はCMP/CPX/CPYのZ/Cを見るので、符号bitや比較前のCに依存しません。加減算はCLC/SECを発行し、RESETのCLD後に動作します。
-- 同幅word操作と明示幅操作は下記のUG03の節を参照。byte MMIOは単純転送に限り対応。NMI/wait_frameの言語利用は後続のUG04で扱います。ホストのNES包装はゲーム動作や実機適合を意味しません。
+- 同幅word操作と明示幅操作は下記のUG03の節を参照。byte MMIOは単純転送に限り対応。NMI/wait_frameの言語利用は上記のNMI手続きの節を参照してください。ホストのNES包装はゲーム動作や実機適合を意味しません。
 
 ```sh
 # crates/ugk から。同一のファイルをコンパイルし独立target CPUで確認する。
@@ -329,7 +348,7 @@ ld65 -C asm/product.cfg "$out/compiler.o" -o "$out/compiler.bin" -m "$out/compil
 python3 tests/probe_ug03.py "$out/compiler.bin" "$cli"
 ```
 
-**コンパイラ側**（指定cc65でリンク。CPU計測はpy65、1,216 Bの例1個に対する観測）:
+**コンパイラ側**（UG03完了時点の記録。指定cc65でリンク、CPU計測はpy65、1,216 Bの例1個に対する観測）:
 
 | 資源 | 配置・予算 | この例で確認した値 |
 | --- | --- | --- |
@@ -347,14 +366,16 @@ python3 tests/probe_ug03.py "$out/compiler.bin" "$cli"
 
 独立CPUでは各JSR/RTSの宛先・復帰PCとSP、保持した配列とlocal、MMIOの順序まで観測します。低位のみの比較・carry欠落・上書きされるreadの省略を後からPRGのコピーへ個別に注入すると、いずれも本来のoracleから外れます。通常のCargoテストでも正式CLIの生成物を実行し、不正なword→MMIO文を末尾近くに入れたときの診断位置と直前の完成PRGの保持を確認します。
 
-[UG03 Tracker #1306](https://github.com/kkismd/vtlxx/issues/1306) の実証範囲は通常の6502コードとraw PRGです。UG04でNES header/CHRの包装を追加しました（独立した固定header、同じsourceのraw PRG全域、CHRを `cargo test --test nes_cli --locked` で照合）。NMI・fresh frame待機・PPU/OAMへの表示引渡しは別作業です。この例ではRESETのPPU待ち、実機、すべての割込み位相、Windowsネイティブ、ゲーム全体のフレーム性能は検証していません。
+[UG03 Tracker #1306](https://github.com/kkismd/vtlxx/issues/1306) の実証範囲は通常の6502コードとraw PRGです。UG04でNES header/CHRの包装を追加しました（独立した固定header、同じsourceのraw PRG全域、CHRを `cargo test --test nes_cli --locked` で照合）。このUG03例はNMIを使用しません。NMIとfresh待機は #1336 の独立CPU試験、PPU/OAMへの表示引渡しは別作業です。この例ではRESETのPPU待ち、実機、すべての割込み位相、Windowsネイティブ、ゲーム全体のフレーム性能は検証していません。
+
+#1336の現行compilerで同一のUG02/03例を再コンパイルしても、前版のPRG（各32 KiB）と完全一致します。コンパイラの処理時間はUG02 87,754→87,953、UG03 552,200→552,276 cycles、両例のcompiler stack実測はともに10 Bでした。
 
 #### コンパイラと生成物の配置
 
 - build.rs が `asm/compiler.s`（parser/名前表/命令出力および `runtime.s`）を組立て、同一ld65 linkでcompiler image、label、mapを作ります。バイナリにはこのimageとlabelを組で埋め込み、実行時にアセンブラを起動しません。fixtureへの切替CLIはありません。
-- templateは実際のNES番地でリンクし、格納はcompiler image内です。6502 compilerが二つのtemplateをcopyし、登録したentryのJSR operand、NMI bodyの安全RTS stub、RESET/NMI/IRQの3 vectorを解決し、完備した成功metadataを通知します。hostの言語fixupはありません。NMI指定なしはRTI stub、IRQ/BRKは停止先です。
-- RESETページはPPUを早期disableし、SP・APU・予約ZPを初期化して2回のVBlank観測後にPPU設定を再確立、別ページへJMPします。通常startupはentryをJSR、return後はbusyを立てて表示/APUを停止し固定loopへ。NMI wrapperのbusy/RESET-page抑止、正常完了通知とfresh waitを含みますが、この最小言語からはNMI bodyやwaitは使えません。ゲームRAM/VRAM/OAMの一括初期化や自動描画開始はありません。
-- cc65指定版の実リンク: compiler CODE 5,717 B + RESET 52 B + runtime 89 B = 5,858 / 16,384 B。target RESETは `$8000..$8033`、runtimeは `$8100..$8158`（各予算256 B、残りzero）。user codeとROMデータは `$8200..$FFF9` 最大32,250 B。最初のreturnだけの例の排他終端は `$8202`、転送例は `$820A`。compiler ZP 112 B、名前/制御共有の残量15,552 B不変。target ZPはbusy/frame_readyの2 B、予約通常RAMは0 B。
+- templateは実際のNES番地でリンクし、格納はcompiler image内です。6502 compilerが二つのtemplateをcopyし、登録したentryのJSR operand、NMI bodyへのJSR operand（登録なしなら安全RTS stub）、RESET/NMI/IRQの3 vectorを解決し、完備した成功metadataを通知します。hostの言語fixupはありません。NMI指定なしはRTI stub、IRQ/BRKは停止先です。
+- RESETページはPPUを早期disableし、SP・APU・予約ZPを初期化して2回のVBlank観測後にPPU設定を再確立、別ページへJMPします。通常startupはentryをJSR、return後はbusyを立てて表示/APUを停止し固定loopへ。NMI wrapperはbusy/RESET-pageで本体を呼ばず、通常受理時は本体のRTS後だけ通知します。ゲームRAM/VRAM/OAMの一括初期化や自動描画開始はありません。
+- cc65指定版の実リンク: compiler CODE 5,924 B + RESET 52 B + runtime 89 B = 6,065 / 16,384 B（#1335から+207 B、2つのtarget templateは同一）。target RESETは `$8000..$8033`、runtimeは `$8100..$8158`（各予算256 B、残りzero）。user codeとROMデータは `$8200..$FFF9` 最大32,250 B。最初のreturnだけの例の排他終端は `$8202`、転送例は `$820A`。compiler ZP 119 B（+7 B）、名前/制御共有の残量15,552 B不変。target ZPはbusy/frame_readyの2 B、予約通常RAMは0 B。
 - 名前の共有workは長さnごとに4+n B、配列/OAM/ROMは長さの2 B、procはABIと内部最大呼出段数の4 Bを追加、using/if/else/doの制御記録は3 B、whileは条件先頭と偽JMP operandの計6 B。実CLIで5字名×1,280とprocが共存し、$07FFが最後のscalar、次は07（target通常RAM不足）。63字名では232件で15,544 Bになり、233件目は先に05（work不足）。通常RAMとcompiler workは別資源で、target RAM不足時にZPへ逃がしません。6 Bと9 Bの名前記録、using 5,177段、while 1段で共有残量15,552 Bに丁度収まり、同じ名前を1字長くすると05。PRGは最終RTSまで32,250 Bなら成功し、あと1 B必要なら08、既存完成ファイルは不変です。
 - compilerの物理stackとtargetのJSR stackは別です。py65で実コンパイラの命令ごとにSPを観測し、右operandの配列と名前付き固定添字を先行recordから探索する経路では最低$F5（10 B、予算64 B）。入れ子の制御状態は共有workに置きます。二重呼出しの静的local試験ではtargetのstartup→main→outer→innerが最低$F9（6 B、割込みなし）。実機、全割込み位相、Windowsネイティブは未検証です。
 
@@ -382,6 +403,8 @@ python3 tests/probe_rom.py "$out/compiler.bin" "$out/target/release/ugk6502"
 python3 tests/probe_words.py "$out/compiler.bin" "$out/target/release/ugk6502"
 python3 tests/probe_widths.py "$out/compiler.bin" "$out/target/release/ugk6502"
 python3 tests/probe_mmio.py "$out/compiler.bin" "$out/target/release/ugk6502"
+# UG04: NMIあり/なしのmetadata・実JSR・限定呼出し・fresh通知・割込み前文脈の復帰を照合
+python3 tests/probe_nmi.py "$out/compiler.bin" "$out/target/release/ugk6502"
 ```
 
 ### 6502 字句・名前表の実装（#1269）

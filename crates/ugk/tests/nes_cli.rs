@@ -282,3 +282,6 @@ fn exact_guest_cycle_boundary_is_format_independent() {
         }
     }
 }
+
+#[path = "nes_cli/nmi.rs"]
+mod nmi;

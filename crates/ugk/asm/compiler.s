@@ -4,6 +4,11 @@
 .segment "ZEROPAGE": zeropage
 cursor: .res 2
 entry_addr: .res 2
+nmi_addr: .res 2         ; zero until completed NMI entry
+entry_depth: .res 1      ; selected roots only, independent of definition order
+nmi_depth: .res 1
+caller_domain: .res 1    ; permitted callee kind: T_PROC or T_NMI
+nmi_name_at: .res 2      ; diagnostic if this second root exceeds combined depth
 ram_next: .res 2     ; target normal RAM, not compiler work
 zp_next: .res 2
 oam_used: .res 1
@@ -66,6 +71,8 @@ compiler_entry:
     sta high_plane
     sta entry_addr
     sta entry_addr+1
+    sta nmi_addr
+    sta nmi_addr+1
     sta cursor
     sta ram_next
     sta zp_next+1
@@ -84,6 +91,8 @@ top:
     jeq rom_decl
     cmp #T_PROC
     jeq procedure
+    cmp #T_NMI
+    jeq nmi_decl
     cmp #T_CONST
     jeq const_decl
     cmp #T_BYTE
@@ -105,6 +114,7 @@ name_error:
     jmp diagnose
 expect_name:
     jsr token
+check_name:
     cmp #T_NAME
     beq :+
     cmp #T_KEY          ; reserved spelling, versus malformed/missing token
@@ -157,10 +167,28 @@ object_global:
     ldx #0
     jsr object_decl
     jmp top
+nmi_decl:
+    jsr token
+    cmp #T_PROC
+    bne :+
+    lda #T_NMI              ; NMI callable
+    bne procedure
+:   cmp #T_ENTRY            ; distinct name kind, never callable
+    jne syntax
 procedure:
-    jsr new_name
-    lda #T_PROC
     sta record_kind
+    jsr new_name
+    lda record_kind
+    cmp #T_ENTRY
+    bne :+
+    ldx nmi_addr+1
+    jne name_error
+    ldx token_at
+    stx nmi_name_at
+    ldx token_at+1
+    stx nmi_name_at+1
+    lda #T_NMI
+:   sta caller_domain
     lda cursor
     sta record_value
     lda cursor+1
@@ -222,7 +250,16 @@ header_clobber:
     ora abi_out
     sta allowed
 header_done:
-    jsr token
+    ldy #1
+    lda (global_end),y
+    cmp #T_ENTRY
+    bne :+
+    lda abi_input
+    ora abi_out
+    beq :+
+    jsr restore_request      ; NMI entry name (not the closing parenthesis)
+    jmp operand_error
+:   jsr token
     cmp #'{'
     jne syntax
 local_section:
@@ -287,6 +324,24 @@ end_block:
     iny
     lda proc_depth
     sta (global_end),y
+    ldy #1
+    lda (global_end),y
+    cmp #T_ENTRY
+    bne @publish
+    iny
+    lda (global_end),y
+    sta nmi_addr
+    iny
+    lda (global_end),y
+    sta nmi_addr+1
+    lda proc_depth
+    sta nmi_depth
+    lda nmi_name_at
+    sta token_at
+    lda nmi_name_at+1
+    sta token_at+1
+    jsr check_roots
+@publish:
     jsr finish_global
     jmp top
 @using:
@@ -350,13 +405,15 @@ parse_list:
     cmp #','
     beq @more
     rts
-proc_lookup:
-    jsr expect_name
+lookup_kind:                 ; current token, locals shadow completed globals
+    jsr check_name
     jsr lookup
     jcc name_error
     ldy #1
     lda (ptr),y
-    cmp #T_PROC
+    rts
+callable_abi:                ; shared by explicit and limited assignment calls
+    cmp caller_domain        ; T_ENTRY is neither domain's callable kind
     jne name_error
 proc_abi_index:
     ldy #0
@@ -367,13 +424,34 @@ proc_abi_index:
     rts
 direct_call:
     jsr save_request         ; keep call token for effect/PRG diagnostics
-    jsr proc_lookup
+    jsr token
+    cmp #T_WAIT_FRAME
+    bne @named
+    ldx caller_domain
+    cpx #T_PROC
+    jne name_error
+    lda #<wait_contract
+    sta ptr
+    lda #>wait_contract
+    sta ptr+1
+    ldy #header
+    bne @call
+@named:
+    jsr lookup_kind
+    jsr callable_abi
+@call:
     jsr remember_call
     jsr expect_semi
     jsr restore_request
     jsr check_call
     jsr emit_call
     jmp body
+; Static record for the reserved spelling: same linked target, ABI and live
+; depth calculation as a named call. Never inserted into the source name table.
+wait_contract:
+    .byte 0,T_PROC
+    .word wait_frame
+    .byte 0,0,1,0
 remember_call:
     sty call_abi
     lda ptr
@@ -424,7 +502,11 @@ emit_call:
 entry_decl:
     lda entry_addr+1
     jne name_error
-    jsr proc_lookup
+    jsr token
+    jsr lookup_kind
+    cmp #T_PROC
+    jne name_error
+    jsr proc_abi_index
     lda (ptr),y
     iny
     ora (ptr),y
@@ -432,22 +514,40 @@ entry_decl:
     iny
     iny
     lda (ptr),y
+    sta entry_depth
     cmp #128                 ; plus startup: at most 128 live JSRs
-    bcc :+
-    lda #9
-    jmp diagnose
-:   ldy #2
+    bcs stack_error
+    ldy #2
     lda (ptr),y
     sta entry_addr
     iny
     lda (ptr),y
     sta entry_addr+1
+    jsr check_roots
     jsr token
     cmp #';'
     beq :+
     jmp syntax
 :
     jmp top
+
+; When both roots are selected: 2 startup + 6 interrupt/context + 2 body
+; JSR + 4 busy reentry + 2*(Dfg+Dnmi) <= 256. Ignore unselected records.
+check_roots:
+    lda entry_addr+1
+    beq @ok
+    lda nmi_addr+1
+    beq @ok
+    clc
+    lda entry_depth
+    adc nmi_depth
+    bcs stack_error
+    cmp #122
+    bcs stack_error
+@ok:rts
+stack_error:
+    lda #9
+    jmp diagnose
 complete:
     lda entry_addr+1
     bne :+
@@ -472,14 +572,26 @@ complete:
     lda entry_addr+1
     sta entry_operand+1
     sta $3f09
+    lda nmi_addr
+    sta $3f0a
+    ldx nmi_addr+1
+    stx $3f0b
+    beq @stub
+    sta nmi_operand
+    stx nmi_operand+1
+    lda #<wrapper
+    ldx #>wrapper
+    bne @vector
+@stub:
     lda #<rts_stub
     sta nmi_operand
     lda #>rts_stub
     sta nmi_operand+1
     lda #<rti_stub
+    ldx #>rti_stub
+@vector:
     sta $fffa
-    lda #>rti_stub
-    sta $fffb
+    stx $fffb
     lda #<reset
     sta $fffc
     lda #>reset
@@ -492,9 +604,6 @@ complete:
     sta $3f06
     lda cursor+1
     sta $3f07
-    lda #0
-    sta $3f0a
-    sta $3f0b
     lda #1
     sta $3f03
 .include "elements.s"
