@@ -1,4 +1,4 @@
-use crate::{product::Completed, source::Flat};
+use crate::{chr, product::Completed};
 use std::{
     fs,
     io::{self, Write},
@@ -7,7 +7,10 @@ use std::{
 };
 
 /// Only a preflight check; concurrent mutation by another process is outside the contract.
-pub(crate) fn destination(path: &Path, flat: &Flat) -> io::Result<PathBuf> {
+pub(crate) fn destination<'a>(
+    path: &Path,
+    inputs: impl Iterator<Item = &'a Path>,
+) -> io::Result<PathBuf> {
     let invalid = |s| io::Error::new(io::ErrorKind::InvalidInput, s);
     if !cfg!(target_os = "linux") {
         return Err(io::Error::new(
@@ -41,7 +44,7 @@ pub(crate) fn destination(path: &Path, flat: &Flat) -> io::Result<PathBuf> {
             if !metadata.is_file() {
                 return Err(invalid("output is not a regular file"));
             }
-            for input in flat.paths() {
+            for input in inputs {
                 if input == canonical || same_file(&fs::metadata(input)?, &metadata) {
                     return Err(invalid("output is also an input file"));
                 }
@@ -88,8 +91,44 @@ enum Stage {
     Close,
     Rename,
 }
-pub(crate) fn publish(out: &Path, prg: Completed<'_>) -> io::Result<()> {
-    replace(out, prg.bytes(), |_| Ok(()))
+pub(crate) enum Mirroring {
+    Vertical,
+    Horizontal,
+}
+pub(crate) enum Package {
+    Prg,
+    Nes(Mirroring, Box<[u8; chr::SIZE]>),
+}
+/// A package describes requested host assets, not an output capability: callers must also
+/// supply a PRG accepted by the compiler product's completion gate.
+pub(crate) fn publish(out: &Path, package: Package, prg: Completed<'_>) -> io::Result<()> {
+    match package {
+        Package::Prg => replace(out, prg.bytes(), |_| Ok(())),
+        Package::Nes(mirror, chr) => {
+            let mut rom = Vec::with_capacity(16 + 32768 + chr::SIZE);
+            rom.extend_from_slice(&[
+                b'N',
+                b'E',
+                b'S',
+                0x1a,
+                2,
+                1,
+                u8::from(matches!(mirror, Mirroring::Vertical)),
+                8,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+                0,
+            ]);
+            rom.extend_from_slice(prg.bytes());
+            rom.extend_from_slice(chr.as_slice());
+            replace(out, &rom, |_| Ok(()))
+        }
+    }
 }
 // The hook is inert in production; it lets tests fail a single operation without OS-specific
 // tricks (disk full, quota limits). No rollback of compiler memory or power-loss durability.
@@ -135,30 +174,33 @@ mod tests {
     #[test]
     fn single_replacement_failure_preserves_old_or_absent() {
         let dir = super::super::host_tests::Scratch::new();
-        let out = dir.0.join("game.prg");
-        let new = vec![42; 32768];
-        for old in [false, true] {
-            if old {
-                fs::write(&out, b"old").unwrap();
-            }
-            for stage in [Stage::Create, Stage::Write, Stage::Close, Stage::Rename] {
-                assert!(
-                    replace(&out, &new, |s| if s == stage {
-                        Err(io::Error::other("injected"))
-                    } else {
-                        Ok(())
-                    })
-                    .is_err()
-                );
+        for len in [32768, 40976] {
+            let out = dir.0.join("game");
+            let new = vec![42; len];
+            for old in [false, true] {
                 if old {
-                    assert_eq!(fs::read(&out).unwrap(), b"old");
-                } else {
-                    assert!(!out.exists());
+                    fs::write(&out, b"old").unwrap();
                 }
-                assert_eq!(fs::read_dir(&dir.0).unwrap().count(), usize::from(old));
+                for stage in [Stage::Create, Stage::Write, Stage::Close, Stage::Rename] {
+                    assert!(
+                        replace(&out, &new, |s| if s == stage {
+                            Err(io::Error::other("injected"))
+                        } else {
+                            Ok(())
+                        })
+                        .is_err()
+                    );
+                    if old {
+                        assert_eq!(fs::read(&out).unwrap(), b"old");
+                    } else {
+                        assert!(!out.exists());
+                    }
+                    assert_eq!(fs::read_dir(&dir.0).unwrap().count(), usize::from(old));
+                }
             }
+            replace(&out, &new, |_| Ok(())).unwrap();
+            assert_eq!(fs::read(&out).unwrap(), new);
+            fs::remove_file(&out).unwrap();
         }
-        replace(&out, &new, |_| Ok(())).unwrap();
-        assert_eq!(fs::read(&out).unwrap(), new);
     }
 }

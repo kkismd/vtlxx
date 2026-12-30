@@ -187,64 +187,123 @@ fn pipeline_gates_on_real_stop_and_diagnostic_offset_not_cursor() {
             store(&mut good, addr + i as u16, b);
         }
     }
-    let execute = |bytes: &[u8], limit: bool| {
-        let labels = format!(
-            "al 004000 .__CODE_LOAD__\nal 004000 .__CODE_RUN__\nal {:06x} .__CODE_SIZE__\nal 004000 .compiler_entry",
-            bytes.len()
-        );
-        let image = Image::from_link(bytes, &labels).unwrap();
-        let mut a = args(&root, &out);
-        if limit {
-            a.extend(["--max-cycles".into(), "1".into()]);
+    for format in ["prg", "nes"] {
+        let execute = |bytes: &[u8], limit: bool| {
+            let labels = format!(
+                "al 004000 .__CODE_LOAD__\nal 004000 .__CODE_RUN__\nal {:06x} .__CODE_SIZE__\nal 004000 .compiler_entry",
+                bytes.len()
+            );
+            let image = Image::from_link(bytes, &labels).unwrap();
+            let mut a = args(&root, &out);
+            a[3] = format.into();
+            if limit {
+                a.extend(["--max-cycles".into(), "1".into()]);
+            }
+            compile(a.into_iter(), Some((&image, rt)))
+        };
+        let mut candidate = good.clone();
+        store(&mut candidate, 0x3f03, 1);
+        let mut wrong = good.clone();
+        store(&mut wrong, 0xfffd, 0x81);
+        store(&mut wrong, 0x3f03, 1);
+        for existing in [false, true] {
+            if existing {
+                fs::write(&out, b"old").unwrap();
+            }
+            // A short read from an actual source iterator is a host transport failure, not EOF.
+            let labels = "al 004000 .__CODE_LOAD__\nal 004000 .__CODE_RUN__\nal 000003 .__CODE_SIZE__\nal 004000 .compiler_entry";
+            let image = Image::from_link(&[0xad, 2, 0x3f], labels).unwrap();
+            let broken = [Err(std::io::Error::other("input fault"))].into_iter();
+            let flat = Flat::load(&root).unwrap();
+            let error = crate::host::finish(
+                &flat,
+                &out,
+                if format == "prg" {
+                    crate::output::Package::Prg
+                } else {
+                    crate::output::Package::Nes(
+                        crate::output::Mirroring::Vertical,
+                        Box::new([0; 8192]),
+                    )
+                },
+                rt,
+                crate::run(&image, broken, None),
+            )
+            .unwrap_err();
+            assert!(error.contains("host error: Transport"));
+            for (trial, limit, msg) in [
+                (&candidate[..], true, "Timeout"),
+                (&wrong, false, "inconsistent PRG"),
+                (&candidate[3..], false, "UnconsumedSource"),
+                (
+                    &[0xa9, 10, 0x8d, 3, 0x3f],
+                    false,
+                    "compiler internal error 0A",
+                ),
+            ] {
+                assert!(execute(trial, limit).unwrap_err().contains(msg));
+            }
+            for (address, value) in [(0x8103, 0), (0x8162, 0), (0x8201, 1), (0x3f07, 0)] {
+                let mut bad = good.clone();
+                store(&mut bad, address, value);
+                store(&mut bad, 0x3f03, 1);
+                assert!(execute(&bad, false).is_err());
+            }
+            // Omit the last success metadata write; its implicit zero must not pass.
+            let mut missing = good[..good.len() - 5].to_vec();
+            store(&mut missing, 0x3f03, 1);
+            assert!(execute(&missing, false).is_err());
+            assert_eq!(
+                fs::read_dir(&d.0).unwrap().count(),
+                2 + usize::from(existing)
+            );
+            for code in (2..=9).chain([11]) {
+                let mut diag = reads.clone();
+                store(&mut diag, 0x3f04, 18);
+                store(&mut diag, 0x3f05, 0);
+                store(&mut diag, 0x3f03, code);
+                let e = execute(&diag, false).unwrap_err();
+                assert!(e.contains(&format!("compiler error {code:02X}")));
+                assert!(e.contains("r:2:6 (flat byte 18)"));
+            }
+            if existing {
+                assert_eq!(fs::read(&out).unwrap(), b"old");
+            } else {
+                assert!(!out.exists());
+            }
         }
-        compile(a.into_iter(), Some((&image, rt)))
-    };
-    let mut candidate = good.clone();
-    store(&mut candidate, 0x3f03, 1);
-    let mut wrong = good;
-    store(&mut wrong, 0xfffd, 0x81);
-    store(&mut wrong, 0x3f03, 1);
-    for existing in [false, true] {
-        if existing {
-            fs::write(&out, b"old").unwrap();
-        }
-        // A short read from an actual source iterator is a host transport failure, not EOF.
-        let labels = "al 004000 .__CODE_LOAD__\nal 004000 .__CODE_RUN__\nal 000003 .__CODE_SIZE__\nal 004000 .compiler_entry";
-        let image = Image::from_link(&[0xad, 2, 0x3f], labels).unwrap();
-        let broken = [Err(std::io::Error::other("input fault"))].into_iter();
-        let flat = Flat::load(&root).unwrap();
-        let error =
-            crate::host::finish(&flat, &out, rt, crate::run(&image, broken, None)).unwrap_err();
-        assert!(error.contains("host error: Transport"));
-        for (trial, limit, msg) in [
-            (&candidate[..], true, "Timeout"),
-            (&wrong, false, "inconsistent PRG"),
-            (&candidate[3..], false, "UnconsumedSource"),
-            (
-                &[0xa9, 10, 0x8d, 3, 0x3f],
-                false,
-                "compiler internal error 0A",
-            ),
-        ] {
-            assert!(execute(trial, limit).unwrap_err().contains(msg));
-        }
-        for code in (2..=9).chain([11]) {
-            let mut diag = reads.clone();
-            store(&mut diag, 0x3f04, 18);
-            store(&mut diag, 0x3f05, 0);
-            store(&mut diag, 0x3f03, code);
-            let e = execute(&diag, false).unwrap_err();
-            assert!(e.contains(&format!("compiler error {code:02X}")));
-            assert!(e.contains("r:2:6 (flat byte 18)"));
-        }
-        if existing {
-            assert_eq!(fs::read(&out).unwrap(), b"old");
+        execute(&candidate, false).unwrap();
+        let bytes = fs::read(&out).unwrap();
+        let bytes = if format == "nes" {
+            assert_eq!(bytes.len(), 40976);
+            &bytes[16..32784]
         } else {
-            assert!(!out.exists());
-        }
+            &bytes[..]
+        };
+        assert_eq!(bytes.len(), 32768);
+        assert_eq!(&bytes[0x7ffa..], &[0x61, 0x81, 0, 0x80, 0x70, 0x81]);
+        fs::remove_file(&out).unwrap();
     }
-    execute(&candidate, false).unwrap();
-    let bytes = fs::read(out).unwrap();
-    assert_eq!(bytes.len(), 32768);
-    assert_eq!(&bytes[0x7ffa..], &[0x61, 0x81, 0, 0x80, 0x70, 0x81]);
+}
+#[cfg(target_os = "linux")]
+#[test]
+fn invalid_chr_precedes_even_a_guest_that_would_trap_immediately() {
+    let d = Scratch::new();
+    let root = d.write("s", b"proc main() {} entry main;");
+    let out = d.0.join("output");
+    let labels = "al 004000 .__CODE_LOAD__\nal 004000 .__CODE_RUN__\nal 000001 .__CODE_SIZE__\nal 004000 .compiler_entry";
+    let image = Image::from_link(&[0], labels).unwrap();
+    let (_, rt) = crate::product::compiler().unwrap();
+    let mut a = args(&root, &out);
+    a[3] = "nes".into();
+    let brk = compile(a.clone().into_iter(), Some((&image, rt))).unwrap_err();
+    assert!(brk.contains("host error:"), "{brk}");
+    let asset = d.write("bad chr", b"\nnot-a-record");
+    a.extend(["--chr-text".into(), asset.into_os_string()]);
+    let e = compile(a.into_iter(), Some((&image, rt))).unwrap_err();
+    assert!(
+        e.contains("bad chr:2:") && e.contains("expected tile or hex") && e != brk,
+        "{e}"
+    );
+    assert!(!out.exists());
 }

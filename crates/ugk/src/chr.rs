@@ -17,8 +17,6 @@ fn input(path: &Path) -> io::Result<fs::File> {
     fs::File::open(path)
 }
 
-// These private host entry points acquire a production caller with NES packaging (#1335).
-#[allow(dead_code)]
 pub(crate) fn binary(path: &Path) -> Result<[u8; SIZE], String> {
     let load = || -> io::Result<_> {
         let mut file = input(path)?;
@@ -43,7 +41,6 @@ pub(crate) fn binary(path: &Path) -> Result<[u8; SIZE], String> {
     load().map_err(|e| format!("{}: {e}", path.display()))
 }
 
-#[allow(dead_code)]
 pub(crate) fn text(path: &Path) -> Result<[u8; SIZE], String> {
     let file = input(path).map_err(|e| format!("{}: {e}", path.display()))?;
     let mut reader = BufReader::new(file);

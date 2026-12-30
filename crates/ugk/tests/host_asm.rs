@@ -364,7 +364,7 @@ fn cli_preflight_errors_are_not_guest_or_unimplemented_errors() {
     fs::write(&out, b"unchanged").unwrap();
     for (command, message) in [
         ("compile s -o out", "explicit --format"),
-        ("compile s --format nes -o out", "only --format prg"),
+        ("compile s --format ines -o out", "--format requires"),
         (
             "compile s --format prg -o out --chr-bin foo",
             "unsupported option",
