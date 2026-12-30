@@ -79,7 +79,11 @@ transfer:
     cmp #'='
     jne syntax
     jsr token
-    cmp #T_NAME
+    cmp #T_WIDEN
+    bcc :+
+    cmp #T_HI+1
+    jcc conversion
+:   cmp #T_NAME
     bne @operand
     jsr lookup
     jcc name_error
@@ -92,9 +96,30 @@ transfer:
 @operand:
     jsr value_source
 @checked:
-    jsr assignment_operand
     sta src_kind
+    lda dst_kind
+    jsr is_word_memory
+    beq @word
+    lda src_kind
+    jsr check_byte_operand
     jsr token
+    cmp #T_WADD
+    jeq invalid_destination
+    jmp @operator
+@word:
+    ; Until the operator is known a byte may be the left input of <+>.
+    lda token_at
+    sta left_at
+    lda token_at+1
+    sta left_at+1
+    jsr token
+    cmp #T_WADD
+    jeq widening_add
+    tax
+    lda src_kind
+    jsr word_operand
+    txa
+@operator:
     cmp #';'
     jne binary
     jsr restore_request    ; protection, clobber and capacity belong to statement
@@ -326,23 +351,41 @@ binary:
     jsr save_left
     jsr token
     jsr value_source
+    ldx operation
+    cpx #5
+    bcs @count
     jsr assignment_operand
     cmp #O_RAM
     jcc operand_error
     sta rhs_kind
-    ldx operation
-    cpx #5
-    bcc @width_ok
-    lda dst_kind
-    jsr is_word_memory
-    jeq operand_error
-    lda rhs_kind
+    jmp @width_ok
+@count:
+    ; Shift counts are constants, never values coerced to destination width.
     cmp #O_IMM
+    jne operand_error
+    lda src_value+1
     jne operand_error
     ldx src_value
     jeq operand_error
+    lda dst_kind
+    jsr is_word_memory
+    beq @word_count
     cpx #8
     jcs operand_error
+    jmp @width_ok
+@word_count:
+    cmp #K_WORDS
+    jeq invalid_destination
+    lda src_kind
+    cmp #T_WORD
+    jne invalid_left
+    txa
+    cmp #16
+    jcs operand_error
+    jsr expect_semi
+    jsr restore_request
+    jsr implicit_a          ; declared even for an in-place shift
+    jmp word_shift
 @width_ok:
     jsr expect_semi
     jsr restore_request

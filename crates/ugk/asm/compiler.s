@@ -35,7 +35,7 @@ left_value: .res 2
 left_index: .res 1       ; 0=fixed, 1=X, 2=Y; immediately follows address
 left_upper: .res 2      ; high-byte address of a word memory operand
 high_plane: .res 1      ; negative only during high-byte code emission
-left_at: .res 2         ; offset of a literal whose comparison width is not known yet
+left_at: .res 2         ; left operand location for deferred width checks
 element_kind: .res 1     ; original indexed object tag
 element_len: .res 2
 element_at: .res 2       ; name location for a bare array diagnostic
@@ -497,6 +497,7 @@ complete:
     sta $3f03
 .include "elements.s"
 .include "scalar.s"
+.include "width.s"
 .include "call_assignment.s"
 .include "control.s"
 .include "ram.s"
