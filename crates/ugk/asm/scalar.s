@@ -55,11 +55,23 @@ transfer:
     cmp #T_Y+1
     jcs syntax
 :   jsr save_request
+    cmp #T_NAME
+    bne @register
+    jsr lookup
+    jcc name_error
+    ldy #1
+    lda (ptr),y
+    cmp #K_IO_R
+    jcs mmio_write
+    jsr value_name
+    jmp @dest
+@register:
     jsr value_source
+@dest:
     cmp #O_IMM
-    beq operand_error
+    jeq operand_error
     cmp #K_ROM              ; reject every ROM destination before emitting any write
-    beq operand_error
+    jeq operand_error
     sta dst_kind
     lda src_upper
     sta dst_upper
@@ -91,6 +103,8 @@ transfer:
     lda (ptr),y
     cmp #T_PROC
     jeq call_assignment
+    cmp #K_IO_R
+    jcs mmio_read
     jsr value_name
     jmp @checked
 @operand:
@@ -122,6 +136,7 @@ transfer:
 @operator:
     cmp #';'
     jne binary
+simple_transfer:
     jsr restore_request    ; protection, clobber and capacity belong to statement
     jsr check_transfer
     lda #0

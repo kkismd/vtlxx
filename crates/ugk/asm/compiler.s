@@ -78,6 +78,8 @@ compiler_entry:
     sta cursor+1
 top:
     jsr token
+    cmp #T_MMIO
+    jeq mmio_decl
     cmp #T_ROM
     jeq rom_decl
     cmp #T_PROC
@@ -502,6 +504,7 @@ complete:
 .include "control.s"
 .include "ram.s"
 .include "rom.s"
+.include "mmio.s"
 .include "emit.s"
 .include "adapter.s"
 .include "lexer.s"

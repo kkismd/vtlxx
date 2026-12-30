@@ -52,3 +52,26 @@ K_BYTES = $70
 K_WORDS = $71
 K_OAM = $72
 K_ROM = $73
+; Direction mask in the low bits (read=1, write=2); no record trailer.
+K_IO_R = $fd
+K_IO_W = $fe
+K_IO_RW = $ff
+
+; Shared iterator over completed names. Inline to keep name lookup
+; (also used on non-MMIO code) at its original cost and stack depth.
+.macro advance_record next
+    ldy #1
+    lda (ptr),y
+    tax
+    dey
+    lda (ptr),y
+    clc
+    adc #header
+    jsr record_size
+    clc
+    adc ptr
+    sta ptr
+    bcc next
+    inc ptr+1
+    jmp next
+.endmacro

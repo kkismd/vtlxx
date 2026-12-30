@@ -199,20 +199,7 @@ search:
     clc
     rts
 @skip:
-    ldy #1
-    lda (ptr),y
-    tax
-    dey
-    lda (ptr),y
-    clc
-    adc #header
-    jsr record_size
-    clc
-    adc ptr
-    sta ptr
-    bcc search
-    inc ptr+1
-    jmp search
+    advance_record search
 
 ; Frames: kind + a 16-bit saved address. No recursive parser/HW-stack frame.
 push_control:
