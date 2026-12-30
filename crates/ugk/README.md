@@ -4,7 +4,7 @@ UGK!（ウゴケ）は、NES / NMOS 6502 に特化した独立言語処理系の
 
 高度な最適化を必要とせず実用的な NES ゲームを開発できる、小さなコンパイラを目指します。コンパイラは 6502 アセンブリによる単一実装、PC ホストは Rust / mos6502 とし、Rust 製の参照処理系は設けません。VTLXX の言語互換・後継化、他 CPU 対応、自己ホストは初期目標ではありません。
 
-**UGK! でプログラムを書く方へ：** [ハンドブック](handbook/README.md)は、環境の準備・最初のプログラムから、[言語リファレンス](handbook/language.md)、[NESの入力・描画の実践](handbook/nes.md)までを案内します。
+**UGK! でプログラムを書く方へ：** [ハンドブック](handbook/README.md)は、環境の準備・最初のプログラムから、[推奨コードスタイル](handbook/language.md#style)・[言語リファレンス](handbook/language.md)、[NESの入力・描画の実践](handbook/nes.md)までを案内します。
 
 ## 開発状況
 
@@ -31,7 +31,7 @@ target/release/ugk6502 compile examples/ug04.ugk --format nes --chr-text example
 起動すると中央付近に非対称な背景タイル2枚とスプライト1個が見えます。最初の公開で背景の左右が入れ替わり、スプライトが右下へ移動します。その後も3更新ごとに同じ背景の並びと、入力に応じたスプライト位置を公開します。右を押していると公開位置は通常の x=120 から144へ変わります。入力は1P。Aは公開準備時にパルス波の短い単音を鳴らし、次の更新で止めます。Startで終了し、RESETで初期画面に戻ります。
 
 - 通常処理が `wait_frame` で新しいNMIを待ち、背景用の2バイトとOAMのYを先に準備します。次のNMIは入力だけを取得し、表示は旧画面のままです。
-- 通常処理がOAMのXを決め、最後に `ready=1` を書きます。次のNMIだけが背景2バイトの転送、OAM DMA、スクロール復元を実行し、最後に `ready=0` を返します。通常処理は公開中のデータを書き換えません。各バイトの同時更新を仮定しないための例です。
+- 通常処理がOAMのXを決め、最後に `ready = 1` を書きます。次のNMIだけが背景2バイトの転送、OAM DMA、スクロール復元を実行し、最後に `ready = 0` を返します。通常処理は公開中のデータを書き換えません。各バイトの同時更新を仮定しないための例です。
 
 Linuxでの任意の実ROM試験（Mesen Agent v0.1.0、Python 3、PNG画素の読み出しにFFmpegを使用）。`out` はまだ存在しないディレクトリを指定してください。
 
@@ -51,7 +51,7 @@ python3 tests/probe_ug04.py target/release/ugk6502 /path/to/mesen-agent out
 | 正式ROM・Mesen（`probe_ug04.py`） | cold boot、準備中の旧画面と公開後の新画面、1P入力4経路、Start停止→同じROMのエミュレータRESET→再停止。8経路・44 RTI、全画面7枚を各61,440画素で照合。readyの早期公開、未公開DMA、padの7回読取りの3負対照を識別。 | この環境のRESETは `emu.reset()`。実機CPU単独RESETの代用にはしない。音はAPUレジスタの確認で、実際の音を聴いた結果ではない。 |
 | Famicom／NES本体 | 下記の実機試験に渡す同一ROMと参照画面を生成できる。 | **両機種の実機結果は未確認。** [#1339](https://github.com/kkismd/vtlxx/issues/1339) のソフトウェア検証完了に際し、利用者の明示判断で実機試験を後工程 [#1353](https://github.com/kkismd/vtlxx/issues/1353) に持ち越した。採用要件 [#1234](https://github.com/kkismd/vtlxx/issues/1234) は維持する。 |
 
-**コンパイル時**（Linux、Rust 1.101.0、cc65 `5552824`、py65 1.2.0）。製品イメージは6,065 / 16,384 B（compiler code 5,924 B＋ターゲット用52＋89 B）、内部ZP 119 / 256 B。共有work 15,552 Bは固定scratch 64 Bとは別です。UG04ソース2,847 Bを終了01までコンパイルすると1,017,714 CPU cycles、最深stack 10 / 設計予算64 B（SP=$F5）でした。名前・制御記録の各予約時に両端の使用量と今回の要求を合計したピークは244 B。共有work内で書き込まれた異なる番地数も244ですが、一般にはこの2つは別の指標です。
+**コンパイル時**（Linux、Rust 1.101.0、cc65 `5552824`、py65 1.2.0）。製品イメージは6,065 / 16,384 B（compiler code 5,924 B＋ターゲット用52＋89 B）、内部ZP 119 / 256 B。共有work 15,552 Bは固定scratch 64 Bとは別です。基準版のUG04ソース（2,847 B）は終了01まで1,017,714 CPU cycles、現在の同じ例（2,679 B）は994,908 CPU cycles、最深stack 10 / 設計予算64 B（SP=$F5）でした。名前・制御記録の各予約時に両端の使用量と今回の要求を合計したピークは244 B。共有work内で書き込まれた異なる番地数も244ですが、一般にはこの2つは別の指標です。
 
 **ターゲット側**（同一ROM、Mesen Agent v0.1.0 / core 2.1.1、NTSC）:
 
@@ -191,9 +191,9 @@ od -An -tx1 -j 512 -N 4 "$d/game.prg"       # 60 60 00 00
 byte result;
 proc step(in X; out X) { X++; }
 proc main(clobber X) {
-    X = 17;
-    using X { call step; }
-    result = X;
+  X = 17;
+  using X { call step; }
+  result = X;
 }
 entry main;
 ```
@@ -208,14 +208,14 @@ entry main;
 byte n;
 proc step(in Y; out Y) { Y++; }
 proc main(clobber Y) {
-    Y = 255;
-    n = Y;
-    using Y { n = step(n); }
+  Y = 255;
+  n = Y;
+  using Y { n = step(n); }
 }
 entry main;
 ```
 
-この例では `Y=n; call step; n=Y;` と同じ命令列を生成し、nとYは0、A/Xは保持されます。代入文と手続き本体で11 B・22 cycles（外側の呼出・復帰を除く）。引数は宣言順に0〜2個、0..255の整数・宣言済み整数定数・通常RAM/ZP byte scalar・X/Yに限ります。宛先は書込み可能な非添字の通常RAM/ZP byte scalar、結果はX/Yのどちらか1個です。呼出し前に全引数を準備し、復帰後に結果を1回だけ格納します。calleeによる共有RAMの変更は巻き戻しません。
+この例では `Y = n; call step; n = Y;` と同じ命令列を生成し、nとYは0、A/Xは保持されます。代入文と手続き本体で11 B・22 cycles（外側の呼出・復帰を除く）。引数は宣言順に0〜2個、0..255の整数・宣言済み整数定数・通常RAM/ZP byte scalar・X/Yに限ります。宛先は書込み可能な非添字の通常RAM/ZP byte scalar、結果はX/Yのどちらか1個です。呼出し前に全引数を準備し、復帰後に結果を1回だけ格納します。calleeによる共有RAMの変更は巻き戻しません。
 
 入力と出力の全レジスタを `using` に含め、各準備・呼出し・格納には通常の変更許可が必要です。X/Y間の転送はAを変更するため、Aの暗黙変更が許されるときだけ使えます。前の転送で後の引数の入口値を変更し得るなら拒否します。例えば `in X,Y` へ `f(X,Y)` は可能ですが、`f(Y,X)` と `f(X,X)` は不可。恒等転送が命令にならなくても、この規則は変わりません。引数・宛先に添字や一般式は書けず、呼出しの連鎖や単独の `step(n);` も不可。準備順を自分で選ぶ場合は通常の転送と明示callを使います。
 
@@ -255,9 +255,9 @@ entry main;
 const K = 7;
 byte result;
 proc main(clobber A,X) {
-    using A { A = K; result = A; }
-    X = result;
-    return;
+  using A { A = K; result = A; }
+  X = result;
+  return;
 }
 entry main;
 ```
@@ -265,7 +265,7 @@ entry main;
 実行後は `result`（$0300）とXが7、Yは呼出し時の値です。上記compileコマンドでこのsourceを渡すと、user先頭は `A9 07 8D 00 03 AE 00 03 60 60`。通常RAMやレジスタを起動時にゼロ初期化する契約はありません。
 
 - `const NAME = V;` のVは0..65535の整数literal（十進または `$` hex）か完成済みconst。RAMもPRGのデータ領域も確保しません。byte転送には0..255だけを受け入れ、幅超過は切り捨てず拒否します。
-- global の `rom table={0,$FF,MASK};` は0..255の整数または先に定義を完了したconstを、宣言順にPRGへ格納します（1..256要素、末尾カンマ不可）。たとえば `rom title="MAZE WARS";` は同じ読取り専用byte配列のASCII表記です。1物理行の印字可能ASCII $20..$7E（二重引用符は除外）のみ。空白・`#`・`;`・`{}`・バックスラッシュはそのまま各1 byteで、escape・暗黙NUL・長さbyte・タイル変換はありません。
+- global の `rom table = {0,$FF,MASK};` は0..255の整数または先に定義を完了したconstを、宣言順にPRGへ格納します（1..256要素、末尾カンマ不可）。たとえば `rom title = "MAZE WARS";` は同じ読取り専用byte配列のASCII表記です。1物理行の印字可能ASCII $20..$7E（二重引用符は除外）のみ。空白・`#`・`;`・`{}`・バックスラッシュはそのまま各1 byteで、escape・暗黙NUL・長さbyte・タイル変換はありません。
 - ROMは手続きと同じuser PRG領域を宣言順に使用し、間に埋め草を入れません。RAMへのコピーや初期化は不要です。固定／X・Y動的添字で読め、動的な範囲保証は呼出側の責任です。下の転送・演算表のM/Iを**入力**として使う場合のみROM要素も含みます。ROMへの代入・増減、配列要素の限定呼出し代入の引数・宛先は使えません。
 - globalまたはproc先頭の宣言部では `byte n;`、`word n;`、`byte n[N];`、`word n[N];` を使用できます。Nは整数またはその時点で解決できるconst（1..256）。通常RAMは$0300..$07FF、明示 `zp` prefixは$02..$FF。独立に宣言順で詰め、alignment、領域間の逃避、暗黙初期化はありません。word scalarは下位→上位、word配列は下位N B→上位N B（合計2N B）。`oam name;` はglobalで1個のみ、$0200のmutable byte[256]。OAMを宣言しなくてもこのページとstackページは予約されたままです。
 - localはproc内でglobalより優先。各procのコンパイル終了で名前だけを破棄し、物理領域は再利用しません。呼出しが戻っても値は保持されます（初期値は不保証）。実行文の後や内側のblockに宣言は置けません。byte scalar・byte配列/OAMの要素および下記のRAM wordを操作できます。
@@ -291,21 +291,21 @@ entry main;
 zp byte colors[8];
 oam sprites;
 proc fill(clobber A,X) {
-    X=0;
-    while X<8 { colors[X]=X; sprites[X]=colors[X]; X++; }
+  X = 0;
+  while X < 8 { colors[X] = X; sprites[X] = colors[X]; X++; }
 }
 entry fill;
 ```
 
-固定番地は合法ならZP非添字命令、動的番地は命令ごとに合法なindexed modeを使用します。例えばZPの `A=colors[X]` は `LDA zp,X` ですが、`A=colors[Y]` は `LDA abs,Y`（上位0）です。通常RAM/OAMはabsolute indexed。固定添字でも元の配列種別が残るため、限定呼出し代入の宛先・引数には使えません。
+固定番地は合法ならZP非添字命令、動的番地は命令ごとに合法なindexed modeを使用します。例えばZPの `A = colors[X]` は `LDA zp,X` ですが、`A = colors[Y]` は `LDA abs,Y`（上位0）です。通常RAM/OAMはabsolute indexed。固定添字でも元の配列種別が残るため、限定呼出し代入の宛先・引数には使えません。
 
 - 通常文・条件・callで書き換えるWとCは、いずれも現在のprocがoutまたはclobberとして宣言した範囲に収めます。Rだけなら変更の宣言は不要です。
 - `using A,X { ... }` は指定regの暗黙変更を禁止（Cとの重複を拒否）し、入れ子では外側の集合との和、終了で元の集合に戻ります。退避/復元命令は生成しません。明示Aは必ずA保護の内側で使用し、Aを新たに保護した先頭文は旧Aを読まない通常のA代入（単純転送、または下記の演算・shift）。同じAを再指定した内側では再初期化不要。X/Yだけの保護には先頭条件なし。
-- 例えば `using A { A=A; }` は先頭条件違反、`using A { A=1; X=Y; }` はA作業を禁止した中での暗黙A変更、`proc p() { X=X; }` はWが宣言外です。M=Mでも規則上CはAです。隠れたspill・stack・自動保存はありません。
+- 例えば `using A { A = A; }` は先頭条件違反、`using A { A = 1; X = Y; }` はA作業を禁止した中での暗黙A変更、`proc p() { X = X; }` はWが宣言外です。M=Mでも規則上CはAです。隠れたspill・stack・自動保存はありません。
 
 #### 一文一演算と構造制御（UG02）
 
-[実行できる例](examples/ug02.ugk) は n=3、acc=0、X=0 から始め、`while X<n { acc=acc+5; X++; }` と `if acc==15 { acc++; } else { acc=0; }` で acc を16にします。終了時は n=$0300=3、acc=$0301=16、X=3、Y保持です。
+[実行できる例](examples/ug02.ugk) は n=3、acc=0、X=0 から始め、`while X < n { acc = acc + 5; X++; }` と `if acc == 15 { acc++; } else { acc = 0; }` で acc を16にします。終了時は n=$0300=3、acc=$0301=16、X=3、Y保持です。
 
 | 操作 | 合法な入力 → 宛先 | R | W | C |
 | --- | --- | --- | --- | --- |
@@ -315,8 +315,8 @@ entry fill;
 | 条件 `== != < <= > >=` | 左G・右K/M、または左A・右I。結果値は作らない | 左のG・使用する添字 | なし | なし |
 | 同じ条件 | 左K/M/I・右K/M/I。ただし両Kは幅不明で不可 | 使用する添字 | なし | A |
 
-- G=A/X/Y、K=0..255、M=byte scalarまたは固定byte要素、I=動的byte要素。動的要素の独立増減、X/Y左と動的右の比較は不可。演算の右物理reg、X/Yへの算術代入、前置/式内増減、括弧式や連鎖、比較値・複合条件は対象外です。一般の `m=m+1;` は明示 `m++;` に置換しません。前者はAを使い、後者は使いません。
-- `using A { A=X+3; A=A>>1; if A<9 { m++; } }` は合法（procはclobber A）。`using A { A=A+3; }` は旧Aに依存して初期化不能。`using A { A=1; if m<9 {} }` は比較の暗黙A変更を拒否します。分岐・最適化や実際の値に関係なく、未到達文も同じ規則で検査します。
+- G=A/X/Y、K=0..255、M=byte scalarまたは固定byte要素、I=動的byte要素。動的要素の独立増減、X/Y左と動的右の比較は不可。演算の右物理reg、X/Yへの算術代入、前置/式内増減、括弧式や連鎖、比較値・複合条件は対象外です。一般の `m = m + 1;` は明示 `m++;` に置換しません。前者はAを使い、後者は使いません。
+- `using A { A = X + 3; A = A >> 1; if A < 9 { m++; } }` は合法（procはclobber A）。`using A { A = A + 3; }` は旧Aに依存して初期化不能。`using A { A = 1; if m < 9 {} }` は比較の暗黙A変更を拒否します。分岐・最適化や実際の値に関係なく、未到達文も同じ規則で検査します。
 - `if 条件 { ... } [else { ... }]`、`while 条件 { ... }`、`do { ... } while 条件;` を入れ子にできます。`return;` は最内blockだけでなくprocを終了します。whileは前判定、doは後判定。if/whileでは真が直後の本体、偽は絶対JMP、doでは逆条件で元の真が本体へ戻ります。比較はCMP/CPX/CPYのZ/Cを見るので、符号bitや比較前のCに依存しません。加減算はCLC/SECを発行し、RESETのCLD後に動作します。
 - 同幅word操作と明示幅操作は下記のUG03の節を参照。byte MMIOは単純転送に限り対応。NMI/wait_frameの言語利用は上記のNMI手続きの節を参照してください。ホストのNES包装はゲーム動作や実機適合を意味しません。
 
@@ -327,7 +327,7 @@ cargo test --workspace --locked ug02 -- --nocapture
 cargo test --workspace --locked structured
 ```
 
-上記例（184 source bytes）は実リンクしたcompiler開始→terminal通知 **87,754 cycles**（py65）、user code **56 B**、32,768 Bの完成PRG、末尾排他$8238。同じPRGを別のNMOS 6502で実行したstartup JSRから対応するRTS完了まで **125 cycles**（RESET・PPU待ち・ホスト処理を含めない）。
+現在の例（195 source bytes）は実リンクしたcompiler開始→terminal通知 **89,403 cycles**（py65）、user code **56 B**、32,768 Bの完成PRG、末尾排他$8238。同じPRGを別のNMOS 6502で実行したstartup JSRから対応するRTS完了まで **125 cycles**（RESET・PPU待ち・ホスト処理を含めない）。
 
 #### 同じ幅のword操作（#1315）
 
@@ -337,8 +337,8 @@ cargo test --workspace --locked structured
 word position[256];
 zp word delta[4];
 proc step(in X,Y;clobber A) {
-    position[X]=position[X]+delta[Y];
-    if position[X]>=256 { position[X]=0; }
+  position[X] = position[X] + delta[Y];
+  if position[X] >= 256 { position[X] = 0; }
 }
 ```
 
@@ -346,8 +346,8 @@ proc step(in X,Y;clobber A) {
 
 | 文 | オペランドと実行順序 |
 | --- | --- |
-| 転送 `d=s;` | 宛先はword、入力はwordか0..65535の整数literal/完成const。下位を読み書きし、次に上位を読み書きします。 |
-| `d=l+r;`、`-`、`&`、`\|`、`^` | 左右ともwordまたは整数literal/完成const。結果は下位16bit。加減算は下位の前だけCLC/SECを実行し、上位へcarry/borrowを渡します。宛先は左・右・両方と同じ要素でも構いません。 |
+| 転送 `d = s;` | 宛先はword、入力はwordか0..65535の整数literal/完成const。下位を読み書きし、次に上位を読み書きします。 |
+| `d = l + r;`、`-`、`&`、`\|`、`^` | 左右ともwordまたは整数literal/完成const。結果は下位16bit。加減算は下位の前だけCLC/SECを実行し、上位へcarry/borrowを渡します。宛先は左・右・両方と同じ要素でも構いません。 |
 | `if` / `while` / `do … while` の6比較 | 左右は同じword幅。少なくとも片側はwordオブジェクトで、整数同士は不可。上位を比較し、同値時だけ下位を比較します。最後のCMPのZ/Cによる符号なし条件で、比較結果を値にはしません。 |
 
 いずれも暗黙にAを使うため、手続きにはAの変更許可が必要で、`using A` の内側では使えません。明示的なレジスタ書換えはなく、X/Yは保持します。転送・演算は2 byte一括の原子的更新ではありません。値stack、添字の倍化、一時的なtarget RAM、暗黙の幅変換はありません。byte/ROM/OAM/物理レジスタとの混在、wordの `++`/`--`・部分書込み・呼出し引数/結果はこの機能の対象外です。
@@ -359,9 +359,9 @@ proc step(in X,Y;clobber A) {
 ```text
 word camera; word column; byte step; byte tile;
 proc advance(clobber A) {
-    camera=camera<+>step;
-    column=camera>>4;
-    tile=lo(column);
+  camera = camera <+> step;
+  column = camera >> 4;
+  tile = lo(column);
 }
 entry advance;
 ```
@@ -370,26 +370,26 @@ entry advance;
 
 | 文 | 許可する入力と動作 |
 | --- | --- |
-| `Ws=widen(s);` | sは0..255の整数、BまたはX/Y。sを1回読んで下位へ格納し、上位へ0を格納します。 |
-| `d=lo(s);` / `d=hi(s);` | sはWsまたは0..65535の整数。指定byteだけを読み、整数なら該当byteの即値を生成します。dはA/X/Yまたは書込み可能なB。レジスタ宛てでは他のレジスタを保持します。`using A { A=hi(camera); }` は保護開始時の初期化にも使えます。 |
-| `Ws=l<+>r;` | 左は0..255の整数/B/X/Y/Ws、右は0..255の整数/B/Ws。少なくとも片側はbyteで、整数同士も可。下位を左→右の順に読んで加算・格納し、上位はWsの上位または0とcarryで加算します。結果はmod 65536。宛先は入力Wsと同じでも構いません。 |
-| `Ws=src<<n;` / `Ws=src>>n;` | srcはWs、nは1..15の整数literal/const。別のWsなら下位→上位へコピーし、同じWsならコピー不要。左は `ASL low; ROL high`、右は `LSR high; ROR low` をn回展開する論理シフトです。 |
+| `Ws = widen(s);` | sは0..255の整数、BまたはX/Y。sを1回読んで下位へ格納し、上位へ0を格納します。 |
+| `d = lo(s);` / `d = hi(s);` | sはWsまたは0..65535の整数。指定byteだけを読み、整数なら該当byteの即値を生成します。dはA/X/Yまたは書込み可能なB。レジスタ宛てでは他のレジスタを保持します。`using A { A = hi(camera); }` は保護開始時の初期化にも使えます。 |
+| `Ws = l <+> r;` | 左は0..255の整数/B/X/Y/Ws、右は0..255の整数/B/Ws。少なくとも片側はbyteで、整数同士も可。下位を左→右の順に読んで加算・格納し、上位はWsの上位または0とcarryで加算します。結果はmod 65536。宛先は入力Wsと同じでも構いません。 |
+| `Ws = src << n;` / `Ws = src >> n;` | srcはWs、nは1..15の整数literal/const。別のWsなら下位→上位へコピーし、同じWsならコピー不要。左は `ASL low; ROL high`、右は `LSR high; ROR low` をn回展開する論理シフトです。 |
 
-いずれも1文1操作で、`hi(w)+1` のような式・入れ子・部分wordへの代入・MMIOは対象外です。`<+>` の3文字の間に空白やコメントは置けません。RAM宛てはすべて手続きでAの変更許可が必要で、`using A` 中は不可。X/Yを保持します。wordへの複数回の書込みは非原子的で、割込みから中間値が見えない保証はありません。隠れたword、値stack、実行時のシフトカウンタは使いません。
+いずれも1文1操作で、`hi(w) + 1` のような式・入れ子・部分wordへの代入・MMIOは対象外です。`<+>` の3文字の間に空白やコメントは置けません。RAM宛てはすべて手続きでAの変更許可が必要で、`using A` 中は不可。X/Yを保持します。wordへの複数回の書込みは非原子的で、割込みから中間値が見えない保証はありません。隠れたword、値stack、実行時のシフトカウンタは使いません。
 
 #### 名前付きbyte MMIO（#1317）
 
 通常のRAMではなく、副作用のあるCPUポートとして宣言します。アドレスは整数literalまたは先行する整数constです。宣言はglobalのみで、読み書きやtargetメモリ割当ては発生しません。
 
 ```text
-mmio read JOY2=$4017;
-mmio write FRAME=$4017;
-mmio write PPUADDR=$2006;
-mmio readwrite PPUDATA=$2007;
+mmio read JOY2 = $4017;
+mmio write FRAME = $4017;
+mmio write PPUADDR = $2006;
+mmio readwrite PPUDATA = $2007;
 proc update(clobber A) {
-    PPUADDR=$20;
-    PPUADDR=0;
-    using A { A=JOY2; A=A&1; PPUDATA=A; }
+  PPUADDR = $20;
+  PPUADDR = 0;
+  using A { A = JOY2; A = A & 1; PPUDATA = A; }
 }
 ```
 
@@ -454,7 +454,7 @@ python3 tests/probe_ug03.py "$out/compiler.bin" "$cli"
 
 [UG03 Tracker #1306](https://github.com/kkismd/vtlxx/issues/1306) の実証範囲は通常の6502コードとraw PRGです。UG04でNES header/CHRの包装を追加しました（独立した固定header、同じsourceのraw PRG全域、CHRを `cargo test --test nes_cli --locked` で照合）。このUG03例はNMIを使用しません。NMIとfresh待機は #1336 の独立CPU試験、PPU/OAMへの表示引渡しは[UG04の小サンプル](#ug04の小サンプル)で確認します。この例ではRESETのPPU待ち、実機、すべての割込み位相、Windowsネイティブ、ゲーム全体のフレーム性能は検証していません。
 
-#1336の現行compilerで同一のUG02/03例を再コンパイルしても、前版のPRG（各32 KiB）と完全一致します。コンパイラの処理時間はUG02 87,754→87,953、UG03 552,200→552,276 cycles、両例のcompiler stack実測はともに10 Bでした。
+#1336統合時の比較では、当時の同一ソースに対してUG02は87,754→87,953、UG03は552,200→552,276 compiler cyclesで、前版と同一のPRGを生成しました。現在の表記での実測はUG02（195 B）が89,403、UG03（1,242 B）が555,631 compiler cycles。いずれも最深stackは10 B、生成した各32 KiB PRGは整形前と全バイト一致します。
 
 #### コンパイラと生成物の配置
 
@@ -469,7 +469,7 @@ ROMの計測例: 255 BのASCII列に続く256 Bの数値列を、固定・X/Y添
 
 wordの計測例: `tests/probe_words.py` のZP 127要素・通常RAM 256要素・奇数番地scalar・静的localの転送/演算は、正式32 KiB PRG中の手続き71 B（RTS込み）。入力168 Bのコンパイルは105,976 cycles・最低SP=$F5（10 B）。targetではstartupのJSRから最終RTSまで、初期X/Y=0/0で114、1/126で120、126/0で116 cycles（実効番地のページ跨ぎ込み）。宣言した配列等の領域に加えたtarget RAMや値stackは0 Bです。
 
-幅操作の計測例（`tests/probe_widths.py`）: ZPの同一wordを右へ4 bitシフトする手続きは17 B・52 cycles、ZPから通常RAMの別wordへ同じシフトは35 B・74 cycles。通常RAMの `w=a[Y]<+>w;` と左右逆は各19 B・36 cyclesです。サイズは手続き末尾のRTS込み、時間はstartup JSRからそのRTSまでを含み、宣言した入力・出力以外のtarget RAM増分は0 Bです。
+幅操作の計測例（`tests/probe_widths.py`）: ZPの同一wordを右へ4 bitシフトする手続きは17 B・52 cycles、ZPから通常RAMの別wordへ同じシフトは35 B・74 cycles。通常RAMの `w = a[Y] <+> w;` と左右逆は各19 B・36 cyclesです。サイズは手続き末尾のRTS込み、時間はstartup JSRからそのRTSまでを含み、宣言した入力・出力以外のtarget RAM増分は0 Bです。
 
 同一linkのmapとlabelを再現するには:
 
