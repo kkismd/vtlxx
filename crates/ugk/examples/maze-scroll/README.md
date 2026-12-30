@@ -1,7 +1,8 @@
-# UG05：横長 MAZE WARS の地形と移動
+# UG05：横長 MAZE WARS のゲーム更新
 
-[Tracker #1356](https://github.com/kkismd/vtlxx/issues/1356) の [地形 #1358](https://github.com/kkismd/vtlxx/issues/1358) と [移動 #1359](https://github.com/kkismd/vtlxx/issues/1359)。正式CLIで生成するPRGで地形・入力予約・自機と4体のNPC・カメラを試せる。まだ遊べるNES ROMではない。
+[Tracker #1356](https://github.com/kkismd/vtlxx/issues/1356) の [地形 #1358](https://github.com/kkismd/vtlxx/issues/1358)、[移動 #1359](https://github.com/kkismd/vtlxx/issues/1359)、[ゲーム更新 #1360](https://github.com/kkismd/vtlxx/issues/1360)。正式CLIで生成するPRGで地形・自機と4体のNPC・カメラ・発射・命中・勝敗を試せる。まだ遊べるNES ROMではない。
 
+- [ゲーム更新を呼ぶ、勝利・敗北まで検証する](game.md)
 - [移動の書き方、呼出し順と実測](movement.md)
 - 以下は独立した地形モジュールの使い方と検証。
 

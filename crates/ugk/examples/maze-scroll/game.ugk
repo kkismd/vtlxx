@@ -1,0 +1,217 @@
+#@import "movement.ugk"
+# Foreground-owned state. Slots 0..3 belong to the player, 4..7 to the ally.
+word shot_x[8];
+byte shot_y[8];
+byte shot_dir[8];
+byte shot_live[8];
+word points;
+byte phase;
+byte events;
+byte previous_pad;
+
+const PLAYER_FIRE = 1;
+const ALLY_FIRE = 2;
+const HIT = 4;
+const ALLY_LOST = 8;
+const LOST = 16;
+const WON = 32;
+
+# The caller sets pad to the complete start-button sample before restarting.
+proc restart_game(clobber A,X) {
+  previous_pad = pad;
+  call restart_motion;
+  pad = previous_pad;
+  X = 0;
+  while X < 8 {
+    shot_x[X] = 0;
+    shot_y[X] = 0;
+    shot_dir[X] = UP;
+    shot_live[X] = 0;
+    X++;
+  }
+  points = 0;
+  phase = 0;
+  events = 0;
+}
+
+proc ally_sight(out X; clobber A,Y) {
+  X = 0;
+  if active[1] == 0 { return; }
+  Y = 2;
+  while Y < 5 {
+    if active[Y] != 0 {
+      if pos_x[Y] == pos_x[1] {
+        if facing[1] == UP {
+          if pos_y[Y] < pos_y[1] { X = 1; return; }
+        }
+        if facing[1] == DOWN {
+          if pos_y[Y] > pos_y[1] { X = 1; return; }
+        }
+      }
+      if pos_y[Y] == pos_y[1] {
+        if facing[1] == LEFT {
+          if pos_x[Y] < pos_x[1] { X = 1; return; }
+        }
+        if facing[1] == RIGHT {
+          if pos_x[Y] > pos_x[1] { X = 1; return; }
+        }
+      }
+    }
+    Y++;
+  }
+}
+
+byte slot;
+byte owner;
+# world_x / world_y are the candidate pixel. Use the full horizontal word.
+proc record_hit(out X; clobber A,Y) {
+  word dx;
+  byte py;
+  byte dy;
+  py = lo(world_y);
+  Y = 2;
+  while Y < 5 {
+    if active[Y] != 0 {
+      dx = world_x - pos_x[Y];
+      if dx < 8 {
+        dy = py - pos_y[Y];
+        if dy < 8 {
+          active[Y] = 0;
+          points = points + 100;
+          events = events | HIT;
+          X = 1;
+          return;
+        }
+      }
+    }
+    Y++;
+  }
+  X = 0;
+}
+
+proc create_shot(clobber A,X,Y) {
+  byte limit;
+  X = owner;
+  if active[X] == 0 { return; }
+  slot = 0;
+  limit = 4;
+  if owner == 1 { slot = 4; limit = 8; }
+  while slot < limit {
+    X = slot;
+    if shot_live[X] == 0 {
+      Y = owner;
+      world_x = pos_x[Y] + 4;
+      world_y = widen(pos_y[Y]);
+      world_y = world_y + 4;
+      using X { call tile; }
+      if X == 0 { return; }
+      X = slot;
+      Y = owner;
+      shot_x[X] = world_x;
+      shot_y[X] = lo(world_y);
+      shot_dir[X] = facing[Y];
+      if owner == 0 { events = events | PLAYER_FIRE; }
+      else { events = events | ALLY_FIRE; }
+      using X { call record_hit; }
+      if X == 0 { X = slot; shot_live[X] = 1; }
+      return;
+    }
+    slot++;
+  }
+}
+
+proc advance_shot(clobber A,X,Y) {
+  byte steps;
+  X = slot;
+  if shot_live[X] == 0 { return; }
+  world_x = shot_x[X];
+  world_y = widen(shot_y[X]);
+  steps = 2;
+  while steps != 0 {
+    X = slot;
+    if shot_dir[X] == LEFT { world_x = world_x - 1; }
+    if shot_dir[X] == RIGHT { world_x = world_x + 1; }
+    if shot_dir[X] == UP { world_y = world_y - 1; }
+    if shot_dir[X] == DOWN { world_y = world_y + 1; }
+    # tile rejects unsigned underflow and both upper bounds before indexing.
+    using X { call tile; }
+    if X == 0 { X = slot; shot_live[X] = 0; return; }
+    X = slot;
+    shot_x[X] = world_x;
+    shot_y[X] = lo(world_y);
+    using X { call record_hit; }
+    if X != 0 { X = slot; shot_live[X] = 0; return; }
+    steps--;
+  }
+}
+
+byte enemy_id;
+byte friend_id;
+proc overlap(out X; clobber A,Y) {
+  word dx;
+  byte dy;
+  X = friend_id;
+  Y = enemy_id;
+  if pos_x[X] >= pos_x[Y] { dx = pos_x[X] - pos_x[Y]; }
+  else { dx = pos_x[Y] - pos_x[X]; }
+  if dx >= 8 { X = 0; return; }
+  if pos_y[X] >= pos_y[Y] { dy = pos_y[X] - pos_y[Y]; }
+  else { dy = pos_y[Y] - pos_y[X]; }
+  X = 0;
+  if dy < 8 { X = 1; }
+}
+
+byte player_dead;
+byte no_enemies;
+proc resolve(clobber A) {
+  if player_dead != 0 {
+    active[0] = 0;
+    phase = 2;
+    events = events | LOST;
+    return;
+  }
+  if no_enemies != 0 { phase = 1; events = events | WON; }
+}
+
+proc contacts(clobber A,X,Y) {
+  player_dead = 0;
+  no_enemies = 1;
+  enemy_id = 2;
+  while enemy_id < 5 {
+    Y = enemy_id;
+    if active[Y] != 0 {
+      no_enemies = 0;
+      friend_id = 0;
+      using X { call overlap; }
+      if X != 0 { player_dead = 1; }
+      if active[1] != 0 {
+        friend_id = 1;
+        using X { call overlap; }
+        if X != 0 { active[1] = 0; events = events | ALLY_LOST; }
+      }
+    }
+    enemy_id++;
+  }
+  call resolve;
+}
+
+proc game_tick(clobber A,X,Y) {
+  byte player_request;
+  byte ally_request;
+  if phase != 0 { return; }
+  events = 0;
+  player_request = pad ^ previous_pad;
+  player_request = player_request & pad;
+  player_request = player_request & 1;
+  previous_pad = pad;
+  call player_motion;
+  call actors_motion;
+  using X { call ally_sight; }
+  ally_request = X;
+  if player_request != 0 { owner = 0; call create_shot; }
+  if ally_request != 0 { owner = 1; call create_shot; }
+  slot = 0;
+  while slot < 8 { call advance_shot; slot++; }
+  call contacts;
+  call project_camera;
+}
