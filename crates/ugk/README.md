@@ -163,6 +163,17 @@ entry main;
 
 正式CLIの出力を `tests/probe_nmi.py` で独立実行します。代表例（493 source B）ではcompilerが189,976 cycles・物理stack 10 B、生成したuserコードは47 Bです。通常側からのwaitは3 BのJSRで、12回の空poll・1回の正常NMIを含めてJSRから復帰まで229 cycles（時間は到着位相に依存）。別の試験では `F=60, N=61` の最深部でbusy再入を起こし、ちょうどstack全256 Bを使って両文脈が復帰するのを確認しました。全割込み位相、NES/Famicom実機、PPU描画、Windowsネイティブの実証ではありません。
 
+#### RESET・NMIを命令境界で確かめる（#1337）
+
+`tests/probe_reset.py` は正式CLIのNES ROMからPRGを取り出し、独立したNMOS 6502（py65 1.2.0）で実ベクタから実行します。NMI登録あり・なしを別々にコンパイルし、どちらも同じソースのraw PRGと一致することを確認します。
+
+- 起動時はPPUSTATUSの古い値を読み捨てた後、別々に供給する2回のVBlankを待ちます。観測バスではcold時の初期PPU書込みは無効、CPU単独RESETでは古いPPU/APU状態を保持します。通常・wait・NMI本体・停止の4状態から再起動し、早期disable後にも受付済みと仮定したNMIを注入します。初期化するのは予約2 BとSPで、汚した通常RAM・ZP・OAMは利用者の明示初期化前には変わりません。
+- RESET prefixでは14命令位置×旧SP 7値×旧busy 2値を試し、全256 SPについてstacked PCHの復元番地を別途算術照合します。正常NMIは下位加算と上位ADCの間（carry有・無）で通常文脈を復元。通知は本体RTSの後だけ発行し、busy中の再入、停止受付後は発行しません。wait直前・clear直後・空読みと分岐の間・連続待機を分け、単一の通知が複数回のwaitを通さないことも確認します。
+- 570 Bの代表ソースはコンパイル220,810 cycles・最低SP=$F5、userコード86 B。コンパイラ6,065 B・ZP 119 B、target RESET 52 B・runtime 89 B、runtime予約ZP 2 Bのままです。独立CPU上でRESETページ抑止は57 cycles / 5 stack B、busy抑止は26 cycles / 4 B。代表NMIは本体・受付・RTI込み113 cycles（再入した場合は別に26）。waitはJSR＋clearまで11、空poll 6、成功poll＋RTS 11 cyclesです。
+- probeには、早期／最終disable、古いflag・2度目の待機、PCH位置、busy、X復元、早すぎる／欠落した通知、waitのclear、停止受付を壊した11個の一時ROMを含みます。byte列の相違ではなく、同じ動作検査が意図した理由で失敗することを確かめます。
+
+観測はCPUが実行した命令とデータアクセスの順序・値です。RESET受付後のCPU初期状態と外部edgeは試験側が与えます。RESETピンや割込み受付のサイクル単位の挙動、PPU全内部状態・描画、任意の割込み列、実VBlankの期限、Famicom実機RESETは検証していません。
+
 #### 定数・通常RAM・レジスタ間の転送
 
 ```text
@@ -405,6 +416,7 @@ python3 tests/probe_widths.py "$out/compiler.bin" "$out/target/release/ugk6502"
 python3 tests/probe_mmio.py "$out/compiler.bin" "$out/target/release/ugk6502"
 # UG04: NMIあり/なしのmetadata・実JSR・限定呼出し・fresh通知・割込み前文脈の復帰を照合
 python3 tests/probe_nmi.py "$out/compiler.bin" "$out/target/release/ugk6502"
+python3 tests/probe_reset.py "$out/target/release/ugk6502"
 ```
 
 ### 6502 字句・名前表の実装（#1269）
