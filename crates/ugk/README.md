@@ -4,6 +4,8 @@ UGK!（ウゴケ）は、NES / NMOS 6502 に特化した独立言語処理系の
 
 高度な最適化を必要とせず実用的な NES ゲームを開発できる、小さなコンパイラを目指します。コンパイラは 6502 アセンブリによる単一実装、PC ホストは Rust / mos6502 とし、Rust 製の参照処理系は設けません。VTLXX の言語互換・後継化、他 CPU 対応、自己ホストは初期目標ではありません。
 
+**UGK! でプログラムを書く方へ：** [ハンドブック](handbook/README.md)は、環境の準備・最初のプログラムから、[言語リファレンス](handbook/language.md)、[NESの入力・描画の実践](handbook/nes.md)までを案内します。
+
 ## 開発状況
 
 UG02では独立した Cargo workspace、NMOS 6502 実行ホスト、ソース結合、完成PRGの検証・公開、6502の逐次lexerと共有作業表を実装しています。実製品CLIから6502で通常手続き・entry・定数・通常RAM byteの転送・演算と構造制御をコンパイルし、完成した32 KiBのraw PRGを生成できます。UG03では通常手続きのABI、明示call・限定呼出し代入、entryのスタック上界、静的local・明示ZP・配列領域の割付け、byte配列とOAMの要素操作、PRG内の読取り専用byte列、wordの転送・演算と明示幅変換、方向付きのbyte MMIOを追加しました。[UG03の実行例と資源表](#ug03の横断実行例)で、これらを組み合わせた正式CLIの生成物を確認できます。開発段階・対象範囲・進捗は Tracker を確認してください。
@@ -47,7 +49,7 @@ python3 tests/probe_ug04.py target/release/ugk6502 /path/to/mesen-agent out
 |---|---|---|
 | 独立NMOS CPU・命令境界注入（`probe_nmi.py`, `probe_reset.py`） | NMI登録あり／なし、古い通知と新しい通知の区別、合成call深さ121成功／122拒否。PPU/APU状態を保持したCPU単独RESETモデルは通常・wait・NMI・停止の4状態、起動prefix 196条件、PCHの全256 SP、11個のRESET負対照を検証。 | 外部edgeは試験で供給する。実際のボタン配線、PPUの画素、任意の割込み位相の保証ではない。 |
 | 正式ROM・Mesen（`probe_ug04.py`） | cold boot、準備中の旧画面と公開後の新画面、1P入力4経路、Start停止→同じROMのエミュレータRESET→再停止。8経路・44 RTI、全画面7枚を各61,440画素で照合。readyの早期公開、未公開DMA、padの7回読取りの3負対照を識別。 | この環境のRESETは `emu.reset()`。実機CPU単独RESETの代用にはしない。音はAPUレジスタの確認で、実際の音を聴いた結果ではない。 |
-| Famicom／NES本体 | 下記の実機試験に渡す同一ROMと参照画面を生成できる。 | **両機種の実機結果は未確認。** 採用要件 [#1234](https://github.com/kkismd/vtlxx/issues/1234) に対する結果または明示的な持越判断を [#1339](https://github.com/kkismd/vtlxx/issues/1339) に残す。 |
+| Famicom／NES本体 | 下記の実機試験に渡す同一ROMと参照画面を生成できる。 | **両機種の実機結果は未確認。** [#1339](https://github.com/kkismd/vtlxx/issues/1339) のソフトウェア検証完了に際し、利用者の明示判断で実機試験を後工程 [#1353](https://github.com/kkismd/vtlxx/issues/1353) に持ち越した。採用要件 [#1234](https://github.com/kkismd/vtlxx/issues/1234) は維持する。 |
 
 **コンパイル時**（Linux、Rust 1.101.0、cc65 `5552824`、py65 1.2.0）。製品イメージは6,065 / 16,384 B（compiler code 5,924 B＋ターゲット用52＋89 B）、内部ZP 119 / 256 B。共有work 15,552 Bは固定scratch 64 Bとは別です。UG04ソース2,847 Bを終了01までコンパイルすると1,017,714 CPU cycles、最深stack 10 / 設計予算64 B（SP=$F5）でした。名前・制御記録の各予約時に両端の使用量と今回の要求を合計したピークは244 B。共有work内で書き込まれた異なる番地数も244ですが、一般にはこの2つは別の指標です。
 

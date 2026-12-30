@@ -165,11 +165,11 @@ PY
 
 - **手続きやデータ配置を組み合わせる：** [UG03 の完全例](../examples/ug03.ugk) と [製品 README の横断実行例](../README.md#ug03の横断実行例)。
 - **書ける文・組合せを調べる：** [言語リファレンス](language.md)に、型・記憶・合法なオペランド・手続きと `using`・診断をまとめました。
-- **NESの機能を使う：** 後続の `nes.md`（執筆予定）で、ROM・RESET・NMI・入力・描画とその観測方法を扱います。
+- **NESの機能を使う：** [NESで入力を読み、次の画面を公開する](nes.md)へ。右入力でスプライトを移す実ROMをビルドして、画面が切り替わる条件を確かめます。
 
 ### 何が実装・検証済みか
 
-確認対象：main [`5d64eff`](https://github.com/kkismd/vtlxx/commit/5d64eff41e16cb4014b82effd48742cdfa434fcc)。[UG02](https://github.com/kkismd/vtlxx/issues/1266) と [UG03](https://github.com/kkismd/vtlxx/issues/1306) は完了。[UG04](https://github.com/kkismd/vtlxx/issues/1332) では CHR 生成・NES 包装・NMI と新しいフレームを待つ `wait_frame` まで実装し、NMI は限定したタイミングで独立 CPU 検証済みです。割込みの発生時点を広げた検証と CPU 単独 RESET [#1337](https://github.com/kkismd/vtlxx/issues/1337)、実 ROM の入出力・描画 [#1338](https://github.com/kkismd/vtlxx/issues/1338)、Famicom 実機確認 [#1339](https://github.com/kkismd/vtlxx/issues/1339) はこの時点では未完了です。
+この章の初版は main [`5d64eff`](https://github.com/kkismd/vtlxx/commit/5d64eff41e16cb4014b82effd48742cdfa434fcc) を対象としました。[UG02](https://github.com/kkismd/vtlxx/issues/1266)・[UG03](https://github.com/kkismd/vtlxx/issues/1306) に続いて、[UG04](https://github.com/kkismd/vtlxx/issues/1332) の独立CPU位相試験 [#1337](https://github.com/kkismd/vtlxx/issues/1337)、エミュレータ上の実ROM試験 [#1338](https://github.com/kkismd/vtlxx/issues/1338) が統合されました。各章の例は main [`31393de`](https://github.com/kkismd/vtlxx/commit/31393deacbf31e45ee7006c03f4d632ce1d43f27) の処理系でも再現しています。横断検証の記録は [PR #1351](https://github.com/kkismd/vtlxx/pull/1351) と[製品README](../README.md#ug04横断検証と実機での確認)にあります。[#1339](https://github.com/kkismd/vtlxx/issues/1339) を含むUG04のソフトウェア作業6件は完了しました。ただしFamicom/NES本体の物理RESET試験は未確認で、利用者の承認により後工程 [#1353](https://github.com/kkismd/vtlxx/issues/1353) に持ち越しています。
 
 ### 仕様の根拠と各章の読み方
 

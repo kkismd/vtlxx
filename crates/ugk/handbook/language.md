@@ -236,3 +236,5 @@ Linux の正式 CLI は成功した単一ファイルだけを公開します。
 - 操作・記憶：[操作表 #1246](https://github.com/kkismd/vtlxx/issues/1246)（同幅・異幅・制御・変更レジスタの各 ADR への索引付き）、[実装](../asm/)、[要素](../tests/probe_elements.py)・[word](../tests/probe_words.py)・[幅変換](../tests/probe_widths.py)の観測例。
 - call と NES：[ABI #1165](https://github.com/kkismd/vtlxx/issues/1165)、[構文 #1237](https://github.com/kkismd/vtlxx/issues/1237)、[MMIO #1212](https://github.com/kkismd/vtlxx/issues/1212)、[呼出し](../tests/probe_calls.py)・[MMIO](../tests/probe_mmio.py)・[NMI](../tests/probe_nmi.py)の検証。
 - 資源と出力：[コンパイラ資源 #1263](https://github.com/kkismd/vtlxx/issues/1263)、[診断と公開 #1265](https://github.com/kkismd/vtlxx/issues/1265)。
+
+MMIOを使った完全なプログラムのビルド・確認手順は [NES実践章](nes.md) にあります。
