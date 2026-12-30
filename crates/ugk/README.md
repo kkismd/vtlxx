@@ -26,7 +26,7 @@ cargo build --release --locked
 target/release/ugk6502 compile examples/ug04.ugk --format nes --chr-text examples/ug04.chrtxt -o ug04.nes
 ```
 
-起動すると中央付近に非対称な背景タイル2枚とスプライト1個が見えます。背景の左右を入れ替え、スプライトを右下へ移す3更新のサイクルを繰り返します。右を押していると公開位置は通常の x=120 から144へ変わります。入力は1P。Aは公開準備時にパルス波の短い単音を鳴らし、次の更新で止めます。Startで終了し、RESETで初期画面に戻ります。
+起動すると中央付近に非対称な背景タイル2枚とスプライト1個が見えます。最初の公開で背景の左右が入れ替わり、スプライトが右下へ移動します。その後も3更新ごとに同じ背景の並びと、入力に応じたスプライト位置を公開します。右を押していると公開位置は通常の x=120 から144へ変わります。入力は1P。Aは公開準備時にパルス波の短い単音を鳴らし、次の更新で止めます。Startで終了し、RESETで初期画面に戻ります。
 
 - 通常処理が `wait_frame` で新しいNMIを待ち、背景用の2バイトとOAMのYを先に準備します。次のNMIは入力だけを取得し、表示は旧画面のままです。
 - 通常処理がOAMのXを決め、最後に `ready=1` を書きます。次のNMIだけが背景2バイトの転送、OAM DMA、スクロール復元を実行し、最後に `ready=0` を返します。通常処理は公開中のデータを書き換えません。各バイトの同時更新を仮定しないための例です。
@@ -38,6 +38,57 @@ python3 tests/probe_ug04.py target/release/ugk6502 /path/to/mesen-agent out
 ```
 
 試験は同じソースのraw PRGとROM内のPRGを全域照合し、別に用意したCHR期待値を確認します。初期・準備途中・公開後の画素、パッド4経路、停止・エミュレータRESET、意図的な誤実装3件を検証します。初期画面と保持画面のPNGは一致し、公開時にはじめて画面が変わります。音はAPUレジスタ列の確認であり聴感評価ではありません。実機RESET、任意の割込み位相、ゲーム全体の性能はこの例の対象外です。
+
+### UG04横断検証と実機での確認
+
+再現基準は [#1338 統合時のソース](https://github.com/kkismd/vtlxx/tree/31393deacbf31e45ee7006c03f4d632ce1d43f27/crates/ugk)。生成物は NES 2.0 / NROM-256、40,976 B。上の手順で生成した `ug04.nes` の SHA-256 は `2b867c2a5a9837c47873d3f4bce4ec1e4f30401da9c564f846c61bb1894ba232` です。ヘッダ16 B、同じソースから別途生成したraw PRG 32,768 B、独立に定めたCHR 8,192 Bを全域照合しました。
+
+| 確認方法 | 確認できたこと | この結果からは言えないこと |
+|---|---|---|
+| 独立NMOS CPU・命令境界注入（`probe_nmi.py`, `probe_reset.py`） | NMI登録あり／なし、古い通知と新しい通知の区別、合成call深さ121成功／122拒否。PPU/APU状態を保持したCPU単独RESETモデルは通常・wait・NMI・停止の4状態、起動prefix 196条件、PCHの全256 SP、11個のRESET負対照を検証。 | 外部edgeは試験で供給する。実際のボタン配線、PPUの画素、任意の割込み位相の保証ではない。 |
+| 正式ROM・Mesen（`probe_ug04.py`） | cold boot、準備中の旧画面と公開後の新画面、1P入力4経路、Start停止→同じROMのエミュレータRESET→再停止。8経路・44 RTI、全画面7枚を各61,440画素で照合。readyの早期公開、未公開DMA、padの7回読取りの3負対照を識別。 | この環境のRESETは `emu.reset()`。実機CPU単独RESETの代用にはしない。音はAPUレジスタの確認で、実際の音を聴いた結果ではない。 |
+| Famicom／NES本体 | 下記の実機試験に渡す同一ROMと参照画面を生成できる。 | **両機種の実機結果は未確認。** 採用要件 [#1234](https://github.com/kkismd/vtlxx/issues/1234) に対する結果または明示的な持越判断を [#1339](https://github.com/kkismd/vtlxx/issues/1339) に残す。 |
+
+**コンパイル時**（Linux、Rust 1.101.0、cc65 `5552824`、py65 1.2.0）。製品イメージは6,065 / 16,384 B（compiler code 5,924 B＋ターゲット用52＋89 B）、内部ZP 119 / 256 B。共有work 15,552 Bは固定scratch 64 Bとは別です。UG04ソース2,847 Bを終了01までコンパイルすると1,017,714 CPU cycles、最深stack 10 / 設計予算64 B（SP=$F5）でした。名前・制御記録の各予約時に両端の使用量と今回の要求を合計したピークは244 B。共有work内で書き込まれた異なる番地数も244ですが、一般にはこの2つは別の指標です。
+
+**ターゲット側**（同一ROM、Mesen Agent v0.1.0 / core 2.1.1、NTSC）:
+
+| 項目 | このサンプルの実配置・観測値 |
+|---|---|
+| PRG / CHR | RESET 52 B＋runtime 89 B＋両予約ページ内の空き371 B＋利用者558 B（palette表32 Bを含む）＋利用者領域の空き31,692 B＋ベクタ6 B。CHRは3タイル48 B、残りは空白。 |
+| RAM / OAM / stack | 通常RAM 8 B、利用者ZP 0 B・runtime ZP 2 B、OAM影256 B。登録NMI込みのstack上界16 B（F=1、N=0）、実測12 B（SP=$F3）。 |
+| フレーム更新 | wait復帰から次のwait入口まで75–154 CPU cycles。NMIベクタ先頭命令→RTI完了は、非公開時519、公開時1,088–1,089 cycles（DMAストール込み、割込み受付の前処理は除く）。 |
+| 公開期限 | 転送は公開時のみ。NMI先頭から最後のPPU書込みまで1,041–1,042 cycles、そこからpre-render開始までの最小余裕1,221 CPU cycles。初期転送や任意のゲームの予算ではない。 |
+| RESET | 古いVBlank flagを読み捨て、別々の2回のVBlankを待つ。独立CPUモデルの起動ページで抑止したNMIは受付からRTIまで57 cycles、busy抑止は26 cycles。**RESET全体の所要時間ではない**。 |
+
+**再現**：`crates/ugk` で上記のツールに加えFFmpegを用意し、以下を実行します（生成先は新規）。UG02/UG03のraw PRG SHA-256は順に `2b575e0e886a84aea0a45e46949aabcfcb0032f624d256234a93e1f5e43b686e`、`0e315c37363d83104a2e9d72e1928e73d07254b970acf027359cbe72a80f8c89`。両ファイルはUG03完了時（`34b46ad6`）の正式CLIでも生成し、各32,768 Bが完全一致しました。CPUプローブはUG03通常経路と、PRG・RAM・共有work・HW stackの境界を含む回帰と組み合わせて確認します。
+
+```sh
+out=$(mktemp -d)
+cargo fmt --all --check && cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked && cargo test --workspace --locked --release
+cargo build --release --locked --target-dir "$out/target"
+cli="$out/target/release/ugk6502"
+ca65 -I asm asm/compiler.s -o "$out/compiler.o"
+ld65 -C asm/product.cfg "$out/compiler.o" -o "$out/compiler.bin" -Ln "$out/compiler.lbl" -m "$out/compiler.map"
+for probe in calls storage elements rom words widths mmio ug03 nmi; do
+  python3 "tests/probe_$probe.py" "$out/compiler.bin" "$cli" || exit 1
+done
+python3 tests/probe_reset.py "$cli"
+python3 tests/probe_ug04.py "$cli" /path/to/mesen-agent "$out/nes"
+for ex in ug02 ug03; do "$cli" compile "examples/$ex.ugk" --format prg -o "$out/$ex.prg"; done
+sha256sum "$out/ug02.prg" "$out/ug03.prg" "$out/nes/ug04.nes"
+```
+
+**実機での確認手順**
+
+1. 同じSHA-256のROMをNROM-256 / CHR-ROM対応カートリッジ等で起動します。2枚の背景タイルとスプライトが出ることを確認。上記試験の `nes/{initial,held,published}/screen.png` が参照画面です。最初の数フレームは短く、肉眼で保持と公開の境目を判別する必要はありません。
+2. 1Pの右を押してスプライトが右に寄り、離して通常位置に戻ることを確認。Aの短い単音、右＋A、無入力も試します。
+3. 動作中（NMI有効）に**本体の物理RESET**を押し、再起動して入力・表示・音が再び動くことを確認します。タイミングを変えて数回繰り返します。
+4. Startで停止し、Startを離すと自動再開しないことを確認。電源を切らずに本体RESETを押して同様に再確認します。停止画面の色は判定条件ではありません。
+5. FamicomのCPU単独RESETとNESのRESETは別欄に、**機種・型番／地域、カートリッジ・実行手段とRESETの行先、入力・映像・音、動作中／停止中それぞれの回数と結果**を記録してください。電源再投入、メニューへの復帰・ROM再選択は代用しません。機材や配線が不明なら「未確認」とします。
+
+Windowsネイティブ、任意の外部割込み／入力、全機種での互換性、ゲーム移植はここでの確認対象ではありません。
 
 ## CHRタイルの入力形式（ホスト部品）
 
