@@ -1,0 +1,5 @@
+#@import "terrain.ugk"
+proc main(clobber A,X,Y) {
+  using X { call tile; }
+}
+entry main;
