@@ -169,7 +169,7 @@ PY
 
 ### 何が実装・検証済みか
 
-この章の初版は main [`5d64eff`](https://github.com/kkismd/vtlxx/commit/5d64eff41e16cb4014b82effd48742cdfa434fcc) を対象としました。[UG02](https://github.com/kkismd/vtlxx/issues/1266)・[UG03](https://github.com/kkismd/vtlxx/issues/1306) に続いて、[UG04](https://github.com/kkismd/vtlxx/issues/1332) の独立CPU位相試験 [#1337](https://github.com/kkismd/vtlxx/issues/1337)、エミュレータ上の実ROM試験 [#1338](https://github.com/kkismd/vtlxx/issues/1338) が統合されました。各章の例は main [`31393de`](https://github.com/kkismd/vtlxx/commit/31393deacbf31e45ee7006c03f4d632ce1d43f27) の処理系でも再現しています。横断検証の記録は [PR #1351](https://github.com/kkismd/vtlxx/pull/1351) と[製品README](../README.md#ug04横断検証と実機での確認)にあります。Famicom/NES本体の物理RESET試験は未確認で、[#1339](https://github.com/kkismd/vtlxx/issues/1339) は未完了です。
+この章の初版は main [`5d64eff`](https://github.com/kkismd/vtlxx/commit/5d64eff41e16cb4014b82effd48742cdfa434fcc) を対象としました。[UG02](https://github.com/kkismd/vtlxx/issues/1266)・[UG03](https://github.com/kkismd/vtlxx/issues/1306) に続いて、[UG04](https://github.com/kkismd/vtlxx/issues/1332) の独立CPU位相試験 [#1337](https://github.com/kkismd/vtlxx/issues/1337)、エミュレータ上の実ROM試験 [#1338](https://github.com/kkismd/vtlxx/issues/1338) が統合されました。各章の例は main [`31393de`](https://github.com/kkismd/vtlxx/commit/31393deacbf31e45ee7006c03f4d632ce1d43f27) の処理系でも再現しています。横断検証の記録は [PR #1351](https://github.com/kkismd/vtlxx/pull/1351) と[製品README](../README.md#ug04横断検証と実機での確認)にあります。[#1339](https://github.com/kkismd/vtlxx/issues/1339) を含むUG04のソフトウェア作業6件は完了しました。ただしFamicom/NES本体の物理RESET試験は未確認で、利用者の承認により後工程 [#1353](https://github.com/kkismd/vtlxx/issues/1353) に持ち越しています。
 
 ### 仕様の根拠と各章の読み方
 

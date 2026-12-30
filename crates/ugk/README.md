@@ -49,7 +49,7 @@ python3 tests/probe_ug04.py target/release/ugk6502 /path/to/mesen-agent out
 |---|---|---|
 | 独立NMOS CPU・命令境界注入（`probe_nmi.py`, `probe_reset.py`） | NMI登録あり／なし、古い通知と新しい通知の区別、合成call深さ121成功／122拒否。PPU/APU状態を保持したCPU単独RESETモデルは通常・wait・NMI・停止の4状態、起動prefix 196条件、PCHの全256 SP、11個のRESET負対照を検証。 | 外部edgeは試験で供給する。実際のボタン配線、PPUの画素、任意の割込み位相の保証ではない。 |
 | 正式ROM・Mesen（`probe_ug04.py`） | cold boot、準備中の旧画面と公開後の新画面、1P入力4経路、Start停止→同じROMのエミュレータRESET→再停止。8経路・44 RTI、全画面7枚を各61,440画素で照合。readyの早期公開、未公開DMA、padの7回読取りの3負対照を識別。 | この環境のRESETは `emu.reset()`。実機CPU単独RESETの代用にはしない。音はAPUレジスタの確認で、実際の音を聴いた結果ではない。 |
-| Famicom／NES本体 | 下記の実機試験に渡す同一ROMと参照画面を生成できる。 | **両機種の実機結果は未確認。** 採用要件 [#1234](https://github.com/kkismd/vtlxx/issues/1234) に対する結果または明示的な持越判断を [#1339](https://github.com/kkismd/vtlxx/issues/1339) に残す。 |
+| Famicom／NES本体 | 下記の実機試験に渡す同一ROMと参照画面を生成できる。 | **両機種の実機結果は未確認。** [#1339](https://github.com/kkismd/vtlxx/issues/1339) のソフトウェア検証完了に際し、利用者の明示判断で実機試験を後工程 [#1353](https://github.com/kkismd/vtlxx/issues/1353) に持ち越した。採用要件 [#1234](https://github.com/kkismd/vtlxx/issues/1234) は維持する。 |
 
 **コンパイル時**（Linux、Rust 1.101.0、cc65 `5552824`、py65 1.2.0）。製品イメージは6,065 / 16,384 B（compiler code 5,924 B＋ターゲット用52＋89 B）、内部ZP 119 / 256 B。共有work 15,552 Bは固定scratch 64 Bとは別です。UG04ソース2,847 Bを終了01までコンパイルすると1,017,714 CPU cycles、最深stack 10 / 設計予算64 B（SP=$F5）でした。名前・制御記録の各予約時に両端の使用量と今回の要求を合計したピークは244 B。共有work内で書き込まれた異なる番地数も244ですが、一般にはこの2つは別の指標です。
 

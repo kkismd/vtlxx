@@ -61,7 +61,7 @@ PY
 ## 起動時に誰が何を初期化するか
 
 1. [ランタイム](../asm/runtime.s)がRESETページでPPUCTRL/PPUMASKをまず0にし、SEI/CLD、SP=$FF、APUフレームIRQ・DMCの停止と予約ZP 2 Bの初期化を行います。古いPPUSTATUSを読み捨て、それとは別のVBlankを2回待って、もう一度描画・NMIを止めてからstartupへ移ります。RESETページで受理済みのNMIが来てもユーザー本体を呼ばないための処理があります。
-2. startupから通常entryにJSRします。`entry boot;` の `boot` は入出力レジスタなしです。**RAMの宣言は初期化ではありません。** この例では状態変数、32色のパレット、1ネームテーブルの1,024 B（属性込み）、OAM影ページ全256 Bをソースで準備します。未使用スプライトのYは `$FF`。スプライト0を設定し、描画停止中に最初のDMAを実行します。
+2. startupから通常entryにJSRします。`entry boot;` の `boot` は入出力レジスタなしです。**RAMの宣言は初期化ではありません。** この例では状態変数、パレットRAMに書く32バイト（ミラー番地と同じ色の指定を含み、独立32色ではない）、1ネームテーブルの1,024 B（属性込み）、OAM影ページ全256 Bをソースで準備します。未使用スプライトのYは `$FF`。スプライト0を設定し、描画停止中に最初のDMAを実行します。
 3. `addr=$20; addr=0;` はPPUADDRに上位→下位の2書込み、`scroll=0; scroll=0;` は横→縦です。最後にVBlankを待ち、MASKを設定、STATUSを読んで古いフラグと書込みラッチをクリアした直後にCTRL=$80でNMIを有効にします。通常動作中に有効・無効を交互に切り替えません。
 4. 通常entryがRTSで戻るとランタイムはまずbusyを立てて以後の本体呼出しを抑止し、PPUとAPUを停止、固定ループに留まります。そこからもう一度始めるにはRESETが必要です。
 
@@ -155,6 +155,6 @@ mkdir "$neswork/far-home"
 | --- | --- | --- |
 | 独立NMOS 6502 | [#1336](https://github.com/kkismd/vtlxx/issues/1336)・[#1337](https://github.com/kkismd/vtlxx/issues/1337)：NMI復帰・通知、通常/待機/NMI/停止中に旧PPU状態を残すCPU単独RESETモデルと命令位置。 | 観測バスは実際の画面や物理RESETピンではない。 |
 | 固定NESエミュレータ | [#1338](https://github.com/kkismd/vtlxx/issues/1338)：入力、画面、DMA、単音レジスタ、終了、エミュレータのRESET後の再起動。 | 別のエミュレータ・全割込み位相・実機聴感は保証しない。 |
-| Famicom / NES実機 | [#1339の実機試験](https://github.com/kkismd/vtlxx/issues/1339)を参照。両機種の物理RESETは未確認、#1339は未完了。 | エミュレータで成功しても、[FamicomのCPU単独RESET要件](https://github.com/kkismd/vtlxx/issues/1234)の実機確認済みにはならない。 |
+| Famicom / NES実機 | 両機種の物理RESETは未確認。ソフトウェア横断検証 [#1339](https://github.com/kkismd/vtlxx/issues/1339) 完了時の利用者の明示判断で、実機試験を後工程 [#1353](https://github.com/kkismd/vtlxx/issues/1353) に持ち越した。 | エミュレータで成功しても、[FamicomのCPU単独RESET要件](https://github.com/kkismd/vtlxx/issues/1234)の実機確認済みにはならない。 |
 
 これは初期のNTSC NROM-256に限った章です。Windowsネイティブでの出力公開、別mapper、任意の入力・割込み位相、ゲーム一般のフレーム予算は対象外です。根拠：[初期化とRAM](https://github.com/kkismd/vtlxx/issues/1204)、[MMIO](https://github.com/kkismd/vtlxx/issues/1212)、[NMIと共有](https://github.com/kkismd/vtlxx/issues/1230)、[手続きの構文](https://github.com/kkismd/vtlxx/issues/1237)、[CHR](https://github.com/kkismd/vtlxx/issues/1251)、[ROM配置](https://github.com/kkismd/vtlxx/issues/1256)、[出力の公開](https://github.com/kkismd/vtlxx/issues/1265)。
