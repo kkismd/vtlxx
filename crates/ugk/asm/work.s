@@ -85,11 +85,17 @@ reserve_name:
 
 ; A=header+spelling, X=kind. Only variable-sized metadata has a trailer.
 record_size:
+    ; T_PROC, T_NMI, T_ENTRY have identical trailers; ordinary entry
+    ; selection is not itself a name record.
+    .assert T_NMI = T_PROC+1 .and T_ENTRY = T_PROC+2, error, "proc record kinds"
     cpx #T_PROC
-    bne :+
-    adc #proc_extra-1
+    bcc @object
+    cpx #T_ENTRY+1
+    bcs @done
+    adc #proc_extra         ; C clear
     rts
-:   cpx #K_BYTES
+@object:
+    cpx #K_BYTES
     bcc @done
     cpx #K_ROM+1
     bcs @done

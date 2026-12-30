@@ -1,7 +1,7 @@
 ; dst = finished_proc(args); no general expression or implicit temporaries.
 ; dst_addr stays live until the single store after the JSR.
 call_assignment:
-    jsr proc_abi_index
+    jsr callable_abi
     jsr remember_call
     jsr token
     cmp #'('

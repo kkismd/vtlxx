@@ -102,8 +102,10 @@ transfer:
     ldy #1
     lda (ptr),y
     cmp #T_PROC
-    jeq call_assignment
-    cmp #K_IO_R
+    bcc :+
+    cmp #T_ENTRY+1          ; all proc kinds; callable_abi checks domain
+    jcc call_assignment
+:   cmp #K_IO_R
     jcs mmio_read
     jsr value_name
     jmp @checked

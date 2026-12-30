@@ -63,7 +63,7 @@ wrapper:
     tya
     pha
 nmi_operand = *+1
-    jsr $ffff           ; no NMI source yet: resolve to harmless RTS
+    jsr $ffff           ; completed NMI entry, or harmless RTS if absent
     lda #1
     sta frame_ready
     pla
