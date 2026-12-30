@@ -19,7 +19,7 @@ UG02では独立した Cargo workspace、NMOS 6502 実行ホスト、ソース�
 
 ## CHRタイルの入力形式（ホスト部品）
 
-PCホストに NES のタイル画像を 8,192 B の CHR-ROM データにする部品があります（[#1251](https://github.com/kkismd/vtlxx/issues/1251)）。この段階では CLI に接続していません。既成のバイナリはちょうど 8,192 B であれば変換せず読みます。テキスト入力（`.chrtxt`）は、たとえば次のように一つのタイルを指定します。
+PCホストに NES のタイル画像を 8,192 B の CHR-ROM データにする部品があります（[#1251](https://github.com/kkismd/vtlxx/issues/1251)）。正式CLIの `--format nes` で使用します。既成のバイナリはちょうど 8,192 B であれば変換せず読みます。テキスト入力（`.chrtxt`）は、たとえば次のように一つのタイルを指定します。
 
 ```text
 # 2番目のパターンテーブルの先頭
@@ -82,12 +82,19 @@ cat "$out/stop.map" "$out/stop.lbl"
 - terminal 書込み命令の完了（上限と同値も可）で停止します。明示上限を超えたら terminal より timeout 優先です。未指定では固定上限なし。一般の無限ループ検出はしません。BRK、JAM、非公式opcode、実image外への実行は正常停止にしません。
 ### ソースから単一ファイルを公開するまで
 
-`ugk6502 compile SOURCE --format prg -o OUT [--max-cycles N]`。入力と出力の検査はコンパイラ起動前に行います。format は明示し、cycle 上限は省略するか正の整数を指定してください。現段階で NES/CHR option は受理しません。
+`ugk6502 compile SOURCE --format prg|nes -o OUT [--max-cycles N]`。format は拡張子から推測しません。NES の場合だけ `--mirroring vertical|horizontal` と `--chr-bin PATH` または `--chr-text PATH` を指定できます。CHR を省略すると8 KiB のゼロ **CHR-ROM** です（CHR-RAMではありません）。mirroring の既定は vertical で、横に並んだ nametable を使います。horizontal は縦並びです。これは基板の配線を記述する値であり、基板を切り替えません。
+
+```sh
+ugk6502 compile examples/ug03.ugk --format nes -o game.nes
+ugk6502 compile examples/ug03.ugk --format nes --chr-text tiles.chrtxt --mirroring horizontal -o game.nes
+```
+
+[#1256](https://github.com/kkismd/vtlxx/issues/1256) の NTSC NROM-256 は [NES 2.0](https://www.nesdev.org/wiki/NES_2.0) header `4E 45 53 1A 02 01 M 08 00 00 00 00 00 00 00 00`（M=01 vertical、00 horizontal）、検証済み PRG 32,768 B、CHR 8,192 B の順に合計40,976 Bです。mapper/submapperは0、trainer・battery・外部RAMなし。hostは入力・全import・CHRを検査し、出力がそれらと同一ファイルでないこととcompiler linkを確認してから6502を起動します。`--max-cycles` は6502コンパイルの上限で、指定するなら正の十進整数、省略時は固定上限なし。CHRの生成・包装はターゲットRAMや6502のコードを増やしません。
 
 - ファイル先頭の空行・行頭コメントの間で `#@import "relative/path.ugk"` を使用できます。区切りは半角空白またはタブ。依存先を記載順に先行し、同一 canonical path は一回、循環はエラーです。各通常ファイルを一回読み、ヘッダー以外を字句解析しません。各ファイル冒頭の BOM を拒否。import 行の LF / CRLF を残し、ファイル間に必要な LF のみ補います（末尾の単独 CR を合成 LF で合法な CRLF に変えてしまう場合だけ、結合エラー）。
 - 結合結果は最大65,535 byte。それ以降は入力を開き直しません。コンパイラ診断は分類と flat byte offset から元ファイルの1始まりの行・byte列を示します。合成 LF は前ファイルの EOF、全体 EOF は root の EOF に対応します。読み進めた位置ではなく、コンパイラが返した原因位置を使います。
 - 明示成功・既定の全通知byte・全ソース消費に続いて、32 KiB の長さ、user終端・entry/NMI範囲、未使用user域のゼロ、3本のvectorとentry/NMI呼出しoperandを組立metadataと照合します。hostは生成内容を修正しません。この検査は言語の意味や全生成命令の証明ではありません。
-- Linuxで、検証済みの単一PRGのみ同じディレクトリの排他的tempに全量を書き、closeの成功を確認してから rename で出力先を一括置換します。入力自身・入力のsymlink/hardlink別名は拒否。置換失敗時の先行削除や直接上書きはしません。電源断に対する永続化、他プロセスとの競合、複数成果物の同時置換やコンパイラ状態のrollbackは対象外です。Windowsネイティブは未検証で、安全公開に未対応のOSでは明示エラーです。
+- Linuxで、検証済みの単一成果物（PRGまたは完成NES ROM）だけを同じディレクトリの排他的tempに全量を書き、closeの成功を確認してから rename で出力先を一括置換します。入力自身・入力のsymlink/hardlink別名は拒否。置換失敗時の先行削除や直接上書きはしません。電源断に対する永続化、他プロセスとの競合、複数成果物の同時置換やコンパイラ状態のrollbackは対象外です。Windowsネイティブは未検証で、安全公開に未対応のOSでは明示エラーです。
 
 ### 実製品で手続きをコンパイルする
 
@@ -206,7 +213,7 @@ entry fill;
 - G=A/X/Y、K=0..255、M=byte scalarまたは固定byte要素、I=動的byte要素。動的要素の独立増減、X/Y左と動的右の比較は不可。演算の右物理reg、X/Yへの算術代入、前置/式内増減、括弧式や連鎖、比較値・複合条件は対象外です。一般の `m=m+1;` は明示 `m++;` に置換しません。前者はAを使い、後者は使いません。
 - `using A { A=X+3; A=A>>1; if A<9 { m++; } }` は合法（procはclobber A）。`using A { A=A+3; }` は旧Aに依存して初期化不能。`using A { A=1; if m<9 {} }` は比較の暗黙A変更を拒否します。分岐・最適化や実際の値に関係なく、未到達文も同じ規則で検査します。
 - `if 条件 { ... } [else { ... }]`、`while 条件 { ... }`、`do { ... } while 条件;` を入れ子にできます。`return;` は最内blockだけでなくprocを終了します。whileは前判定、doは後判定。if/whileでは真が直後の本体、偽は絶対JMP、doでは逆条件で元の真が本体へ戻ります。比較はCMP/CPX/CPYのZ/Cを見るので、符号bitや比較前のCに依存しません。加減算はCLC/SECを発行し、RESETのCLD後に動作します。
-- 同幅word操作と明示幅操作は下記のUG03の節を参照。byte MMIOは単純転送に限り対応。UG04へ残すもの: NMI/wait_frameの言語利用とNES header/CHR等。本段階はraw PRGまででゲーム/実機適合を意味しません。
+- 同幅word操作と明示幅操作は下記のUG03の節を参照。byte MMIOは単純転送に限り対応。NMI/wait_frameの言語利用は後続のUG04で扱います。ホストのNES包装はゲーム動作や実機適合を意味しません。
 
 ```sh
 # crates/ugk から。同一のファイルをコンパイルし独立target CPUで確認する。
@@ -340,7 +347,7 @@ python3 tests/probe_ug03.py "$out/compiler.bin" "$cli"
 
 独立CPUでは各JSR/RTSの宛先・復帰PCとSP、保持した配列とlocal、MMIOの順序まで観測します。低位のみの比較・carry欠落・上書きされるreadの省略を後からPRGのコピーへ個別に注入すると、いずれも本来のoracleから外れます。通常のCargoテストでも正式CLIの生成物を実行し、不正なword→MMIO文を末尾近くに入れたときの診断位置と直前の完成PRGの保持を確認します。
 
-[UG03 Tracker #1306](https://github.com/kkismd/vtlxx/issues/1306) の実証範囲は通常の6502コードとraw PRGです。NES header/CHRの包装、NMI・fresh frame待機・PPU/OAMへの表示引渡しはUG04以降の別作業です。この例ではRESETのPPU待ち、実機、すべての割込み位相、Windowsネイティブ、ゲーム全体のフレーム性能は検証していません。
+[UG03 Tracker #1306](https://github.com/kkismd/vtlxx/issues/1306) の実証範囲は通常の6502コードとraw PRGです。UG04でNES header/CHRの包装を追加しました（独立した固定header、同じsourceのraw PRG全域、CHRを `cargo test --test nes_cli --locked` で照合）。NMI・fresh frame待機・PPU/OAMへの表示引渡しは別作業です。この例ではRESETのPPU待ち、実機、すべての割込み位相、Windowsネイティブ、ゲーム全体のフレーム性能は検証していません。
 
 #### コンパイラと生成物の配置
 
