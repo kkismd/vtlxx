@@ -539,3 +539,7 @@ cat "$out/f.map"
 - [初期設計 Tracker #1071](https://github.com/kkismd/vtlxx/issues/1071)
 
 個別の設計判断は採用済み ADR を正本とします。現行の実装事実はコードとテストを正本とします。
+
+### UG05：横長 MAZE WARS の地形
+
+[地形ソースと検証手順](examples/maze-scroll/README.md)。第1段階では46×14セルを直接編集し、ワールド座標から床と壁を問い合わせられます。入力や描画を伴うゲームROMではありません。

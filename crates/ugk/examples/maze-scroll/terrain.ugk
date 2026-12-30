@@ -1,0 +1,87 @@
+# World pixels, 16 per cell. Inputs are preserved; tile returns X=1 floor/0 wall.
+word world_x;
+word world_y;
+
+# Edit the 46 columns directly; the two shared walls are columns 15 and 30.
+rom row00 = "0000000000000000000000000000000000000000000000";
+rom row01 = "0111111111111111111111111111111111111111111110";
+rom row02 = "0100010001000010100001000100010100010001000010";
+rom row03 = "0111111101111010101111011111110111111101111010";
+rom row04 = "0100010001000010100001000100010100010001000010";
+rom row05 = "0101111111111111111111111111011101111111111110";
+rom row06 = "0101000100010010100100010001010101000100010010";
+rom row07 = "0111111111111010101111111111110111111111111010";
+rom row08 = "0100010000010010100100000100010100010000010010";
+rom row09 = "0111011111111110111111111101110111011111111110";
+rom row10 = "0100010001000010100001000100010100010001000010";
+rom row11 = "0111111111111111111111111111111111111111111110";
+rom row12 = "0100000000000010100000000000010100000000000010";
+rom row13 = "0000000000000000000000000000000000000000000000";
+
+proc tile(out X;clobber A,Y) {
+  word column;
+  if world_x >= 736 { X = 0; return; }
+  if world_y >= 224 { X = 0; return; }
+
+  column = world_x >> 4;
+  X = lo(column);
+  using A {
+    A = lo(world_y);
+    A = A >> 4;
+    Y = A;
+  }
+  # Input bounds imply X=0..45 and Y=0..13. ASCII '0'/'1' -> byte 0/1.
+  if Y == 0 {
+    using A { A = row00[X] - 48; X = A; }
+    return;
+  }
+  if Y == 1 {
+    using A { A = row01[X] - 48; X = A; }
+    return;
+  }
+  if Y == 2 {
+    using A { A = row02[X] - 48; X = A; }
+    return;
+  }
+  if Y == 3 {
+    using A { A = row03[X] - 48; X = A; }
+    return;
+  }
+  if Y == 4 {
+    using A { A = row04[X] - 48; X = A; }
+    return;
+  }
+  if Y == 5 {
+    using A { A = row05[X] - 48; X = A; }
+    return;
+  }
+  if Y == 6 {
+    using A { A = row06[X] - 48; X = A; }
+    return;
+  }
+  if Y == 7 {
+    using A { A = row07[X] - 48; X = A; }
+    return;
+  }
+  if Y == 8 {
+    using A { A = row08[X] - 48; X = A; }
+    return;
+  }
+  if Y == 9 {
+    using A { A = row09[X] - 48; X = A; }
+    return;
+  }
+  if Y == 10 {
+    using A { A = row10[X] - 48; X = A; }
+    return;
+  }
+  if Y == 11 {
+    using A { A = row11[X] - 48; X = A; }
+    return;
+  }
+  if Y == 12 {
+    using A { A = row12[X] - 48; X = A; }
+    return;
+  }
+  using A { A = row13[X] - 48; X = A; }
+}
