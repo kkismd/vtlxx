@@ -1,0 +1,64 @@
+# Static coordinates from the horizontal MAZE WARS sample, not a game port.
+const ALLY_X=228;
+const ALLY_Y=196;
+rom xslo={148,100,148};
+rom xshi={0,1,2};
+rom ys={84,84,84};
+word ax[3];
+byte ay[3];
+word gaps[3];
+byte visits[3];
+zp word best;
+byte chosen;
+mmio write strobe=$4016;
+mmio read pad=$4016;
+mmio write data=$2007;
+
+proc init_actor(in X;clobber A) {
+    word tmp;
+    tmp=widen(xshi[X]);
+    tmp=tmp<<8;
+    tmp=tmp<+>xslo[X];
+    ax[X]=tmp;
+    ay[X]=ys[X];
+}
+
+proc slot(in Y;out Y) { Y++; Y++; }
+
+proc measure(in X;clobber A,Y) {
+    word tmp;
+    word px;
+    byte yy;
+    byte dy;
+    byte seen;
+    if X==0 { seen=0; }
+    seen++;
+    visits[X]=seen;
+
+    px=ax[X];
+    if px<ALLY_X { tmp=ALLY_X-px; } else { tmp=px-ALLY_X; }
+    yy=ay[X];
+    if yy<ALLY_Y { dy=ALLY_Y-yy; } else { dy=yy-ALLY_Y; }
+    tmp=tmp<+>dy;
+    gaps[X]=tmp;
+    if tmp<best {
+        best=tmp;
+        using Y { chosen=slot(X); }
+    }
+}
+
+proc main(clobber A,X,Y) {
+    X=0;
+    while X<3 { call init_actor; X++; }
+    best=65535;
+    chosen=7;
+    X=0;
+    while X<3 { call measure; X++; }
+    strobe=1;
+    strobe=0;
+    X=pad;
+    X=pad;
+    data=chosen;
+    using A { A=lo(best); data=A; A=hi(best); data=A; }
+}
+entry main;
