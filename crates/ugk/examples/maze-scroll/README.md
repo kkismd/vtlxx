@@ -1,8 +1,9 @@
 # UG05：横スクロール MAZE WARS
 
-[Tracker #1356](https://github.com/kkismd/vtlxx/issues/1356) の [地形 #1358](https://github.com/kkismd/vtlxx/issues/1358)、[移動 #1359](https://github.com/kkismd/vtlxx/issues/1359)、[ゲーム更新 #1360](https://github.com/kkismd/vtlxx/issues/1360)。正式CLIで生成するPRGで地形・自機と4体のNPC・カメラ・発射・命中・勝敗を試せる。[描画 #1361](https://github.com/kkismd/vtlxx/issues/1361) を組み合わせたNES ROMでは、プレイ画面から開始し、勝敗が決まると最後の画面を保持する。タイトル・結果画面・再プレイは後続の #1362。
+[Tracker #1356](https://github.com/kkismd/vtlxx/issues/1356) の [地形 #1358](https://github.com/kkismd/vtlxx/issues/1358)、[移動 #1359](https://github.com/kkismd/vtlxx/issues/1359)、[ゲーム更新 #1360](https://github.com/kkismd/vtlxx/issues/1360)。正式CLIで生成するPRGで地形・自機と4体のNPC・カメラ・発射・命中・勝敗を試せる。正式版は[場面付き入口 `maze.ugk`](maze.ugk)。タイトルからStartで遊び、勝利・敗北後はタイトルへ戻って再プレイできる。
 
-- [NES ROMを作って遊ぶ・描画とフレーム時間の検証](display.md)
+- [正式NES ROMの作り方・操作・画面・実測 (#1362)](scenes.md)
+- [即プレイの描画回帰入口 (#1361)](display.md)
 - [ゲーム更新を呼ぶ、勝利・敗北まで検証する](game.md)
 - [移動の書き方、呼出し順と実測](movement.md)
 - 以下は独立した地形モジュールの使い方と検証。

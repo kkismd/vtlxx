@@ -12,7 +12,7 @@ from probe_ug05_terrain import SAMPLE, oracle
 
 HERE = Path(__file__).resolve().parent
 CHR = SAMPLE / 'maze-scroll.chr'
-FILES = ['terrain.ugk', 'movement.ugk', 'game.ugk', 'display.ugk', 'play.ugk']
+FILES = ['terrain.ugk', 'movement.ugk', 'game.ugk', 'renderer.ugk', 'display.ugk', 'play.ugk']
 CHRSHA = '7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5'
 WINS = [16]*16+[128+int(i%31==0) for i in range(16,400)]+[64+int(i%31==0) for i in range(400,427)]
 
@@ -90,10 +90,10 @@ def observe(cli,agent,src,mode,f,run,frames=None,negative=None,copyrom=None):
         'natural='+('false' if mode=='sweep' else 'true'),
         'pads='+(table(map(str,pads)) if pads else 'nil'),
         'tickpc='+str(sites[-1] if mode!='sweep' else 0),
-        'marker='+('nil' if mode!='sweep' else str(0x3c8)),
+        'marker='+('nil' if mode!='sweep' else str(0x3ca)),
         'selected={'+','.join(f'[{i}]=true' for i in k)+'}',
         'occupation='+('nil' if mode!='sweep' else '{[962]=8,[963]=9,[964]=20}')])
-    script.write_text(prefix+'\n'+(HERE/'ug05_display.lua').read_text())
+    script.write_text(prefix+'\n'+(HERE/'ug05_video.lua').read_text()+'\n'+(HERE/'ug05_display.lua').read_text())
     cmd=[agent,rom,'--home',run/'home','--frames',str(frames or len(rec)+35),
         '--lua',script,'--lua-timeout','25','--timeout','190','--screenshot',run/'screen.png']
     proc=subprocess.run(cmd,capture_output=True,timeout=205)
@@ -129,7 +129,7 @@ def main():
         assert not r.returncode and logs[-1]['ok'] and not log['error_count'] and 'PASS 256 pad samples' in log['text']
         print('PASS all 256 complete controller samples',flush=True)
     if a.mode not in ['all','negatives']: return
-    file=sources/'display.ugk';base=file.read_text()
+    file=sources/'renderer.ugk';base=file.read_text()
     for tag,old,new,reason in [
         ('missing-stripe','if stripe == 1 {','if stripe == 2 {','CIRAM tile'),
         ('wrong-NT','scroll_ctrl = hi(camera_x);','scroll_ctrl = 0;','nametable/coarse scroll'),

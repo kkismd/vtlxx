@@ -1,0 +1,161 @@
+#@import "renderer.ugk"
+
+# The normal entry owns scene changes and event-triggered sound. The interrupt
+# owns the controller and the short periodic pulse control, after PPU work.
+mmio write pulse_level = $4000;
+mmio write pulse_sweep = $4001;
+mmio write pulse_low = $4002;
+mmio write pulse_high = $4003;
+mmio write effect_level = $4004;
+mmio write effect_sweep = $4005;
+mmio write effect_low = $4006;
+mmio write effect_high = $4007;
+mmio write channels = $4015;
+byte sound_frame;
+byte start_pad;
+
+nmi entry on_frame(clobber A,X) {
+  byte v;
+  call publish;
+  v = sound_frame & $10;
+  v = v | $ef;
+  pulse_low = v;
+  v = sound_frame & 8;
+  v = v ^ 8;
+  v = v | $b0;
+  pulse_level = v;
+  sound_frame++;
+}
+
+proc effect(clobber A) {
+  byte kind;
+  kind = events & $10;
+  if kind != 0 { effect_low = $c0; effect_high = $48; return; }
+  kind = events & $20;
+  if kind != 0 { effect_low = $50; effect_high = $48; return; }
+  kind = events & 8;
+  if kind != 0 { effect_low = $a0; effect_high = $38; return; }
+  kind = events & 4;
+  if kind != 0 { effect_low = $80; effect_high = $38; return; }
+  kind = events & 1;
+  if kind != 0 { effect_low = $40; effect_high = $28; return; }
+  kind = events & 2;
+  if kind != 0 { effect_low = $60; effect_high = $28; }
+}
+
+# Called only after the previous publication was consumed. Keep that frame
+# visible until the *next* VBlank before the foreground takes both PPU ports.
+proc blank(clobber A) {
+  call wait_frame;
+  mask = 0;
+  ctrl = 0;
+}
+
+proc get_start(clobber A) {
+  byte down;
+  do {
+    call wait_frame;
+    down = buttons & 8;
+  } while down != 0;
+  do {
+    call wait_frame;
+    start_pad = buttons;
+    down = start_pad & 8;
+  } while down == 0;
+}
+
+# Archived CHR indices: MAZE WARS, GAME OVER, GAME CLEAR, SCORE , PRESS START.
+rom words = {
+  36,35,37,28,0,32,35,29,26,255,
+  40,35,36,28,0,41,42,28,29,255,
+  40,35,36,28,0,43,44,28,35,29,255,
+  26,43,41,29,28,0,255,
+  38,29,28,26,26,0,26,39,35,29,39,255
+};
+
+proc text(in X; clobber A,X) {
+  byte letter;
+  letter = words[X];
+  while letter != 255 {
+    data = letter;
+    X++;
+    letter = words[X];
+  }
+}
+
+proc static_screen(in X; clobber A,X,Y) {
+  byte scene;
+  word rest;
+  byte digit;
+  scene = X;
+  if scene == 0 { channels = 0; } else { channels = 2; }
+  call clear_screen;
+  call hide_objects;
+  addr = $21; addr = $4b;
+  if scene == 0 {
+    X = 0; call text;
+  } else {
+    if scene == 1 { X = 20; } else { X = 10; }
+    call text;
+    addr = $21; addr = $ca;
+    X = 31; call text;
+    # Last HUD score was published before blanking. Its five CHR indices
+    # were hidden with all of OAM, so compute the five digits from points.
+    rest = points;
+    digit = 16;
+    while rest >= 10000 { rest = rest - 10000; digit++; }
+    data = digit;
+    digit = 16;
+    while rest >= 1000 { rest = rest - 1000; digit++; }
+    data = digit;
+    digit = 16;
+    while rest >= 100 { rest = rest - 100; digit++; }
+    data = digit;
+    digit = 16;
+    while rest >= 10 { rest = rest - 10; digit++; }
+    data = digit;
+    digit = lo(rest);
+    digit = digit + 16;
+    data = digit;
+  }
+  addr = $22; addr = $4a;
+  X = 38; call text;
+  X = $0a; call show_screen;
+}
+
+proc maze(clobber A,X,Y) {
+  byte changed;
+  ready = 0;
+  buttons = 0;
+  sound_frame = 0;
+  pulse_level = $b0; pulse_sweep = 8; pulse_low = $ef;
+  effect_level = $5a; effect_sweep = 8; effect_low = $40;
+  do {
+    X = 0;
+    call static_screen;
+    call get_start;
+    call blank;
+    pad = start_pad;
+    call prepare_play;
+    channels = 3; pulse_high = 0;
+    X = $1e; call show_screen;
+    call wait_frame;
+    while phase == 0 {
+      pad = buttons;
+      call game_tick;
+      call effect;
+      call stage_scroll;
+      call stage_objects;
+      changed = events & 52;
+      if changed != 0 { call stage_hud; }
+      ready = 1;
+      while ready != 0 { call wait_frame; }
+    }
+    call blank;
+    X = phase;
+    call static_screen;
+    call get_start;
+    call blank;
+  } while ready == 0;
+}
+entry maze;
