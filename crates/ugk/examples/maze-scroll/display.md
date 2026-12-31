@@ -13,7 +13,7 @@ cli=target/release/ugk6502
 
 ## 生成する画面
 
-[描画モジュール](display.ugk)は `game.ugk` をそのままimportする。地形はUGKソースに直接記載、8192 Bの[CHR](maze-scroll.chr)は[保存版](https://github.com/kkismd/vtlxx/tree/e00b63d4ad04a750013e53315db75dbe249e1e5f/crates/vtlxx/examples/nes/maze-scroll)と同一。ROMはNROM-256・NES 2.0、vertical mirroring（左右に別々のnametable）。壁=タイル1、床=2を2×2で描く。32ワールド列を2面に常駐させ、物理列はワールド列 mod 32。左端の常駐列は `clamp((camera_x >> 4) - 7, 0, 14)`。左端が1進む／戻る時だけ、入ってきた16 px分を2本×30 byteの縦列として書く。最下2タイル行と属性は0。
+[共通描画モジュール](renderer.ugk)は `game.ugk` をそのままimportする。地形はUGKソースに直接記載、8192 Bの[CHR](maze-scroll.chr)は[保存版](https://github.com/kkismd/vtlxx/tree/e00b63d4ad04a750013e53315db75dbe249e1e5f/crates/vtlxx/examples/nes/maze-scroll)と同一。ROMはNROM-256・NES 2.0、vertical mirroring（左右に別々のnametable）。壁=タイル1、床=2を2×2で描く。32ワールド列を2面に常駐させ、物理列はワールド列 mod 32。左端の常駐列は `clamp((camera_x >> 4) - 7, 0, 14)`。左端が1進む／戻る時だけ、入ってきた16 px分を2本×30 byteの縦列として書く。最下2タイル行と属性は0。
 
 - **起動（描画停止中）。** `init_display` がゲームの初期配置、32 palette byte、全2 KiBのnametable、初期地形と256 Bのshadow OAM、DMA・scrollを準備する。VBlankを待って描画とNMIを有効化。初期化中はNMIはPPUを書かない。
 - **通常処理。** [入口](play.ugk)は最初のfresh通知で1P全8 bitを受け取り、`restart_game`に渡す。その後は各回1回だけ `game_tick`。NMIが前のpayloadを消費してから `stage_scroll`・`stage_objects` を実行。得点・勝敗のイベントで `stage_hud` も実行し、最後にのみ `ready = 1;`。待機から戻っても `ready` を条件として再確認する。次のシーンからも初期化と通常公開は混同しない。
@@ -40,7 +40,9 @@ python3 tests/probe_ug05_display.py "$cli" /path/to/mesen-agent "$out/reference.
 
 固定NTSCで、コンパイラ時間・blanking中の起動・ゲーム更新・通常側の描画準備・VBlankのPPU期限を区別する。6502の実バスに現れた最後のPPU書込みまでのNMI時間はOAM DMAの513/514 cycles停止を含む。全体はRTI完了まで。フレーム予算の目安は29,780 cycles、VBlankは2,273 cycles。保存VTLXXのnet値を単純な倍率に換算しない。実機RESET (#1353)、Windowsネイティブ、任意入力・任意の割込み位相、音・場面遷移は本件の実証外。
 
-### 正式ROM実測
+### #1361統合時の実測（履歴）
+
+以下は [#1367の統合時](https://github.com/kkismd/vtlxx/commit/3aa9b8e718f3d17a4c09b11f9a0fef5c1fa1d6e0) の値。[場面付きの正式ROM](scenes.md)の値とは分ける。
 
 値は **min / 中央値 / max**（奇数件）。foregroundは各tickのパッド読取り直前からready公開storeまで（fresh待ち・起動・NMIを含まない）。gameはJSRから対応RTS終了まで。非ゲーム分は各更新のforegroundからその更新のgameを引いたもので、列準備・OAM・必要なHUD更新・公開を含む。
 
