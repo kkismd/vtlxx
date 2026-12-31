@@ -1,0 +1,2 @@
+mode,game,tick,pad,prev,camera,window,interval,wall_cycles,game_cycles,game_nmi_cycles,project_cycles,project_nmi_cycles,last_ppu_frame,last_ppu_scanline,last_ppu_dot,vblank_remaining,nmi_cycles_in_wall,old_commit_interval,old_commit_wall,old_fresh_wait,old_net,old_commit_margin
+hold,1,1,128,136,128,1,8,238776,22815,0,1057,0,33,251,320,1030,784,8,238776,29305,209471,513

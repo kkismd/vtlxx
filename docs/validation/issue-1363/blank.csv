@@ -1,0 +1,9 @@
+route,scene,vt_ppumask_off_on,ug_ppumask_off_on
+win,play,298391,208415
+win,result,60133,59519
+win,title-return,60130,59521
+win,replay,298390,208415
+loss,play,298391,208415
+loss,result,60132,59512
+loss,title-return,60130,59521
+loss,replay,298390,208415
