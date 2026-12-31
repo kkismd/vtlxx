@@ -1,0 +1,2 @@
+mode,ordinal,pad,camera,window,interval,wall,world,game,project,fg,nmi_lastppu,nmi_rti,vblank,nmi_cycles_during_fg,frames_from_tick_start,cycles_tick_start_to_lastppu,frames_from_last_pre_tick_nmi,cycles_last_pre_tick_nmi_to_lastppu
+peak,1,128,128,1,2,61075,19453,19522,69,26507,2106,2239,157,0,1,31262,1,31888
