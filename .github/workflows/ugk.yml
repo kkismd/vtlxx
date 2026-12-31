@@ -59,3 +59,20 @@ jobs:
         run: |
           image=$(find target/debug/build -name compiler.bin -print -quit)
           "$RUNNER_TEMP/ug05-python/bin/python" tests/probe_ug05_game.py target/debug/ugk6502 "$image" "$RUNNER_TEMP/terrain-reference.vtl"
+      - name: Build the playable UG05 ROM and compare its PRG and CHR
+        run: |
+          set -eu
+          source=examples/maze-scroll/play.ugk
+          chr=examples/maze-scroll/maze-scroll.chr
+          target/debug/ugk6502 compile "$source" --format prg -o "$RUNNER_TEMP/maze.prg"
+          target/debug/ugk6502 compile "$source" --format nes --mirroring vertical --chr-bin "$chr" -o "$RUNNER_TEMP/maze.nes"
+          python3 - "$RUNNER_TEMP" "$chr" <<'PY'
+          from hashlib import sha256
+          from pathlib import Path
+          import sys
+          root=Path(sys.argv[1])
+          prg=(root/'maze.prg').read_bytes()
+          chr=Path(sys.argv[2]).read_bytes()
+          assert len(prg)==32768 and sha256(chr).hexdigest()=='7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5'
+          assert (root/'maze.nes').read_bytes()==bytes.fromhex('4e45531a020101080000000000000000')+prg+chr
+          PY
