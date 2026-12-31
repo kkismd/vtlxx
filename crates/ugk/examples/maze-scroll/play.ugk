@@ -1,0 +1,24 @@
+#@import "display.ugk"
+
+
+proc play(clobber A,X,Y) {
+  byte changed;
+  call init_display;
+  call wait_frame;
+  pad = buttons;
+  # Re-seed edge detection from the first real controller sample.
+  call restart_game;
+  while phase == 0 {
+    pad = buttons;
+    call game_tick;
+    call stage_scroll;
+    call stage_objects;
+    changed = events & 52;
+    if changed != 0 { call stage_hud; }
+    ready = 1;
+    while ready != 0 { call wait_frame; }
+  }
+  # The last publication stays visible even on the end frame; do not shut down.
+  do { call wait_frame; } while ready == 0;
+}
+entry play;
