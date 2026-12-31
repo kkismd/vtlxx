@@ -2,6 +2,7 @@
 import argparse
 import csv
 import json
+import re
 from hashlib import sha256
 from pathlib import Path
 import shutil
@@ -82,6 +83,14 @@ def observe(cli,agent,src,mode,f,run,frames=None,negative=None,copyrom=None):
     if mode!='sweep':
         sites=[i+6+0x8000 for i in range(main-0x8000,len(prg)) if prg.startswith(pat,i)]
         assert len(sites)==2
+    else:
+        # The fixture writes marker = 2 after the six waits, then ready = 1.
+        # Use the generated STA operand; do not silently bind the old RAM slot
+        # when the input sampler's locals change the fixture's allocation.
+        matches=list(re.finditer(rb'\xa9\x02\x8d(..)\xa9\x01\x8d\x86\x03',prg[0x200:],re.DOTALL))
+        assert len(matches)==1, 'unique sweep completion marker'
+        marker=int.from_bytes(matches[0].group(1),'little')
+        assert 0x300<=marker<0x800 and marker!=0x386
     script=run/'observe.lua';rec,pads=trace(f,mode)
     rows=[''.join('1' if (x,y) in f else '0' for x in range(46)) for y in range(14)]
     k=({'win':[1,247,248,249,375,376,377,424,425,427],'loss':[233],'sweep':[481,962,963,964]})[mode]
@@ -90,7 +99,7 @@ def observe(cli,agent,src,mode,f,run,frames=None,negative=None,copyrom=None):
         'natural='+('false' if mode=='sweep' else 'true'),
         'pads='+(table(map(str,pads)) if pads else 'nil'),
         'tickpc='+str(sites[-1] if mode!='sweep' else 0),
-        'marker='+('nil' if mode!='sweep' else str(0x3ca)),
+        'marker='+('nil' if mode!='sweep' else str(marker)),
         'selected={'+','.join(f'[{i}]=true' for i in k)+'}',
         'occupation='+('nil' if mode!='sweep' else '{[962]=8,[963]=9,[964]=20}')])
     script.write_text(prefix+'\n'+(HERE/'ug05_video.lua').read_text()+'\n'+(HERE/'ug05_display.lua').read_text())

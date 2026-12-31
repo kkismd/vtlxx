@@ -13,6 +13,9 @@ local activeTick,finished=false,false
 local raw_hook=hook
 hook=function(t,a,b,f) raw_hook(t,a,b,function(...) if not finished then return f(...) end end) end
 local natural,second={},{}
+local physical,sampled=0,0
+local sampleCount,consumedCount=0,0
+local firstFrameComplete=false
 local pictures={}
 local initAPU={}
 local soundClock=0
@@ -50,10 +53,14 @@ local function input()
   local list=scene==2 and pads or replaypads
   return list[math.min(#list,n+(pending and 2 or 1))]
  end
- if polls<4 then return 8 elseif polls<6 then return 0 else return 9 end
+ if polls<4 then return 8 elseif polls<6 then return 0 else return scene==1 and startseed or scene==4 and restartseed or 8 end
 end
 emu.addEventCallback(function()
- local p=input();local d={};for i,k in ipairs(names) do d[k]=(p&(1<<(i-1)))~=0 end
+ local p=input()
+ -- During the blanked setup, stabilize the next physical controller state.
+ -- The first foreground sample may now occur before any new inputPolled event.
+ if mask==0 and (scene==1 or scene==4) then p=(scene==1 and pads or replaypads)[1] end
+ physical=p;local d={};for i,k in ipairs(names) do d[k]=(p&(1<<(i-1)))~=0 end
  emu.setInput(d,0)
 end,emu.eventType.inputPolled)
 local function picture(name)
@@ -73,15 +80,25 @@ local function picture(name)
  packed[#packed+1]=prev..':'..len
  emu.log('PIC '..name..' '..table.concat(packed,';'));pictures[name]=true
 end
-hook('write',0x4016,0x4016,function(_,v) assert(inside,'foreground strobe');strobes[#strobes+1]=v end)
-hook('read',0x4016,0x4016,function() assert(inside,'foreground pad read');bits=bits+1 end)
+hook('write',0x4016,0x4016,function(_,v)
+ assert(not inside,'NMI strobe')
+ if v==1 then
+  assert(not pending and rd(0x386)==0,'unconsumed publication at poll')
+  bits=0;strobes={};sampled=0
+ end
+ strobes[#strobes+1]=v
+end)
+hook('read',0x4016,0x4016,function(_,v)
+ assert(not inside,'NMI pad read');sampled=sampled|((v&1)<<bits);bits=bits+1
+end)
 hook('write',0x387,0x387,function(_,v)
- if inside then
-  eq(bits,8,'serial reads');eq(table.concat(strobes,','),'1,0','strobe sequence')
-  eq(v,input(),'sampled input');lastpad=v;polls=polls+1
+ if mask~=0 then
+  assert(not inside,'NMI sample');eq(bits,8,'serial reads');eq(table.concat(strobes,','),'1,0','strobe sequence')
+  eq(v,sampled,'serial bits');eq(v,physical,'physical pad');eq(v,input(),'sampled input')
+  lastpad=v;polls=polls+1;sampleCount=sampleCount+1
  end
 end)
-hook('exec',0x8120,0x8120,function() nstart=now();inside=true;bits=0;strobes={};pulse=0 end)
+hook('exec',0x8120,0x8120,function() nstart=now();inside=true;pulse=0 end)
 hook('exec',0x814e,0x814e,function()
  if finished then return end
  eq(pulse,2,'periodic controls per NMI');soundClock=(soundClock+1)%256
@@ -105,8 +122,17 @@ hook('write',0x4000,0x4007,function(a,v)
 end)
 local channel=nil
 hook('write',0x4015,0x4015,function(_,v) assert(not inside);channel=v end)
-hook('exec',tickpc-6,tickpc-6,function() begin=now();activeTick=true;events={} end)
-hook('exec',tickpc,tickpc,function() jsr=now() end)
+hook('exec',tickpc-9,tickpc-9,function() begin=now() end)
+hook('exec',tickpc-6,tickpc-6,function()
+ if not (scene==5 and n>=#replaypads) then
+  eq(sampleCount,consumedCount+1,'extra/missing sample per tick');consumedCount=sampleCount
+ end
+ activeTick=true;events={}
+end)
+hook('exec',tickpc,tickpc,function()
+ if n<#records()-1 then eq(rd(0x324),(scene==2 and pads or replaypads)[n+1],'pad actually consumed') end
+ jsr=now()
+end)
 hook('exec',tickpc+3,tickpc+3,function() cost=now()-jsr end)
 local function effect_ok(e)
  for _,v in ipairs({{16,192,72},{32,80,72},{8,160,56},{4,128,56},{1,64,40},{2,96,40}}) do
@@ -150,7 +176,10 @@ hook('write',0x2005,0x2007,function(a)
   if a==0x2007 then writes=writes+1 end
  end
 end)
-hook('write',0x2000,0x2000,function(_,v) enabled=(v&128)~=0 end)
+hook('write',0x2000,0x2000,function(_,v)
+ enabled=(v&128)~=0
+ if real() and mask~=0 and not inside and enabled and n==0 then lastFrame=frame() end
+end)
 hook('write',0x2001,0x2001,function(_,v)
  if finished then return end
  if v==0 then
@@ -158,13 +187,13 @@ hook('write',0x2001,0x2001,function(_,v)
    assert(not inside and not pending,'blank during publication')
    local z=emu.getState();assert(z['ppu.scanline']>=241 and z['ppu.scanline']<=260,'blank outside VBlank')
    if real() then eq(n,#rec-1,'final game tick');assert(pictures.final,'last play frame hidden')
-   else assert(polls>=7 and lastpad==9,'Start release/press') end
+   else assert(polls>=7 and lastpad==(scene==1 and startseed or scene==4 and restartseed or 8),'Start release/press') end
    lastBlank=now();blankWrites=0;blankDma=0
   end
  else
   assert(mask==0 and not enabled and blankDma==1,'before scene complete')
   assert(blankWrites>=2048,'full nametable initialization')
-  scene=scene+1;polls=0;n=0;oldwin=0;lastFrame=nil
+  scene=scene+1;polls=0;n=0;oldwin=0;lastFrame=nil;consumedCount=sampleCount;firstFrameComplete=false
   eq(v,real() and 30 or 10,'scene mask')
   eq(channel,real() and 3 or scene==3 and 2 or 0,'channel enable for scene')
   if scene==1 then
@@ -186,7 +215,12 @@ emu.addEventCallback(function()
  if not real() then
   if scene>=3 then state(rec[#rec],'frozen game') end
   static_bus();picture(scene==1 and 'title' or scene==4 and 'returned' or term==1 and 'clear' or 'over')
- elseif scene==2 and (n==1 or n==377 or n==#rec-1) then
+ elseif n==0 or n==1 then
+  pixels(last[1],last[2],true,nil)
+  if n==0 then firstFrameComplete=true else assert(firstFrameComplete,'initial play frame hidden') end
+  picture((scene==2 and 'start' or 'restart')..n)
+  if n==1 and scene==2 and term==2 then picture('play') end
+ elseif scene==2 and (n==377 or n==#rec-1) then
   pixels(last[1],last[2],true,nil)
   if n==#rec-1 then picture('final') elseif n==(term==1 and 377 or 1) then picture('play') end
  elseif scene==5 and n==6 then

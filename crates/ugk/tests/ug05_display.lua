@@ -5,13 +5,13 @@ local writes,swaps,dmas,lastL=0,0,0,0
 local nstart,lastio,boot,initdma=0,0,0,0
 local prevF,gameCost,fore,tickstart=nil,0,0,0
 local minBlank,minSP=99999,255
-local consumed=nil;local foregroundStart=0;local nmiReads=0
+local consumed=nil;local foregroundStart=0;local serialReads,serialValue,strobe,samples=0,0,0,0
 emu.addEventCallback(function()
  local pad=(pads and pads[math.min(#pads,n+(pending and 2 or 1))]) or 0
  local v={}; for i,k in ipairs(names) do v[k]=(pad & (1<<(i-1)))~=0 end
  emu.setInput(v,0)
 end,emu.eventType.inputPolled)
-hook('exec',0x8120,0x8120,function() nstart=now();inNmi=true;nmiReads=0 end)
+hook('exec',0x8120,0x8120,function() nstart=now();inNmi=true end)
 hook('exec',0x814e,0x814e,function()
  if consumed then
   local z=emu.getState()
@@ -29,10 +29,30 @@ hook('exec',0x814e,0x814e,function()
  end
  inNmi=false
 end)
-hook('read',0x4016,0x4016,function() nmiReads=nmiReads+1 end)
+-- sample_pad owns the controller in the foreground. Sweep never samples:
+-- its camera/payload comes from the fixture, not a hardware button.
+hook('write',0x4016,0x4016,function(_,v)
+ assert(not inNmi and natural and enabled,'controller owner')
+ if v==1 then
+  assert(strobe==0 and not pending,'premature foreground sample')
+  serialReads=0;serialValue=0;strobe=1
+ else
+  assert(v==0 and strobe==1,'controller strobe order');strobe=2
+ end
+end)
+hook('read',0x4016,0x4016,function(_,v)
+ assert(not inNmi and natural and strobe==2,'controller read owner')
+ assert(serialReads<8,'excess serial read')
+ serialValue=serialValue|((v&1)<<serialReads);serialReads=serialReads+1
+end)
 hook('write',0x387,0x387,function(_,v)
- if inNmi then eq(nmiReads,8,'serial reads');if natural then
-  eq(v,pads[math.min(#pads,n+(pending and 2 or 1))],'pad bit order') end end
+ if enabled then
+  assert(not inNmi and natural and strobe==2,'wrong owner')
+  eq(serialReads,8,'serial reads')
+  eq(v,serialValue,'pad bit order')
+  eq(v,pads[math.min(#pads,n+1)],'pad bit order')
+  strobe=0;samples=samples+1
+ end
 end)
 hook('write',0x2000,0x2000,function(_,v)
  if not enabled and v==128 then
@@ -56,7 +76,9 @@ hook('write',0x4014,0x4014,function(_,v)
 end)
 hook('write',0x100,0x1ff,function(a) minSP=math.min(minSP,a-256-1) end)
 if natural then
- hook('exec',tickpc-6,tickpc-6,function() foregroundStart=now() end)
+ hook('exec',tickpc-6,tickpc-6,function()
+  foregroundStart=now();eq(samples,n+1,'one game sample per update')
+ end)
  hook('exec',tickpc,tickpc,function() tickstart=now() end)
  hook('exec',tickpc+3,tickpc+3,function() gameCost=now()-tickstart end)
 end
@@ -102,7 +124,8 @@ emu.addEventCallback(function()
  reported=true
  eq(n,#records,'completed publications')
  for i in pairs(selected) do assert(pictured[i],'missing screen '..i) end
- if not natural then eq(swaps,28,'sweep exchanges');eq(held,6,'held NMIs') end
+ if natural then eq(samples,n,'one sample per update including initial seed')
+ else eq(samples,0,'sweep uses no controller');eq(swaps,28,'sweep exchanges');eq(held,6,'held NMIs') end
  local out={}
  for k=1,#history[1] do
   local a={};for _,r in ipairs(history) do a[#a+1]=r[k] end;table.sort(a)

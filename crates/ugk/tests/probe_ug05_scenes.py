@@ -10,13 +10,13 @@ from probe_ug05_display import FILES, HERE, WINS, compile_nes, sprites, table
 from probe_ug05_game import Play
 from probe_ug05_terrain import SAMPLE, oracle
 
-SEED = 9
-REPLAY = [9, 9, 8, 9, 8, 0]
+RESTART_SEED = 137
+REPLAY = [129, 129, 128, 129, 16, 128]
 ARCHIVE = HERE.parents[2] / 'docs/validation/issue-1305'
 
 
-def expected(f, pads, terminal_camera=None):
-    g = Play(pad=SEED, oldpad=SEED)
+def expected(f, pads, seed, terminal_camera=None):
+    g = Play(pad=seed, oldpad=seed)
     def row():
         return table([str(g.camera), json.dumps(sprites(g)), json.dumps(g.public().hex()),
                       json.dumps(g.extra().hex()), str(g.events)])
@@ -36,17 +36,26 @@ def run(cli, agent, source, dest, mode, reference, negative=None, limit=None):
     prg = rom[16:32784]
     main = int.from_bytes(prg[257:259],'little') - 0x8000
     pat = bytes.fromhex('ad87038d240320')
-    assert prg.count(pat, main) == 1
-    tickpc = 0x8000 + prg.index(pat, main) + 6
+    if negative == 'pad actually consumed':
+        # This negative intentionally loads the Start seed, not buttons.
+        # Find the second LDA start_pad / STA pad / JSR in main.
+        head = bytes.fromhex('8d240320')
+        hits = [i for i in range(main+3,len(prg)-6) if prg[i:i+4]==head and prg[i-3]==0xad]
+        assert len(hits)==2 and prg[hits[0]-3:hits[0]]==prg[hits[1]-3:hits[1]]
+        tickpc = 0x8000 + hits[1] + 3
+    else:
+        assert prg.count(pat, main) == 1
+        tickpc = 0x8000 + prg.index(pat, main) + 6
     floor = oracle(reference)
     injected = mode=='right'
     mode = 'win' if injected else mode
     pads = list(WINS if mode=='win' else [128]*233)
     # Hold Start across the terminal publication and insert Start during play.
     for n in [50, *range(len(pads)-4,len(pads))]: pads[n] |= 8
-    rec, game = expected(floor,pads,257 if injected else None)
+    seed = 24 if mode == 'win' else 136
+    rec, game = expected(floor,pads,seed,257 if injected else None)
     assert (game.phase,game.score)==((1,300) if mode=='win' else (2,0))
-    again, _ = expected(floor,REPLAY)
+    again, _ = expected(floor,REPLAY,RESTART_SEED)
     ledger = [int(r['camera']) for r in csv.DictReader((ARCHIVE/f'{mode}.csv').open()) if r['game']=='1']
     assert len(ledger)==len(pads)
     if injected: assert ledger[-1]==253; ledger[-1]=257
@@ -58,7 +67,7 @@ def run(cli, agent, source, dest, mode, reference, negative=None, limit=None):
     assert len(wordlist)==5
     prefix = ['rows='+table(map(json.dumps,rows)), 'mode='+json.dumps(mode), 'forcedRight='+str(injected).lower(),
               'pads='+table(map(str,pads)), 'replaypads='+table(map(str,REPLAY)),
-              'rec='+table(rec),'again='+table(again),'words='+table(wordlist),'tickpc='+str(tickpc)]
+              'startseed='+str(seed),'restartseed='+str(RESTART_SEED),'rec='+table(rec),'again='+table(again),'words='+table(wordlist),'tickpc='+str(tickpc)]
     (dest/'run.lua').write_text('\n'.join(prefix)+'\n'+(HERE/'ug05_video.lua').read_text()+(HERE/'ug05_scenes.lua').read_text())
     cmd = [agent,dest/'maze.nes','--home',dest/'home','--frames',str(limit or len(pads)+100),
            '--lua',dest/'run.lua','--lua-timeout','30','--timeout','190']
@@ -83,7 +92,7 @@ def run(cli, agent, source, dest, mode, reference, negative=None, limit=None):
         if name in ['title','clear','over','returned']:
             orig = 'title' if name=='returned' else name
             assert img.tobytes()==Image.open(ARCHIVE/f'{orig}-full.png').convert('RGB').tobytes(),name
-    assert all((dest/f'{name}-full.png').exists() for name in ['title','play','clear' if mode=='win' else 'over','returned','replay'])
+    assert all((dest/f'{name}-full.png').exists() for name in ['title','start0','start1','play','clear' if mode=='win' else 'over','returned','restart0','restart1','replay'])
 
 
 def main():
@@ -112,6 +121,10 @@ def main():
         ('early-show','maze','call clear_screen;', 'mask = $0a; call clear_screen;', 'before scene complete','win',20),
         ('late-sound','maze','    call prepare_play;\n    channels = 3; pulse_high = 0;', '    channels = 3; pulse_high = 0;\n    call prepare_play;', 'pulse before play is prepared','win',40),
         ('effect-priority','maze','kind = events & $20;', 'kind = events & 0;', 'effect priority','win',510),
+        ('start-pad-instead-of-sample','maze','      pad = buttons;', '      pad = start_pad;', 'pad actually consumed','loss',30),
+        ('double-sample','maze','      call sample_pad;', '      call sample_pad; call sample_pad;', 'extra/missing sample per tick','win',30),
+        ('early-ready','maze','      call stage_objects;', '      ready = 1; call stage_objects;', 'incorrect ready','win',30),
+        ('hide-last-play','maze','    }\n    call blank;\n    X = phase;', '    }\n    mask = 0; ctrl = 0;\n    X = phase;', 'last play frame hidden','loss',300),
         ('effect-repeat','maze','call static_screen;\n    call get_start;\n    call blank;\n  }','call static_screen;\n    call effect;\n    call get_start;\n    call blank;\n  }','effect outside tick','loss',300),
     ]:
         path=src/f'{file}.ugk';base=path.read_text();assert base.count(old)==1
