@@ -1,7 +1,7 @@
 #@import "renderer.ugk"
 
-# The normal entry owns scene changes and event-triggered sound. The interrupt
-# owns the controller and the short periodic pulse control, after PPU work.
+# The foreground polls the controller, changes scenes and triggers effects.
+# The interrupt publishes PPU data, then adjusts the periodic pulse control.
 mmio write pulse_level = $4000;
 mmio write pulse_sweep = $4001;
 mmio write pulse_low = $4002;
@@ -51,14 +51,16 @@ proc blank(clobber A) {
   ctrl = 0;
 }
 
-proc get_start(clobber A) {
+proc get_start(clobber A,X) {
   byte down;
   do {
     call wait_frame;
+    call sample_pad;
     down = buttons & 8;
   } while down != 0;
   do {
     call wait_frame;
+    call sample_pad;
     start_pad = buttons;
     down = start_pad & 8;
   } while down == 0;
@@ -139,8 +141,8 @@ proc maze(clobber A,X,Y) {
     call prepare_play;
     channels = 3; pulse_high = 0;
     X = $1e; call show_screen;
-    call wait_frame;
     while phase == 0 {
+      call sample_pad;
       pad = buttons;
       call game_tick;
       call effect;

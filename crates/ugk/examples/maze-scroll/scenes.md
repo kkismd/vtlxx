@@ -11,17 +11,21 @@ cli=target/release/ugk6502
 
 エミュレータでROMを開くとタイトルが表示される。**Startを離してから押す**と開始。十字キーで進行方向を選び、Aの押し始めで発射する。押しっぱなしでは連射しない。味方と協力して敵を倒すとGAME CLEAR、自機が倒れるとGAME OVER。どちらも5桁のスコアを表示して止まり、Startの解放→押し直しでタイトルへ戻る。同じ操作でもう一度遊べる。プレイ中のStartでは場面を変えない。
 
-[タイトル](../../../../docs/validation/issue-1362/title-full.png)／[スクロール中](../../../../docs/validation/issue-1362/play-full.png)／[勝利](../../../../docs/validation/issue-1362/clear-full.png)／[敗北](../../../../docs/validation/issue-1362/over-full.png)／[タイトル復帰](../../../../docs/validation/issue-1362/returned-full.png)／[再プレイ](../../../../docs/validation/issue-1362/replay-full.png)。[同じフレームの上下8pxを除いた版](../../../../docs/validation/issue-1362/)も用意した。画像はすべて以下のROMのMesenフレームバッファから採取したもの。
+[タイトル](../../../../docs/validation/issue-1362/title-full.png)／[スクロール中](../../../../docs/validation/issue-1362/play-full.png)／[勝利](../../../../docs/validation/issue-1362/clear-full.png)／[敗北](../../../../docs/validation/issue-1362/over-full.png)／[タイトル復帰](../../../../docs/validation/issue-1362/returned-full.png)／[再プレイ](../../../../docs/validation/issue-1362/replay-full.png)。[同じフレームの上下8pxを除いた版](../../../../docs/validation/issue-1362/)も用意した。画像はすべて #1362 時点のROMのMesenフレームバッファから採取したもの。
 
 ## 動作の分担
 
-[正式入口](maze.ugk)は通常のUGKコード。最後のゲーム更新で得た勝敗・点数・イベントを保持し、最後のHUDを少なくとも丸1画面出してから結果を構築する。静止画面ではゲーム更新や効果音を処理し直さない。各場面のStartはNMIの新しいサンプルで解放→押下を判定する。開始時の全8 bitを別に保管し、ゲームの初期化に渡すため、Start＋A保持だけでは弾が出ない。
+[正式入口](maze.ugk)は通常のUGKコード。最後のゲーム更新で得た勝敗・点数・イベントを保持し、最後のHUDを少なくとも丸1画面出してから結果を構築する。静止画面ではゲーム更新や効果音を処理し直さない。タイトルと結果ではfresh通知ごとに通常側が1Pを読み、Startの解放→押下を判定する。開始時の全8 bitを別に保管し、ゲームの初期化に渡すため、Start＋A保持だけでは弾が出ない。
 
-[共通の描画](renderer.ugk)はプレイ中、1P入力をNMIでのみ読み、通常側が準備し終えたOAMと必要な地形列だけを公開する。場面切替時は前の公開完了後、次のfresh VBlankで描画を止めてNMIを無効にし、PPUを通常側へ渡す。通常側が全2 KiBのnametable（属性含む）、パレット、OAMを作る間は待機APIを使わない。完了後はSTATUSで古いVBlankを捨ててから新しいVBlankを待ち、DMA・scroll・描画・NMIを復帰する。長い準備は表示を消した区間で、通常の1フレーム更新には含めない。
+[共通の描画](renderer.ugk)はプレイ中、1P入力を通常側でのみ読む。初回は画面を有効にした後の余分な待機を挟まず、各更新の直前に1回読む。NMIは通常側が準備し終えたOAMと必要な地形列だけを公開する。場面切替時は前の公開完了後、次のfresh VBlankで描画を止めてNMIを無効にし、PPUを通常側へ渡す。通常側が全2 KiBのnametable（属性含む）、パレット、OAMを作る間は待機APIを使わない。完了後はSTATUSで古いVBlankを捨ててから新しいVBlankを待ち、DMA・scroll・描画・NMIを復帰する。長い準備は表示を消した区間で、通常の1フレーム更新には含めない。
 
 効果音は保存版の短いイベントフィードバック。通常側がゲーム更新直後に優先順（敗北→勝利→味方消滅→命中→自機発射→味方発射）で1組のpulse 2レジスタだけを書く。タイトルで両ch停止、プレイ準備完了後に両chを有効化、結果でpulse 1だけを止めて最後の効果の減衰を妨げない。pulse 1の周期制御は描画公開後のNMIが担当する。NMI無効の再構築中はそのカウンタも止まるため保存版の任意位相一致を主張しない。BGMや追加音源はない。
 
-## 実測
+## C1の正式計測 (#1377)
+
+[比較条件・台帳・再現手順](../../../../docs/validation/issue-1377/README.md)。場面付きROMのSHA-256は `c41713d52d076989097e9faafdd2cdd4a49eddae8ef534329d33527289c9810d`。
+
+## #1362時点の実測（以下の表は旧ROM）
 
 Linux x64・固定Mesen Agent v0.1.0、NTSC、同じ1P入力の更新順を使用。自然勝利は427更新・300点（地形列12交換）、敗北は233更新・0点（交換なし）。両経路＋各再プレイ6更新の**すべての連続公開が1フレーム**。結果でStartを押したまま待っても次の場面へ飛ばない。初期化と通常公開を区別した。全61440画素を保存版PNGと照合したタイトル・勝利・敗北画面はRGB完全一致。
 

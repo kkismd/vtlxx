@@ -542,4 +542,4 @@ cat "$out/f.map"
 
 ### UG05：横長 MAZE WARS の地形
 
-[地形ソースと検証手順](examples/maze-scroll/README.md)。第1段階では46×14セルを直接編集し、ワールド座標から床と壁を問い合わせられます。入力や描画を伴うゲームROMではありません。
+[地形ソースと検証手順](examples/maze-scroll/README.md)。地形単独の入口に加え、[正式な場面付きゲーム](examples/maze-scroll/scenes.md)があります。UGK!の通常コードで1P入力、NMIでの列転送、カメラ、効果音を実装しています。[現行の性能比較と再現手順](../../docs/validation/issue-1377/README.md)。

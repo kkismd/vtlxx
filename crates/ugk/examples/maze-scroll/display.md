@@ -16,8 +16,8 @@ cli=target/release/ugk6502
 [共通描画モジュール](renderer.ugk)は `game.ugk` をそのままimportする。地形はUGKソースに直接記載、8192 Bの[CHR](maze-scroll.chr)は[保存版](https://github.com/kkismd/vtlxx/tree/e00b63d4ad04a750013e53315db75dbe249e1e5f/crates/vtlxx/examples/nes/maze-scroll)と同一。ROMはNROM-256・NES 2.0、vertical mirroring（左右に別々のnametable）。壁=タイル1、床=2を2×2で描く。32ワールド列を2面に常駐させ、物理列はワールド列 mod 32。左端の常駐列は `clamp((camera_x >> 4) - 7, 0, 14)`。左端が1進む／戻る時だけ、入ってきた16 px分を2本×30 byteの縦列として書く。最下2タイル行と属性は0。
 
 - **起動（描画停止中）。** `init_display` がゲームの初期配置、32 palette byte、全2 KiBのnametable、初期地形と256 Bのshadow OAM、DMA・scrollを準備する。VBlankを待って描画とNMIを有効化。初期化中はNMIはPPUを書かない。
-- **通常処理。** [入口](play.ugk)は最初のfresh通知で1P全8 bitを受け取り、`restart_game`に渡す。その後は各回1回だけ `game_tick`。NMIが前のpayloadを消費してから `stage_scroll`・`stage_objects` を実行。得点・勝敗のイベントで `stage_hud` も実行し、最後にのみ `ready = 1;`。待機から戻っても `ready` を条件として再確認する。次のシーンからも初期化と通常公開は混同しない。
-- **NMI。** 1Pのstrobe→8回読みはNMIのみ。A/B/Select/Start/上/下/左/右はbit0..7。未公開ならパッド値と通知だけで、どの下書きも描画しない。公開ならOAMADDR=0でDMAを1回。新しい地形列があればSTATUSでラッチを整え、increment 32で60 byteを書き、CTRL（カメラ上位bitでNT選択）・水平scroll・垂直0の順に戻す。常駐列を確定して最後にreadyをクリア。ハードウェア割込内でwordの原子性や二重bufferを前提にしない。
+- **通常処理。** [入口](play.ugk)は最初のfresh通知の後、通常側で1P全8 bitを読み、`restart_game`に渡す。初回は同じ値を使い、次回以降は前のready消費後に1回だけパッドを読む。各回1回だけ `game_tick`。NMIが前のpayloadを消費してから `stage_scroll`・`stage_objects` を実行。得点・勝敗のイベントで `stage_hud` も実行し、最後にのみ `ready = 1;`。待機から戻っても `ready` を条件として再確認する。次のシーンからも初期化と通常公開は混同しない。
+- **NMI。** 1Pのstrobe→8回読みは通常処理のみ。NMIは入力にアクセスしない。A/B/Select/Start/上/下/左/右はbit0..7。未公開なら描画側は通知だけで、どの下書きも描画しない。公開ならOAMADDR=0でDMAを1回。新しい地形列があればSTATUSでラッチを整え、increment 32で固定添字30個の共通NMI手続きを2回呼び、60 byteを書き、CTRL（カメラ上位bitでNT選択）・水平scroll・垂直0の順に戻す。常駐列を確定して最後にreadyをクリア。ハードウェア割込内でwordの原子性や二重bufferを前提にしない。
 - **OAM。** actor5＋弾8はword差 `world_x - camera_x` が0..255の範囲内でliveの場合に表示。範囲外は4 BともFF。HUD7枠は画面Y224..231（OAM Y=223）、X=16/24/32/40/48/80/104で、上下8pxを除いても残る。残り44枠はFF。低byteのみの座標比較はしない。スプライト9枚以上の走査線で先頭8枚以外が選択されないのは本体仕様。測定は走査線制限あり。
 
 ## 再現

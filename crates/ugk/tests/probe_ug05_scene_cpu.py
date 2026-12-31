@@ -29,10 +29,15 @@ def main():
         print('RAM: exclusive end/used',hex(word('.ram_next')),word('.ram_next')-0x300,
               'ZP used',word('.zp_next')-2,'OAM flag',m[symbols['.oam_used']],
               'F/N',m[symbols['.entry_depth']],m[symbols['.nmi_depth']])
-    # JSRed game_tick immediately after pad snapshot; effect is the next JSR.
+    # Both the controller sample and game_tick execute in the foreground.
+    # The emitted sample JSR precedes the pad snapshot; effect is the next JSR.
     pat=bytes.fromhex('ad87038d240320')
     assert prg.count(pat)==1
-    call=0x8000+prg.index(pat)+9;assert prg[call-0x8000]==0x20
+    snapshot=prg.index(pat)
+    assert prg[snapshot-3]==0x20
+    sample=int.from_bytes(prg[snapshot-2:snapshot],'little')-0x8000
+    assert prg[sample:sample+10]==bytes.fromhex('a9018d1640a9008d1640')
+    call=0x8000+snapshot+9;assert prg[call-0x8000]==0x20
     for events in range(64):
         b=Bus(65536);b.sound=[];b[0x8000:]=prg;b[0x373]=events
         c=MPU(memory=b,pc=call)

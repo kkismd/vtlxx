@@ -1,5 +1,6 @@
 #@import "display.ugk"
 # Test-only driver. No instrumentation is linked into play.ugk.
+# Camera changes and crowd data are fixture-owned; no foreground sample_pad call.
 byte marker;
 byte down;
 byte count;

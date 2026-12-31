@@ -226,7 +226,7 @@ proc init_display(clobber A,X,Y) {
   call show_screen;
 }
 
-nmi proc publish(clobber A,X) {
+proc sample_pad(clobber A,X) {
   byte v;
   byte bits;
   latch = 1; latch = 0;
@@ -240,6 +240,43 @@ nmi proc publish(clobber A,X) {
     X--;
   } while X != 0;
   buttons = bits;
+}
+
+nmi proc transfer_column(clobber A) {
+  data = column_tiles[0];
+  data = column_tiles[1];
+  data = column_tiles[2];
+  data = column_tiles[3];
+  data = column_tiles[4];
+  data = column_tiles[5];
+  data = column_tiles[6];
+  data = column_tiles[7];
+  data = column_tiles[8];
+  data = column_tiles[9];
+  data = column_tiles[10];
+  data = column_tiles[11];
+  data = column_tiles[12];
+  data = column_tiles[13];
+  data = column_tiles[14];
+  data = column_tiles[15];
+  data = column_tiles[16];
+  data = column_tiles[17];
+  data = column_tiles[18];
+  data = column_tiles[19];
+  data = column_tiles[20];
+  data = column_tiles[21];
+  data = column_tiles[22];
+  data = column_tiles[23];
+  data = column_tiles[24];
+  data = column_tiles[25];
+  data = column_tiles[26];
+  data = column_tiles[27];
+  data = column_tiles[28];
+  data = column_tiles[29];
+}
+
+nmi proc publish(clobber A,X) {
+  byte v;
   if ready == 1 {
     oaddr = 0;
     dma = 2;
@@ -247,12 +284,10 @@ nmi proc publish(clobber A,X) {
     if stripe == 1 {
       ctrl = $84;
       addr = nt_high; addr = nt_low;
-      X = 0;
-      do { data = column_tiles[X]; X++; } while X < 30;
+      call transfer_column;
       addr = nt_high;
       X = nt_low; X++; addr = X;
-      X = 0;
-      do { data = column_tiles[X]; X++; } while X < 30;
+      call transfer_column;
     }
     ctrl = scroll_ctrl;
     scroll = scroll_low;

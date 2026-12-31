@@ -5,6 +5,7 @@ proc play(clobber A,X,Y) {
   byte changed;
   call init_display;
   call wait_frame;
+  call sample_pad;
   pad = buttons;
   # Re-seed edge detection from the first real controller sample.
   call restart_game;
@@ -17,6 +18,7 @@ proc play(clobber A,X,Y) {
     if changed != 0 { call stage_hud; }
     ready = 1;
     while ready != 0 { call wait_frame; }
+    if phase == 0 { call sample_pad; }
   }
   # The last publication stays visible even on the end frame; do not shut down.
   do { call wait_frame; } while ready == 0;
