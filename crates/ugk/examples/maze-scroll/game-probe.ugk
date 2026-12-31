@@ -1,0 +1,7 @@
+#@import "game.ugk"
+proc main(clobber A,X,Y) {
+  pad = 0;
+  call restart_game;
+  call game_tick;
+}
+entry main;
