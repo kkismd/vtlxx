@@ -31,6 +31,18 @@ target/release/ugk6502 compile examples/nes-bgm.ugk --format nes -o /tmp/pocket-
 
 `pitch` と `length` の同じ位置が1イベントです。音高は `period_lo`/`period_hi` の添字（255は休符）、長さは1～255フレーム。イベント数を変更するときは両表の要素数と `events` もそろえます。[譜面の確認・独立CPUテスト・Mesen録音手順](tests/bgm/README.md) を参照してください。
 
+## 3声BGM「折返し回廊 / Switchback」
+
+[Switchback](examples/switchback/switchback.ugk) は、旋律（Pulse 1）・低音（Triangle）・打楽器（Noise）で、4/4の8分刻みを基本にした16小節を繰り返します（1周1,536 NTSCフレーム）。残りのPulse 2で効果音を鳴らしても曲は途切れません。ゲームとPocket Lanternから独立した黒画面の自動再生サンプルです。
+
+```sh
+# crates/ugk から
+cargo build --release --locked
+target/release/ugk6502 compile examples/switchback/switchback.ugk --format nes -o /tmp/Switchback.nes
+```
+
+Aを押すと6フレームの効果音が1回鳴ります。Startで停止、RESETで先頭から再生します。[譜面の編集・CPU検査・録音手順](tests/switchback/README.md)を参照してください。
+
 ## UG04の小サンプル
 
 [表示・入力のソース](examples/ug04.ugk)と[3枚のタイル](examples/ug04.chrtxt)を、正式CLIでカートリッジにします。以下は `crates/ugk` から実行します。

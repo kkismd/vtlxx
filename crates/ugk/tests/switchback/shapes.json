@@ -1,0 +1,557 @@
+{
+  "Pulse1": [
+    {
+      "id": 0,
+      "name": "D5",
+      "level": 9,
+      "duty": "25%",
+      "timer": 189,
+      "ctrl": 121
+    },
+    {
+      "id": 1,
+      "name": "Eb5",
+      "level": 7,
+      "duty": "25%",
+      "timer": 179,
+      "ctrl": 119
+    },
+    {
+      "id": 2,
+      "name": "A4",
+      "level": 9,
+      "duty": "25%",
+      "timer": 253,
+      "ctrl": 121
+    },
+    {
+      "id": 3,
+      "name": "C5",
+      "level": 7,
+      "duty": "25%",
+      "timer": 213,
+      "ctrl": 119
+    },
+    {
+      "id": 4,
+      "name": "F4",
+      "level": 5,
+      "duty": "12.5%",
+      "timer": 319,
+      "ctrl": 53
+    },
+    {
+      "id": 5,
+      "name": "F4",
+      "level": 7,
+      "duty": "25%",
+      "timer": 319,
+      "ctrl": 119
+    },
+    {
+      "id": 6,
+      "name": "F5",
+      "level": 9,
+      "duty": "25%",
+      "timer": 159,
+      "ctrl": 121
+    },
+    {
+      "id": 7,
+      "name": "E5",
+      "level": 7,
+      "duty": "25%",
+      "timer": 169,
+      "ctrl": 119
+    },
+    {
+      "id": 8,
+      "name": "C5",
+      "level": 9,
+      "duty": "25%",
+      "timer": 213,
+      "ctrl": 121
+    },
+    {
+      "id": 9,
+      "name": "A4",
+      "level": 7,
+      "duty": "25%",
+      "timer": 253,
+      "ctrl": 119
+    },
+    {
+      "id": 10,
+      "name": "D5",
+      "level": 7,
+      "duty": "25%",
+      "timer": 189,
+      "ctrl": 119
+    },
+    {
+      "id": 11,
+      "name": "A4",
+      "level": 5,
+      "duty": "12.5%",
+      "timer": 253,
+      "ctrl": 53
+    },
+    {
+      "id": 12,
+      "name": "Bb4",
+      "level": 9,
+      "duty": "25%",
+      "timer": 239,
+      "ctrl": 121
+    },
+    {
+      "id": 13,
+      "name": "G5",
+      "level": 9,
+      "duty": "25%",
+      "timer": 142,
+      "ctrl": 121
+    },
+    {
+      "id": 14,
+      "name": "Bb4",
+      "level": 5,
+      "duty": "12.5%",
+      "timer": 239,
+      "ctrl": 53
+    },
+    {
+      "id": 15,
+      "name": "Eb5",
+      "level": 9,
+      "duty": "25%",
+      "timer": 179,
+      "ctrl": 121
+    },
+    {
+      "id": 16,
+      "name": "G4",
+      "level": 5,
+      "duty": "12.5%",
+      "timer": 284,
+      "ctrl": 53
+    },
+    {
+      "id": 17,
+      "name": "Bb4",
+      "level": 7,
+      "duty": "25%",
+      "timer": 239,
+      "ctrl": 119
+    },
+    {
+      "id": 18,
+      "name": "E4",
+      "level": 5,
+      "duty": "12.5%",
+      "timer": 338,
+      "ctrl": 53
+    },
+    {
+      "id": 19,
+      "name": "Db5",
+      "level": 7,
+      "duty": "25%",
+      "timer": 201,
+      "ctrl": 119
+    },
+    {
+      "id": 20,
+      "name": "Gb5",
+      "level": 7,
+      "duty": "25%",
+      "timer": 150,
+      "ctrl": 119
+    },
+    {
+      "id": 21,
+      "name": "F5",
+      "level": 7,
+      "duty": "25%",
+      "timer": 159,
+      "ctrl": 119
+    },
+    {
+      "id": 22,
+      "name": "Ab5",
+      "level": 9,
+      "duty": "25%",
+      "timer": 134,
+      "ctrl": 121
+    },
+    {
+      "id": 23,
+      "name": "Bb3",
+      "level": 5,
+      "duty": "12.5%",
+      "timer": 479,
+      "ctrl": 53
+    },
+    {
+      "id": 24,
+      "name": "G4",
+      "level": 9,
+      "duty": "25%",
+      "timer": 284,
+      "ctrl": 121
+    },
+    {
+      "id": 25,
+      "name": "E5",
+      "level": 9,
+      "duty": "25%",
+      "timer": 169,
+      "ctrl": 121
+    },
+    {
+      "id": 26,
+      "name": "A3",
+      "level": 5,
+      "duty": "12.5%",
+      "timer": 507,
+      "ctrl": 53
+    },
+    {
+      "id": 27,
+      "name": "Db5",
+      "level": 9,
+      "duty": "25%",
+      "timer": 201,
+      "ctrl": 121
+    },
+    {
+      "id": 28,
+      "name": "A5",
+      "level": 9,
+      "duty": "50%",
+      "timer": 126,
+      "ctrl": 185
+    },
+    {
+      "id": 29,
+      "name": "Ab5",
+      "level": 7,
+      "duty": "50%",
+      "timer": 134,
+      "ctrl": 183
+    },
+    {
+      "id": 30,
+      "name": "D6",
+      "level": 7,
+      "duty": "50%",
+      "timer": 94,
+      "ctrl": 183
+    },
+    {
+      "id": 31,
+      "name": "Bb5",
+      "level": 7,
+      "duty": "50%",
+      "timer": 119,
+      "ctrl": 183
+    },
+    {
+      "id": 32,
+      "name": "G5",
+      "level": 9,
+      "duty": "50%",
+      "timer": 142,
+      "ctrl": 185
+    },
+    {
+      "id": 33,
+      "name": "F5",
+      "level": 7,
+      "duty": "50%",
+      "timer": 159,
+      "ctrl": 183
+    },
+    {
+      "id": 34,
+      "name": "C6",
+      "level": 9,
+      "duty": "50%",
+      "timer": 106,
+      "ctrl": 185
+    },
+    {
+      "id": 35,
+      "name": "D5",
+      "level": 9,
+      "duty": "50%",
+      "timer": 189,
+      "ctrl": 185
+    },
+    {
+      "id": 36,
+      "name": "Eb5",
+      "level": 9,
+      "duty": "50%",
+      "timer": 179,
+      "ctrl": 185
+    },
+    {
+      "id": 37,
+      "name": "A4",
+      "level": 7,
+      "duty": "50%",
+      "timer": 253,
+      "ctrl": 183
+    },
+    {
+      "id": 38,
+      "name": "Eb5",
+      "level": 7,
+      "duty": "50%",
+      "timer": 179,
+      "ctrl": 183
+    },
+    {
+      "id": 39,
+      "name": "A4",
+      "level": 9,
+      "duty": "50%",
+      "timer": 253,
+      "ctrl": 185
+    },
+    {
+      "id": 40,
+      "name": "Db4",
+      "level": 5,
+      "duty": "12.5%",
+      "timer": 403,
+      "ctrl": 53
+    },
+    {
+      "id": 41,
+      "name": "E5",
+      "level": 7,
+      "duty": "50%",
+      "timer": 169,
+      "ctrl": 183
+    },
+    {
+      "id": 42,
+      "name": "D4",
+      "level": 5,
+      "duty": "12.5%",
+      "timer": 380,
+      "ctrl": 53
+    },
+    {
+      "id": 43,
+      "name": "A5",
+      "level": 9,
+      "duty": "25%",
+      "timer": 126,
+      "ctrl": 121
+    },
+    {
+      "id": 44,
+      "name": "Ab5",
+      "level": 7,
+      "duty": "25%",
+      "timer": 134,
+      "ctrl": 119
+    },
+    {
+      "id": 45,
+      "name": "Bb5",
+      "level": 9,
+      "duty": "25%",
+      "timer": 119,
+      "ctrl": 121
+    },
+    {
+      "id": 46,
+      "name": "G5",
+      "level": 7,
+      "duty": "25%",
+      "timer": 142,
+      "ctrl": 119
+    },
+    {
+      "id": 47,
+      "name": "D6",
+      "level": 9,
+      "duty": "25%",
+      "timer": 94,
+      "ctrl": 121
+    },
+    {
+      "id": 48,
+      "name": "Eb6",
+      "level": 9,
+      "duty": "25%",
+      "timer": 89,
+      "ctrl": 121
+    },
+    {
+      "id": 49,
+      "name": "Bb5",
+      "level": 7,
+      "duty": "25%",
+      "timer": 119,
+      "ctrl": 119
+    },
+    {
+      "id": 50,
+      "name": "A5",
+      "level": 7,
+      "duty": "25%",
+      "timer": 126,
+      "ctrl": 119
+    }
+  ],
+  "Triangle": [
+    {
+      "id": 0,
+      "name": "D3",
+      "level": 15,
+      "duty": "triangle",
+      "timer": 380
+    },
+    {
+      "id": 1,
+      "name": "A2",
+      "level": 15,
+      "duty": "triangle",
+      "timer": 507
+    },
+    {
+      "id": 2,
+      "name": "C3",
+      "level": 15,
+      "duty": "triangle",
+      "timer": 427
+    },
+    {
+      "id": 3,
+      "name": "E3",
+      "level": 15,
+      "duty": "triangle",
+      "timer": 338
+    },
+    {
+      "id": 4,
+      "name": "G2",
+      "level": 15,
+      "duty": "triangle",
+      "timer": 570
+    },
+    {
+      "id": 5,
+      "name": "F3",
+      "level": 15,
+      "duty": "triangle",
+      "timer": 319
+    },
+    {
+      "id": 6,
+      "name": "Eb3",
+      "level": 15,
+      "duty": "triangle",
+      "timer": 359
+    },
+    {
+      "id": 7,
+      "name": "Bb2",
+      "level": 15,
+      "duty": "triangle",
+      "timer": 479
+    },
+    {
+      "id": 8,
+      "name": "Db3",
+      "level": 15,
+      "duty": "triangle",
+      "timer": 403
+    },
+    {
+      "id": 9,
+      "name": "A3",
+      "level": 15,
+      "duty": "triangle",
+      "timer": 253
+    }
+  ],
+  "Noise": [
+    {
+      "id": 0,
+      "name": "K",
+      "level": 9,
+      "duty": "long",
+      "period_index": 13,
+      "levels": [
+        9,
+        5,
+        3,
+        1,
+        1,
+        1
+      ],
+      "mode": 0
+    },
+    {
+      "id": 1,
+      "name": "h",
+      "level": 4,
+      "duty": "long",
+      "period_index": 2,
+      "levels": [
+        4,
+        1
+      ],
+      "mode": 0
+    },
+    {
+      "id": 2,
+      "name": "S",
+      "level": 8,
+      "duty": "long",
+      "period_index": 6,
+      "levels": [
+        8,
+        5,
+        3,
+        2,
+        1,
+        1
+      ],
+      "mode": 0
+    },
+    {
+      "id": 3,
+      "name": "k",
+      "level": 7,
+      "duty": "long",
+      "period_index": 12,
+      "levels": [
+        7,
+        3,
+        2,
+        1
+      ],
+      "mode": 0
+    },
+    {
+      "id": 4,
+      "name": "s",
+      "level": 5,
+      "duty": "long",
+      "period_index": 7,
+      "levels": [
+        5,
+        2,
+        1
+      ],
+      "mode": 0
+    }
+  ]
+}
