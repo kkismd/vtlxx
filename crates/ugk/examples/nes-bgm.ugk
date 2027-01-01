@@ -1,0 +1,49 @@
+# Pocket Lantern / 作り下ろしのループ。NTSC Pulse 1、各イベント長はフレーム数。
+const events = 32;
+rom pitch = {0, 3, 2, 255, 5, 4, 1, 2, 255, 3, 6, 5, 2, 255, 0, 4, 3, 7, 255, 6, 4, 3, 1, 255, 2, 5, 8, 7, 4, 255, 3, 1};
+rom length = {18, 6, 12, 6, 18, 12, 6, 24, 6, 12, 18, 6, 12, 12, 18, 6, 12, 18, 6, 12, 6, 18, 18, 6, 12, 6, 18, 12, 6, 6, 18, 24};
+rom period_lo = {92, 223, 147, 103, 63, 12, 239, 201, 179};
+rom period_hi = {2, 1, 1, 1, 1, 1, 0, 0, 0};
+byte next_event;
+byte remaining;
+mmio write volume = $4000;
+mmio write sweep = $4001;
+mmio write timer_lo = $4002;
+mmio write timer_hi = $4003;
+mmio write channels = $4015;
+mmio read status = $2002;
+mmio write ctrl = $2000;
+
+nmi entry tick(clobber A,X,Y) {
+  if remaining == 0 {
+    X = next_event;
+    remaining = length[X];
+    Y = pitch[X];
+    volume = $b0;
+    if Y != $ff {
+      timer_lo = period_lo[Y];
+      timer_hi = period_hi[Y];
+      volume = $b8;
+    }
+    next_event++;
+    if next_event == events {
+      next_event = 0;
+    }
+  }
+  remaining--;
+}
+
+proc boot(clobber A,X,Y) {
+  next_event = 0;
+  remaining = 0;
+  volume = $b0;
+  sweep = $08;
+  channels = 1;
+  using A { A = status; }
+  ctrl = $80;
+  X = 0;
+  while X == 0 {
+    call wait_frame;
+  }
+}
+entry boot;

@@ -19,6 +19,18 @@ UG02では独立した Cargo workspace、NMOS 6502 実行ホスト、ソース�
 
 
 
+## 単音BGM「Pocket Lantern」
+
+[サンプルのソース](examples/nes-bgm.ugk) を次のようにビルドし、生成したROMをNTSCのNESエミュレータで開いてください。画面は黒いままで、操作は不要です。Pulse 1で約6.49秒の曲を繰り返します。このサンプルは迷路ゲームから独立しています。
+
+```sh
+# crates/ugk から
+cargo build --release --locked
+target/release/ugk6502 compile examples/nes-bgm.ugk --format nes -o /tmp/pocket-lantern.nes
+```
+
+`pitch` と `length` の同じ位置が1イベントです。音高は `period_lo`/`period_hi` の添字（255は休符）、長さは1～255フレーム。イベント数を変更するときは両表の要素数と `events` もそろえます。[譜面の確認・独立CPUテスト・Mesen録音手順](tests/bgm/README.md) を参照してください。
+
 ## UG04の小サンプル
 
 [表示・入力のソース](examples/ug04.ugk)と[3枚のタイル](examples/ug04.chrtxt)を、正式CLIでカートリッジにします。以下は `crates/ugk` から実行します。
