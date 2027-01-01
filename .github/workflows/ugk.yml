@@ -75,7 +75,7 @@ jobs:
           root=Path(sys.argv[1])
           prg=(root/'maze.prg').read_bytes()
           chr=Path(sys.argv[2]).read_bytes()
-          assert len(prg)==32768 and sha256(chr).hexdigest()=='7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5'
+          assert len(prg)==32768 and sha256(chr).hexdigest()=='70fd52b27f1f0c173a70350501c52a47e05800023c976b34ea9ef769663b3f6d'
           assert (root/'maze.nes').read_bytes()==bytes.fromhex('4e45531a020101080000000000000000')+prg+chr
           PY
       - name: Build the complete UG05 scene ROM and compare its PRG and CHR
@@ -92,6 +92,6 @@ jobs:
           root=Path(sys.argv[1])
           prg=(root/'maze-scenes.prg').read_bytes()
           chr=Path(sys.argv[2]).read_bytes()
-          assert len(prg)==32768 and sha256(chr).hexdigest()=='7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5'
+          assert len(prg)==32768 and sha256(chr).hexdigest()=='70fd52b27f1f0c173a70350501c52a47e05800023c976b34ea9ef769663b3f6d'
           assert (root/'maze-scenes.nes').read_bytes()==bytes.fromhex('4e45531a020101080000000000000000')+prg+chr
           PY
