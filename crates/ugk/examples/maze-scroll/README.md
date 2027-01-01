@@ -1,6 +1,6 @@
 # UG05：横スクロール MAZE WARS
 
-[Tracker #1356](https://github.com/kkismd/vtlxx/issues/1356) の [地形 #1358](https://github.com/kkismd/vtlxx/issues/1358)、[移動 #1359](https://github.com/kkismd/vtlxx/issues/1359)、[ゲーム更新 #1360](https://github.com/kkismd/vtlxx/issues/1360)。正式CLIで生成するPRGで地形・自機と4体のNPC・カメラ・発射・命中・勝敗を試せる。正式版は[場面付き入口 `maze.ugk`](maze.ugk)。[現行計測・C1の再現手順](../../../../docs/validation/issue-1377/README.md)。タイトルからStartで遊び、勝利・敗北後はタイトルへ戻って再プレイできる。
+[Tracker #1356](https://github.com/kkismd/vtlxx/issues/1356) の [地形 #1358](https://github.com/kkismd/vtlxx/issues/1358)、[移動 #1359](https://github.com/kkismd/vtlxx/issues/1359)、[ゲーム更新 #1360](https://github.com/kkismd/vtlxx/issues/1360)。正式CLIで生成するPRGで地形・自機と4体のNPC・カメラ・発射・命中・勝敗を試せる。正式版は[場面付き入口 `maze.ugk`](maze.ugk)。[現行の上段BG HUD版の計測と再現手順](../../../../docs/validation/issue-1387/README.md)。タイトルからStartで遊び、勝利・敗北後はタイトルへ戻って再プレイできる。
 
 - [正式NES ROMの作り方・操作・画面・実測 (#1362)](scenes.md)
 - [即プレイの描画回帰入口 (#1361)](display.md)

@@ -1,0 +1,5 @@
+variant,case,epoch_frame,interval_from_epoch,wall_from_epoch,sample_frame,interval_from_sample,release_nmis,sample_to_tick,world,game,camera,foreground,foreground_nmi,lag_holds,last_ppu,rti,margin,split_v_dot,ticks,samples,total_publications
+C1,right,60,2,30535,61,1,1,438,10147,10204,57,14459,0,0,631,764,1633,-1,1,1,2
+C,right,60,2,30690,61,1,1,438,10147,10204,57,14016,0,0,785,4268,1478,203,1,1,2
+C1,peak,60,2,31077,61,1,1,438,19453,19522,69,26937,0,0,1172,1305,1091,-1,1,1,2
+C,peak,60,3,60882,61,2,1,438,19453,19522,69,27100,4271,1,1199,4268,1066,196,1,1,2

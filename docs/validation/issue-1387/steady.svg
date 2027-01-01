@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="740" height="305" viewBox="0 0 740 305" role="img"><title>Measured steady foreground work and publication interval</title>
+<rect width="740" height="305" fill="#fafbfe"/><g font-family="sans-serif" fill="#1d2940">
+<text x="18" y="30" font-size="19">Steady artificial workload: controller sample to ready</text>
+<text x="18" y="54" font-size="13">CPU cycles, NMI overlap removed. Right edge: actual sample-frame to publication.</text>
+<path d="M170.0 74v166" stroke="#dce1eb"/>
+<text x="170.0" y="256" text-anchor="middle" font-size="12">0</text>
+<path d="M317.05882352941177 74v166" stroke="#dce1eb"/>
+<text x="317.05882352941177" y="256" text-anchor="middle" font-size="12">10k</text>
+<path d="M464.11764705882354 74v166" stroke="#dce1eb"/>
+<text x="464.11764705882354" y="256" text-anchor="middle" font-size="12">20k</text>
+<path d="M611.1764705882354 74v166" stroke="#dce1eb"/>
+<text x="611.1764705882354" y="256" text-anchor="middle" font-size="12">30k</text>
+<text x="18" y="97">right · C1</text>
+<rect x="170" y="82" width="212.63235294117646" height="20" fill="#5577b6"/>
+<text x="389.63235294117646" y="97" font-size="13">14,459</text>
+<text x="685" y="97" font-size="16">1f</text>
+<text x="18" y="136">right · C</text>
+<rect x="170" y="121" width="206.11764705882354" height="20" fill="#176e73"/>
+<text x="383.11764705882354" y="136" font-size="13">14,016</text>
+<text x="685" y="136" font-size="16">1f</text>
+<text x="18" y="175">peak · C1</text>
+<rect x="170" y="160" width="396.13235294117646" height="20" fill="#5577b6"/>
+<text x="573.1323529411765" y="175" font-size="13">26,937</text>
+<text x="685" y="175" font-size="16">1f</text>
+<text x="18" y="214">peak · C</text>
+<rect x="170" y="199" width="398.52941176470586" height="20" fill="#176e73"/>
+<text x="575.5294117647059" y="214" font-size="13">27,100</text>
+<text x="685" y="214" font-size="16">2f</text>
+<text x="18" y="286" font-size="13">Measured at a common verified playfield epoch, not the initial show and not natural gameplay.</text></g></svg>

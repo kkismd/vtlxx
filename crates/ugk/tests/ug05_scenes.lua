@@ -46,7 +46,7 @@ local function static_bus()
  end
 end
 local function palette()
- for i=0,31 do eq(emu.read(0x3f00+i,M.nesPpuMemory),({15,1,33,48})[1+i%4],'palette') end
+ for i=0,31 do eq(emu.read(0x3f00+i,M.nesPpuMemory),real() and i==5 and 15 or ({15,1,33,48})[1+i%4],'palette') end
 end
 local function input()
  if real() then
@@ -118,7 +118,7 @@ hook('write',0x4000,0x4007,function(a,v)
  elseif scene==0 then initAPU[a]=v
  elseif a==0x4006 or a==0x4007 then
   assert(real() and activeTick,'effect outside tick');events[#events+1]={a,v}
- else eq(a,0x4003,'channel length');eq(v,0,'pulse length');eq(mask,0,'length during blank');assert(blankWrites>=4000,'pulse before play is prepared') end
+ else eq(a,0x4003,'channel length');eq(v,0,'pulse length');eq(mask,0,'length during blank');assert(blankWrites==3960,'pulse before play is prepared') end
 end)
 local channel=nil
 hook('write',0x4015,0x4015,function(_,v) assert(not inside);channel=v end)
@@ -154,8 +154,8 @@ hook('write',0x386,0x386,function(_,v)
  else
   assert(pending and inside,'consumed without ready')
   n=n+1;tot=tot+1;last=records()[n+1];assert(last,'extra tick')
-  state(last,'game state');local window=view(last[1],last[2],true)
-  eq(writes,oldwin==window and 0 or 60,'stripe size');eq(dma,1,'DMA per publication')
+  state(last,'game state');local window=view(last[1],last[2],true,last[6])
+  eq(writes,(oldwin==window and 0 or 56)+((last[5]&52)~=0 and 7 or 0),'stripe size');eq(dma,1,'DMA per publication')
   if window~=oldwin then swap=swap+1 end;oldwin=window
   writes=0;dma=0;pending=false;consumed=true
  end
@@ -170,8 +170,8 @@ hook('write',0x2005,0x2007,function(a)
   assert(not enabled,'foreground PPU without ownership')
   if a==0x2007 then blankWrites=blankWrites+1 end
  else
-  assert(inside and pending,'unpublished PPU')
-  local z=emu.getState();local y,d=z['ppu.scanline'],z['ppu.cycle'];assert(y>=241 and y<=260,'outside VBlank')
+  assert(inside,'foreground PPU while enabled');if a==0x2007 then assert(pending,'unpublished PPU') end
+  local z=emu.getState();local y,d=z['ppu.scanline'],z['ppu.cycle'];if y==15 then assert(a==0x2005 and d<257,'invalid split');return end;assert(y>=241 and y<=260,'outside VBlank')
   margin=math.min(margin,((261-y)*341+1-d)//3);lastio=now()
   if a==0x2007 then writes=writes+1 end
  end
@@ -184,7 +184,8 @@ hook('write',0x2001,0x2001,function(_,v)
  if finished then return end
  if v==0 then
   if mask~=0 then
-   assert(not inside and not pending,'blank during publication')
+   if real() then assert(pictures.final,'last play frame hidden') end
+   assert(inside and not pending,'blank during publication')
    local z=emu.getState();assert(z['ppu.scanline']>=241 and z['ppu.scanline']<=260,'blank outside VBlank')
    if real() then eq(n,#rec-1,'final game tick');assert(pictures.final,'last play frame hidden')
    else assert(polls>=7 and lastpad==(scene==1 and startseed or scene==4 and restartseed or 8),'Start release/press') end
@@ -203,7 +204,7 @@ hook('write',0x2001,0x2001,function(_,v)
   eq(z['ppu.xScroll'],0,'scene scroll');eq(z['ppu.writeToggle'],false,'scene latch')
   eq(z['ppu.tmpVideoRamAddr'],0,'scene coarse scroll')
   if real() then
-   last=records()[1];state(last,'initial state');view(0,last[2],true)
+   last=records()[1];state(last,'initial state');view(0,last[2],true,last[6])
   else static_bus();if scene>=3 then state(rec[#rec],'frozen game') end end
   blankCycles[#blankCycles+1]=now()-lastBlank
  end
@@ -216,15 +217,15 @@ emu.addEventCallback(function()
   if scene>=3 then state(rec[#rec],'frozen game') end
   static_bus();picture(scene==1 and 'title' or scene==4 and 'returned' or term==1 and 'clear' or 'over')
  elseif n==0 or n==1 then
-  pixels(last[1],last[2],true,nil)
+  pixels(last[1],last[2],true,last[6])
   if n==0 then firstFrameComplete=true else assert(firstFrameComplete,'initial play frame hidden') end
   picture((scene==2 and 'start' or 'restart')..n)
   if n==1 and scene==2 and term==2 then picture('play') end
  elseif scene==2 and (n==377 or n==#rec-1) then
-  pixels(last[1],last[2],true,nil)
+  pixels(last[1],last[2],true,last[6])
   if n==#rec-1 then picture('final') elseif n==(term==1 and 377 or 1) then picture('play') end
  elseif scene==5 and n==6 then
-  pixels(last[1],last[2],true,nil);picture('replay')
+  pixels(last[1],last[2],true,last[6]);picture('replay')
   eq(swap,term==1 and (forcedRight and 13 or 12) or 0,'natural stripe exchanges')
   local stats={}
   for _,series in ipairs({natural,second}) do

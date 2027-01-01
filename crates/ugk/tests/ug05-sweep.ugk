@@ -1,10 +1,10 @@
 #@import "display.ugk"
-# Test-only driver. No instrumentation is linked into play.ugk.
-# Camera changes and crowd data are fixture-owned; no foreground sample_pad call.
+# Artificial display-only driver. Game model does not consume injected states.
 byte marker;
 byte down;
 byte count;
 byte i;
+
 proc submit(clobber A,X,Y) {
   call stage_scroll;
   call stage_objects;
@@ -20,6 +20,7 @@ proc submit(clobber A,X,Y) {
   ready = 1;
   while ready != 0 { call wait_frame; }
 }
+
 proc crowd(clobber A,X,Y) {
   word xx;
   X = 0;
@@ -28,9 +29,8 @@ proc crowd(clobber A,X,Y) {
     xx = widen(i);
     xx = xx << 4;
     pos_x[X] = xx;
-    pos_y[X] = 223;
-    active[X] = 0;
-    if X < count { active[X] = 1; }
+    pos_y[X] = 0;
+    active[X] = 1;
     X++;
   } while X < 5;
   X = 0;
@@ -41,13 +41,14 @@ proc crowd(clobber A,X,Y) {
     shot_x[X] = xx;
     xx = xx + 96;
     shot_x[X] = xx;
-    shot_y[X] = 223;
+    shot_y[X] = 0;
     shot_live[X] = 0;
-    if count == 13 { shot_live[X] = 1; }
+    if X < count { shot_live[X] = 1; }
     X++;
   } while X < 8;
   call submit;
 }
+
 proc sweep(clobber A,X,Y) {
   call init_display;
   call wait_frame;
@@ -56,9 +57,9 @@ proc sweep(clobber A,X,Y) {
   while camera_x < 480 { camera_x = camera_x + 1; call submit; }
   down = 1;
   while camera_x != 0 { camera_x = camera_x - 1; call submit; }
-  count = 1; call crowd;
-  count = 2; call crowd;
-  count = 13; call crowd;
+  count = 3; call crowd;
+  count = 4; call crowd;
+  count = 8; call crowd;
   do { call wait_frame; } while ready == 0;
 }
 entry sweep;

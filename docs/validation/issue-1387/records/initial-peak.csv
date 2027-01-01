@@ -1,0 +1,2 @@
+mode,ordinal,pad,camera,window,interval,wall,world,game,project,fg,nmi_lastppu,nmi_rti,vblank,nmi_cycles_during_fg,frames_from_tick_start,cycles_tick_start_to_lastppu,rti_since_sample,sample_to_ready
+peak,1,128,128,1,1,30384,19453,19522,69,26670,1199,4268,1065,0,1,29939,33432,27100

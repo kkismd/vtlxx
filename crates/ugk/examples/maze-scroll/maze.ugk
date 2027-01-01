@@ -46,9 +46,10 @@ proc effect(clobber A) {
 # Called only after the previous publication was consumed. Keep that frame
 # visible until the *next* VBlank before the foreground takes both PPU ports.
 proc blank(clobber A) {
-  call wait_frame;
-  mask = 0;
-  ctrl = 0;
+  blank_ack = 0;
+  blank_request = 1;
+  while blank_ack == 0 { }
+  blank_request = 0;
 }
 
 proc get_start(clobber A,X) {
@@ -90,6 +91,9 @@ proc static_screen(in X; clobber A,X,Y) {
   word rest;
   byte digit;
   scene = X;
+  play_scene = 0;
+  blank_request = 0;
+  blank_ack = 0;
   if scene == 0 { channels = 0; } else { channels = 2; }
   call clear_screen;
   call hide_objects;
@@ -148,6 +152,7 @@ proc maze(clobber A,X,Y) {
       call effect;
       call stage_scroll;
       call stage_objects;
+      hud_dirty = 0;
       changed = events & 52;
       if changed != 0 { call stage_hud; }
       ready = 1;

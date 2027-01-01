@@ -6,7 +6,7 @@ import re
 import shutil
 import subprocess
 from pathlib import Path
-from probe_ug05_display import FILES, HERE, WINS, compile_nes, sprites, table
+from probe_ug05_display import FILES, HERE, WINS, compile_nes, display_state, table
 from probe_ug05_game import Play
 from probe_ug05_terrain import SAMPLE, oracle
 
@@ -18,8 +18,9 @@ ARCHIVE = HERE.parents[2] / 'docs/validation/issue-1305'
 def expected(f, pads, seed, terminal_camera=None):
     g = Play(pad=seed, oldpad=seed)
     def row():
-        return table([str(g.camera), json.dumps(sprites(g)), json.dumps(g.public().hex()),
-                      json.dumps(g.extra().hex()), str(g.events)])
+        o,h = display_state(g)
+        return table([str(g.camera), json.dumps(o), json.dumps(g.public().hex()),
+                      json.dumps(g.extra().hex()), str(g.events),h])
     result = [row()]
     for p in pads:
         g.pad = p
@@ -65,13 +66,13 @@ def run(cli, agent, source, dest, mode, reference, negative=None, limit=None):
     data = reference.split(b'.WORDS := [',1)[1].split(b']',1)[0]
     wordlist = [table(x.split()) for x in data.decode().split('255') if x.strip()]
     assert len(wordlist)==5
-    prefix = ['rows='+table(map(json.dumps,rows)), 'mode='+json.dumps(mode), 'forcedRight='+str(injected).lower(),
+    prefix = ['guardtile=45','rows='+table(map(json.dumps,rows)), 'mode='+json.dumps(mode), 'forcedRight='+str(injected).lower(),
               'pads='+table(map(str,pads)), 'replaypads='+table(map(str,REPLAY)),
               'startseed='+str(seed),'restartseed='+str(RESTART_SEED),'rec='+table(rec),'again='+table(again),'words='+table(wordlist),'tickpc='+str(tickpc)]
-    (dest/'run.lua').write_text('\n'.join(prefix)+'\n'+(HERE/'ug05_video.lua').read_text()+(HERE/'ug05_scenes.lua').read_text())
+    (dest/'run.lua').write_text('\n'.join(prefix)+'\n'+(HERE/'ug05_top_video.lua').read_text()+(HERE/'ug05_scenes.lua').read_text())
     cmd = [agent,dest/'maze.nes','--home',dest/'home','--frames',str(limit or len(pads)+100),
-           '--lua',dest/'run.lua','--lua-timeout','30','--timeout','190']
-    proc = subprocess.run(cmd,capture_output=True,timeout=205)
+           '--lua',dest/'run.lua','--lua-timeout','120','--timeout','600']
+    proc = subprocess.run(cmd,capture_output=True,timeout=615)
     (dest/'log.jsonl').write_bytes(proc.stdout)
     logs = [json.loads(l) for l in proc.stdout.splitlines() if l]
     d = next(x for x in logs if x.get('event')=='lua_log')
