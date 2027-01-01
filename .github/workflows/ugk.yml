@@ -51,6 +51,8 @@ jobs:
           "$RUNNER_TEMP/ug05-python/bin/pip" install py65==1.2.0
           image=$(find target/debug/build -name compiler.bin -print -quit)
           "$RUNNER_TEMP/ug05-python/bin/python" tests/probe_ug05_terrain.py target/debug/ugk6502 "$image" "$RUNNER_TEMP/terrain-reference.vtl"
+      - name: Check the standalone Pulse 1 sample on the independent NMOS CPU
+        run: '"$RUNNER_TEMP/ug05-python/bin/python" tests/bgm/probe.py target/debug/ugk6502'
       - name: Check UG05 movement, actors and camera on the independent NMOS CPU
         run: |
           image=$(find target/debug/build -name compiler.bin -print -quit)
