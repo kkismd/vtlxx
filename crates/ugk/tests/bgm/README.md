@@ -59,3 +59,21 @@ python3 tests/bgm/metrics.py "$image" "$OUT/demo/out.prg"
 | 最終イベント開始・先頭へ戻す | 91 | 175 |
 
 この例は描画を行わない。割込み進入前のハードウェア動作は計測外で、表はゲームのVBlank余裕を示さない。ユーザーPRG 204 B（譜面・周期82＋コード122）、RAM 2 B、ユーザーZP 0 B、ターゲットスタック最大12 B。コンパイラは別CPUの計測で6,065 B・451,590 cycles・最大スタック10 B。実機・PAL・Windowsネイティブ・全割込み位相・人間の聴感は未検証。
+
+## 固定条件での再現ハッシュ
+
+基準は #1385 の main `a510c74aa9c91fccaecffe899f7ae7f2a93f85b5`（tree `4f38b4af4d38aec4def328f0dca4ed57afde3467`）。Linux x86-64、Rust/Cargo 1.101.0、cc65 commit `555282497c3ecf8b313d87d5973093af19c35bd5` の正式CLIでビルドした。録音は Mesen Agent v0.1.0（core 2.1.1、実行ファイルSHA-256 `95bcda9d4ff6428937183093386d993649c2d740273871ced78217d3d8f234d0`）、新規設定、NTSC、48 kHz stereo 16 bit PCMを使用。独立CPU検査はpy65 1.2.0、PCM検査・試聴用WAV作成はNumPy 2.3.5。
+
+上記の再現手順で生成した次の3ファイルは #1385 の確定成果物と全バイト一致した。
+
+| 生成物（`$OUT` 以下） | バイト数 | SHA-256 |
+| --- | ---: | --- |
+| `demo/out.prg` | 32,768 | `2059dc9455afe13729702e97348bb6627ba53dd58b7d5b44aec6402ce900078f` |
+| `demo/out.nes` | 40,976 | `2d2be9986d613f16cc7ce7be9a3054b4d41c37ff95a48e27e123ab6fab8a0f74` |
+| `pocket-lantern.wav` | 2,491,940 | `591122b2836b4cd02e54b650bbf302c56a21ed7b103ef0d2c22243dc548b5ac4` |
+
+```sh
+sha256sum "$OUT/demo/out.prg" "$OUT/demo/out.nes" "$OUT/pocket-lantern.wav"
+```
+
+別の譜面・ビルド条件・エミュレータのバージョンや音量設定でのハッシュ一致を保証するものではない。
