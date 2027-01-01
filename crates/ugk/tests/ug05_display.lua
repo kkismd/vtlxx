@@ -1,3 +1,4 @@
+local lastH=initialHud
 local n=0;local pending=false;local enabled=false;local inNmi=false
 local held,delay=0,0
 local history={};local pictured={};local lastOam=nil;local lastC=0
@@ -11,9 +12,11 @@ emu.addEventCallback(function()
  local v={}; for i,k in ipairs(names) do v[k]=(pad & (1<<(i-1)))~=0 end
  emu.setInput(v,0)
 end,emu.eventType.inputPolled)
+local valid
 hook('exec',0x8120,0x8120,function() nstart=now();inNmi=true end)
 hook('exec',0x814e,0x814e,function()
  if consumed then
+  valid(records[n]);pending=false
   local z=emu.getState()
   local int=prevF and frame()-prevF or 1; prevF=frame()
   if natural then eq(int,1,'natural interval') end
@@ -25,7 +28,7 @@ hook('exec',0x814e,0x814e,function()
   consumed=nil
  elseif delay==1 then
   eq(writes,0,'held VRAM');eq(dmas,0,'held DMA')
-  view(lastC,lastOam,false);held=held+1
+  view(lastC,lastOam,false,lastH);held=held+1
  end
  inNmi=false
 end)
@@ -57,14 +60,15 @@ end)
 hook('write',0x2000,0x2000,function(_,v)
  if not enabled and v==128 then
   boot=now();enabled=true;eq(initdma,1,'startup DMA')
-  for i=0,31 do eq(emu.read(0x3f00+i,M.nesPpuMemory),({15,1,33,48})[1+i%4],'palette') end
-  lastOam=initial;view(0,initial,true);writes=0
+  for i=0,31 do eq(emu.read(0x3f00+i,M.nesPpuMemory),i==5 and 15 or ({15,1,33,48})[1+i%4],'palette') end
+  lastOam=initial;view(0,initial,true,initialHud);writes=0
  end
 end)
 hook('write',0x2005,0x2007,function(a)
  if not enabled then return end
- assert(inNmi and pending,'unpublished PPU write')
+ assert(inNmi,'foreground PPU write');if a==0x2007 then assert(pending,'unpublished PPU write') end
  local z=emu.getState();local y,d=z['ppu.scanline'],z['ppu.cycle']
+ if y==15 then assert(a==0x2005 and d<257,'invalid split');return end
  assert(y>=241 and y<=260,'outside VBlank')
  lastio=now();minBlank=math.min(minBlank,((261-y)*341+1-d)//3)
  if a==0x2007 then writes=writes+1 end
@@ -82,18 +86,19 @@ if natural then
  hook('exec',tickpc,tickpc,function() tickstart=now() end)
  hook('exec',tickpc+3,tickpc+3,function() gameCost=now()-tickstart end)
 end
-local function valid(r)
+valid=function(r)
  local c=r[1];local o=r[2]
  if natural then
-  for _,b in ipairs({{0x306,r[3]},{0x348,r[4]}}) do
+  for _,b in ipairs({{0x306,r[4]},{0x348,r[5]}}) do
    for i=0,#b[2]//2-1 do eq(rd(b[1]+i),hex(b[2],i),'game state '..i) end
   end
  end
- local l=view(c,o,true)
+ local l=view(c,o,true,r[3])
+ local z=emu.getState();eq(z['ppu.tmpVideoRamAddr'],1024*(c//256)+(c%256)//8,'nametable/coarse scroll');eq(z['ppu.xScroll'],c%8,'fine scroll')
  eq(rd(0x388),l,'committed window');eq(rd(0x38a),c%256,'scroll payload')
- eq(writes,l==lastL and 0 or 60,'column writes');eq(dmas,1,'exactly one DMA')
+ eq(writes,(l==lastL and 0 or 56)+((not natural or (r[6]&52)~=0) and 7 or 0),'column writes');eq(dmas,1,'exactly one DMA')
  if l~=lastL then swaps=swaps+1 end
- lastL=l;lastC=c;lastOam=o;dmas=0;writes=0
+ lastH=r[3];lastL=l;lastC=c;lastOam=o;dmas=0;writes=0
 end
 hook('write',0x386,0x386,function(_,v)
  if not enabled then return end
@@ -103,16 +108,16 @@ hook('write',0x386,0x386,function(_,v)
   pending=true;fore=now()-foregroundStart
  else
   assert(pending and inNmi,'consume without ready');n=n+1
-  assert(records[n],'extra publication');valid(records[n]);pending=false;consumed=n
+  assert(records[n],'extra publication');consumed=n
  end
 end)
 -- The frame which has just been drawn used the last committed payload.
 emu.addEventCallback(function()
  if not enabled or not lastOam then return end
  if selected[n] and not pictured[n] then
-  pixels(lastC,lastOam,true,occupation and occupation[n]);pictured[n]=true
+  pixels(lastC,lastOam,true,lastH);pictured[n]=true
  end
- if delay==1 then pixels(lastC,lastOam,true,nil) end
+ if delay==1 then pixels(lastC,lastOam,true,lastH) end
 end,emu.eventType.endFrame)
 if marker then hook('write',marker,marker,function(_,v)
  if v==1 then assert(not pending);delay=1;held=0

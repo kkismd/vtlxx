@@ -11,7 +11,14 @@ byte stripe;
 byte column_id;
 byte nt_high;
 byte nt_low;
-byte column_tiles[30];
+byte column_tiles[28];
+byte hud_dirty;
+byte hud_tiles[7];
+byte committed_low;
+byte committed_ctrl;
+byte play_scene;
+byte blank_request;
+byte blank_ack;
 rom palette = {$0f,$01,$21,$30,$0f,$01,$21,$30,$0f,$01,$21,$30,$0f,$01,$21,$30,
   $0f,$01,$21,$30,$0f,$01,$21,$30,$0f,$01,$21,$30,$0f,$01,$21,$30};
 mmio write ctrl = $2000;
@@ -43,12 +50,11 @@ proc build_column(clobber A,X,Y) {
     row = X;
     world_y = world_y + 16;
   } while row < 28;
-  column_tiles[28] = 0;
-  column_tiles[29] = 0;
   nt_high = column_id & 16;
   if nt_high == 0 { nt_high = $20; } else { nt_high = $24; }
   nt_low = column_id & 15;
   nt_low = nt_low << 1;
+  nt_low = nt_low + $40;
 }
 
 proc stage_scroll(clobber A,X,Y) {
@@ -82,7 +88,7 @@ proc stage_objects(clobber A,X,Y) {
     if id < 5 {
       visible = active[X];
       sx = pos_x[X];
-      sy = pos_y[X] - 1;
+      sy = pos_y[X] + 15;
       pattern = facing[X] + 3;
       if id == 1 { pattern = pattern + 4; }
       if id >= 2 { pattern = pattern + 8; }
@@ -91,13 +97,14 @@ proc stage_objects(clobber A,X,Y) {
       X = si;
       visible = shot_live[X];
       sx = shot_x[X];
-      sy = shot_y[X] - 1;
+      sy = shot_y[X] + 15;
       pattern = 15;
     }
     # Unsigned world coordinates are both in 0..735. Only 0..255 is visible.
     sx = sx - camera_x;
     if sx > 255 { visible = 0; }
-    si = id << 2;
+    si = id + 1;
+    si = si << 2;
     X = si;
     if visible == 0 {
       sprites[X] = $ff; X++;
@@ -114,46 +121,27 @@ proc stage_objects(clobber A,X,Y) {
   } while id < 13;
 }
 
-rom hud_x = {16,24,32,40,48,80,104};
 proc stage_hud(clobber A,X) {
   word count;
-  byte digits[7];
-  byte i;
-  byte j;
   byte dx;
   count = points;
-  digits[0] = 16;
-  while count >= 10000 { count = count - 10000; digits[0]++; }
-  digits[1] = 16;
-  while count >= 1000 { count = count - 1000; digits[1]++; }
-  digits[2] = 16;
-  while count >= 100 { count = count - 100; digits[2]++; }
-  digits[3] = 16;
-  while count >= 10 { count = count - 10; digits[3]++; }
+  hud_tiles[0] = 46;
+  while count >= 10000 { count = count - 10000; hud_tiles[0]++; }
+  hud_tiles[1] = 46;
+  while count >= 1000 { count = count - 1000; hud_tiles[1]++; }
+  hud_tiles[2] = 46;
+  while count >= 100 { count = count - 100; hud_tiles[2]++; }
+  hud_tiles[3] = 46;
+  while count >= 10 { count = count - 10; hud_tiles[3]++; }
   dx = lo(count);
-  digits[4] = dx + 16;
-  digits[5] = 16;
+  hud_tiles[4] = dx + 46;
+  hud_tiles[5] = 46;
   X = 2;
-  do { if active[X] != 0 { digits[5]++; } X++; } while X < 5;
-  digits[6] = 29;
-  if phase == 1 { digits[6] = 32; }
-  if phase == 2 { digits[6] = 34; }
-  i = 0;
-  j = 52;
-  dx = 16;
-  do {
-    X = j;
-    sprites[X] = 223; X++;
-    j = X;
-    X = i;
-    dx = hud_x[X];
-    using A { A = digits[X]; X = j; sprites[X] = A; }
-    X++;
-    sprites[X] = 0; X++;
-    sprites[X] = dx; X++;
-    j = X;
-    i++;
-  } while i < 7;
+  do { if active[X] != 0 { hud_tiles[5]++; } X++; } while X < 5;
+  hud_tiles[6] = 56;
+  if phase == 1 { hud_tiles[6] = 57; }
+  if phase == 2 { hud_tiles[6] = 58; }
+  hud_dirty = 1;
 }
 
 # The foreground owns these ports only while rendering and NMI are disabled.
@@ -197,25 +185,50 @@ proc show_screen(in X; clobber A) {
 proc prepare_play(clobber A,X,Y) {
   ready = 0;
   window = 0;
+  committed_low = 0;
+  committed_ctrl = $80;
+  play_scene = 1;
+  blank_request = 0;
+  blank_ack = 0;
   call restart_game;
   call clear_screen;
+  # PPU/NMI off. Row 1 is solid only on its last scanline, black in palette 1.
+  addr = $3f; addr = 5; data = $0f;
+  addr = $20; addr = $20;
+  X = 32; do { data = 45; X--; } while X != 0;
+  addr = $24; addr = $20;
+  X = 32; do { data = 45; X--; } while X != 0;
+  addr = $23; addr = $c0;
+  X = 8; do { data = 5; X--; } while X != 0;
+  addr = $27; addr = $c0;
+  X = 8; do { data = 5; X--; } while X != 0;
   ctrl = 4;
   column_id = 0;
   do {
     call build_column;
     addr = nt_high; addr = nt_low;
     X = 0;
-    do { data = column_tiles[X]; X++; } while X < 30;
+    do { data = column_tiles[X]; X++; } while X < 28;
     addr = nt_high;
     X = nt_low; X++; addr = X;
     X = 0;
-    do { data = column_tiles[X]; X++; } while X < 30;
+    do { data = column_tiles[X]; X++; } while X < 28;
     column_id++;
   } while column_id < 32;
   call hide_objects;
+  sprites[0] = 14;
+  sprites[1] = 15;
+  sprites[2] = $20;
+  sprites[3] = 64;
   call stage_scroll;
   call stage_objects;
   call stage_hud;
+  ctrl = 0;
+  addr = $20; addr = $22;
+  X = 0; do { data = hud_tiles[X]; X++; } while X < 5;
+  addr = $20; addr = $2a; data = hud_tiles[5];
+  addr = $20; addr = $2d; data = hud_tiles[6];
+  hud_dirty = 0;
 }
 
 proc init_display(clobber A,X,Y) {
@@ -271,16 +284,21 @@ nmi proc transfer_column(clobber A) {
   data = column_tiles[25];
   data = column_tiles[26];
   data = column_tiles[27];
-  data = column_tiles[28];
-  data = column_tiles[29];
 }
 
 nmi proc publish(clobber A,X) {
   byte v;
+  if blank_request != 0 {
+    mask = 0;
+    ctrl = 0;
+    blank_ack = 1;
+    return;
+  }
+  if play_scene == 0 { return; }
+  v = status;
   if ready == 1 {
     oaddr = 0;
     dma = 2;
-    v = status;
     if stripe == 1 {
       ctrl = $84;
       addr = nt_high; addr = nt_low;
@@ -289,10 +307,42 @@ nmi proc publish(clobber A,X) {
       X = nt_low; X++; addr = X;
       call transfer_column;
     }
-    ctrl = scroll_ctrl;
-    scroll = scroll_low;
-    scroll = 0;
+    if hud_dirty != 0 {
+      ctrl = $80;
+      addr = $20; addr = $22;
+      data = hud_tiles[0];
+      data = hud_tiles[1];
+      data = hud_tiles[2];
+      data = hud_tiles[3];
+      data = hud_tiles[4];
+      addr = $20; addr = $2a; data = hud_tiles[5];
+      addr = $20; addr = $2d; data = hud_tiles[6];
+    }
+    committed_ctrl = scroll_ctrl;
+    committed_low = scroll_low;
     window = next_window;
     ready = 0;
+  }
+  ctrl = $80;
+  scroll = 0;
+  scroll = 0;
+  # Ignore last frame's hit until the pre-render scanline clears it.
+  X = 255;
+  using A {
+    A = status; A = A & 64;
+    while A != 0 {
+      X--; if X == 0 { return; }
+      A = status; A = A & 64;
+    }
+    # Wait for this frame's marker; on timeout leave the HUD scroll alone.
+    X = 255;
+    A = status; A = A & 64;
+    while A == 0 {
+      X--; if X == 0 { return; }
+      A = status; A = A & 64;
+    }
+    A = committed_ctrl; ctrl = A;
+    A = committed_low; scroll = A;
+    A = 0; scroll = A;
   }
 }

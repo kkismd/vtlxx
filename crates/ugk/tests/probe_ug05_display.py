@@ -14,7 +14,7 @@ from probe_ug05_terrain import SAMPLE, oracle
 HERE = Path(__file__).resolve().parent
 CHR = SAMPLE / 'maze-scroll.chr'
 FILES = ['terrain.ugk', 'movement.ugk', 'game.ugk', 'renderer.ugk', 'display.ugk', 'play.ugk']
-CHRSHA = '7c04a93f2e5b592c20ce3bf403e88515ae2d6d2fb3476666be476d274513e3d5'
+CHRSHA = '70fd52b27f1f0c173a70350501c52a47e05800023c976b34ea9ef769663b3f6d'
 WINS = [16]*16+[128+int(i%31==0) for i in range(16,400)]+[64+int(i%31==0) for i in range(400,427)]
 
 
@@ -31,6 +31,19 @@ def sprites(g):
     return o.hex()
 
 
+def display_state(g):
+    """Project independent game coordinates; legacy sprites() remains the C1 oracle."""
+    old = bytes.fromhex(sprites(g))
+    oam = bytearray([255] * 256)
+    oam[:4] = bytes([14, 15, 32, 64])
+    for i in range(13):
+        obj = old[i*4:i*4+4]
+        if obj != bytes([255])*4:  # old Y wraps to 255 at world Y=0; the object can still be live
+            oam[(i+1)*4:(i+2)*4] = bytes([(obj[0]+16) & 255, *obj[1:]])
+    hud = [46 + int(v) for v in f'{g.score:05d}'] + [46 + len(g.enemies()), 56+g.phase]
+    return oam.hex(), table(map(str, hud))
+
+
 def table(v):
     return '{'+','.join(v)+'}'
 
@@ -40,15 +53,16 @@ def trace(f,mode):
     pads = WINS if mode=='win' else [128]*233
     rec = []
     if mode=='sweep':
+        def record():
+            o,h = display_state(g)
+            return table([str(g.camera),json.dumps(o),h])
         for c in [*range(481),*range(479,-1,-1)]:
             g.camera = c
-            rec.append(table([str(c),json.dumps(sprites(g))]))
-        for count in [1,2,13]:
-            for i,a in enumerate(g.actors):
-                a.x,a.y,a.live=i*16,223,int(i<count)
-            for i,a in enumerate(g.shots):
-                a.x,a.y,a.live=i*16+96,223,int(count==13)
-            rec.append(table(['0',json.dumps(sprites(g))]))
+            rec.append(record())
+        for count in [3,4,8]:
+            for i,a in enumerate(g.actors): a.x,a.y,a.live=i*16,0,1
+            for i,a in enumerate(g.shots): a.x,a.y,a.live=96+i*16,0,int(i<count)
+            rec.append(record())
         return rec,None
     ledger = HERE.parents[2]/'docs/validation/issue-1305'/f'{mode}.csv'
     cameras = [int(r['camera']) for r in csv.DictReader(ledger.read_text().splitlines()) if r['game']=='1']
@@ -57,7 +71,8 @@ def trace(f,mode):
         g.pad=p
         g.tick(f)
         assert g.camera==cameras[i]
-        rec.append(table([str(g.camera),*(json.dumps(s) for s in (sprites(g),g.public().hex(),g.extra().hex()))]))
+        o,h = display_state(g)
+        rec.append(table([str(g.camera),json.dumps(o),h,json.dumps(g.public().hex()),json.dumps(g.extra().hex()),str(g.events)]))
     assert (g.phase,g.score)==((1,300) if mode=='win' else (2,0))
     return rec,pads
 
@@ -95,17 +110,17 @@ def observe(cli,agent,src,mode,f,run,frames=None,negative=None,copyrom=None):
     rows=[''.join('1' if (x,y) in f else '0' for x in range(46)) for y in range(14)]
     k=({'win':[1,247,248,249,375,376,377,424,425,427],'loss':[233],'sweep':[481,962,963,964]})[mode]
     prefix='\n'.join(['rows='+table(map(json.dumps,rows)), 'records='+table(rec),
-        'initial='+json.dumps(sprites(Play())), 'label='+json.dumps(mode),
+        'initial='+json.dumps(display_state(Play())[0]), 'initialHud='+display_state(Play())[1], 'guardtile=45', 'label='+json.dumps(mode),
         'natural='+('false' if mode=='sweep' else 'true'),
         'pads='+(table(map(str,pads)) if pads else 'nil'),
         'tickpc='+str(sites[-1] if mode!='sweep' else 0),
         'marker='+('nil' if mode!='sweep' else str(marker)),
         'selected={'+','.join(f'[{i}]=true' for i in k)+'}',
         'occupation='+('nil' if mode!='sweep' else '{[962]=8,[963]=9,[964]=20}')])
-    script.write_text(prefix+'\n'+(HERE/'ug05_video.lua').read_text()+'\n'+(HERE/'ug05_display.lua').read_text())
+    script.write_text(prefix+'\n'+(HERE/'ug05_top_video.lua').read_text()+'\n'+(HERE/'ug05_display.lua').read_text())
     cmd=[agent,rom,'--home',run/'home','--frames',str(frames or len(rec)+35),
-        '--lua',script,'--lua-timeout','25','--timeout','190','--screenshot',run/'screen.png']
-    proc=subprocess.run(cmd,capture_output=True,timeout=205)
+        '--lua',script,'--lua-timeout','120','--timeout','600','--screenshot',run/'screen.png']
+    proc=subprocess.run(cmd,capture_output=True,timeout=615)
     (run/'stdout.jsonl').write_bytes(proc.stdout)
     (run/'stderr.log').write_bytes(proc.stderr)
     events=[json.loads(line) for line in proc.stdout.splitlines() if line]
@@ -143,10 +158,10 @@ def main():
         ('missing-stripe','if stripe == 1 {','if stripe == 2 {','CIRAM tile'),
         ('wrong-NT','scroll_ctrl = hi(camera_x);','scroll_ctrl = 0;','nametable/coarse scroll'),
         ('hidden-wrap','if sx > 255 { visible = 0; }','if sx > 65535 { visible = 0; }','shadow OAM'),
-        ('HUD-crop','sprites[X] = 223;','sprites[X] = 231;','shadow OAM'),
+        ('HUD-on-wrong-row','addr = $20; addr = $22;', 'addr = $20; addr = $02;', 'CIRAM tile'),
         ('input-order','bits = bits >> 1;','bits = bits << 1;','pad bit order'),
         ('unpublished-DMA','if ready == 1 {','if ready == 0 {','unpublished DMA')]:
-        assert base.count(old)==1
+        assert base.count(old)==(2 if tag=='HUD-on-wrong-row' else 1)
         file.write_text(base.replace(old,new))
         observe(cli,agent,sources/'play.ugk','win',f,out/tag,frames=409 if tag=='wrong-NT' else 265 if tag=='missing-stripe' else 18,negative=reason)
     # The delayed fixture must not expose even a completely drawn but uncommitted payload.
