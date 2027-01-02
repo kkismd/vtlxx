@@ -16,8 +16,10 @@ target/release/ugk6502 compile examples/switchback/switchback.ugk --format prg -
 
 ## 譜面を読む・変える
 
+4声原案から3声版を作った経緯と、正本JSONから配列を再生成するコマンドは[制作・編集ガイド](music-workflow.md)を参照。
+
 - 4/4、8分音符を基本にした8ビート。1拍24、1小節96 NTSCフレームで、16小節＝1,536フレーム（約25.56秒、約150.25 BPM）。8分の刻みは12フレームだが、すべての音を12フレームにそろえる意味ではない。
-- [演奏本体](../../examples/switchback/switchback.ugk)が読み込む[音楽データ](../../examples/switchback/trio-data.ugk)を編集する。各声の `id / span / gate` は音色・音高の番号、次の発音までの長さ、鳴らす長さ。Pulse 1 は `pid/pspan/pgate`、Triangle は `tid/tspan/tgate`、Noise は `nid/nspan/ngate`。gate後の残りが休符。Noiseの音量変化は音色ごとに6値の `nenv` を引く。声ごとのイベント数124/91/138と各表の長さ、各声のspan合計が同じ周回長になることを確認する。
+- [演奏本体](../../examples/switchback/switchback.ugk)が読み込む[音楽データ](../../examples/switchback/trio-data.ugk)は、[編集用の正本](../../examples/switchback/music/score.json)から生成する。各声の `id / span / gate` は音色・音高の番号、次の発音までの長さ、鳴らす長さ。Pulse 1 は `pid/pspan/pgate`、Triangle は `tid/tspan/tgate`、Noise は `nid/nspan/ngate`。gate後の残りが休符。Noiseの音量変化は音色ごとに6値の `nenv` を引く。声ごとのイベント数124/91/138と各表の長さ、各声のspan合計が同じ周回長になることを確認する。
 - [作曲時に確定した絶対時刻表](trio-events.csv)と[各音色の定義](shapes.json)は検査の独立した期待値。演奏コードやROMの実行結果から生成しない。意図して曲を変えた場合だけ、期待値・固定SHA・記録を別途見直す。
 - 音楽はNMIが進め、効果音は前景でパッドを読みPulse 2だけを操作する。起動時の全体初期化と終了時の全体消音は、この分担の対象外。Triangleの休符は線形カウンタを止める操作で、DACが必ず0になるという意味ではない。
 
