@@ -1,0 +1,135 @@
+#@import "trio-data.ugk"
+# Switchback: music owns pulse 1, triangle and noise in NMI.
+byte pi;
+byte ti;
+byte ni;
+byte pw;
+byte tw;
+byte nw;
+byte pg;
+byte tg;
+byte ng;
+byte envpos;
+byte prevvol;
+mmio write pv = $4000;
+mmio write psweep = $4001;
+mmio write pll = $4002;
+mmio write phh = $4003;
+mmio write sv = $4004;
+mmio write ssweep = $4005;
+mmio write sll = $4006;
+mmio write shh = $4007;
+mmio write linear = $4008;
+mmio write tll = $400a;
+mmio write thh = $400b;
+mmio write nv = $400c;
+mmio write nrate = $400e;
+mmio write nlength = $400f;
+mmio write channels = $4015;
+mmio write strobe = $4016;
+mmio read pad = $4016;
+mmio write ctrl = $2000;
+mmio read status = $2002;
+
+nmi entry tick(clobber A,X,Y) {
+  byte base;
+  byte level;
+  if pw == 0 {
+    X = pi;
+    pw = pspan[X];
+    pg = pgate[X];
+    Y = pid[X];
+    pv = pctrl[Y];
+    pll = plo[Y];
+    phh = phi[Y];
+    pi++;
+    if pi == pcount { pi = 0; }
+  } else {
+    if pg != 0 {
+      pg--;
+      if pg == 0 { pv = $30; }
+    }
+  }
+  pw--;
+  if tw == 0 {
+    X = ti;
+    tw = tspan[X];
+    tg = tgate[X];
+    Y = tid[X];
+    linear = $ff;
+    tll = tlo[Y];
+    thh = thi[Y];
+    ti++;
+    if ti == tcount { ti = 0; }
+  } else {
+    if tg != 0 {
+      tg--;
+      if tg == 0 { linear = $80; }
+    }
+  }
+  tw--;
+  if nw == 0 {
+    X = ni;
+    nw = nspan[X];
+    ng = ngate[X];
+    Y = nid[X];
+    nrate = nperiod[Y];
+    base = nid[X];
+    envpos = base << 2;
+    base = base << 1;
+    envpos = envpos + base;
+    ni++;
+    if ni == ncount { ni = 0; }
+  }
+  nw--;
+  level = 0;
+  if ng != 0 {
+    Y = envpos;
+    level = nenv[Y];
+    envpos++;
+    ng--;
+  }
+  if level != prevvol {
+    prevvol = level;
+    level = level | $30;
+    nv = level;
+  }
+}
+
+proc boot(clobber A,X,Y) {
+  byte held;
+  byte press;
+  byte stop;
+  byte fx;
+  pi = 0; ti = 0; ni = 0;
+  pw = 0; tw = 0; nw = 0;
+  pg = 0; tg = 0; ng = 0;
+  envpos = 0; prevvol = 0;
+  held = 0; stop = 0; fx = 0;
+  pv = $30; sv = $30; nv = $30;
+  linear = $80;
+  psweep = $08; ssweep = $08;
+  channels = $0f;
+  nlength = $08;
+  using A { A = status; }
+  ctrl = $80;
+  while stop == 0 {
+    call wait_frame;
+    strobe = 1; strobe = 0;
+    press = pad; press = press & 1;
+    using A { A = pad; A = pad; }
+    stop = pad; stop = stop & 1;
+    if fx != 0 {
+      fx--;
+      if fx == 3 { sll = $75; sv = $74; }
+      if fx == 0 { sv = $30; }
+    }
+    if press != 0 {
+      if held == 0 {
+        sll = $18; shh = $01; sv = $78; fx = 6;
+      }
+    }
+    held = press;
+  }
+}
+entry boot;
