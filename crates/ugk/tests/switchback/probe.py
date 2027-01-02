@@ -115,8 +115,8 @@ def main():
         out = Path(tmp)
         prg = compile_to(cli, SOURCE, "prg", out / "switchback.prg")
         nes = compile_to(cli, SOURCE, "nes", out / "switchback.nes")
-        assert sha256(prg).hexdigest() == "a3cc4edb1652d3208e9958c9412ab749de5ba78a742aea082edbc61db9729e27"
-        assert sha256(nes).hexdigest() == "eda96f5eb67691844fc2764677776c6663fdc411c533ce773e7473c4a0b51f94"
+        assert sha256(prg).hexdigest() == "247dd143efc0c996b453144c8cad1371ae55efb691627e7789145093b7a03ba5"
+        assert sha256(nes).hexdigest() == "b963551e3edd3490908e4ac541f0d885b4190e3734b1c201f77294fdab52d218"
         assert nes == bytes.fromhex("4e45531a020101080000000000000000") + prg + bytes(8192)
         def machine(image):
             cpu = MPU(memory=Bus(image), pc=None)
@@ -130,14 +130,14 @@ def main():
         silent_pad = run(machine(prg), voices, 3098)
         with_fx = run(machine(prg), voices, 3098, effects=True)
         assert silent_pad == with_fx
-        assert [(min(c), max(c)) for c in zip(*with_fx)] == [(109, 369), (193, 453)]
+        assert [(min(c), max(c)) for c in zip(*with_fx)] == [(109, 371), (193, 455)]
         cpu = machine(prg)
         run(cpu, voices, 55, effects=True, stop=True)
         boot(cpu)  # same RAM, no cold clear; music and SFX state must be reinitialized
         run(cpu, voices, 82)
         (out / "trio-data.ugk").write_bytes(SOURCE.with_name("trio-data.ugk").read_bytes())
         for old, new, kind, tick in (
-            ("pw = pspan[X];", "pw = pspan[X]; pw++;", "music", 19),
+            ("pw = pspan[X];", "pw = pspan[X]; pw++;", "music", 13),
             ("  pw--;", "  phh = 0;\n  pw--;", "music", 1),
             ("sv = $78; fx = 6;", "sv = $78; fx = 6; channels = $0d;", "foreground", 32),
         ):
@@ -152,7 +152,7 @@ def main():
                 assert err.args[:2] == (kind, tick), err
             else:
                 raise AssertionError(f"missed {kind} negative at tick {tick}")
-    print("Switchback: 6333 normal NMIs; 3 faulty ROMs detected; tick 109–369 / NMI 193–453 cycles.")
+    print("Switchback: 6333 normal NMIs; 3 faulty ROMs detected; tick 109–371 / NMI 193–455 cycles.")
 
 
 if __name__ == "__main__":

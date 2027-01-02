@@ -1,4 +1,4 @@
-"""Absolute-time #1390 composition oracle, independent of the player's ROM tables."""
+"""Absolute-time composition oracle, independent of the player's ROM tables."""
 import csv
 import json
 from pathlib import Path
@@ -19,9 +19,11 @@ def score():
             assert int(event["bar"]) == start // 96 + 1
             assert len(voices[v]) == start and 0 < gate <= span
             assert instr["name"] == event["note"] and int(event["rest"]) == span - gate
+            if v == "Pulse1":
+                assert start % 12 == 0  # All melody and answer onsets lie on eighth notes.
             counts[v] += 1
             voices[v].extend((instr, age, gate) for age in range(span))
-    assert counts == {"Pulse1": 124, "Triangle": 91, "Noise": 138}
+    assert counts == {"Pulse1": 105, "Triangle": 91, "Noise": 138}
     assert all(len(voice) == LOOP for voice in voices.values())
     return voices
 
